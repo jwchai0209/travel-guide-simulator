@@ -31,7 +31,7 @@ Claude Code가 이 프로젝트를 만들 때 읽는 기준 문서입니다.
 
 - 가상 도시 1곳(미항), 장소 카드 12~15장, 손님 3종, 돌발 이벤트 10개, 1일 일정
 - 화면 4개: 제목 / 의뢰 목록 / 일정 설계 / 가이드 플레이(정산 포함)
-- 장소 카드 초안 12장(태그·체류 시간·비용·혼잡 시간대)은 `m0-session1-starter.md` 참고
+- 장소 카드 초안 12장(태그·체류 시간·비용·혼잡 시간대)은 `.session_guide/m0-session1-starter.md` 참고
 
 ## 작업 규칙
 
@@ -44,5 +44,5 @@ Claude Code가 이 프로젝트를 만들 때 읽는 기준 문서입니다.
 
 - 이 파일(CLAUDE.md)은 **전체 지침**만 기록한다. 세션별 지시는 사용자가 `session*.md` 파일로 준다.
 - 작업 시작 시 CLAUDE.md와 해당 `session*.md`를 함께 읽는다. 충돌하면 사용자에게 확인한다.
-- 세션이 끝나면 CLAUDE.md·`session*.md`와 비교해 완료 여부를 확인하고, 보고서를 `.report/세션N_YYYY-MM-DD.md`로 만든다. `.report`는 git에 올리지 않는다(.gitignore).
+- 세션이 끝나면 CLAUDE.md·`session*.md`와 비교해 완료 여부를 확인하고, 보고서를 `.report/세션N_YYYY-MM-DD.md`로 만든다. `.report`와 `.session_guide`는 git에 올리지 않는다(.gitignore).
 - 보고서에는 결론(완료 여부), 문서 대조표, 산출물, 실행 방법, 미해결 사항을 쓴다.
