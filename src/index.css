@@ -23,3 +23,12 @@ body {
 .places button { padding: .5rem 1.25rem; font-weight: 700; cursor: pointer; color: #fff; background: var(--sun); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .places .row { display: flex; gap: .75rem; flex-wrap: wrap; }
 .dev-note { color: #fff; font-size: .85rem; }
+.places h2.sub { color: #fff; font-size: 1.1rem; margin: 1rem 0 .5rem; }
+.places .field { color: #fff; font-weight: 700; }
+.places li { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; justify-content: space-between; }
+.places li > h2, .places li > p, .places li > strong { flex-basis: 100%; }
+.places ol.plan { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; }
+.places ol.plan li { background: var(--sand); border: 3px solid var(--ink); padding: .5rem .75rem; }
+.warn { margin: .25rem 0; padding: .35rem .6rem; background: var(--sun); color: #fff; font-weight: 700; border: 3px solid var(--ink); }
+.tabs button.active { background: var(--ink); }
+.places button:disabled { opacity: .5; cursor: default; }
