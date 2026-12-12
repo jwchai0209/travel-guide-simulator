@@ -69,3 +69,21 @@ body {
 .grip { padding: 0 .4rem; border: 2px dashed var(--ink); font-size: .8rem; font-weight: 700; cursor: grab; touch-action: none; user-select: none; }
 .drag-ghost { position: fixed; z-index: 10; padding: .25rem .6rem; background: var(--sun); color: #fff; font-weight: 700; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); pointer-events: none; }
 .suggest { margin-bottom: 1rem; }
+
+/* 일정 설계 화면: 왼쪽 시간표, 오른쪽 카드 목록. 폭이 좁으면 위아래로 쌓는다. */
+.places.planner { max-width: 1280px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 1rem 1.25rem; align-items: start; }
+.planner-left { min-width: 0; }
+.planner-right { position: sticky; top: .5rem; display: flex; flex-direction: column; max-height: calc(100dvh - 1rem); min-height: 0; min-width: 0; }
+.planner-right ul { grid-template-columns: 1fr; }
+.planner-right .suggest { flex: none; max-height: 45%; overflow-y: auto; overscroll-behavior: contain; }
+.planner-right ul.cards { margin: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 .35rem .35rem 0; }
+.clock { width: clamp(280px, calc(100dvh - 300px), 560px); max-width: 100%; height: auto; aspect-ratio: 1 / 1; overflow: visible; }
+.warn.notice { position: sticky; bottom: .5rem; z-index: 5; }
+.tabs-row { align-items: center; justify-content: space-between; }
+@media (max-width: 899px) {
+  .places.planner { grid-template-columns: minmax(0, 1fr); }
+  .planner-right { position: static; max-height: none; }
+  .planner-right ul.cards { max-height: 60dvh; }
+}
+/* 일정 설계 화면은 길어져도 흰 글자가 읽히도록 배경을 바다색 한 가지로 둔다. */
+body:has(.planner) { background: radial-gradient(rgba(29, 43, 58, .12) 1px, transparent 1px) 0 0 / 4px 4px, var(--sea); }

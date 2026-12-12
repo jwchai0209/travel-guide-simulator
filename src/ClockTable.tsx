@@ -118,7 +118,7 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
       className="clock"
       viewBox={`0 0 ${C * 2} ${C * 2}`}
       role="img"
-      aria-label="하루 24시간 원형 시간표. 12시가 위쪽이고 시계 방향으로 흐릅니다. 23시부터 6시까지는 어둡게 표시합니다."
+      aria-label="하루 24시간 원형 시간표. 0시가 위쪽이고 12시가 아래쪽이며 시계 방향으로 흐릅니다. 23시부터 6시까지는 어둡게 표시합니다."
       onPointerDownCapture={() => { suppressClick.current = false }}
       onPointerMove={handleMove}
       onPointerUp={finishDrag}
