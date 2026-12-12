@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import ClockTable from './ClockTable'
 import {
-  BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, OUT_OF_HOURS_PENALTY, availableMinutes, checkPlacement, dayPenalty, dayWarnings, endMinute, formatMinute,
-  formatWon, isInBestHours, isOverBudget, itineraryCost, matchedTags, resizeItinerary, sortedPlacements, stayMinutes, tagMatch, totalPenalty, travelMinutes,
+  BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, OUT_OF_HOURS_PENALTY, availableMinutes, checkPlacement, dayPenalty, dayWarnings, endMinute, extensionMinutes,
+  formatMinute, formatWon, isInBestHours, isOverBudget, itineraryCost, matchedTags, newPlacement, resizeItinerary, sortedPlacements, stayMinutes, tagMatch,
+  totalExtension, totalPenalty, travelMinutes,
 } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { BudgetLevel, City, CostLevel, Guest, Place } from './data/types'
@@ -57,10 +58,17 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     if (!pickedId) return
     const check = checkPlacement(day, pickedId, startMinute, places)
     if (check !== 'ok') return setNotice(`${NOTICE[check]} (${formatMinute(startMinute)})`)
-    setDay({ placements: [...day.placements, { placeId: pickedId, startMinute }] })
+    setDay({ placements: [...day.placements, newPlacement(pickedId, startMinute, places)] })
     setPickedId(null)
     setNotice('')
   }
+  const update = (placeId: string, span: { startMinute: number; durationMinutes: number }) => {
+    setDay({ placements: day.placements.map((pl) => (pl.placeId === placeId ? { ...pl, ...span } : pl)) })
+    setNotice('')
+  }
+  // 현재 날짜에 배치한 장소는 목록 맨 아래로 보낸다. 배치하지 않은 장소의 원래 순서는 유지한다.
+  const isPlaced = (id: string) => day.placements.some((pl) => pl.placeId === id)
+  const listed = [...places.filter((p) => !isPlaced(p.id)), ...places.filter((p) => isPlaced(p.id))]
   const remove = (placeId: string) => {
     setDay({ placements: day.placements.filter((pl) => pl.placeId !== placeId) })
     setNotice('')
@@ -119,17 +127,18 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </div>
 
       <p className="dev-note">
-        필요 {stayMinutes(day, places) + travelMinutes(day)}분 (체류 {stayMinutes(day, places)}분, 이동 {travelMinutes(day)}분). 가능 {availableMinutes(day)}분.
+        필요 {stayMinutes(day) + travelMinutes(day)}분 (체류 {stayMinutes(day)}분, 이동 {travelMinutes(day)}분). 가능 {availableMinutes(day)}분.
       </p>
       {warnings.map((w) => <p key={w} className="warn">{w}</p>)}
 
       <h2 className="sub">{dayIndex + 1}일차 시간표</h2>
       <p className="dev-note">
-        {picked ? `${picked.name}을(를) 배치할 시각을 시간표에서 누르세요. 30분 단위로 맞춰집니다.` : '아래 장소 목록에서 장소를 고른 뒤 시간표를 누르세요.'}
-        {' '}바깥 띠는 손님 소화 가능 구간, 안쪽 띠는 집결부터 해산까지입니다. 주황색 블록은 시간대 감점입니다. 블록을 누르면 제거합니다.
+        {picked ? `${picked.name}을(를) 배치할 시각을 시간표에서 누르세요. 10분 단위로 맞춰집니다.` : '아래 장소 목록에서 장소를 고른 뒤 시간표를 누르세요.'}
+        {' '}바깥 띠는 손님 소화 가능 구간, 안쪽 띠는 집결부터 해산까지입니다. 주황색은 시간대 감점이고 빨간색은 놓을 수 없는 위치입니다.
+        블록을 짧게 누르면 제거하고, 끌면 옮기고, 양 끝을 끌면 길이를 조절합니다. 연장 합계 {totalExtension(itinerary, places)}분.
       </p>
       {notice && <p className="warn" role="alert">{notice}</p>}
-      <ClockTable day={day} guest={guest} places={places} canPlace={pickedId !== null} onPlace={place} onRemove={remove} />
+      <ClockTable day={day} guest={guest} places={places} picked={picked ?? null} onPlace={place} onRemove={remove} onUpdate={update} />
 
       <ol className="plan">
         {day.placements.length === 0 && <li>배치한 장소가 없습니다.</li>}
@@ -139,7 +148,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             <li key={pl.placeId}>
               <strong>{p.name}</strong>
               <span>
-                {formatMinute(pl.startMinute)}부터 {formatMinute(endMinute(pl, places))}까지.
+                {formatMinute(pl.startMinute)}부터 {formatMinute(endMinute(pl))}까지.
+                {extensionMinutes(pl, places) > 0 ? ` 연장 ${extensionMinutes(pl, places)}분.` : ''}
                 {isInBestHours(pl, places) ? ' 적합.' : ` 시간대 감점 ${OUT_OF_HOURS_PENALTY}점.`}
               </span>
               <button type="button" onClick={() => remove(pl.placeId)}>제거</button>
@@ -150,10 +160,10 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
 
       <h2 className="sub">장소 목록</h2>
       <ul>
-        {places.map((p) => {
-          const placed = day.placements.some((pl) => pl.placeId === p.id)
+        {listed.map((p) => {
+          const placed = isPlaced(p.id)
           return (
-            <li key={p.id} className={pickedId === p.id ? 'picked' : ''}>
+            <li key={p.id} className={`${pickedId === p.id ? 'picked' : ''} ${placed ? 'placed' : ''}`}>
               <PlaceInfo p={p} guest={guest} />
               <button type="button" disabled={placed} aria-pressed={pickedId === p.id} onClick={() => { setPickedId(pickedId === p.id ? null : p.id); setNotice('') }}>
                 {placed ? '배치됨' : pickedId === p.id ? '선택 해제' : '선택'}
