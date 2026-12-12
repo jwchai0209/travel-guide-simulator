@@ -1,14 +1,14 @@
 [
-  { "id": "fish-market", "name": "미항 수산시장", "tags": ["맛집", "쇼핑"], "stayMinutes": 60, "costLevel": "medium", "crowdedNote": "점심" },
-  { "id": "lighthouse", "name": "등대 전망대", "tags": ["사진", "자연"], "stayMinutes": 40, "costLevel": "low", "crowdedNote": "일몰 전" },
-  { "id": "wave-beach-promenade", "name": "파도 해변 산책로", "tags": ["휴식", "자연"], "stayMinutes": 50, "costLevel": "free", "crowdedNote": "주말 오후" },
-  { "id": "old-town-cafe-street", "name": "구도심 카페거리", "tags": ["맛집", "휴식"], "stayMinutes": 50, "costLevel": "medium", "crowdedNote": "오후" },
-  { "id": "history-museum", "name": "미항 역사박물관", "tags": ["역사"], "stayMinutes": 60, "costLevel": "low", "crowdedNote": "—" },
-  { "id": "harbor-cruise", "name": "항구 유람선 선착장", "tags": ["사진", "휴식"], "stayMinutes": 70, "costLevel": "high", "crowdedNote": "오후" },
-  { "id": "dawn-fish-tour", "name": "새벽 어시장 투어", "tags": ["맛집"], "stayMinutes": 50, "costLevel": "medium", "crowdedNote": "오전 한정" },
-  { "id": "hill-view-cafe", "name": "언덕 전망 카페", "tags": ["사진", "휴식"], "stayMinutes": 40, "costLevel": "medium", "crowdedNote": "일몰" },
-  { "id": "traditional-market-food-alley", "name": "전통시장 먹거리 골목", "tags": ["맛집", "쇼핑"], "stayMinutes": 50, "costLevel": "low", "crowdedNote": "저녁" },
-  { "id": "coastal-bike-path", "name": "해안 자전거길", "tags": ["자연", "휴식"], "stayMinutes": 60, "costLevel": "low", "crowdedNote": "주말" },
-  { "id": "kids-ocean-center", "name": "어린이 해양체험관", "tags": ["가족", "체험"], "stayMinutes": 70, "costLevel": "medium", "crowdedNote": "주말 오전" },
-  { "id": "night-market", "name": "미항 야시장", "tags": ["맛집", "쇼핑"], "stayMinutes": 60, "costLevel": "medium", "crowdedNote": "저녁" }
+  { "cityId": "mihang", "id": "fish-market", "name": "미항 수산시장", "tags": ["맛집", "쇼핑"], "stayMinutes": 60, "costLevel": "medium", "crowdedNote": "점심" },
+  { "cityId": "mihang", "id": "lighthouse", "name": "등대 전망대", "tags": ["사진", "자연"], "stayMinutes": 40, "costLevel": "low", "crowdedNote": "일몰 전" },
+  { "cityId": "mihang", "id": "wave-beach-promenade", "name": "파도 해변 산책로", "tags": ["휴식", "자연"], "stayMinutes": 50, "costLevel": "free", "crowdedNote": "주말 오후" },
+  { "cityId": "mihang", "id": "old-town-cafe-street", "name": "구도심 카페거리", "tags": ["맛집", "휴식"], "stayMinutes": 50, "costLevel": "medium", "crowdedNote": "오후" },
+  { "cityId": "mihang", "id": "history-museum", "name": "미항 역사박물관", "tags": ["역사"], "stayMinutes": 60, "costLevel": "low", "crowdedNote": "없음" },
+  { "cityId": "mihang", "id": "harbor-cruise", "name": "항구 유람선 선착장", "tags": ["사진", "휴식"], "stayMinutes": 70, "costLevel": "high", "crowdedNote": "오후" },
+  { "cityId": "mihang", "id": "dawn-fish-tour", "name": "새벽 어시장 투어", "tags": ["맛집"], "stayMinutes": 50, "costLevel": "medium", "crowdedNote": "오전 한정" },
+  { "cityId": "mihang", "id": "hill-view-cafe", "name": "언덕 전망 카페", "tags": ["사진", "휴식"], "stayMinutes": 40, "costLevel": "medium", "crowdedNote": "일몰" },
+  { "cityId": "mihang", "id": "traditional-market-food-alley", "name": "전통시장 먹거리 골목", "tags": ["맛집", "쇼핑"], "stayMinutes": 50, "costLevel": "low", "crowdedNote": "저녁" },
+  { "cityId": "mihang", "id": "coastal-bike-path", "name": "해안 자전거길", "tags": ["자연", "휴식"], "stayMinutes": 60, "costLevel": "low", "crowdedNote": "주말" },
+  { "cityId": "mihang", "id": "kids-ocean-center", "name": "어린이 해양체험관", "tags": ["가족", "체험"], "stayMinutes": 70, "costLevel": "medium", "crowdedNote": "주말 오전" },
+  { "cityId": "mihang", "id": "night-market", "name": "미항 야시장", "tags": ["맛집", "쇼핑"], "stayMinutes": 60, "costLevel": "medium", "crowdedNote": "저녁" }
 ]

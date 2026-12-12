@@ -1,4 +1,5 @@
 import raw from './places.json'
+import { cities } from './cities'
 import type { CostLevel, Place, Tag } from './types'
 
 const TAGS: Tag[] = ['맛집', '쇼핑', '사진', '자연', '휴식', '역사', '가족', '체험']
@@ -9,6 +10,7 @@ function validate(list: Place[]): Place[] {
   for (const p of list) {
     if (ids.has(p.id)) throw new Error(`places.json: 중복 id ${p.id}`)
     ids.add(p.id)
+    if (!cities.some((c) => c.id === p.cityId)) throw new Error(`places.json: ${p.id}의 알 수 없는 도시 ${p.cityId}`)
     for (const t of p.tags) if (!TAGS.includes(t)) throw new Error(`places.json: ${p.id}의 알 수 없는 태그 ${t}`)
     if (!COSTS.includes(p.costLevel)) throw new Error(`places.json: ${p.id}의 알 수 없는 비용 ${p.costLevel}`)
     if (!(p.stayMinutes > 0)) throw new Error(`places.json: ${p.id}의 체류 시간이 0 이하`)

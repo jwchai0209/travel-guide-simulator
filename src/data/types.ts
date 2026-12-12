@@ -2,6 +2,7 @@ export type Tag = '맛집' | '쇼핑' | '사진' | '자연' | '휴식' | '역사
 export type CostLevel = 'free' | 'low' | 'medium' | 'high'
 
 export interface Place {
+  cityId: string
   id: string
   name: string
   tags: Tag[]
@@ -22,4 +23,12 @@ export interface Guest {
   earliestStart: number
   latestEnd: number
   desiredNights: number
+}
+
+export interface City {
+  id: string
+  name: string
+  description: string
+  // 손님 id별 궁합 계수. 정산에만 쓰고 화면에 공개하지 않는다.
+  guestAffinity: Record<string, number>
 }
