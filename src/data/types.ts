@@ -33,6 +33,9 @@ export interface Guest {
   desiredNights: number
   partySize: number
   icon: string
+  // 첫날 공항 도착 시각과 마지막날 출발 시각이다. 0시 기준 분 단위이다.
+  arrivalMinute: number
+  departureMinute: number
 }
 
 export interface City {
@@ -58,6 +61,9 @@ export interface GuestDef {
   start: [number, number]
   end: [number, number]
   nightsWeights: Record<string, number>
+  // 도착과 출발 시각을 뽑는 시 단위 범위이다. 30분 단위로 맞춘다.
+  arrival: [number, number]
+  departure: [number, number]
 }
 
 export type Tone = 'sea' | 'red' | 'green' | 'orange'
@@ -79,4 +85,15 @@ export interface TransportMode {
   perPerson: boolean
   dayFixedCost: number
   fatiguePer10Min: number
+}
+
+export type LodgingGrade = 'low' | 'medium' | 'high'
+
+export interface Lodging {
+  id: string
+  name: string
+  zoneId: string
+  grade: LodgingGrade
+  costLevel: CostLevel
+  icon: string
 }

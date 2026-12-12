@@ -9,6 +9,7 @@ import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 
 const BUDGET_LABEL: Record<BudgetLevel, string> = { low: '최소', medium: '중간', high: '최대' }
+const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 export default function App() {
   const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'summary'>('title')
@@ -29,6 +30,8 @@ export default function App() {
             <p>체력: {guest.stamina}</p>
             <p>소화 가능 시간: {guest.earliestStart}시에서 {guest.latestEnd}시</p>
             <p>희망 박수: {guest.desiredNights}박</p>
+            <p>첫날 도착 시각: {clock(guest.arrivalMinute)}</p>
+            <p>마지막날 출발 시각: {clock(guest.departureMinute)}</p>
           </li>
         </ul>
         <div className="row">
@@ -52,7 +55,7 @@ export default function App() {
             <li key={c.id}>
               <h2>{c.name}</h2>
               <p>{c.description}</p>
-              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest.desiredNights)); setScreen('plan') }}>이 도시로 정한다</button>
+              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest.desiredNights, guest)); setScreen('plan') }}>이 도시로 정한다</button>
             </li>
           ))}
         </ul>

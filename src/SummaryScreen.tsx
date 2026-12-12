@@ -1,4 +1,4 @@
-import { dayRange, endMinute, formatMinute, sortedPlacements } from './game/itinerary'
+import { formatWon, dayRange, endMinute, formatMinute, lodgingCost, lodgingOf, sortedPlacements } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 
@@ -11,6 +11,7 @@ interface Props {
 }
 
 export default function SummaryScreen({ guest, city, places, itinerary, onRestart }: Props) {
+  const lodging = lodgingOf(itinerary)
   return (
     <main className="places">
       <h1>일정 요약. 임시 화면</h1>
@@ -18,9 +19,11 @@ export default function SummaryScreen({ guest, city, places, itinerary, onRestar
         <li>
           <h2>{guest.name}, {city.name}</h2>
           <p>{itinerary.nights}박 {itinerary.nights + 1}일</p>
+          <p>숙소 {lodging.name}. {itinerary.nights}박 {formatWon(lodgingCost(itinerary))}</p>
+          <p>첫날 도착 {formatMinute(itinerary.arrival)}, 마지막날 출발 {formatMinute(itinerary.departure)}</p>
         </li>
         {itinerary.days.map((d, i) => {
-          const range = dayRange(d)
+          const range = dayRange(itinerary, i, places)
           return (
             <li key={i}>
               <h2>{i + 1}일차{range ? `. 집결 ${formatMinute(range.start)}, 해산 ${formatMinute(range.end)}` : ''}</h2>

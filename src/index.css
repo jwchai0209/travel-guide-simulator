@@ -43,6 +43,7 @@
   --clock-guest: var(--sea-ring);
   --clock-day: var(--sea-300);
   --clock-travel: #6f8c99;
+  --clock-plane: #3b5361;
   /* 모양 */
   --radius: 14px;
   --radius-sm: 12px;
@@ -249,6 +250,31 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 .grip { padding: 0 0.4rem; border: 1px dashed var(--ink-soft); border-radius: 6px; font-size: 0.68rem; font-weight: 700; color: var(--ink-soft); cursor: grab; touch-action: none; user-select: none; }
 .cta { flex: none; padding: 0.8rem; font-size: 1rem; }
 .drag-ghost { position: fixed; z-index: 30; padding: 0.25rem 0.7rem; border-radius: 10px; background: var(--orange); color: var(--orange-ink); font-weight: 800; box-shadow: 0 4px 10px var(--float-shadow); pointer-events: none; }
+
+/* 비행기 블록. 이 시간에는 장소를 넣을 수 없다. */
+.clock-plane { pointer-events: none; }
+.clock-plane .fill { fill: var(--clock-plane); stroke: var(--sea-900); stroke-width: 2; }
+.clock-plane .hatch { stroke: none; }
+.hatch-line.plane { stroke: var(--cream); stroke-width: 2; opacity: 0.3; }
+.clock-plane-label { font-size: 12px; font-weight: 800; fill: var(--cream); stroke: var(--sea-900); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
+
+/* 숙소 선택과 비행기 시각 */
+.lodging-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.82rem; font-weight: 700; }
+.lodging-row select { flex: 1; min-width: 0; color: var(--ink); background: var(--cream-2); border-color: var(--cream-3); }
+.lodging-note, .flight-note { font-size: 0.72rem; color: var(--ink-soft); }
+.lodging-note { margin-top: 3px; }
+.chip.home { background: var(--glass-soft); border: 1px solid var(--glass-line); }
+
+/* 시간표 빈 구간 추천 툴팁. 누른 자리 근처에 뜬다. */
+.suggest-tip { position: fixed; z-index: 40; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius); background: var(--cream); color: var(--ink); box-shadow: 0 8px 24px var(--float-shadow); }
+.tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.suggest-tip button.tip-close, .suggest-tip button.tip-more { color: var(--ink); background: var(--cream-3); border: 0; box-shadow: none; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
+.tip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.tip-list.expanded { max-height: min(50dvh, 340px); overflow-y: auto; overscroll-behavior: contain; padding-right: 3px; }
+.suggest-tip button.tip-row { width: 100%; text-align: left; display: grid; gap: 2px; padding: 6px 9px; color: var(--ink); background: var(--cream-2); box-shadow: none; border-radius: 10px; }
+.tip-name { font-weight: 800; font-size: 0.85rem; }
+.tip-sub { font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); }
+.tip-empty { font-size: 0.85rem; font-weight: 700; }
 
 @media (max-width: 599px) {
   .brand { font-size: 1.05rem; }
