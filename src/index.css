@@ -49,10 +49,15 @@ body {
 .clock { touch-action: none; user-select: none; }
 .clock-block.bad path { fill: #c0392b; }
 .clock-block.dragging { opacity: .85; }
-.clock-handle { fill: rgba(255, 255, 255, .45); stroke: var(--ink); stroke-width: 1; cursor: col-resize; }
-.clock-preview { pointer-events: none; }
+.clock-preview { cursor: grab; }
 .clock-preview path { fill: var(--sea); opacity: .65; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 3; }
 .clock-preview.off path { fill: var(--sun); }
 .clock-preview.bad path { fill: #c0392b; }
 .clock-info { font-size: 12px; font-weight: 700; fill: var(--ink); pointer-events: none; }
 .places li.placed { opacity: .5; }
+
+.clock-knob { cursor: ew-resize; }
+.clock-knob circle { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.clock-knob circle.hit { fill: transparent; stroke: none; }
+.clock-travel path { fill: #9aa3ab; stroke: var(--ink); stroke-width: 1; opacity: .9; }
+.clock-travel text { font-size: 10px; font-weight: 700; fill: var(--ink); pointer-events: none; }

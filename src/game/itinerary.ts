@@ -7,9 +7,8 @@ export interface Placement {
   durationMinutes: number
 }
 
+// 집결과 해산은 저장하지 않는다. 배치한 블록에서 계산한다.
 export interface DayPlan {
-  start: number
-  end: number
   placements: Placement[]
 }
 
@@ -20,22 +19,21 @@ export interface Itinerary {
 
 // 장소 사이 이동 시간은 임시로 30분 고정한다. 실제 이동 시간 데이터는 이후 세션에서 붙인다.
 export const TRAVEL_MINUTES = 30
+export const ASSEMBLY_LEAD_MINUTES = 30
 export const SNAP_MINUTES = 10
 export const OUT_OF_HOURS_PENALTY = 5
 export const MIN_NIGHTS = 1
 export const MAX_NIGHTS = 5
 const DAY_MINUTES = 24 * 60
 
-const newDay = (guest: Guest): DayPlan => ({ start: guest.earliestStart, end: guest.latestEnd, placements: [] })
-
-export function createItinerary(guest: Guest, nights: number): Itinerary {
-  return { nights, days: Array.from({ length: nights + 1 }, () => newDay(guest)) }
+export function createItinerary(nights: number): Itinerary {
+  return { nights, days: Array.from({ length: nights + 1 }, () => ({ placements: [] })) }
 }
 
-// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 손님 기본 시간으로 새 날짜를 붙인다.
-export function resizeItinerary(it: Itinerary, guest: Guest, nights: number): Itinerary {
+// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 빈 날짜를 붙인다.
+export function resizeItinerary(it: Itinerary, nights: number): Itinerary {
   const days = it.days.slice(0, nights + 1)
-  while (days.length < nights + 1) days.push(newDay(guest))
+  while (days.length < nights + 1) days.push({ placements: [] })
   return { nights, days }
 }
 
@@ -65,7 +63,22 @@ export const stayMinutes = (day: DayPlan) => day.placements.reduce((sum, pl) => 
 
 export const travelMinutes = (day: DayPlan) => Math.max(0, day.placements.length - 1) * TRAVEL_MINUTES
 
-export const availableMinutes = (day: DayPlan) => (day.end - day.start) * 60
+// 집결은 가장 이른 블록 시작 30분 전, 해산은 가장 늦은 블록 종료 시각이다. 블록이 없으면 null이다.
+export function assemblyRange(placements: Placement[]): { start: number; end: number } | null {
+  if (placements.length === 0) return null
+  return {
+    start: Math.max(0, Math.min(...placements.map((pl) => pl.startMinute)) - ASSEMBLY_LEAD_MINUTES),
+    end: Math.max(...placements.map(endMinute)),
+  }
+}
+
+export const dayRange = (day: DayPlan) => assemblyRange(day.placements)
+
+// 이동 구간. 블록이 끝난 뒤 이동 시간 30분을 회색으로 표시한다. 다음 블록과의 간격이 30분보다 넓으면 나머지는 비워 둔다.
+export function travelSegments(placements: Placement[]): { from: number; to: number }[] {
+  const sorted = [...placements].sort((a, b) => a.startMinute - b.startMinute)
+  return sorted.slice(0, -1).map((pl) => ({ from: endMinute(pl), to: endMinute(pl) + TRAVEL_MINUTES }))
+}
 
 // 구간 검사. 하루(0시에서 24시) 밖이거나, 다른 배치와 겹치거나 이동 시간 30분 미만 간격이면 막는다.
 export type SpanCheck = 'ok' | 'range' | 'overlap'
@@ -78,12 +91,38 @@ export function checkSpan(day: DayPlan, ignoreId: string | null, start: number, 
   return clash ? 'overlap' : 'ok'
 }
 
-// 새 배치 검사. 같은 날 중복도 막는다.
-export type PlaceCheck = SpanCheck | 'duplicate'
+// 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있다.
+export const isRepeatable = (place: Place) => place.tags.includes('맛집')
 
-export function checkPlacement(day: DayPlan, placeId: string, startMinute: number, places: Place[]): PlaceCheck {
+export function isUsedElsewhere(it: Itinerary, dayIndex: number, placeId: string, places: Place[]): boolean {
+  const p = placeOf(places, placeId)
+  if (!p || isRepeatable(p)) return false
+  return it.days.some((d, i) => i !== dayIndex && d.placements.some((pl) => pl.placeId === placeId))
+}
+
+// 새 배치 검사. 같은 날 중복과 다른 날 중복(맛집 제외)도 막는다.
+export type PlaceCheck = SpanCheck | 'duplicate' | 'used'
+
+export function checkPlacement(it: Itinerary, dayIndex: number, placeId: string, startMinute: number, places: Place[]): PlaceCheck {
+  const day = it.days[dayIndex]
   if (day.placements.some((pl) => pl.placeId === placeId)) return 'duplicate'
+  if (isUsedElsewhere(it, dayIndex, placeId, places)) return 'used'
   return checkSpan(day, null, startMinute, startMinute + (placeOf(places, placeId)?.stayMinutes ?? 0))
+}
+
+// 미리보기 기본 위치. 적합 시간대의 빈 자리 중 가장 이른 곳을 먼저 찾고, 없으면 손님 소화 가능 구간에서 찾는다.
+// 소화 가능 구간에서는 집결이 소화 가능 시작보다 이르지 않도록 시작을 30분 늦춰 잡는다.
+export function findSlot(day: DayPlan, place: Place, guest: Guest): number | null {
+  const search = (from: number, to: number) => {
+    for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) {
+      if (checkSpan(day, null, s, s + place.stayMinutes) === 'ok') return s
+    }
+    return null
+  }
+  return (
+    search(place.bestStartHour * 60, place.bestEndHour * 60) ??
+    search(guest.earliestStart * 60 + ASSEMBLY_LEAD_MINUTES, guest.latestEnd * 60)
+  )
 }
 
 // 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 배치와 이동 간격 30분을 침범하지 않게 맞춘다.
@@ -121,17 +160,19 @@ export const dayPenalty = (day: DayPlan, places: Place[]) =>
 
 export const totalPenalty = (it: Itinerary, places: Place[]) => it.days.reduce((sum, d) => sum + dayPenalty(d, places), 0)
 
-export function dayWarnings(day: DayPlan, guest: Guest, places: Place[]): string[] {
+export function formatMinute(m: number): string {
+  const h = Math.floor(m / 60)
+  const r = m % 60
+  return r === 0 ? `${h}시` : `${h}시 ${r}분`
+}
+
+// 소화 가능 시간 경고는 자동 계산한 집결과 해산 기준이다.
+export function dayWarnings(day: DayPlan, guest: Guest): string[] {
+  const range = dayRange(day)
+  if (!range) return []
   const warnings: string[] = []
-  if (day.end <= day.start) warnings.push('해산 시간이 집결 시간보다 빠르거나 같습니다.')
-  else if (stayMinutes(day) + travelMinutes(day) > availableMinutes(day)) warnings.push('필요 시간이 가능 시간을 넘습니다.')
-  if (day.start < guest.earliestStart) warnings.push(`집결 시간이 손님 소화 가능 시작(${guest.earliestStart}시)보다 이릅니다.`)
-  if (day.end > guest.latestEnd) warnings.push(`해산 시간이 손님 소화 가능 끝(${guest.latestEnd}시)보다 늦습니다.`)
-  for (const pl of sortedPlacements(day)) {
-    const name = placeOf(places, pl.placeId)?.name ?? pl.placeId
-    if (pl.startMinute < day.start * 60) warnings.push(`${name}이(가) 집결 시간보다 앞에 있습니다.`)
-    if (endMinute(pl) > day.end * 60) warnings.push(`${name}이(가) 해산 시간보다 늦게 끝납니다.`)
-  }
+  if (range.start < guest.earliestStart * 60) warnings.push(`집결 ${formatMinute(range.start)}이(가) 손님 소화 가능 시작(${guest.earliestStart}시)보다 이릅니다.`)
+  if (range.end > guest.latestEnd * 60) warnings.push(`해산 ${formatMinute(range.end)}이(가) 손님 소화 가능 끝(${guest.latestEnd}시)보다 늦습니다.`)
   return warnings
 }
 
@@ -157,9 +198,3 @@ export function tagMatch(it: Itinerary, guest: Guest, places: Place[]): { matche
 }
 
 export const formatWon = (n: number) => `${n / 10000}만 원`
-
-export function formatMinute(m: number): string {
-  const h = Math.floor(m / 60)
-  const r = m % 60
-  return r === 0 ? `${h}시` : `${h}시 ${r}분`
-}

@@ -52,7 +52,7 @@ export default function App() {
             <li key={c.id}>
               <h2>{c.name}</h2>
               <p>{c.description}</p>
-              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest, guest.desiredNights)); setScreen('plan') }}>이 도시로 정한다</button>
+              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest.desiredNights)); setScreen('plan') }}>이 도시로 정한다</button>
             </li>
           ))}
         </ul>

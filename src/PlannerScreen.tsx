@@ -1,20 +1,20 @@
 import { useState } from 'react'
 import ClockTable from './ClockTable'
 import {
-  BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, OUT_OF_HOURS_PENALTY, availableMinutes, checkPlacement, dayPenalty, dayWarnings, endMinute, extensionMinutes,
-  formatMinute, formatWon, isInBestHours, isOverBudget, itineraryCost, matchedTags, newPlacement, resizeItinerary, sortedPlacements, stayMinutes, tagMatch,
-  totalExtension, totalPenalty, travelMinutes,
+  BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, OUT_OF_HOURS_PENALTY, TRAVEL_MINUTES, checkPlacement, dayPenalty, dayRange, dayWarnings, endMinute,
+  extensionMinutes, formatMinute, formatWon, isInBestHours, isOverBudget, isUsedElsewhere, itineraryCost, matchedTags, newPlacement, resizeItinerary,
+  sortedPlacements, stayMinutes, tagMatch, totalExtension, totalPenalty, travelMinutes,
 } from './game/itinerary'
-import type { Itinerary } from './game/itinerary'
+import type { Itinerary, PlaceCheck } from './game/itinerary'
 import type { BudgetLevel, City, CostLevel, Guest, Place } from './data/types'
 
 const COST_LABEL: Record<CostLevel, string> = { free: '무료', low: '낮음', medium: '중간', high: '높음' }
 const BUDGET_LABEL: Record<BudgetLevel, string> = { low: '최소', medium: '중간', high: '최대' }
-const HOURS = Array.from({ length: 25 }, (_, h) => h)
-const NOTICE = {
+const NOTICE: Record<Exclude<PlaceCheck, 'ok'>, string> = {
   duplicate: '같은 날짜에 같은 장소를 두 번 넣을 수 없습니다.',
+  used: '다른 날짜에 이미 배치한 장소입니다. 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있습니다.',
   range: '하루 24시간 밖으로 나가는 시각입니다.',
-  overlap: '다른 장소와 겹치거나 이동 시간 30분이 부족한 시각입니다.',
+  overlap: `다른 장소와 겹치거나 이동 시간 때문에 배치할 수 없습니다. 장소와 장소 사이에는 이동 시간 ${TRAVEL_MINUTES}분이 필요합니다.`,
 }
 
 interface Props {
@@ -47,32 +47,39 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const [notice, setNotice] = useState('')
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
   const day = itinerary.days[dayIndex]
-  const setDay = (patch: Partial<typeof day>) =>
-    onChange({ ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, ...patch } : d)) })
-  const warnings = dayWarnings(day, guest, places)
+  const setDay = (placements: typeof day.placements) =>
+    onChange({ ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { placements } : d)) })
+  const warnings = dayWarnings(day, guest)
+  const range = dayRange(day)
   const cost = itineraryCost(itinerary, guest, places)
   const match = tagMatch(itinerary, guest, places)
   const picked = places.find((p) => p.id === pickedId)
 
+  const checkNew = (placeId: string, startMinute: number) => checkPlacement(itinerary, dayIndex, placeId, startMinute, places)
   const place = (startMinute: number) => {
     if (!pickedId) return
-    const check = checkPlacement(day, pickedId, startMinute, places)
+    const check = checkNew(pickedId, startMinute)
     if (check !== 'ok') return setNotice(`${NOTICE[check]} (${formatMinute(startMinute)})`)
-    setDay({ placements: [...day.placements, newPlacement(pickedId, startMinute, places)] })
+    setDay([...day.placements, newPlacement(pickedId, startMinute, places)])
     setPickedId(null)
     setNotice('')
   }
   const update = (placeId: string, span: { startMinute: number; durationMinutes: number }) => {
-    setDay({ placements: day.placements.map((pl) => (pl.placeId === placeId ? { ...pl, ...span } : pl)) })
+    setDay(day.placements.map((pl) => (pl.placeId === placeId ? { ...pl, ...span } : pl)))
     setNotice('')
   }
-  // 현재 날짜에 배치한 장소는 목록 맨 아래로 보낸다. 배치하지 않은 장소의 원래 순서는 유지한다.
-  const isPlaced = (id: string) => day.placements.some((pl) => pl.placeId === id)
-  const listed = [...places.filter((p) => !isPlaced(p.id)), ...places.filter((p) => isPlaced(p.id))]
   const remove = (placeId: string) => {
-    setDay({ placements: day.placements.filter((pl) => pl.placeId !== placeId) })
+    setDay(day.placements.filter((pl) => pl.placeId !== placeId))
     setNotice('')
   }
+  const reject = (reason: PlaceCheck) => {
+    if (reason !== 'ok') setNotice(NOTICE[reason])
+  }
+
+  // 현재 날짜에 배치했거나, 다른 날짜에 배치했고 맛집이 아닌 장소는 딤드 처리하고 목록 맨 아래로 보낸다.
+  const placedHere = (id: string) => day.placements.some((pl) => pl.placeId === id)
+  const blocked = (id: string) => placedHere(id) || isUsedElsewhere(itinerary, dayIndex, id, places)
+  const listed = [...places.filter((p) => !blocked(p.id)), ...places.filter((p) => blocked(p.id))]
 
   return (
     <main className="places">
@@ -93,7 +100,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
 
       <label className="field">
         박수{' '}
-        <select value={itinerary.nights} onChange={(e) => onChange(resizeItinerary(itinerary, guest, Number(e.target.value)))}>
+        <select value={itinerary.nights} onChange={(e) => onChange(resizeItinerary(itinerary, Number(e.target.value)))}>
           {Array.from({ length: MAX_NIGHTS - MIN_NIGHTS + 1 }, (_, i) => MIN_NIGHTS + i).map((n) => (
             <option key={n} value={n}>{n}박 {n + 1}일</option>
           ))}
@@ -106,39 +113,41 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       <div className="row tabs">
         {itinerary.days.map((d, i) => (
           <button key={i} type="button" className={i === dayIndex ? 'active' : ''} onClick={() => { setSelected(i); setNotice('') }}>
-            {i + 1}일차{dayWarnings(d, guest, places).length > 0 ? ' (경고)' : ''}
+            {i + 1}일차{dayWarnings(d, guest).length > 0 ? ' (경고)' : ''}
           </button>
         ))}
       </div>
 
-      <div className="row">
-        <label className="field">
-          집결{' '}
-          <select value={day.start} onChange={(e) => setDay({ start: Number(e.target.value) })}>
-            {HOURS.map((h) => <option key={h} value={h}>{h}시</option>)}
-          </select>
-        </label>
-        <label className="field">
-          해산{' '}
-          <select value={day.end} onChange={(e) => setDay({ end: Number(e.target.value) })}>
-            {HOURS.map((h) => <option key={h} value={h}>{h}시</option>)}
-          </select>
-        </label>
-      </div>
-
       <p className="dev-note">
-        필요 {stayMinutes(day) + travelMinutes(day)}분 (체류 {stayMinutes(day)}분, 이동 {travelMinutes(day)}분). 가능 {availableMinutes(day)}분.
+        {range
+          ? `집결 ${formatMinute(range.start)}. 해산 ${formatMinute(range.end)}. 체류 ${stayMinutes(day)}분, 이동 ${travelMinutes(day)}분.`
+          : '배치한 장소가 없어 집결과 해산이 없습니다.'}
+        {' '}집결은 가장 이른 블록 시작 30분 전, 해산은 가장 늦은 블록이 끝나는 시각으로 자동 계산합니다.
       </p>
       {warnings.map((w) => <p key={w} className="warn">{w}</p>)}
 
       <h2 className="sub">{dayIndex + 1}일차 시간표</h2>
       <p className="dev-note">
-        {picked ? `${picked.name}을(를) 배치할 시각을 시간표에서 누르세요. 10분 단위로 맞춰집니다.` : '아래 장소 목록에서 장소를 고른 뒤 시간표를 누르세요.'}
-        {' '}바깥 띠는 손님 소화 가능 구간, 안쪽 띠는 집결부터 해산까지입니다. 주황색은 시간대 감점이고 빨간색은 놓을 수 없는 위치입니다.
-        블록을 짧게 누르면 제거하고, 끌면 옮기고, 양 끝을 끌면 길이를 조절합니다. 연장 합계 {totalExtension(itinerary, places)}분.
+        {picked
+          ? `${picked.name}의 미리보기가 적합 시간대의 가장 이른 빈 자리에 떴습니다. 끌어서 옮기고 놓으면 배치합니다. 시간표를 눌러도 그 시각에 배치합니다.`
+          : '아래 장소 목록에서 장소를 고르면 시간표에 미리보기가 뜹니다.'}
+        {' '}바깥 띠는 손님 소화 가능 구간, 안쪽 띠는 집결부터 해산까지입니다. 회색 구간은 이동 시간입니다.
+        주황색은 시간대 감점이고 빨간색은 놓을 수 없는 위치입니다. 블록을 짧게 누르면 제거하고, 끌면 옮기고, 양 끝의 동그란 손잡이를 끌면 길이를 조절합니다.
+        연장 합계 {totalExtension(itinerary, places)}분.
       </p>
       {notice && <p className="warn" role="alert">{notice}</p>}
-      <ClockTable day={day} guest={guest} places={places} picked={picked ?? null} onPlace={place} onRemove={remove} onUpdate={update} />
+      <ClockTable
+        key={`${dayIndex}-${pickedId ?? ''}`}
+        day={day}
+        guest={guest}
+        places={places}
+        picked={picked ?? null}
+        checkNew={checkNew}
+        onPlace={place}
+        onRemove={remove}
+        onUpdate={update}
+        onInvalid={reject}
+      />
 
       <ol className="plan">
         {day.placements.length === 0 && <li>배치한 장소가 없습니다.</li>}
@@ -161,12 +170,13 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       <h2 className="sub">장소 목록</h2>
       <ul>
         {listed.map((p) => {
-          const placed = isPlaced(p.id)
+          const here = placedHere(p.id)
+          const off = blocked(p.id)
           return (
-            <li key={p.id} className={`${pickedId === p.id ? 'picked' : ''} ${placed ? 'placed' : ''}`}>
+            <li key={p.id} className={`${pickedId === p.id ? 'picked' : ''} ${off ? 'placed' : ''}`}>
               <PlaceInfo p={p} guest={guest} />
-              <button type="button" disabled={placed} aria-pressed={pickedId === p.id} onClick={() => { setPickedId(pickedId === p.id ? null : p.id); setNotice('') }}>
-                {placed ? '배치됨' : pickedId === p.id ? '선택 해제' : '선택'}
+              <button type="button" disabled={off} aria-pressed={pickedId === p.id} onClick={() => { setPickedId(pickedId === p.id ? null : p.id); setNotice('') }}>
+                {here ? '배치됨' : off ? '다른 날 배치됨' : pickedId === p.id ? '선택 해제' : '선택'}
               </button>
             </li>
           )
