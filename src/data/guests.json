@@ -1,0 +1,5 @@
+[
+  { "id": "family", "name": "가족", "party": "부모와 6세 아이", "preferredTags": ["가족", "체험", "휴식", "자연"], "budgetLevel": "medium", "stamina": 60, "earliestStart": 9, "latestEnd": 20, "desiredNights": 3 },
+  { "id": "couple", "name": "커플", "party": "연인 2명", "preferredTags": ["사진", "휴식", "맛집"], "budgetLevel": "high", "stamina": 80, "earliestStart": 10, "latestEnd": 22, "desiredNights": 2 },
+  { "id": "solo", "name": "혼자 여행자", "party": "혼자", "preferredTags": ["맛집", "역사", "자연"], "budgetLevel": "low", "stamina": 100, "earliestStart": 7, "latestEnd": 23, "desiredNights": 4 }
+]

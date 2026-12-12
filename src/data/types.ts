@@ -9,3 +9,17 @@ export interface Place {
   costLevel: CostLevel
   crowdedNote: string
 }
+
+export type BudgetLevel = 'low' | 'medium' | 'high'
+
+export interface Guest {
+  id: string
+  name: string
+  party: string
+  preferredTags: Tag[]
+  budgetLevel: BudgetLevel
+  stamina: number
+  earliestStart: number
+  latestEnd: number
+  desiredNights: number
+}
