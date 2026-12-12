@@ -1,0 +1,9 @@
+{
+  "defaultMode": "transit",
+  "modes": [
+    { "id": "walk", "name": "도보", "speedKmh": 4, "baseCost": 0, "costPerKm": 0, "perPerson": true, "dayFixedCost": 0, "fatiguePer10Min": 3 },
+    { "id": "transit", "name": "대중교통", "speedKmh": 15, "baseCost": 1500, "costPerKm": 100, "perPerson": true, "dayFixedCost": 0, "fatiguePer10Min": 1 },
+    { "id": "taxi", "name": "택시", "speedKmh": 30, "baseCost": 4000, "costPerKm": 1000, "perPerson": false, "dayFixedCost": 0, "fatiguePer10Min": 0 },
+    { "id": "rental", "name": "렌터카", "speedKmh": 35, "baseCost": 0, "costPerKm": 0, "perPerson": false, "dayFixedCost": 60000, "fatiguePer10Min": 1 }
+  ]
+}

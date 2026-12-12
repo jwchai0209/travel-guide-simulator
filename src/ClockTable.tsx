@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent, RefObject } from 'react'
 import { C, R_BLOCK, R_DAY, R_FACE, R_GUEST, R_LABEL, arc, minuteFromPoint, pt, radialLabel, toDeg } from './clockGeometry'
+import { modeById } from './data/transport'
 import {
-  TRAVEL_MINUTES, assemblyRange, checkSpan, endMinute, extensionMinutes, formatMinute, isInBestHours, resizeSpan, snap, travelSegments,
+  assemblyRange, checkSpan, endMinute, extensionMinutes, formatMinute, isInBestHours, modeOf, resizeSpan, snap, travelSegments,
 } from './game/itinerary'
 import type { DayPlan, PlaceCheck, Placement } from './game/itinerary'
 import type { Guest, Place } from './data/types'
@@ -39,12 +40,13 @@ interface Props {
   marker: number | null
   checkNew: (placeId: string, startMinute: number) => PlaceCheck
   onEmptyClick: (startMinute: number) => void
+  onLegClick: (toPlaceId: string) => void
   onRemove: (placeId: string) => void
   onUpdate: (placeId: string, span: Span) => void
   onInvalid: (reason: PlaceCheck) => void
 }
 
-export default function ClockTable({ day, guest, places, svgRef, ghost, marker, checkNew, onEmptyClick, onRemove, onUpdate, onInvalid }: Props) {
+export default function ClockTable({ day, guest, places, svgRef, ghost, marker, checkNew, onEmptyClick, onLegClick, onRemove, onUpdate, onInvalid }: Props) {
   const suppressClick = useRef(false)
   const [drag, setDrag] = useState<Drag | null>(null)
 
@@ -66,7 +68,8 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
     if (drag.mode === 'move') cur = { startMinute: snap(orig.startMinute + delta), durationMinutes: orig.durationMinutes }
     else if (drag.mode === 'end') cur = resizeSpan(day, drag.placeId, 'end', endMinute(orig) + delta, places)
     else cur = resizeSpan(day, drag.placeId, 'start', orig.startMinute + delta, places)
-    setDrag({ ...drag, moved, cur, reason: checkSpan(day, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes) })
+    const reason = checkSpan(day, drag.placeId, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes, places, modeOf(orig))
+    setDrag({ ...drag, moved, cur, reason })
   }
 
   const finishDrag = () => {
@@ -95,6 +98,7 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
   // 화면에 그리는 배치. 끌고 있는 블록은 끄는 위치로 바꿔서 그린다.
   const shown: Placement[] = day.placements.map((pl) => (drag && drag.moved && drag.placeId === pl.placeId ? { ...pl, ...drag.cur } : pl))
   const range = assemblyRange(shown)
+  const segments = travelSegments(shown, places)
 
   // 가운데에 끌고 있는 배치나 카드 미리보기의 시각을 보여 준다.
   let info: string[] = []
@@ -138,15 +142,17 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
         const [x, y] = pt(R_LABEL, toDeg(h * 60))
         return <text key={h} x={x} y={y} className="clock-hour" textAnchor="middle" dominantBaseline="middle">{h}시</text>
       })}
-      {travelSegments(shown).map((seg) => {
-        const { x, y, rot } = radialLabel(seg.from, seg.to)
-        return (
-          <g key={seg.from} className="clock-travel">
-            <path d={arc(R_BLOCK, seg.from, seg.to)} />
-            <text x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">이동 {TRAVEL_MINUTES}분</text>
-          </g>
-        )
-      })}
+      {segments.map((seg) => (
+        <g
+          key={seg.toPlaceId}
+          className="clock-travel"
+          role="button"
+          aria-label={`${modeById(seg.mode).name}로 ${seg.minutes}분 이동. 누르면 이동 수단을 고릅니다.`}
+          onClick={(e) => { e.stopPropagation(); onLegClick(seg.toPlaceId) }}
+        >
+          <path d={arc(R_BLOCK, seg.from, seg.to)} />
+        </g>
+      ))}
       {shown.map((pl) => {
         const p = places.find((x) => x.id === pl.placeId)
         if (!p) return null
@@ -177,6 +183,14 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
               <circle cx={ex} cy={ey} r={KNOB_SIZE} />
             </g>
           </g>
+        )
+      })}
+      {segments.map((seg) => {
+        const { x, y, rot } = radialLabel(seg.from, seg.to)
+        return (
+          <text key={`label-${seg.toPlaceId}`} className="clock-travel-label" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">
+            {modeById(seg.mode).name} {seg.minutes}분
+          </text>
         )
       })}
       {marker !== null && (() => {

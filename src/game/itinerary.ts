@@ -1,10 +1,14 @@
+import { DEFAULT_MODE, modeById } from '../data/transport'
 import type { BudgetLevel, CostLevel, Guest, Place } from '../data/types'
+import { legCost, legFatigue, legMinutes } from './travel'
 
 // 시작 분은 0시 기준 분 단위이다. 배치 길이는 최소 체류 시간 이상이다.
+// travelMode는 앞 장소에서 이 장소로 올 때 쓰는 이동 수단이다. 없으면 기본 수단이다. 그날 첫 장소에는 쓰이지 않는다.
 export interface Placement {
   placeId: string
   startMinute: number
   durationMinutes: number
+  travelMode?: string
 }
 
 // 집결과 해산은 저장하지 않는다. 배치한 블록에서 계산한다.
@@ -17,8 +21,6 @@ export interface Itinerary {
   days: DayPlan[]
 }
 
-// 장소 사이 이동 시간은 임시로 30분 고정한다. 실제 이동 시간 데이터는 이후 세션에서 붙인다.
-export const TRAVEL_MINUTES = 30
 export const ASSEMBLY_LEAD_MINUTES = 30
 export const SNAP_MINUTES = 10
 export const OUT_OF_HOURS_PENALTY = 5
@@ -38,6 +40,8 @@ export function resizeItinerary(it: Itinerary, nights: number): Itinerary {
 }
 
 const placeOf = (places: Place[], id: string) => places.find((p) => p.id === id)
+
+export const modeOf = (pl: Placement) => pl.travelMode ?? DEFAULT_MODE
 
 export const snap = (minute: number) => Math.round(minute / SNAP_MINUTES) * SNAP_MINUTES
 
@@ -61,7 +65,30 @@ export const sortedPlacements = (day: DayPlan) => [...day.placements].sort((a, b
 
 export const stayMinutes = (day: DayPlan) => day.placements.reduce((sum, pl) => sum + pl.durationMinutes, 0)
 
-export const travelMinutes = (day: DayPlan) => Math.max(0, day.placements.length - 1) * TRAVEL_MINUTES
+// 이동 구간. 시간순으로 이웃한 두 블록 사이이고, 뒤 블록의 travelMode로 이동한다.
+export interface Leg {
+  from: Placement
+  to: Placement
+  fromPlace: Place
+  toPlace: Place
+  mode: string
+  minutes: number
+}
+
+export function legsOf(placements: Placement[], places: Place[]): Leg[] {
+  const sorted = [...placements].sort((a, b) => a.startMinute - b.startMinute)
+  const legs: Leg[] = []
+  for (let i = 1; i < sorted.length; i++) {
+    const fromPlace = placeOf(places, sorted[i - 1].placeId)
+    const toPlace = placeOf(places, sorted[i].placeId)
+    if (!fromPlace || !toPlace) continue
+    const mode = modeOf(sorted[i])
+    legs.push({ from: sorted[i - 1], to: sorted[i], fromPlace, toPlace, mode, minutes: legMinutes(fromPlace, toPlace, mode) })
+  }
+  return legs
+}
+
+export const travelMinutes = (day: DayPlan, places: Place[]) => legsOf(day.placements, places).reduce((sum, l) => sum + l.minutes, 0)
 
 // 집결은 가장 이른 블록 시작 30분 전, 해산은 가장 늦은 블록 종료 시각이다. 블록이 없으면 null이다.
 export function assemblyRange(placements: Placement[]): { start: number; end: number } | null {
@@ -74,21 +101,41 @@ export function assemblyRange(placements: Placement[]): { start: number; end: nu
 
 export const dayRange = (day: DayPlan) => assemblyRange(day.placements)
 
-// 이동 구간. 블록이 끝난 뒤 이동 시간 30분을 회색으로 표시한다. 다음 블록과의 간격이 30분보다 넓으면 나머지는 비워 둔다.
-export function travelSegments(placements: Placement[]): { from: number; to: number }[] {
-  const sorted = [...placements].sort((a, b) => a.startMinute - b.startMinute)
-  return sorted.slice(0, -1).map((pl) => ({ from: endMinute(pl), to: endMinute(pl) + TRAVEL_MINUTES }))
+// 이동 구간 표시용. 블록이 끝난 뒤 이동 시간만큼을 칠한다. 다음 블록과의 간격이 더 넓으면 나머지는 비워 둔다.
+export function travelSegments(placements: Placement[], places: Place[]) {
+  return legsOf(placements, places).map((l) => ({
+    from: endMinute(l.from),
+    to: endMinute(l.from) + l.minutes,
+    toPlaceId: l.to.placeId,
+    mode: l.mode,
+    minutes: l.minutes,
+  }))
 }
 
-// 구간 검사. 하루(0시에서 24시) 밖이거나, 다른 배치와 겹치거나 이동 시간 30분 미만 간격이면 막는다.
+// 구간 검사. 하루(0시에서 24시) 밖이거나, 앞뒤 이웃 블록과 겹치거나 이동 시간보다 가까우면 막는다.
+// mode는 이 장소로 올 때 쓰는 수단이다. 뒤 이웃으로 가는 이동은 그 이웃의 수단을 쓴다.
 export type SpanCheck = 'ok' | 'range' | 'overlap'
 
-export function checkSpan(day: DayPlan, ignoreId: string | null, start: number, end: number): SpanCheck {
+export function checkSpan(
+  day: DayPlan,
+  ignoreId: string | null,
+  placeId: string,
+  start: number,
+  end: number,
+  places: Place[],
+  mode: string = DEFAULT_MODE,
+): SpanCheck {
   if (start < 0 || end > DAY_MINUTES) return 'range'
-  const clash = day.placements.some(
-    (pl) => pl.placeId !== ignoreId && start < endMinute(pl) + TRAVEL_MINUTES && pl.startMinute < end + TRAVEL_MINUTES,
-  )
-  return clash ? 'overlap' : 'ok'
+  const me = placeOf(places, placeId)
+  if (!me) return 'ok'
+  const others = day.placements.filter((o) => o.placeId !== ignoreId)
+  const before = others.filter((o) => o.startMinute < start).sort((a, b) => b.startMinute - a.startMinute)[0]
+  const after = others.filter((o) => o.startMinute >= start).sort((a, b) => a.startMinute - b.startMinute)[0]
+  const beforePlace = before && placeOf(places, before.placeId)
+  if (before && beforePlace && start < endMinute(before) + legMinutes(beforePlace, me, mode)) return 'overlap'
+  const afterPlace = after && placeOf(places, after.placeId)
+  if (after && afterPlace && after.startMinute < end + legMinutes(me, afterPlace, modeOf(after))) return 'overlap'
+  return 'ok'
 }
 
 // 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있다.
@@ -100,29 +147,26 @@ export function isUsedElsewhere(it: Itinerary, dayIndex: number, placeId: string
   return it.days.some((d, i) => i !== dayIndex && d.placements.some((pl) => pl.placeId === placeId))
 }
 
-// 새 배치 검사. 같은 날 중복과 다른 날 중복(맛집 제외)도 막는다.
+// 새 배치 검사. 같은 날 중복과 다른 날 중복(맛집 제외)도 막는다. 새 배치는 기본 수단으로 이동한다고 본다.
 export type PlaceCheck = SpanCheck | 'duplicate' | 'used'
 
 export function checkPlacement(it: Itinerary, dayIndex: number, placeId: string, startMinute: number, places: Place[]): PlaceCheck {
   const day = it.days[dayIndex]
   if (day.placements.some((pl) => pl.placeId === placeId)) return 'duplicate'
   if (isUsedElsewhere(it, dayIndex, placeId, places)) return 'used'
-  return checkSpan(day, null, startMinute, startMinute + (placeOf(places, placeId)?.stayMinutes ?? 0))
+  return checkSpan(day, null, placeId, startMinute, startMinute + (placeOf(places, placeId)?.stayMinutes ?? 0), places)
 }
 
-// 미리보기 기본 위치. 적합 시간대의 빈 자리 중 가장 이른 곳을 먼저 찾고, 없으면 손님 소화 가능 구간에서 찾는다.
-// 소화 가능 구간에서는 집결이 소화 가능 시작보다 이르지 않도록 시작을 30분 늦춰 잡는다.
-export function findSlot(day: DayPlan, place: Place, guest: Guest): number | null {
-  const search = (from: number, to: number) => {
-    for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) {
-      if (checkSpan(day, null, s, s + place.stayMinutes) === 'ok') return s
-    }
-    return null
-  }
-  return (
-    search(place.bestStartHour * 60, place.bestEndHour * 60) ??
-    search(guest.earliestStart * 60 + ASSEMBLY_LEAD_MINUTES, guest.latestEnd * 60)
-  )
+// 이동 수단을 바꿀 수 있는지. 앞 블록이 끝난 뒤 새 이동 시간이 지나도 이 블록이 시작할 때까지 여유가 있어야 한다.
+// 그날 첫 블록은 들어오는 이동이 없어 늘 가능하다.
+export function canSetMode(day: DayPlan, placeId: string, mode: string, places: Place[]): boolean {
+  const sorted = sortedPlacements(day)
+  const i = sorted.findIndex((p) => p.placeId === placeId)
+  if (i <= 0) return true
+  const from = placeOf(places, sorted[i - 1].placeId)
+  const to = placeOf(places, placeId)
+  if (!from || !to) return true
+  return sorted[i].startMinute - endMinute(sorted[i - 1]) >= legMinutes(from, to, mode)
 }
 
 export const matchedTags = (place: Place, guest: Guest) => place.tags.filter((t) => guest.preferredTags.includes(t))
@@ -140,7 +184,22 @@ export function recommendFor(it: Itinerary, dayIndex: number, startMinute: numbe
     .sort((a, b) => Number(b.inBest) - Number(a.inBest) || b.matched - a.matched)
 }
 
-// 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 배치와 이동 간격 30분을 침범하지 않게 맞춘다.
+// 미리보기 기본 위치. 적합 시간대의 빈 자리 중 가장 이른 곳을 먼저 찾고, 없으면 손님 소화 가능 구간에서 찾는다.
+// 소화 가능 구간에서는 집결이 소화 가능 시작보다 이르지 않도록 시작을 30분 늦춰 잡는다.
+export function findSlot(day: DayPlan, place: Place, guest: Guest, places: Place[]): number | null {
+  const search = (from: number, to: number) => {
+    for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) {
+      if (checkSpan(day, null, place.id, s, s + place.stayMinutes, places) === 'ok') return s
+    }
+    return null
+  }
+  return (
+    search(place.bestStartHour * 60, place.bestEndHour * 60) ??
+    search(guest.earliestStart * 60 + ASSEMBLY_LEAD_MINUTES, guest.latestEnd * 60)
+  )
+}
+
+// 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 이웃 블록과 이동 시간을 침범하지 않게 맞춘다.
 export function resizeSpan(
   day: DayPlan,
   placeId: string,
@@ -149,16 +208,20 @@ export function resizeSpan(
   places: Place[],
 ): { startMinute: number; durationMinutes: number } {
   const pl = day.placements.find((x) => x.placeId === placeId)
-  if (!pl) throw new Error(`배치가 없는 장소 ${placeId}`)
-  const min = placeOf(places, placeId)?.stayMinutes ?? 0
+  const me = placeOf(places, placeId)
+  if (!pl || !me) throw new Error(`배치가 없는 장소 ${placeId}`)
   const others = day.placements.filter((x) => x.placeId !== placeId)
-  const lower = Math.max(0, ...others.filter((o) => o.startMinute < pl.startMinute).map((o) => endMinute(o) + TRAVEL_MINUTES))
-  const upper = Math.min(DAY_MINUTES, ...others.filter((o) => o.startMinute >= pl.startMinute).map((o) => o.startMinute - TRAVEL_MINUTES))
+  const before = others.filter((o) => o.startMinute < pl.startMinute).sort((a, b) => b.startMinute - a.startMinute)[0]
+  const after = others.filter((o) => o.startMinute >= pl.startMinute).sort((a, b) => a.startMinute - b.startMinute)[0]
+  const beforePlace = before && placeOf(places, before.placeId)
+  const afterPlace = after && placeOf(places, after.placeId)
+  const lower = before && beforePlace ? endMinute(before) + legMinutes(beforePlace, me, modeOf(pl)) : 0
+  const upper = after && afterPlace ? after.startMinute - legMinutes(me, afterPlace, modeOf(after)) : DAY_MINUTES
   if (edge === 'end') {
-    const end = Math.min(upper, Math.max(pl.startMinute + min, snap(value)))
+    const end = Math.min(upper, Math.max(pl.startMinute + me.stayMinutes, snap(value)))
     return { startMinute: pl.startMinute, durationMinutes: end - pl.startMinute }
   }
-  const start = Math.max(lower, Math.min(endMinute(pl) - min, snap(value)))
+  const start = Math.max(lower, Math.min(endMinute(pl) - me.stayMinutes, snap(value)))
   return { startMinute: start, durationMinutes: endMinute(pl) - start }
 }
 
@@ -181,24 +244,53 @@ export function formatMinute(m: number): string {
   return r === 0 ? `${h}시` : `${h}시 ${r}분`
 }
 
-// 소화 가능 시간 경고는 자동 계산한 집결과 해산 기준이다.
-export function dayWarnings(day: DayPlan, guest: Guest): string[] {
+// 하루 체력 소모. 장소 체류 소모와 이동 소모의 합이다. 체류 소모는 장소 데이터의 staminaCost이다.
+export function dayFatigueParts(day: DayPlan, places: Place[]): { stay: number; move: number } {
+  const stay = day.placements.reduce((sum, pl) => sum + (placeOf(places, pl.placeId)?.staminaCost ?? 0), 0)
+  const move = legsOf(day.placements, places).reduce((sum, l) => sum + legFatigue(l.fromPlace, l.toPlace, l.mode), 0)
+  return { stay, move }
+}
+
+export function dayFatigue(day: DayPlan, places: Place[]): number {
+  const p = dayFatigueParts(day, places)
+  return p.stay + p.move
+}
+
+// 소화 가능 시간 경고는 자동 계산한 집결과 해산 기준이다. 체력 소모가 손님 체력을 넘어도 경고한다.
+export function dayWarnings(day: DayPlan, guest: Guest, places: Place[]): string[] {
   const range = dayRange(day)
   if (!range) return []
   const warnings: string[] = []
   if (range.start < guest.earliestStart * 60) warnings.push(`집결 ${formatMinute(range.start)}이(가) 손님 소화 가능 시작(${guest.earliestStart}시)보다 이릅니다.`)
   if (range.end > guest.latestEnd * 60) warnings.push(`해산 ${formatMinute(range.end)}이(가) 손님 소화 가능 끝(${guest.latestEnd}시)보다 늦습니다.`)
+  const fatigue = dayFatigue(day, places)
+  if (fatigue > guest.stamina) warnings.push(`체력 소모 ${fatigue}이(가) 손님 체력 ${guest.stamina}을(를) 넘습니다.`)
   return warnings
 }
 
-// 비용 등급의 1인 금액과 예산 단계별 총예산. 모두 임시값이다. 연장해도 비용은 늘지 않는다.
+// 이동 비용. 렌터카처럼 하루 고정비가 있는 수단은 그날 한 번이라도 쓰면 고정비를 한 번만 더한다.
+export function dayTravelCost(day: DayPlan, partySize: number, places: Place[]): number {
+  const legs = legsOf(day.placements, places)
+  const perLeg = legs.reduce((sum, l) => sum + legCost(l.fromPlace, l.toPlace, l.mode, partySize), 0)
+  const fixed = [...new Set(legs.map((l) => l.mode))].reduce((sum, id) => sum + modeById(id).dayFixedCost, 0)
+  return perLeg + fixed
+}
+
+// 비용 등급의 1인 금액과 예산 단계별 총예산. 모두 임시값이다. 연장해도 장소 비용은 늘지 않는다.
 export const COST_PER_PERSON: Record<CostLevel, number> = { free: 0, low: 10000, medium: 30000, high: 60000 }
 export const BUDGET_TOTAL: Record<BudgetLevel, number> = { low: 300000, medium: 600000, high: 1000000 }
 
-export function itineraryCost(it: Itinerary, guest: Guest, places: Place[]): number {
-  return it.days
+export function itineraryCostParts(it: Itinerary, guest: Guest, places: Place[]): { places: number; travel: number } {
+  const stay = it.days
     .flatMap((d) => d.placements)
     .reduce((sum, pl) => sum + COST_PER_PERSON[placeOf(places, pl.placeId)?.costLevel ?? 'free'] * guest.partySize, 0)
+  const travel = it.days.reduce((sum, d) => sum + dayTravelCost(d, guest.partySize, places), 0)
+  return { places: stay, travel }
+}
+
+export function itineraryCost(it: Itinerary, guest: Guest, places: Place[]): number {
+  const c = itineraryCostParts(it, guest, places)
+  return c.places + c.travel
 }
 
 export const isOverBudget = (it: Itinerary, guest: Guest, places: Place[]) =>
@@ -210,4 +302,5 @@ export function tagMatch(it: Itinerary, guest: Guest, places: Place[]): { matche
   return { matched: guest.preferredTags.filter((t) => seen.has(t)).length, total: guest.preferredTags.length }
 }
 
-export const formatWon = (n: number) => `${n / 10000}만 원`
+// 만 원으로 나누어떨어지면 만 원 단위로, 아니면 원 단위로 쓴다.
+export const formatWon = (n: number) => (n % 10000 === 0 ? `${n / 10000}만 원` : `${n.toLocaleString('ko-KR')}원`)

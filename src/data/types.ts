@@ -11,6 +11,8 @@ export interface Place {
   crowdedNote: string
   bestStartHour: number
   bestEndHour: number
+  zoneId: string
+  staminaCost: number
 }
 
 export type BudgetLevel = 'low' | 'medium' | 'high'
@@ -50,4 +52,22 @@ export interface GuestDef {
   start: [number, number]
   end: [number, number]
   nightsWeights: Record<string, number>
+}
+
+export interface Zone {
+  id: string
+  name: string
+}
+
+// 이동 수단 하나의 임시 수치. 비용은 한 번 이동할 때 기본 비용과 킬로미터당 비용이다.
+// perPerson이 참이면 인원수를 곱하고, 거짓이면 차량 한 대 값이다. dayFixedCost는 그날 한 번만 더한다.
+export interface TransportMode {
+  id: string
+  name: string
+  speedKmh: number
+  baseCost: number
+  costPerKm: number
+  perPerson: boolean
+  dayFixedCost: number
+  fatiguePer10Min: number
 }

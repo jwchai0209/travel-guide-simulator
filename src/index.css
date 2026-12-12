@@ -59,7 +59,6 @@ body {
 .clock-knob circle { fill: #fff; stroke: var(--ink); stroke-width: 3; }
 .clock-knob circle.hit { fill: transparent; stroke: none; }
 .clock-travel path { fill: #9aa3ab; stroke: var(--ink); stroke-width: 1; opacity: .9; }
-.clock-travel text { font-size: 10px; font-weight: 700; fill: var(--ink); pointer-events: none; }
 
 .clock { cursor: pointer; }
 .clock-night { fill: rgba(29, 43, 58, .62); }
@@ -87,3 +86,10 @@ body {
 }
 /* 일정 설계 화면은 길어져도 흰 글자가 읽히도록 배경을 바다색 한 가지로 둔다. */
 body:has(.planner) { background: radial-gradient(rgba(29, 43, 58, .12) 1px, transparent 1px) 0 0 / 4px 4px, var(--sea); }
+
+.clock-travel { cursor: pointer; }
+.clock-travel:hover path { fill: #b9c1c8; stroke-width: 2; }
+.clock-travel-label { font-size: 9px; font-weight: 700; fill: var(--ink); stroke: var(--sand); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
+.tag.zone { background: var(--ink); color: #fff; }
+/* 선택된 카드의 테두리가 스크롤 영역에 잘리지 않도록 안쪽으로 그린다. */
+.planner-right li.picked { outline-offset: -4px; }
