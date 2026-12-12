@@ -23,6 +23,7 @@ export interface Guest {
   earliestStart: number
   latestEnd: number
   desiredNights: number
+  partySize: number
 }
 
 export interface City {
@@ -31,4 +32,20 @@ export interface City {
   description: string
   // 손님 id별 궁합 계수. 정산에만 쓰고 화면에 공개하지 않는다.
   guestAffinity: Record<string, number>
+}
+
+// 손님 유형의 범위 정의. 배정할 때마다 이 범위 안에서 수치를 뽑아 Guest를 만든다.
+export interface GuestDef {
+  id: string
+  name: string
+  party: string
+  partySize: number
+  fixedTags: Tag[]
+  tagPool: Tag[]
+  pickCount: number
+  budgetWeights: Record<BudgetLevel, number>
+  stamina: [number, number]
+  start: [number, number]
+  end: [number, number]
+  nightsWeights: Record<string, number>
 }

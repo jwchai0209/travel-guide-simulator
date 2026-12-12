@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { MAX_NIGHTS, MIN_NIGHTS, availableMinutes, dayWarnings, resizeItinerary, stayMinutes, travelMinutes } from './game/itinerary'
+import { BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, availableMinutes, dayWarnings, formatWon, isOverBudget, itineraryCost, matchedTags, resizeItinerary, stayMinutes, tagMatch, travelMinutes } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
-import type { City, CostLevel, Guest, Place } from './data/types'
+import type { BudgetLevel, City, CostLevel, Guest, Place } from './data/types'
 
 const COST_LABEL: Record<CostLevel, string> = { free: '무료', low: '낮음', medium: '중간', high: '높음' }
+const BUDGET_LABEL: Record<BudgetLevel, string> = { low: '최소', medium: '중간', high: '최대' }
 const HOURS = Array.from({ length: 25 }, (_, h) => h)
 
 interface Props {
@@ -15,11 +16,17 @@ interface Props {
   onConfirm: () => void
 }
 
-function PlaceInfo({ p }: { p: Place }) {
+function PlaceInfo({ p, guest }: { p: Place; guest: Guest }) {
+  const hit = matchedTags(p, guest)
   return (
     <>
       <strong>{p.name}</strong>
-      <span>{p.tags.join(', ')}. 체류 {p.stayMinutes}분. 비용 {COST_LABEL[p.costLevel]}</span>
+      <span>
+        {p.tags.map((t) => (
+          <span key={t} className={hit.includes(t) ? 'tag pref' : 'tag'}>{t}{hit.includes(t) ? ' 선호' : ''}</span>
+        ))}
+        {' '}체류 {p.stayMinutes}분. 비용 {COST_LABEL[p.costLevel]}
+      </span>
     </>
   )
 }
@@ -31,11 +38,23 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const setDay = (patch: Partial<typeof day>) =>
     onChange({ ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, ...patch } : d)) })
   const warnings = dayWarnings(day, guest, places)
+  const cost = itineraryCost(itinerary, guest, places)
+  const match = tagMatch(itinerary, guest, places)
 
   return (
     <main className="places">
       <h1>일정 설계. {city.name}</h1>
       <p className="dev-note">손님: {guest.name}. 소화 가능 시간 {guest.earliestStart}시에서 {guest.latestEnd}시.</p>
+
+      <p className="dev-note">
+        선호 태그: {guest.preferredTags.join(', ')}. 예산 단계: {BUDGET_LABEL[guest.budgetLevel]}. 인원 {guest.partySize}명.
+      </p>
+
+      <p className="dev-note">
+        예상 총비용 {formatWon(cost)}. 예산 {formatWon(BUDGET_TOTAL[guest.budgetLevel])}.
+        선호 태그 {match.total}개 중 {match.matched}개 등장, {match.total === 0 ? 0 : Math.round((match.matched / match.total) * 100)}퍼센트.
+      </p>
+      {isOverBudget(itinerary, guest, places) && <p className="warn">예상 총비용이 예산을 넘습니다.</p>}
 
       <label className="field">
         박수{' '}
@@ -84,7 +103,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           const p = places.find((x) => x.id === id)
           return p && (
             <li key={id}>
-              <PlaceInfo p={p} />
+              <PlaceInfo p={p} guest={guest} />
               <button type="button" onClick={() => setDay({ placeIds: day.placeIds.filter((_, j) => j !== i) })}>제거</button>
             </li>
           )
@@ -95,7 +114,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       <ul>
         {places.map((p) => (
           <li key={p.id}>
-            <PlaceInfo p={p} />
+            <PlaceInfo p={p} guest={guest} />
             <button type="button" disabled={day.placeIds.includes(p.id)} onClick={() => setDay({ placeIds: [...day.placeIds, p.id] })}>
               {day.placeIds.includes(p.id) ? '배치됨' : '추가'}
             </button>

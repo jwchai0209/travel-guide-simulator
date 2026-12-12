@@ -1,5 +1,5 @@
 import raw from './cities.json'
-import { guests } from './guests'
+import { guestDefs } from './guests'
 import type { City } from './types'
 
 function validate(list: City[]): City[] {
@@ -7,7 +7,7 @@ function validate(list: City[]): City[] {
   for (const c of list) {
     if (ids.has(c.id)) throw new Error(`cities.json: 중복 id ${c.id}`)
     ids.add(c.id)
-    for (const g of guests) {
+    for (const g of guestDefs) {
       if (typeof c.guestAffinity[g.id] !== 'number') throw new Error(`cities.json: ${c.id}의 ${g.id} 궁합 계수 누락`)
     }
   }

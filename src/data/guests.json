@@ -1,5 +1,23 @@
 [
-  { "id": "family", "name": "가족", "party": "부모와 6세 아이", "preferredTags": ["가족", "체험", "휴식", "자연"], "budgetLevel": "medium", "stamina": 60, "earliestStart": 9, "latestEnd": 20, "desiredNights": 3 },
-  { "id": "couple", "name": "커플", "party": "연인 2명", "preferredTags": ["사진", "휴식", "맛집"], "budgetLevel": "high", "stamina": 80, "earliestStart": 10, "latestEnd": 22, "desiredNights": 2 },
-  { "id": "solo", "name": "혼자 여행자", "party": "혼자", "preferredTags": ["맛집", "역사", "자연"], "budgetLevel": "low", "stamina": 100, "earliestStart": 7, "latestEnd": 23, "desiredNights": 4 }
+  {
+    "id": "family", "name": "가족", "party": "부모와 6세 아이", "partySize": 3,
+    "fixedTags": ["가족"], "tagPool": ["체험", "휴식", "자연", "맛집"], "pickCount": 3,
+    "budgetWeights": { "low": 2, "medium": 6, "high": 2 },
+    "stamina": [50, 70], "start": [8, 10], "end": [19, 21],
+    "nightsWeights": { "2": 2, "3": 6, "4": 2 }
+  },
+  {
+    "id": "couple", "name": "커플", "party": "연인 2명", "partySize": 2,
+    "fixedTags": ["사진"], "tagPool": ["휴식", "맛집", "쇼핑", "자연"], "pickCount": 2,
+    "budgetWeights": { "low": 0, "medium": 3, "high": 7 },
+    "stamina": [70, 90], "start": [9, 11], "end": [21, 23],
+    "nightsWeights": { "1": 2, "2": 6, "3": 2 }
+  },
+  {
+    "id": "solo", "name": "혼자 여행자", "party": "혼자", "partySize": 1,
+    "fixedTags": [], "tagPool": ["맛집", "역사", "자연", "사진", "쇼핑"], "pickCount": 3,
+    "budgetWeights": { "low": 7, "medium": 3, "high": 0 },
+    "stamina": [90, 110], "start": [6, 8], "end": [22, 24],
+    "nightsWeights": { "3": 2, "4": 6, "5": 2 }
+  }
 ]

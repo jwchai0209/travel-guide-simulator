@@ -32,3 +32,5 @@ body {
 .warn { margin: .25rem 0; padding: .35rem .6rem; background: var(--sun); color: #fff; font-weight: 700; border: 3px solid var(--ink); }
 .tabs button.active { background: var(--ink); }
 .places button:disabled { opacity: .5; cursor: default; }
+.tag { display: inline-block; margin-right: .35rem; padding: 0 .35rem; border: 2px solid var(--ink); background: #fff; font-size: .8rem; }
+.tag.pref { background: var(--sun); color: #fff; font-weight: 700; }
