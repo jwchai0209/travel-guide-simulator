@@ -24,7 +24,3 @@ dist-ssr
 *.sw?
 
 .vercel
-
-# 세션 보고서 (git 제외)
-.report
-.session_guide
