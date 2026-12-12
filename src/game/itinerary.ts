@@ -125,6 +125,21 @@ export function findSlot(day: DayPlan, place: Place, guest: Guest): number | nul
   )
 }
 
+export const matchedTags = (place: Place, guest: Guest) => place.tags.filter((t) => guest.preferredTags.includes(t))
+
+// 빈 구간 추천. 그 시각에 실제로 배치할 수 있는 장소만 남긴다. 중복 규칙에 걸리는 장소는 빠진다.
+// 정렬은 적합 시간대에 그 시각이 들어가는 장소가 먼저이고, 같은 묶음에서는 손님 선호 태그가 많이 겹치는 장소가 앞이다.
+export function recommendFor(it: Itinerary, dayIndex: number, startMinute: number, guest: Guest, places: Place[]) {
+  return places
+    .filter((p) => checkPlacement(it, dayIndex, p.id, startMinute, places) === 'ok')
+    .map((place) => ({
+      place,
+      inBest: place.bestStartHour * 60 <= startMinute && startMinute < place.bestEndHour * 60,
+      matched: matchedTags(place, guest).length,
+    }))
+    .sort((a, b) => Number(b.inBest) - Number(a.inBest) || b.matched - a.matched)
+}
+
 // 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 배치와 이동 간격 30분을 침범하지 않게 맞춘다.
 export function resizeSpan(
   day: DayPlan,
@@ -188,8 +203,6 @@ export function itineraryCost(it: Itinerary, guest: Guest, places: Place[]): num
 
 export const isOverBudget = (it: Itinerary, guest: Guest, places: Place[]) =>
   itineraryCost(it, guest, places) > BUDGET_TOTAL[guest.budgetLevel]
-
-export const matchedTags = (place: Place, guest: Guest) => place.tags.filter((t) => guest.preferredTags.includes(t))
 
 // 선호 태그 중 일정에 한 번이라도 나온 태그의 비율. 선호 태그가 없으면 0이다.
 export function tagMatch(it: Itinerary, guest: Guest, places: Place[]): { matched: number; total: number } {

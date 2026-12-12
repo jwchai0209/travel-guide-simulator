@@ -35,7 +35,6 @@ body {
 .tag { display: inline-block; margin-right: .35rem; padding: 0 .35rem; border: 2px solid var(--ink); background: #fff; font-size: .8rem; }
 .tag.pref { background: var(--sun); color: #fff; font-weight: 700; }
 .clock { display: block; width: min(100%, 460px); margin: 0 auto 1rem; }
-.clock.can-place { cursor: crosshair; }
 .clock-face { fill: var(--sand); stroke: var(--ink); stroke-width: 3; }
 .clock-guest { fill: #8fc3d6; stroke: var(--ink); stroke-width: 1.5; }
 .clock-day { fill: #f6c453; stroke: var(--ink); stroke-width: 1.5; }
@@ -49,11 +48,11 @@ body {
 .clock { touch-action: none; user-select: none; }
 .clock-block.bad path { fill: #c0392b; }
 .clock-block.dragging { opacity: .85; }
-.clock-preview { cursor: grab; }
+.clock-preview { pointer-events: none; }
 .clock-preview path { fill: var(--sea); opacity: .65; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 3; }
 .clock-preview.off path { fill: var(--sun); }
 .clock-preview.bad path { fill: #c0392b; }
-.clock-info { font-size: 12px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+.clock-info { font-size: 12px; font-weight: 700; fill: var(--ink); stroke: var(--sand); stroke-width: 3px; paint-order: stroke; pointer-events: none; }
 .places li.placed { opacity: .5; }
 
 .clock-knob { cursor: ew-resize; }
@@ -61,3 +60,12 @@ body {
 .clock-knob circle.hit { fill: transparent; stroke: none; }
 .clock-travel path { fill: #9aa3ab; stroke: var(--ink); stroke-width: 1; opacity: .9; }
 .clock-travel text { font-size: 10px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+
+.clock { cursor: pointer; }
+.clock-night { fill: rgba(29, 43, 58, .62); }
+.clock-marker { stroke: var(--sun); stroke-width: 3; stroke-dasharray: 6 3; pointer-events: none; }
+.places ul.cards li.draggable { cursor: grab; user-select: none; }
+.places ul.cards li.lifted { opacity: .45; }
+.grip { padding: 0 .4rem; border: 2px dashed var(--ink); font-size: .8rem; font-weight: 700; cursor: grab; touch-action: none; user-select: none; }
+.drag-ghost { position: fixed; z-index: 10; padding: .25rem .6rem; background: var(--sun); color: #fff; font-weight: 700; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); pointer-events: none; }
+.suggest { margin-bottom: 1rem; }
