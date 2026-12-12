@@ -1,5 +1,5 @@
 import raw from './zones.json'
-import type { Zone } from './types'
+import type { Tone, Zone } from './types'
 
 interface ZoneData {
   zones: Zone[]
@@ -26,4 +26,5 @@ const data = validate(raw as ZoneData)
 
 export const zones = data.zones
 export const zoneName = (id: string) => zones.find((z) => z.id === id)?.name ?? id
+export const zoneTone = (id: string): Tone => zones.find((z) => z.id === id)?.tone ?? 'sea'
 export const distanceKm = (a: string, b: string) => data.distanceKm[a][b]

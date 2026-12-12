@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import ClockTable from './ClockTable'
+import Gauge from './Gauge'
 import { minuteFromPoint } from './clockGeometry'
+import { placeImageUrl } from './data/placeImages'
 import { modeById, modes } from './data/transport'
-import { distanceKm, zoneName } from './data/zones'
+import { distanceKm, zoneName, zoneTone } from './data/zones'
 import {
-  BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, OUT_OF_HOURS_PENALTY, canSetMode, checkPlacement, dayFatigueParts, dayPenalty, dayRange, dayWarnings, endMinute,
-  extensionMinutes, findSlot, formatMinute, formatWon, isInBestHours, isOverBudget, isUsedElsewhere, itineraryCostParts, legsOf, matchedTags,
-  newPlacement, recommendFor, resizeItinerary, snap, sortedPlacements, stayMinutes, tagMatch, totalExtension, totalPenalty, travelMinutes,
+  BUDGET_TOTAL, MAX_NIGHTS, MIN_NIGHTS, canSetMode, checkPlacement, dayFatigueParts, dayPenalty, dayRange, dayWarnings, endMinute, findSlot,
+  formatMinute, formatWon, isOverBudget, isUsedElsewhere, itineraryCostParts, legsOf, matchedTags, newPlacement, recommendFor, resizeItinerary,
+  snap, sortedPlacements, stayMinutes, tagMatch, totalExtension, totalPenalty, travelFromLast, travelMinutes,
 } from './game/itinerary'
 import { legCost, legFatigue, legMinutes } from './game/travel'
 import type { Itinerary, PlaceCheck } from './game/itinerary'
@@ -25,6 +27,9 @@ const NOTICE: Record<Exclude<PlaceCheck, 'ok'> | 'noslot' | 'mode', string> = {
 }
 const CARD_DRAG_PIXELS = 5
 const won = (n: number) => (n === 0 ? '무료' : formatWon(n))
+const pad = (n: number) => String(n).padStart(2, '0')
+const clock = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
+const shortName = (name: string) => name.replace(/^미항 /, '')
 
 // 장소 카드를 끌고 있는 상태. over는 시간표 위에 있을 때 놓일 시작 시각이다.
 interface CardDrag {
@@ -65,8 +70,10 @@ function PlaceInfo({ p, guest }: { p: Place; guest: Guest }) {
 export default function PlannerScreen({ guest, city, places, itinerary, onChange, onConfirm }: Props) {
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
+  const [help, setHelp] = useState(false)
   const [suggestAt, setSuggestAt] = useState<number | null>(null)
   const [legPick, setLegPick] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
   const [cardDrag, setCardDragState] = useState<CardDrag | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const cardDragRef = useRef<CardDrag | null>(null)
@@ -81,9 +88,11 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const range = dayRange(day)
   const costParts = itineraryCostParts(itinerary, guest, places)
   const cost = costParts.places + costParts.travel
+  const budget = BUDGET_TOTAL[guest.budgetLevel]
   const match = tagMatch(itinerary, guest, places)
   const fatigue = dayFatigueParts(day, places)
   const fatigueTotal = fatigue.stay + fatigue.move
+  const penaltyTotal = totalPenalty(itinerary, places)
   const dragPlace = places.find((p) => p.id === cardDrag?.placeId)
   const legs = legsOf(day.placements, places)
   const openLeg = legs.find((l) => l.to.placeId === legPick) ?? null
@@ -186,117 +195,142 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   }, [dragging])
 
   // 현재 날짜에 배치했거나, 다른 날짜에 배치했고 맛집이 아닌 장소는 딤드 처리하고 목록 맨 아래로 보낸다.
-  const placedHere = (id: string) => day.placements.some((pl) => pl.placeId === id)
-  const blocked = (id: string) => placedHere(id) || isUsedElsewhere(itinerary, dayIndex, id, places)
+  const placementOf = (id: string) => day.placements.find((pl) => pl.placeId === id)
+  const blocked = (id: string) => placementOf(id) !== undefined || isUsedElsewhere(itinerary, dayIndex, id, places)
   const listed = [...places.filter((p) => !blocked(p.id)), ...places.filter((p) => blocked(p.id))]
   const suggestions = suggestAt === null ? [] : recommendFor(itinerary, dayIndex, suggestAt, guest, places)
 
+  // 시간표에 보이는 미리보기. 카드를 끌고 있으면 끄는 위치, 아니면 마우스를 올리거나 초점이 간 카드의 자동 배치 위치이다.
+  const hoverPlace = places.find((p) => p.id === hoverId)
+  const hoverSlot = hoverPlace && !blocked(hoverPlace.id) ? findSlot(day, hoverPlace, guest, places) : null
+  const ghost =
+    dragPlace && cardDrag?.moved && cardDrag.over !== null
+      ? { place: dragPlace, start: cardDrag.over }
+      : !dragging && hoverPlace && hoverSlot !== null
+        ? { place: hoverPlace, start: hoverSlot }
+        : null
+
   return (
-    <main className="places planner">
-      <section className="planner-left" aria-label="일정 설계">
-        <h1>일정 설계. {city.name}</h1>
-        <p className="dev-note">
-          손님 {guest.name}. 소화 가능 {guest.earliestStart}시에서 {guest.latestEnd}시. 선호 태그 {guest.preferredTags.join(', ')}.
-          예산 단계 {BUDGET_LABEL[guest.budgetLevel]}. 인원 {guest.partySize}명. 체력 {guest.stamina}.
-        </p>
-
-        <div className="row tabs-row">
-          <div className="row tabs">
-            {itinerary.days.map((d, i) => (
-              <button
-                key={i}
-                type="button"
-                className={i === dayIndex ? 'active' : ''}
-                onClick={() => { setSelected(i); setNotice(''); setSuggestAt(null); setLegPick(null) }}
-              >
-                {i + 1}일차{dayWarnings(d, guest, places).length > 0 ? ' (경고)' : ''}
-              </button>
-            ))}
-          </div>
-          <label className="field">
-            박수{' '}
-            <select value={itinerary.nights} onChange={(e) => onChange(resizeItinerary(itinerary, Number(e.target.value)))}>
-              {Array.from({ length: MAX_NIGHTS - MIN_NIGHTS + 1 }, (_, i) => MIN_NIGHTS + i).map((n) => (
-                <option key={n} value={n}>{n}박 {n + 1}일</option>
-              ))}
-            </select>
-          </label>
+    <main className="planner">
+      <header className="topbar">
+        <div className="brand">⚓ {city.name} 여행 가이드</div>
+        <div className="totals" aria-label="합계">
+          <span className="pill">{dayIndex + 1}일차 / {itinerary.days.length}일, 일정 설계</span>
+          <span className="total" data-kind="cost" data-state={cost > budget ? 'over' : 'ok'}>비용 {formatWon(cost)} / {formatWon(budget)}</span>
+          <span className="total" data-kind="stamina" data-state={fatigueTotal > guest.stamina ? 'over' : 'ok'}>
+            {dayIndex + 1}일차 체력 {fatigueTotal} / {guest.stamina}
+          </span>
+          <span className="total" data-kind="penalty" data-state={penaltyTotal > 0 ? 'warn' : 'ok'}>감점 {penaltyTotal}점</span>
         </div>
-        {itinerary.nights !== guest.desiredNights && (
-          <p className="warn">희망 박수({guest.desiredNights}박)와 다릅니다. 이탈입니다.</p>
-        )}
+      </header>
 
-        <p className="dev-note">
-          예상 총비용 {formatWon(cost)}. 장소 {formatWon(costParts.places)}, 이동 {formatWon(costParts.travel)}. 예산 {formatWon(BUDGET_TOTAL[guest.budgetLevel])}.
-          선호 태그 {match.total}개 중 {match.matched}개 등장, {match.total === 0 ? 0 : Math.round((match.matched / match.total) * 100)}퍼센트.
-          시간대 감점 합계 {totalPenalty(itinerary, places)}점. {dayIndex + 1}일차 {dayPenalty(day, places)}점.
-        </p>
-        {isOverBudget(itinerary, guest, places) && <p className="warn">예상 총비용이 예산을 넘습니다.</p>}
-        <p className={fatigueTotal > guest.stamina ? 'warn' : 'dev-note'}>
-          {dayIndex + 1}일차 체력 소모 {fatigueTotal}. 체류 {fatigue.stay}, 이동 {fatigue.move}. 손님 체력 {guest.stamina}.
-          {fatigueTotal > guest.stamina ? ' 손님 체력을 넘었습니다.' : ''}
-        </p>
+      <section className="planner-left" aria-label="일정 설계">
+        <div className="panel dark clock-panel">
+          <div className="tabs-row">
+            <div className="tabs">
+              {itinerary.days.map((d, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={i === dayIndex ? 'active' : ''}
+                  onClick={() => { setSelected(i); setNotice(''); setSuggestAt(null); setLegPick(null) }}
+                >
+                  {i + 1}일차{dayWarnings(d, guest, places).length > 0 ? ' (경고)' : ''}
+                </button>
+              ))}
+            </div>
+            <label className="field">
+              박수{' '}
+              <select value={itinerary.nights} onChange={(e) => onChange(resizeItinerary(itinerary, Number(e.target.value)))}>
+                {Array.from({ length: MAX_NIGHTS - MIN_NIGHTS + 1 }, (_, i) => MIN_NIGHTS + i).map((n) => (
+                  <option key={n} value={n}>{n}박 {n + 1}일</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="help-button" aria-expanded={help} aria-controls="planner-help" onClick={() => setHelp(!help)}>
+              도움말
+            </button>
+          </div>
+          {itinerary.nights !== guest.desiredNights && (
+            <p className="warn">희망 박수({guest.desiredNights}박)와 다릅니다. 이탈입니다.</p>
+          )}
+          {help && (
+            <div id="planner-help" className="help">
+              <p>0시가 위쪽이고 12시가 아래쪽이며 시간은 시계 방향으로 흐릅니다. 어두운 부분은 23시부터 6시까지입니다.</p>
+              <p>바깥 띠는 손님 소화 가능 구간이고, 안쪽 띠는 집결부터 해산까지입니다. 집결은 가장 이른 블록 시작 30분 전, 해산은 가장 늦은 블록이 끝나는 시각으로 자동 계산합니다.</p>
+              <p>블록 색은 구역을 나타냅니다. 항구는 바다색, 구도심은 붉은색, 해변은 초록, 언덕은 주황입니다. 줄무늬가 있는 블록은 시간대 감점이고, 엇갈린 줄무늬는 놓을 수 없는 위치입니다.</p>
+              <p>회색 구간은 이동 시간입니다. 누르면 이동 수단을 고를 수 있습니다. 기본은 대중교통이고 구역 사이 거리와 수단 속도로 이동 시간이 달라집니다.</p>
+              <p>
+                오른쪽 장소 카드를 한 번 누르면 적합 시간대의 가장 이른 빈 자리에 배치하고, 시간표로 끌어 놓으면 그 위치에 배치합니다. 카드에 마우스를 올리면 자동 배치 위치를 미리 보여 줍니다.
+                시간표의 빈 곳을 누르면 그 시각에 맞는 장소를 추천합니다.
+              </p>
+              <p>블록은 짧게 누르면 제거하고, 끌면 옮기고, 양 끝의 동그란 손잡이를 끌면 길이를 조절합니다. 연장 합계 {totalExtension(itinerary, places)}분.</p>
+            </div>
+          )}
 
-        <ClockTable
-          key={dayIndex}
-          day={day}
-          guest={guest}
-          places={places}
-          svgRef={svgRef}
-          ghost={dragPlace && cardDrag?.moved && cardDrag.over !== null ? { place: dragPlace, start: cardDrag.over } : null}
-          marker={suggestAt}
-          checkNew={checkNew}
-          onEmptyClick={openSuggest}
-          onLegClick={openLegPicker}
-          onRemove={remove}
-          onUpdate={update}
-          onInvalid={reject}
-        />
-        {notice && <p className="warn notice" role="alert">{notice}</p>}
+          <ClockTable
+            key={dayIndex}
+            day={day}
+            guest={guest}
+            places={places}
+            svgRef={svgRef}
+            dayLabel={`${dayIndex + 1}일차`}
+            penalty={dayPenalty(day, places)}
+            ghost={ghost}
+            marker={suggestAt}
+            checkNew={checkNew}
+            onEmptyClick={openSuggest}
+            onLegClick={openLegPicker}
+            onRemove={remove}
+            onUpdate={update}
+            onInvalid={reject}
+          />
+          {notice && <p className="warn notice" role="alert">{notice}</p>}
 
-        <p className="dev-note">
-          {range
-            ? `${dayIndex + 1}일차 집결 ${formatMinute(range.start)}. 해산 ${formatMinute(range.end)}. 체류 ${stayMinutes(day)}분, 이동 ${travelMinutes(day, places)}분.`
-            : `${dayIndex + 1}일차는 배치한 장소가 없어 집결과 해산이 없습니다.`}
-          {' '}집결은 가장 이른 블록 시작 30분 전, 해산은 가장 늦은 블록이 끝나는 시각으로 자동 계산합니다.
-        </p>
-        {warnings.map((w) => <p key={w} className="warn">{w}</p>)}
-
-        <p className="dev-note">
-          0시가 위쪽이고 12시가 아래쪽이며 시간은 시계 방향으로 흐릅니다. 어두운 부분은 23시부터 6시까지입니다.
-          바깥 띠는 손님 소화 가능 구간, 안쪽 띠는 집결부터 해산까지, 회색 구간은 이동 시간입니다.
-          회색 이동 구간을 누르면 이동 수단을 고를 수 있습니다. 기본은 대중교통이고 구역 사이 거리와 수단 속도로 이동 시간이 달라집니다.
-          주황색은 시간대 감점이고 빨간색은 놓을 수 없는 위치입니다.
-          오른쪽 장소 카드를 한 번 누르면 적합 시간대의 가장 이른 빈 자리에 배치하고, 시간표로 끌어 놓으면 그 위치에 배치합니다.
-          시간표의 빈 곳을 누르면 그 시각에 맞는 장소를 추천합니다.
-          블록은 짧게 누르면 제거하고, 끌면 옮기고, 양 끝의 동그란 손잡이를 끌면 길이를 조절합니다. 연장 합계 {totalExtension(itinerary, places)}분.
-        </p>
-
-        <ol className="plan">
-          {day.placements.length === 0 && <li>배치한 장소가 없습니다.</li>}
-          {sortedPlacements(day).map((pl) => {
-            const p = places.find((x) => x.id === pl.placeId)
-            const leg = legs.find((l) => l.to.placeId === pl.placeId)
-            return p && (
-              <li key={pl.placeId}>
-                <strong>{p.name}</strong>
-                <span>
-                  {formatMinute(pl.startMinute)}부터 {formatMinute(endMinute(pl))}까지.
-                  {extensionMinutes(pl, places) > 0 ? ` 연장 ${extensionMinutes(pl, places)}분.` : ''}
-                  {isInBestHours(pl, places) ? ' 적합.' : ` 시간대 감점 ${OUT_OF_HOURS_PENALTY}점.`}
-                  {leg ? ` ${leg.fromPlace.name}에서 ${modeById(leg.mode).name}로 ${leg.minutes}분 이동.` : ''}
-                </span>
-                {leg && <button type="button" onClick={() => openLegPicker(pl.placeId)}>이동 수단</button>}
-                <button type="button" onClick={() => remove(pl.placeId)}>제거</button>
-              </li>
-            )
-          })}
-        </ol>
-
-        <button type="button" onClick={onConfirm}>일정 확정</button>
+          <ol className="plan chips" aria-label={`${dayIndex + 1}일차 일정 요약`}>
+            {day.placements.length === 0 && <li className="chip-empty">배치한 장소가 없습니다.</li>}
+            {sortedPlacements(day).map((pl) => {
+              const p = places.find((x) => x.id === pl.placeId)
+              const leg = legs.find((l) => l.to.placeId === pl.placeId)
+              return p && (
+                <li key={pl.placeId} className={`chip tone-${zoneTone(p.zoneId)}`} title={`${p.name}, ${formatMinute(pl.startMinute)}부터 ${formatMinute(endMinute(pl))}까지`}>
+                  <span className="chip-text">{shortName(p.name)} {clock(pl.startMinute)}</span>
+                  {leg && (
+                    <button type="button" className="chip-button" aria-label={`이동 수단. ${leg.fromPlace.name}에서 ${modeById(leg.mode).name}로 ${leg.minutes}분 이동`} onClick={() => openLegPicker(pl.placeId)}>
+                      {modeById(leg.mode).name.slice(0, 2)}
+                    </button>
+                  )}
+                  <button type="button" className="chip-button" aria-label={`제거. ${p.name}`} onClick={() => remove(pl.placeId)}>✕</button>
+                </li>
+              )
+            })}
+          </ol>
+          <p className="day-line">
+            {range
+              ? `${dayIndex + 1}일차 집결 ${formatMinute(range.start)}, 해산 ${formatMinute(range.end)}. 체류 ${stayMinutes(day)}분, 이동 ${travelMinutes(day, places)}분.`
+              : `${dayIndex + 1}일차는 배치한 장소가 없어 집결과 해산이 없습니다.`}
+          </p>
+          {warnings.map((w) => <p key={w} className="warn">{w}</p>)}
+          {isOverBudget(itinerary, guest, places) && <p className="warn">예상 총비용이 예산을 넘습니다.</p>}
+        </div>
       </section>
 
-      <aside className="planner-right" aria-label="장소 카드 목록">
+      <aside className="planner-right" aria-label="손님과 장소 카드">
+        <section className="panel cream guest-panel" aria-label="손님">
+          <div className="guest-head">
+            <div className="guest-icon" aria-hidden="true">{guest.icon}</div>
+            <div>
+              <div className="guest-title">{guest.name} 손님, {guest.partySize}명</div>
+              <div className="guest-sub">선호 {guest.preferredTags.join(', ')}. 예산 단계 {BUDGET_LABEL[guest.budgetLevel]}. 소화 가능 {guest.earliestStart}시에서 {guest.latestEnd}시.</div>
+            </div>
+          </div>
+          <div className="gauges">
+            <Gauge label="체력" value={fatigueTotal} max={guest.stamina} text={`${fatigueTotal} / ${guest.stamina}`} note={`${dayIndex + 1}일차 체류 ${fatigue.stay}, 이동 ${fatigue.move}`} />
+            <Gauge label="예산" value={cost} max={budget} text={`${formatWon(cost)} / ${formatWon(budget)}`} note={`장소 ${formatWon(costParts.places)}, 이동 ${formatWon(costParts.travel)}`} />
+            <Gauge label="태그 매칭" good value={match.matched} max={match.total} text={`${match.matched} / ${match.total}`} />
+          </div>
+        </section>
+
         {openLeg && (
           <section className="suggest" aria-live="polite">
             <h2 className="sub">이동 수단</h2>
@@ -323,7 +357,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
                 )
               })}
             </ul>
-            <button type="button" onClick={() => setLegPick(null)}>닫기</button>
+            <button type="button" className="ghost" onClick={() => setLegPick(null)}>닫기</button>
           </section>
         )}
 
@@ -343,20 +377,28 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
                 ))}
               </ul>
             )}
-            <button type="button" onClick={() => setSuggestAt(null)}>닫기</button>
+            <button type="button" className="ghost" onClick={() => setSuggestAt(null)}>닫기</button>
           </section>
         )}
 
-        <h2 className="sub">장소 목록</h2>
+        <h2 className="sub list-title">장소 목록</h2>
         <ul className="cards">
           {listed.map((p) => {
-            const here = placedHere(p.id)
+            const placement = placementOf(p.id)
             const off = blocked(p.id)
+            const tone = zoneTone(p.zoneId)
+            const hit = matchedTags(p, guest)
+            const url = placeImageUrl(p)
+            const toHere = off ? null : travelFromLast(day, p, places)
             return (
               <li
                 key={p.id}
-                className={`${off ? 'placed' : 'draggable'} ${cardDrag?.moved && cardDrag.placeId === p.id ? 'lifted' : ''}`}
+                className={`card tone-${tone} ${off ? 'placed' : 'draggable'} ${cardDrag?.moved && cardDrag.placeId === p.id ? 'lifted' : ''}`}
                 onPointerDown={(e) => { if (!off && e.pointerType !== 'touch') startCardDrag(e, p.id) }}
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHoverId(p.id) }}
+                onPointerLeave={() => setHoverId(null)}
+                onFocus={() => setHoverId(p.id)}
+                onBlur={() => setHoverId(null)}
                 onClick={() => {
                   if (suppressCardClick.current) {
                     suppressCardClick.current = false
@@ -365,15 +407,41 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
                   if (!off) autoPlace(p.id)
                 }}
               >
-                <PlaceInfo p={p} guest={guest} />
-                {!off && (
-                  <span className="grip" aria-hidden="true" onPointerDown={(e) => { e.stopPropagation(); startCardDrag(e, p.id) }}>끌기</span>
-                )}
-                <button type="button" disabled={off}>{here ? '배치됨' : off ? '다른 날 배치됨' : '자동 배치'}</button>
+                <div className="card-art" aria-hidden="true">
+                  {url ? <img src={url} alt="" loading="lazy" /> : <span className="card-emoji">{p.icon}</span>}
+                  <span className="tag zone">{zoneName(p.zoneId)}</span>
+                  {off && <span className="placed-badge">배치됨</span>}
+                </div>
+                <div className="card-body">
+                  <strong>{p.name}</strong>
+                  <div className="card-sub">
+                    {placement ? (
+                      <span className="placed-note">배치됨 {clock(placement.startMinute)}</span>
+                    ) : off ? (
+                      <span className="placed-note">다른 날 배치됨</span>
+                    ) : (
+                      <>
+                        <span>{p.stayMinutes}분</span>
+                        {p.tags.map((t) => <span key={t} className={hit.includes(t) ? 'tag pref' : 'tag'}>{t}{hit.includes(t) ? ' 선호' : ''}</span>)}
+                      </>
+                    )}
+                  </div>
+                  {!off && <div className="card-meta">비용 {COST_LABEL[p.costLevel]}. 적합 {p.bestStartHour}시에서 {p.bestEndHour}시</div>}
+                  {toHere && (
+                    <div className="card-travel">
+                      {toHere.from.name}에서 {modeById('transit').name} {toHere.minutes}분
+                    </div>
+                  )}
+                </div>
+                <div className="card-actions">
+                  {!off && <span className="grip" aria-hidden="true" onPointerDown={(e) => { e.stopPropagation(); startCardDrag(e, p.id) }}>끌기</span>}
+                  <button type="button" disabled={off}>{placement ? '배치됨' : off ? '다른 날 배치됨' : '자동 배치'}</button>
+                </div>
               </li>
             )
           })}
         </ul>
+        <button type="button" className="cta" onClick={onConfirm}>일정 확정 ▶</button>
       </aside>
 
       {cardDrag?.moved && dragPlace && (

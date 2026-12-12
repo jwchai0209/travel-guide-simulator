@@ -54,6 +54,7 @@ export function createGuest(d: GuestDef): Guest {
     name: d.name,
     party: d.party,
     partySize: d.partySize,
+    icon: d.icon,
     preferredTags: [...d.fixedTags, ...pickTags(d.tagPool, d.pickCount)],
     budgetLevel: weightedPick(d.budgetWeights),
     stamina: randInt(...d.stamina),

@@ -199,6 +199,50 @@ export function findSlot(day: DayPlan, place: Place, guest: Guest, places: Place
   )
 }
 
+export interface PreviewLeg {
+  name: string
+  mode: string
+  minutes: number
+  // 이동 구간을 칠 시작 시각이다. 앞 이웃은 그 블록이 끝난 시각, 뒤 이웃은 미리보기가 끝난 시각이다.
+  from: number
+}
+
+// 배치하기 전에 앞뒤 이웃 블록과의 이동 시간을 미리 본다.
+// 새 장소로 올 때는 기본 수단을 쓰고, 뒤 이웃으로 갈 때는 그 이웃의 수단을 쓴다.
+export function previewLegs(
+  day: DayPlan,
+  placeId: string,
+  startMinute: number,
+  durationMinutes: number,
+  places: Place[],
+): { before: PreviewLeg | null; after: PreviewLeg | null } {
+  const me = placeOf(places, placeId)
+  if (!me) return { before: null, after: null }
+  const others = day.placements.filter((o) => o.placeId !== placeId)
+  const before = others.filter((o) => o.startMinute < startMinute).sort((a, b) => b.startMinute - a.startMinute)[0]
+  const after = others.filter((o) => o.startMinute >= startMinute).sort((a, b) => a.startMinute - b.startMinute)[0]
+  const beforePlace = before && placeOf(places, before.placeId)
+  const afterPlace = after && placeOf(places, after.placeId)
+  return {
+    before:
+      before && beforePlace
+        ? { name: beforePlace.name, mode: DEFAULT_MODE, minutes: legMinutes(beforePlace, me, DEFAULT_MODE), from: endMinute(before) }
+        : null,
+    after:
+      after && afterPlace
+        ? { name: afterPlace.name, mode: modeOf(after), minutes: legMinutes(me, afterPlace, modeOf(after)), from: startMinute + durationMinutes }
+        : null,
+  }
+}
+
+// 카드에 보이는 이동 시간. 그날 마지막 블록의 장소에서 이 장소까지 기본 수단으로 걸리는 시간이다. 블록이 없으면 null이다.
+export function travelFromLast(day: DayPlan, place: Place, places: Place[]): { from: Place; minutes: number } | null {
+  const last = sortedPlacements(day).at(-1)
+  const from = last && placeOf(places, last.placeId)
+  if (!from || from.id === place.id) return null
+  return { from, minutes: legMinutes(from, place, DEFAULT_MODE) }
+}
+
 // 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 이웃 블록과 이동 시간을 침범하지 않게 맞춘다.
 export function resizeSpan(
   day: DayPlan,

@@ -2,8 +2,9 @@ import { useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent, RefObject } from 'react'
 import { C, R_BLOCK, R_DAY, R_FACE, R_GUEST, R_LABEL, arc, minuteFromPoint, pt, radialLabel, toDeg } from './clockGeometry'
 import { modeById } from './data/transport'
+import { zoneTone } from './data/zones'
 import {
-  assemblyRange, checkSpan, endMinute, extensionMinutes, formatMinute, isInBestHours, modeOf, resizeSpan, snap, travelSegments,
+  assemblyRange, checkSpan, endMinute, extensionMinutes, formatMinute, isInBestHours, modeOf, previewLegs, resizeSpan, snap, travelSegments,
 } from './game/itinerary'
 import type { DayPlan, PlaceCheck, Placement } from './game/itinerary'
 import type { Guest, Place } from './data/types'
@@ -36,6 +37,9 @@ interface Props {
   guest: Guest
   places: Place[]
   svgRef: RefObject<SVGSVGElement | null>
+  // 가운데에 보여 줄 날짜 이름과 그날 시간대 감점 합계이다.
+  dayLabel: string
+  penalty: number
   ghost: { place: Place; start: number } | null
   marker: number | null
   checkNew: (placeId: string, startMinute: number) => PlaceCheck
@@ -46,7 +50,9 @@ interface Props {
   onInvalid: (reason: PlaceCheck) => void
 }
 
-export default function ClockTable({ day, guest, places, svgRef, ghost, marker, checkNew, onEmptyClick, onLegClick, onRemove, onUpdate, onInvalid }: Props) {
+export default function ClockTable({
+  day, guest, places, svgRef, dayLabel, penalty, ghost, marker, checkNew, onEmptyClick, onLegClick, onRemove, onUpdate, onInvalid,
+}: Props) {
   const suppressClick = useRef(false)
   const [drag, setDrag] = useState<Drag | null>(null)
 
@@ -99,15 +105,25 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
   const shown: Placement[] = day.placements.map((pl) => (drag && drag.moved && drag.placeId === pl.placeId ? { ...pl, ...drag.cur } : pl))
   const range = assemblyRange(shown)
   const segments = travelSegments(shown, places)
+  const legs = ghost ? previewLegs(day, ghost.place.id, ghost.start, ghost.place.stayMinutes, places) : { before: null, after: null }
+  const legText = (l: { mode: string; minutes: number }) => `${modeById(l.mode).name} ${l.minutes}분`
 
-  // 가운데에 끌고 있는 배치나 카드 미리보기의 시각을 보여 준다.
-  let info: string[] = []
+  // 가운데 글자. 끌고 있으면 끄는 배치, 미리보기가 있으면 미리보기, 아니면 날짜와 집결 해산과 감점이다.
+  let info: string[]
   if (drag?.moved) {
     const pl = shown.find((p) => p.placeId === drag.placeId)!
     const ext = extensionMinutes(pl, places)
     info = [places.find((x) => x.id === pl.placeId)?.name ?? '', `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
   } else if (ghost) {
-    info = [ghost.place.name, `${formatMinute(ghost.start)}부터`, `${formatMinute(ghost.start + ghost.place.stayMinutes)}까지`]
+    info = [
+      ghost.place.name,
+      `${formatMinute(ghost.start)}부터`,
+      `${formatMinute(ghost.start + ghost.place.stayMinutes)}까지`,
+      ...(legs.before ? [`앞 ${legText(legs.before)}`] : []),
+      ...(legs.after ? [`뒤 ${legText(legs.after)}`] : []),
+    ]
+  } else {
+    info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `감점 ${penalty}점`]
   }
 
   const preview = (() => {
@@ -129,6 +145,14 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
       onPointerCancel={() => setDrag(null)}
       onClick={handleClick}
     >
+      <defs>
+        <pattern id="hatch-off" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" className="hatch-line" />
+        </pattern>
+        <pattern id="hatch-bad" width="8" height="8" patternUnits="userSpaceOnUse">
+          <path d="M0 0L8 8M8 0L0 8" className="hatch-line bad" />
+        </pattern>
+      </defs>
       <circle cx={C} cy={C} r={R_FACE} className="clock-face" />
       {NIGHT.map(([from, to]) => <path key={from} d={arc([R_BLOCK[0], R_FACE], from, to)} className="clock-night" />)}
       <path d={arc(R_GUEST, guest.earliestStart * 60, guest.latestEnd * 60)} className="clock-guest" />
@@ -160,20 +184,19 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
         const dragging = drag?.moved && drag.placeId === pl.placeId
         const cls = dragging && drag.reason !== 'ok' ? 'bad' : isInBestHours(pl, places) ? '' : 'off'
         const ext = extensionMinutes(pl, places)
-        const { x, y, rot } = radialLabel(pl.startMinute, end)
         const origin = day.placements.find((o) => o.placeId === pl.placeId)!
         const [sx, sy] = pt(KNOB_R_START, toDeg(pl.startMinute))
         const [ex, ey] = pt(KNOB_R_END, toDeg(end))
         return (
           <g
             key={pl.placeId}
-            className={`clock-block ${cls} ${dragging ? 'dragging' : ''}`}
+            className={`clock-block tone-${zoneTone(p.zoneId)} ${cls} ${dragging ? 'dragging' : ''}`}
             role="button"
             aria-label={`${p.name}, ${formatMinute(pl.startMinute)}부터 ${formatMinute(end)}까지${ext > 0 ? `, 연장 ${ext}분` : ''}${cls === 'off' ? ', 시간대 감점' : ''}. 짧게 누르면 제거하고 끌면 옮깁니다.`}
             onPointerDown={(e) => startDrag(e, pl.placeId, 'move', { startMinute: origin.startMinute, durationMinutes: origin.durationMinutes })}
           >
-            <path d={arc(R_BLOCK, pl.startMinute, end)} />
-            <text x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">{p.name}</text>
+            <path className="fill" d={arc(R_BLOCK, pl.startMinute, end)} />
+            {cls !== '' && <path className="hatch" d={arc(R_BLOCK, pl.startMinute, end)} fill={cls === 'off' ? 'url(#hatch-off)' : 'url(#hatch-bad)'} />}
             <g className="clock-knob" onPointerDown={(e) => { e.stopPropagation(); startDrag(e, pl.placeId, 'start', origin) }}>
               <circle cx={sx} cy={sy} r={KNOB_HIT} className="hit" />
               <circle cx={sx} cy={sy} r={KNOB_SIZE} />
@@ -185,6 +208,24 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
           </g>
         )
       })}
+      {/* 블록 이름은 모든 블록과 손잡이보다 위층에 그려서 손잡이에 가려지지 않게 한다. */}
+      {shown.map((pl) => {
+        const p = places.find((x) => x.id === pl.placeId)
+        if (!p) return null
+        const { x, y, rot } = radialLabel(pl.startMinute, endMinute(pl))
+        return <text key={`name-${pl.placeId}`} className="clock-name" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">{p.name}</text>
+      })}
+      {ghost && [legs.before, legs.after].map((l) => l && (
+        <g key={`ghost-leg-${l.from}`} className="clock-travel ghost">
+          <path d={arc(R_BLOCK, l.from, l.from + l.minutes)} />
+        </g>
+      ))}
+      {preview && ghost && (
+        <g className={`clock-preview tone-${zoneTone(ghost.place.zoneId)} ${preview.cls}`}>
+          <path className="fill" d={arc(R_BLOCK, preview.pl.startMinute, endMinute(preview.pl))} />
+          {preview.cls !== '' && <path className="hatch" d={arc(R_BLOCK, preview.pl.startMinute, endMinute(preview.pl))} fill={preview.cls === 'off' ? 'url(#hatch-off)' : 'url(#hatch-bad)'} />}
+        </g>
+      )}
       {segments.map((seg) => {
         const { x, y, rot } = radialLabel(seg.from, seg.to)
         return (
@@ -193,18 +234,22 @@ export default function ClockTable({ day, guest, places, svgRef, ghost, marker, 
           </text>
         )
       })}
+      {ghost && [legs.before, legs.after].map((l) => {
+        if (!l) return null
+        const { x, y, rot } = radialLabel(l.from, l.from + l.minutes)
+        return (
+          <text key={`ghost-label-${l.from}`} className="clock-travel-label ghost" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">
+            {legText(l)}
+          </text>
+        )
+      })}
       {marker !== null && (() => {
         const [x1, y1] = pt(R_BLOCK[0], toDeg(marker))
         const [x2, y2] = pt(R_FACE, toDeg(marker))
         return <line x1={x1} y1={y1} x2={x2} y2={y2} className="clock-marker" />
       })()}
-      {preview && (
-        <g className={`clock-preview ${preview.cls}`}>
-          <path d={arc(R_BLOCK, preview.pl.startMinute, endMinute(preview.pl))} />
-        </g>
-      )}
       {info.map((line, i) => (
-        <text key={i} x={C} y={C + (i - (info.length - 1) / 2) * 15} className="clock-info" textAnchor="middle" dominantBaseline="middle">{line}</text>
+        <text key={i} x={C} y={C + (i - (info.length - 1) / 2) * 16} className={i === 0 ? 'clock-info head' : 'clock-info'} textAnchor="middle" dominantBaseline="middle">{line}</text>
       ))}
     </svg>
   )

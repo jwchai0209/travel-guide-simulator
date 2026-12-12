@@ -13,6 +13,10 @@ export interface Place {
   bestEndHour: number
   zoneId: string
   staminaCost: number
+  // 그림 파일 이름. src/assets/places 안에 같은 이름의 파일이 있으면 카드에 보인다.
+  image: string
+  // 그림 파일이 없을 때 카드 그림 자리에 보이는 이모지이다.
+  icon: string
 }
 
 export type BudgetLevel = 'low' | 'medium' | 'high'
@@ -28,6 +32,7 @@ export interface Guest {
   latestEnd: number
   desiredNights: number
   partySize: number
+  icon: string
 }
 
 export interface City {
@@ -44,6 +49,7 @@ export interface GuestDef {
   name: string
   party: string
   partySize: number
+  icon: string
   fixedTags: Tag[]
   tagPool: Tag[]
   pickCount: number
@@ -54,9 +60,12 @@ export interface GuestDef {
   nightsWeights: Record<string, number>
 }
 
+export type Tone = 'sea' | 'red' | 'green' | 'orange'
+
 export interface Zone {
   id: string
   name: string
+  tone: Tone
 }
 
 // 이동 수단 하나의 임시 수치. 비용은 한 번 이동할 때 기본 비용과 킬로미터당 비용이다.

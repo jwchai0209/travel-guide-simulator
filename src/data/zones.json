@@ -1,14 +1,50 @@
 {
   "zones": [
-    { "id": "port", "name": "항구" },
-    { "id": "oldtown", "name": "구도심" },
-    { "id": "beach", "name": "해변" },
-    { "id": "hill", "name": "언덕" }
+    {
+      "id": "port",
+      "name": "항구",
+      "tone": "sea"
+    },
+    {
+      "id": "oldtown",
+      "name": "구도심",
+      "tone": "red"
+    },
+    {
+      "id": "beach",
+      "name": "해변",
+      "tone": "green"
+    },
+    {
+      "id": "hill",
+      "name": "언덕",
+      "tone": "orange"
+    }
   ],
   "distanceKm": {
-    "port": { "port": 1, "oldtown": 3, "beach": 6, "hill": 6 },
-    "oldtown": { "port": 3, "oldtown": 1, "beach": 4, "hill": 4 },
-    "beach": { "port": 6, "oldtown": 4, "beach": 1, "hill": 8 },
-    "hill": { "port": 6, "oldtown": 4, "beach": 8, "hill": 1 }
+    "port": {
+      "port": 1,
+      "oldtown": 3,
+      "beach": 6,
+      "hill": 6
+    },
+    "oldtown": {
+      "port": 3,
+      "oldtown": 1,
+      "beach": 4,
+      "hill": 4
+    },
+    "beach": {
+      "port": 6,
+      "oldtown": 4,
+      "beach": 1,
+      "hill": 8
+    },
+    "hill": {
+      "port": 6,
+      "oldtown": 4,
+      "beach": 8,
+      "hill": 1
+    }
   }
 }
