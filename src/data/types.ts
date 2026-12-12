@@ -9,6 +9,8 @@ export interface Place {
   stayMinutes: number
   costLevel: CostLevel
   crowdedNote: string
+  bestStartHour: number
+  bestEndHour: number
 }
 
 export type BudgetLevel = 'low' | 'medium' | 'high'

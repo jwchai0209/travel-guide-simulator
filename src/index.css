@@ -34,3 +34,15 @@ body {
 .places button:disabled { opacity: .5; cursor: default; }
 .tag { display: inline-block; margin-right: .35rem; padding: 0 .35rem; border: 2px solid var(--ink); background: #fff; font-size: .8rem; }
 .tag.pref { background: var(--sun); color: #fff; font-weight: 700; }
+.clock { display: block; width: min(100%, 460px); margin: 0 auto 1rem; }
+.clock.can-place { cursor: crosshair; }
+.clock-face { fill: var(--sand); stroke: var(--ink); stroke-width: 3; }
+.clock-guest { fill: #8fc3d6; stroke: var(--ink); stroke-width: 1.5; }
+.clock-day { fill: #f6c453; stroke: var(--ink); stroke-width: 1.5; }
+.clock-tick { stroke: var(--ink); stroke-width: 1.5; }
+.clock-hour { font-size: 14px; font-weight: 700; fill: #fff; stroke: var(--ink); stroke-width: 3px; paint-order: stroke; }
+.clock-block { cursor: pointer; }
+.clock-block path { fill: var(--sea); stroke: var(--ink); stroke-width: 2; }
+.clock-block.off path { fill: var(--sun); }
+.clock-block text { font-size: 11px; font-weight: 700; fill: #fff; pointer-events: none; }
+.places li.picked { outline: 4px solid var(--sun); }

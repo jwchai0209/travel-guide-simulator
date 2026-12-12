@@ -1,3 +1,4 @@
+import { endMinute, formatMinute, sortedPlacements } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 
@@ -21,7 +22,11 @@ export default function SummaryScreen({ guest, city, places, itinerary, onRestar
         {itinerary.days.map((d, i) => (
           <li key={i}>
             <h2>{i + 1}일차. 집결 {d.start}시, 해산 {d.end}시</h2>
-            <p>{d.placeIds.length === 0 ? '배치한 장소가 없습니다.' : d.placeIds.map((id) => places.find((p) => p.id === id)?.name).join(', ')}</p>
+            {d.placements.length === 0 ? <p>배치한 장소가 없습니다.</p> : sortedPlacements(d).map((pl) => (
+              <p key={pl.placeId}>
+                {formatMinute(pl.startMinute)}부터 {formatMinute(endMinute(pl, places))}까지. {places.find((p) => p.id === pl.placeId)?.name}
+              </p>
+            ))}
           </li>
         ))}
       </ul>

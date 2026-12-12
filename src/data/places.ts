@@ -13,6 +13,7 @@ function validate(list: Place[]): Place[] {
     if (!cities.some((c) => c.id === p.cityId)) throw new Error(`places.json: ${p.id}의 알 수 없는 도시 ${p.cityId}`)
     for (const t of p.tags) if (!TAGS.includes(t)) throw new Error(`places.json: ${p.id}의 알 수 없는 태그 ${t}`)
     if (!COSTS.includes(p.costLevel)) throw new Error(`places.json: ${p.id}의 알 수 없는 비용 ${p.costLevel}`)
+    if (!(p.bestStartHour >= 0 && p.bestEndHour <= 24 && p.bestStartHour < p.bestEndHour)) throw new Error(`places.json: ${p.id}의 적합 시간대가 역전되었거나 범위 밖`)
     if (!(p.stayMinutes > 0)) throw new Error(`places.json: ${p.id}의 체류 시간이 0 이하`)
   }
   return list
