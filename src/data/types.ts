@@ -28,14 +28,9 @@ export interface Guest {
   preferredTags: Tag[]
   budgetLevel: BudgetLevel
   stamina: number
-  earliestStart: number
-  latestEnd: number
   desiredNights: number
   partySize: number
   icon: string
-  // 첫날 공항 도착 시각과 마지막날 출발 시각이다. 0시 기준 분 단위이다.
-  arrivalMinute: number
-  departureMinute: number
 }
 
 export interface City {
@@ -58,12 +53,7 @@ export interface GuestDef {
   pickCount: number
   budgetWeights: Record<BudgetLevel, number>
   stamina: [number, number]
-  start: [number, number]
-  end: [number, number]
   nightsWeights: Record<string, number>
-  // 도착과 출발 시각을 뽑는 시 단위 범위이다. 30분 단위로 맞춘다.
-  arrival: [number, number]
-  departure: [number, number]
 }
 
 export type Tone = 'sea' | 'red' | 'green' | 'orange'
@@ -96,4 +86,15 @@ export interface Lodging {
   grade: LodgingGrade
   costLevel: CostLevel
   icon: string
+}
+
+export type TicketGrade = 'low' | 'medium' | 'high'
+
+// 비행기 티켓. 첫날 공항 도착 시각과 마지막날 공항 출발 시각은 0시 기준 분 단위이다. 가격은 1인 금액이다.
+export interface Ticket {
+  grade: TicketGrade
+  name: string
+  arrivalMinute: number
+  departureMinute: number
+  pricePerPerson: number
 }

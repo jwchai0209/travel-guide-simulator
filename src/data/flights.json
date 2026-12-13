@@ -1,0 +1,8 @@
+{
+  "defaultGrade": "medium",
+  "tickets": [
+    { "grade": "low", "name": "낮은 비용 티켓", "arrivalHour": 19, "departureHour": 11, "pricePerPerson": 60000 },
+    { "grade": "medium", "name": "중간 비용 티켓", "arrivalHour": 9, "departureHour": 13, "pricePerPerson": 120000 },
+    { "grade": "high", "name": "높은 비용 티켓", "arrivalHour": 6, "departureHour": 23, "pricePerPerson": 200000 }
+  ]
+}

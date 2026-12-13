@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent, RefObject } from 'react'
-import { C, R_BLOCK, R_DAY, R_FACE, R_GUEST, R_LABEL, arc, minuteFromPoint, pt, radialLabel, toDeg } from './clockGeometry'
+import { C, R_BLOCK, R_DAY, R_FACE, R_LABEL, arc, minuteFromPoint, pt, radialLabel, toDeg } from './clockGeometry'
 import { modeById } from './data/transport'
 import { zoneTone } from './data/zones'
 import {
-  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, isInBestHours, lodgingOf, modeOf, previewLegs, resizeSpan, snap,
+  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, isInBestHours, lodgingOf, modeOf, resizeSpan, snap, ticketOf,
   travelSegments,
 } from './game/itinerary'
 import type { Itinerary, PlaceCheck, Placement } from './game/itinerary'
-import type { Guest, Place } from './data/types'
+import type { Place } from './data/types'
 
 // 끝단 핸들은 둥근 손잡이이다. 시작 손잡이는 안쪽, 종료 손잡이는 바깥쪽 가장자리에 두어 이웃 블록의 손잡이와 겹치지 않게 한다.
 const KNOB_R_START = 84
@@ -17,6 +17,9 @@ const KNOB_SIZE = 8
 const KNOB_HIT = 14
 const DRAG_PIXELS = 5
 // 밤 구간은 23시부터 6시까지이다. 자정을 지나므로 두 조각으로 그린다.
+// 이동 구간은 눌리는 영역을 위아래와 앞뒤로 넓힌다. 이웃 블록이 위에 그려지므로 블록은 그대로 눌린다.
+const HIT_RADII = [R_BLOCK[0] - 8, R_BLOCK[1] + 12] as const
+const HIT_PAD_MINUTES = 8
 const NIGHT = [[23 * 60, 24 * 60], [0, 6 * 60]] as const
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -39,15 +42,12 @@ interface Drag {
 interface Props {
   itinerary: Itinerary
   dayIndex: number
-  guest: Guest
   places: Place[]
   svgRef: RefObject<SVGSVGElement | null>
   // 가운데에 보여 줄 날짜 이름과 그날 시간대 감점 합계이다.
   dayLabel: string
   penalty: number
-  ghost: { place: Place; start: number } | null
   marker: number | null
-  checkNew: (placeId: string, startMinute: number) => PlaceCheck
   // 빈 구간을 누르면 누른 시각과 누른 화면 좌표를 알린다.
   onEmptyClick: (startMinute: number, clientX: number, clientY: number) => void
   onLegClick: (legKey: string) => void
@@ -57,7 +57,7 @@ interface Props {
 }
 
 export default function ClockTable({
-  itinerary, dayIndex, guest, places, svgRef, dayLabel, penalty, ghost, marker, checkNew, onEmptyClick, onLegClick, onRemove, onUpdate, onInvalid,
+  itinerary, dayIndex, places, svgRef, dayLabel, penalty, marker, onEmptyClick, onLegClick, onRemove, onUpdate, onInvalid,
 }: Props) {
   const suppressClick = useRef(false)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -115,37 +115,21 @@ export default function ClockTable({
   const range = assemblyRange(shown, day.returnMode, lodging, places)
   const legs = buildLegs(shown, day.returnMode, lodging, places)
   const segments = travelSegments(legs)
-  const ghostLegs = ghost ? previewLegs(itinerary, dayIndex, ghost.place.id, ghost.start, ghost.place.stayMinutes, places) : { before: null, after: null }
-  const legText = (l: { mode: string; minutes: number }) => `${modeById(l.mode).name} ${l.minutes}분`
 
-  // 가운데 글자. 끌고 있으면 끄는 배치, 미리보기가 있으면 미리보기, 아니면 날짜와 집결 해산과 감점이다.
+  // 가운데 글자. 끌고 있으면 끄는 배치, 아니면 날짜와 집결 해산과 감점이다.
   let info: string[]
   if (drag?.moved) {
     const pl = shown.find((p) => p.placeId === drag.placeId)!
     const ext = extensionMinutes(pl, places)
     info = [places.find((x) => x.id === pl.placeId)?.name ?? '', `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
-  } else if (ghost) {
-    info = [
-      ghost.place.name,
-      `${formatMinute(ghost.start)}부터`,
-      `${formatMinute(ghost.start + ghost.place.stayMinutes)}까지`,
-      ...(ghostLegs.before ? [`앞 ${legText(ghostLegs.before)}`] : []),
-      ...(ghostLegs.after ? [`뒤 ${legText(ghostLegs.after)}`] : []),
-    ]
   } else {
     info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `감점 ${penalty}점`]
   }
 
-  const preview = (() => {
-    if (!ghost) return null
-    const pl: Placement = { placeId: ghost.place.id, startMinute: ghost.start, durationMinutes: ghost.place.stayMinutes }
-    return { pl, cls: checkNew(ghost.place.id, ghost.start) !== 'ok' ? 'bad' : isInBestHours(pl, places) ? '' : 'off' }
-  })()
-
   // 비행기 블록. 첫날은 0시부터 공항에서 숙소까지 도착하는 시각까지, 마지막날은 숙소 출발 시각부터 하루 끝까지이다.
   const planes: { key: string; from: number; to: number; label: string }[] = []
-  if (bounds.arrivalEnd !== null) planes.push({ key: 'arrival', from: 0, to: bounds.arrivalEnd, label: `비행기 도착 ${clock(itinerary.arrival)}` })
-  if (bounds.departureStart !== null) planes.push({ key: 'departure', from: bounds.departureStart, to: 1440, label: `비행기 출발 ${clock(itinerary.departure)}` })
+  if (bounds.arrivalEnd !== null) planes.push({ key: 'arrival', from: 0, to: bounds.arrivalEnd, label: `비행기 도착 ${clock(ticketOf(itinerary).arrivalMinute)}` })
+  if (bounds.departureStart !== null) planes.push({ key: 'departure', from: bounds.departureStart, to: 1440, label: `비행기 출발 ${clock(ticketOf(itinerary).departureMinute)}` })
 
   return (
     <svg
@@ -173,7 +157,6 @@ export default function ClockTable({
       </defs>
       <circle cx={C} cy={C} r={R_FACE} className="clock-face" />
       {NIGHT.map(([from, to]) => <path key={from} d={arc([R_BLOCK[0], R_FACE], from, to)} className="clock-night" />)}
-      <path d={arc(R_GUEST, guest.earliestStart * 60, guest.latestEnd * 60)} className="clock-guest" />
       {range && <path d={arc(R_DAY, range.start, range.end)} className="clock-day" />}
       {Array.from({ length: 24 }, (_, h) => {
         const [x1, y1] = pt(R_FACE, toDeg(h * 60))
@@ -198,6 +181,7 @@ export default function ClockTable({
           aria-label={`${legs[i].fromPlace.name}에서 ${legs[i].toPlace.name}으로 ${modeById(seg.mode).name}로 ${seg.minutes}분 이동. 누르면 이동 수단을 고릅니다.`}
           onClick={(e) => { e.stopPropagation(); onLegClick(seg.key) }}
         >
+          <path className="hit" d={arc(HIT_RADII, seg.from - HIT_PAD_MINUTES, seg.to + HIT_PAD_MINUTES)} />
           <path d={arc(R_BLOCK, seg.from, seg.to)} />
         </g>
       ))}
@@ -243,31 +227,11 @@ export default function ClockTable({
         const { x, y, rot } = radialLabel(p.from, p.to)
         return <text key={`plane-${p.key}`} className="clock-plane-label" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">✈ {p.label}</text>
       })}
-      {ghost && [ghostLegs.before, ghostLegs.after].map((l) => l && (
-        <g key={`ghost-leg-${l.from}`} className="clock-travel ghost">
-          <path d={arc(R_BLOCK, l.from, l.from + l.minutes)} />
-        </g>
-      ))}
-      {preview && ghost && (
-        <g className={`clock-preview tone-${zoneTone(ghost.place.zoneId)} ${preview.cls}`}>
-          <path className="fill" d={arc(R_BLOCK, preview.pl.startMinute, endMinute(preview.pl))} />
-          {preview.cls !== '' && <path className="hatch" d={arc(R_BLOCK, preview.pl.startMinute, endMinute(preview.pl))} fill={preview.cls === 'off' ? 'url(#hatch-off)' : 'url(#hatch-bad)'} />}
-        </g>
-      )}
       {segments.map((seg) => {
         const { x, y, rot } = radialLabel(seg.from, seg.to)
         return (
-          <text key={`label-${seg.key}`} className="clock-travel-label" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">
+          <text key={`label-${seg.key}`} className="clock-travel-label" onClick={(e) => { e.stopPropagation(); onLegClick(seg.key) }} x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">
             {modeById(seg.mode).name} {seg.minutes}분
-          </text>
-        )
-      })}
-      {ghost && [ghostLegs.before, ghostLegs.after].map((l) => {
-        if (!l) return null
-        const { x, y, rot } = radialLabel(l.from, l.from + l.minutes)
-        return (
-          <text key={`ghost-label-${l.from}`} className="clock-travel-label ghost" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">
-            {legText(l)}
           </text>
         )
       })}

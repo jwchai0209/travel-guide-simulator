@@ -1,4 +1,4 @@
-import { formatWon, dayRange, endMinute, formatMinute, lodgingCost, lodgingOf, sortedPlacements } from './game/itinerary'
+import { flightCost, formatWon, dayRange, endMinute, formatMinute, lodgingCost, lodgingOf, sortedPlacements, ticketOf } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 
@@ -12,6 +12,7 @@ interface Props {
 
 export default function SummaryScreen({ guest, city, places, itinerary, onRestart }: Props) {
   const lodging = lodgingOf(itinerary)
+  const ticket = ticketOf(itinerary)
   return (
     <main className="places">
       <h1>일정 요약. 임시 화면</h1>
@@ -20,7 +21,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, onRestar
           <h2>{guest.name}, {city.name}</h2>
           <p>{itinerary.nights}박 {itinerary.nights + 1}일</p>
           <p>숙소 {lodging.name}. {itinerary.nights}박 {formatWon(lodgingCost(itinerary))}</p>
-          <p>첫날 도착 {formatMinute(itinerary.arrival)}, 마지막날 출발 {formatMinute(itinerary.departure)}</p>
+          <p>{ticket.name}. 첫날 도착 {formatMinute(ticket.arrivalMinute)}, 마지막날 출발 {formatMinute(ticket.departureMinute)}. 항공권 {formatWon(flightCost(itinerary, guest))}</p>
         </li>
         {itinerary.days.map((d, i) => {
           const range = dayRange(itinerary, i, places)

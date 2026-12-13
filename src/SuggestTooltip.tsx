@@ -1,16 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { zoneName } from './data/zones'
+import { placeImageUrl } from './data/placeImages'
+import { zoneName, zoneTone } from './data/zones'
 import { formatMinute } from './game/itinerary'
-import type { Place } from './data/types'
+import type { CostLevel, Place, Tag } from './data/types'
 
 const TOP_COUNT = 4
 const MARGIN = 8
 const GAP = 14
+const COST_LABEL: Record<CostLevel, string> = { free: '무료', low: '낮음', medium: '중간', high: '높음' }
 
 export interface SuggestItem {
   place: Place
   inBest: boolean
-  matched: number
+  // 손님 선호 태그와 겹치는 태그이다.
+  matched: Tag[]
+  // 이 시각에 배치할 때 앞에서 오는 이동이다. 앞 블록이 없으면 숙소에서 온다.
+  travel: { fromName: string; minutes: number }
 }
 
 interface Props {
@@ -23,8 +28,35 @@ interface Props {
   onClose: () => void
 }
 
+// 추천 항목 한 장. 일러스트 자리와 구역 색상과 태그와 체류 시간과 비용과 이동 시간을 보여 준다.
+// 그림 파일이 있으면 그림을, 없으면 구역 그라데이션과 아이콘을 보여 준다.
+function SuggestCard({ item, onPick }: { item: SuggestItem; onPick: (placeId: string) => void }) {
+  const { place, inBest, matched, travel } = item
+  const url = placeImageUrl(place)
+  return (
+    <button type="button" className={`tip-card tone-${zoneTone(place.zoneId)}`} onClick={() => onPick(place.id)}>
+      <span className="tip-art" aria-hidden="true">
+        {url ? <img src={url} alt="" loading="lazy" /> : <span className="tip-emoji">{place.icon}</span>}
+        <span className="tag zone">{zoneName(place.zoneId)}</span>
+      </span>
+      <span className="tip-body">
+        <span className="tip-name">{place.name}</span>
+        <span className="tip-tags">
+          {place.tags.map((t) => <span key={t} className={matched.includes(t) ? 'tag pref' : 'tag'}>{t}{matched.includes(t) ? ' 선호' : ''}</span>)}
+        </span>
+        <span className="tip-meta">
+          <span>체류 {place.stayMinutes}분</span>
+          <span>비용 {COST_LABEL[place.costLevel]}</span>
+          <span>{travel.fromName}에서 {travel.minutes}분</span>
+        </span>
+        <span className={inBest ? 'tip-time good' : 'tip-time'}>{inBest ? '적합 시간대' : '적합 시간대 밖'}</span>
+      </span>
+    </button>
+  )
+}
+
 // 시간표 빈 구간을 눌렀을 때 누른 자리 근처에 뜨는 추천 툴팁이다.
-// 추천 상위 네 곳을 보여 주고, 전체보기를 누르면 배치할 수 있는 모든 장소가 스크롤로 펼쳐진다.
+// 추천 상위 네 곳을 카드로 보여 주고, 전체보기를 누르면 배치할 수 있는 모든 장소가 같은 카드로 스크롤되어 펼쳐진다.
 export default function SuggestTooltip({ minute, x, y, items, onPick, onClose }: Props) {
   const [expanded, setExpanded] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -53,15 +85,14 @@ export default function SuggestTooltip({ minute, x, y, items, onPick, onClose }:
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    const scroll = (e: Event) => outside(e)
     document.addEventListener('pointerdown', outside, true)
     document.addEventListener('keydown', key)
-    document.addEventListener('scroll', scroll, true)
+    document.addEventListener('scroll', outside, true)
     window.addEventListener('resize', onClose)
     return () => {
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('keydown', key)
-      document.removeEventListener('scroll', scroll, true)
+      document.removeEventListener('scroll', outside, true)
       window.removeEventListener('resize', onClose)
     }
   }, [onClose])
@@ -75,17 +106,10 @@ export default function SuggestTooltip({ minute, x, y, items, onPick, onClose }:
       {items.length === 0 ? (
         <p className="tip-empty">이 시각에 배치할 수 있는 장소가 없습니다.</p>
       ) : (
-        <ul className={expanded ? 'tip-list expanded' : 'tip-list'}>
-          {shown.map(({ place, inBest, matched }) => (
-            <li key={place.id}>
-              <button type="button" className="tip-row" onClick={() => onPick(place.id)}>
-                <span className="tip-name">{place.name}</span>
-                <span className="tip-sub">
-                  <span className="tag zone">{zoneName(place.zoneId)}</span>
-                  체류 {place.stayMinutes}분. {inBest ? '적합 시간대' : '적합 시간대 밖'}.
-                  {matched > 0 ? ` 선호 태그 ${matched}개` : ''}
-                </span>
-              </button>
+        <ul className="tip-list">
+          {shown.map((item) => (
+            <li key={item.place.id}>
+              <SuggestCard item={item} onPick={onPick} />
             </li>
           ))}
         </ul>
