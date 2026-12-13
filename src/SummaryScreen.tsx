@@ -1,4 +1,4 @@
-import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, lodgingCost, missingRequired, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
+import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, earlyCheckInCost, lodgingCost, missingRequired, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 
@@ -19,7 +19,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, onRestar
         <li>
           <h2>{guest.name}, {city.name}</h2>
           <p>{itinerary.nights}박 {itinerary.nights + 1}일</p>
-          <p>숙소 {itinerary.stays.map((_s, n) => `${n + 1}박째 ${stayLodging(itinerary, n).name}`).join(', ')}. {itinerary.nights}박 {formatWon(lodgingCost(itinerary))}</p>
+          <p>숙소 {itinerary.stays.map((_s, n) => `${n + 1}박째 ${stayLodging(itinerary, n).name}`).join(', ')}. {itinerary.nights}박 {formatWon(lodgingCost(itinerary))}. 얼리 체크인 {formatWon(earlyCheckInCost(itinerary, places))}</p>
           <p>렌터카 {rentalDays(itinerary)}일. {formatWon(rentalCost(itinerary))}</p>
           <p>{ticket.name}. 첫날 도착 {formatMinute(ticket.arrivalMinute)}, 마지막날 출발 {formatMinute(ticket.departureMinute)}. 항공권 {formatWon(flightCost(itinerary, guest))}</p>
         </li>

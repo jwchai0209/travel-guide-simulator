@@ -5,7 +5,7 @@ import type { Area, Lodging, LodgingType } from './types'
 interface LodgingData {
   defaultLodgingId: string
   departureLeadMinutes: number
-  checkIn: { min: number; max: number; default: number }
+  checkInMinute: number
   checkOut: { min: number; max: number; default: number }
   types: LodgingType[]
   lodgings: { typeId: string; zoneId: string }[]
@@ -16,7 +16,7 @@ function validate(d: LodgingData): LodgingData {
   for (const l of d.types) {
     if (ids.has(l.id)) throw new Error(`lodgings.json: 중복 id ${l.id}`)
     ids.add(l.id)
-    if (!(l.nightCost >= 0) || !(l.restPerHour > 0)) throw new Error(`lodgings.json: ${l.id}의 비용이나 회복량이 잘못됨`)
+    if (!(l.earlyCheckInFee >= 0) || !(l.nightCost >= 0) || !(l.restPerHour > 0)) throw new Error(`lodgings.json: ${l.id}의 비용이나 회복량이 잘못됨`)
   }
   const seen = new Set<string>()
   for (const l of d.lodgings) {
@@ -30,6 +30,7 @@ function validate(d: LodgingData): LodgingData {
   }
   if (!seen.has(d.defaultLodgingId)) throw new Error(`lodgings.json: 알 수 없는 기본 숙소 ${d.defaultLodgingId}`)
   if (!(d.departureLeadMinutes > 0)) throw new Error('lodgings.json: 출발 여유 시간이 0 이하')
+  if (!(d.checkInMinute > 0)) throw new Error('lodgings.json: 체크인 시각이 0 이하')
   return d
 }
 
@@ -38,7 +39,8 @@ const data = validate(raw as LodgingData)
 export const lodgingTypes = data.types
 // 공항 수속 여유 시간이다. 마지막 날 공항에는 비행기 출발보다 이만큼 일찍 도착해야 한다. 숙소와 공항 사이 이동 시간은 따로 더한다.
 export const DEPARTURE_LEAD_MINUTES = data.departureLeadMinutes
-export const CHECK_IN = data.checkIn
+// 체크인 입장 가능 시각이다. 이 시각 전에 숙소에 들어가면 얼리 체크인이고 숙소별 추가 요금을 낸다.
+export const CHECK_IN_MINUTE = data.checkInMinute
 export const CHECK_OUT = data.checkOut
 export const lodgingTypeById = (id: string) => lodgingTypes.find((l) => l.id === id)!
 const [DEFAULT_TYPE, DEFAULT_ZONE] = data.defaultLodgingId.split('@')
@@ -51,7 +53,7 @@ export const AREA_LABEL: Record<Area, string> = { downtown: '도심지', outskir
 export const lodgingId = (typeId: string, zoneId: string) => `${typeId}@${zoneId}`
 export function makeLodging(typeId: string, zoneId: string): Lodging {
   const t = lodgingTypeById(typeId)
-  return { id: lodgingId(t.id, zoneId), typeId: t.id, name: `${zoneName(zoneId)} ${t.name}`, zoneId, area: t.area, nightCost: t.nightCost, restPerHour: t.restPerHour, icon: t.icon }
+  return { id: lodgingId(t.id, zoneId), typeId: t.id, name: `${zoneName(zoneId)} ${t.name}`, zoneId, area: t.area, nightCost: t.nightCost, earlyCheckInFee: t.earlyCheckInFee, restPerHour: t.restPerHour, icon: t.icon }
 }
 export const fixedLodgings: Lodging[] = data.lodgings.map((l) => makeLodging(l.typeId, l.zoneId))
 export const isFixedLodging = (typeId: string, zoneId: string) => fixedLodgings.some((l) => l.id === lodgingId(typeId, zoneId))

@@ -6,12 +6,12 @@ import PuzzleMap from './PuzzleMap'
 import type { MapRoute } from './PuzzleMap'
 import SuggestTooltip from './SuggestTooltip'
 import { tickets } from './data/flights'
-import { AREA_LABEL, CHECK_IN, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
+import { AREA_LABEL, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount, routePoints } from './data/puzzleMap'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
 import {
-  MAX_NIGHTS, MIN_NIGHTS, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
+  MAX_NIGHTS, MIN_NIGHTS, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
   endMinute, findSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   recommendFor, rentalDays, requiredIds, requiredPenalty, resizeItinerary, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
   travelMinutes,
@@ -25,7 +25,6 @@ const STEPS = ['박수 설정', '일정 및 이동수단 선택'] as const
 const RENTAL_LABEL: Record<RentalPlan, string> = { none: '대여 안 함', all: '일정 전체 대여', day: '당일 대여' }
 const NOTICE: Record<Exclude<PlaceCheck, 'ok' | 'flight'> | 'mode' | 'rental', string> = {
   checkout: '숙소를 나서는 시각이 체크아웃 시각보다 늦습니다. 체크아웃 뒤에는 숙소에 머물 수 없으니 더 일찍 나서거나 체크아웃 시각을 늦춰 주세요.',
-  checkin: '숙소에 돌아오는 시각이 체크인 시각보다 이릅니다. 체크인 전에는 숙소에 머물 수 없으니 더 늦게 끝내거나 체크인 시각을 앞당겨 주세요.',
   duplicate: '같은 날짜에 같은 장소를 두 번 넣을 수 없습니다.',
   used: '다른 날짜에 이미 배치한 장소입니다. 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있습니다.',
   range: '하루 24시간 밖으로 나가거나, 숙소 출발이나 복귀 이동이 하루 밖으로 나갑니다.',
@@ -70,7 +69,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const warnings = dayWarnings(itinerary, dayIndex, guest, places)
   const range = dayRange(itinerary, dayIndex, places)
   const costParts = itineraryCostParts(itinerary, guest, places)
-  const cost = costParts.places + costParts.travel + costParts.rental + costParts.lodging + costParts.flight
+  const cost = costParts.places + costParts.travel + costParts.rental + costParts.lodging + costParts.earlyCheckIn + costParts.flight
   const budget = budgetTotal(guest)
   const match = tagMatch(itinerary, guest, places)
   const timeline = staminaTimeline(itinerary, guest, places)
@@ -93,10 +92,10 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       : `비행기 출발(${clock(ticket.departureMinute)}) 전 공항 수속 ${DEPARTURE_LEAD_MINUTES}분과 숙소에서 공항까지 ${bounds.transferMinutes}분을 빼면 ${formatMinute(bounds.to)}까지 숙소로 돌아와야 합니다. 마지막 장소는 복귀 이동까지 넣어 그 전에 끝나야 합니다.`
   const noticeFor = (reason: Exclude<PlaceCheck, 'ok'>) => (reason === 'flight' ? flightNotice : NOTICE[reason])
 
-  const addPlacement = (placeId: string, startMinute: number) => {
-    const check = checkPlacement(itinerary, dayIndex, placeId, startMinute, places)
+  const addPlacement = (placeId: string, startMinute: number, mode?: string) => {
+    const check = checkPlacement(itinerary, dayIndex, placeId, startMinute, places, mode)
     if (check !== 'ok') return setNotice(`${noticeFor(check)} (${formatMinute(startMinute)})`)
-    setDay({ placements: [...day.placements, newPlacement(placeId, startMinute, places)] })
+    setDay({ placements: [...day.placements, { ...newPlacement(placeId, startMinute, places), ...(mode ? { travelMode: mode } : {}) }] })
     setNotice('')
     setSuggest(null)
     setTipFocus(null)
@@ -242,7 +241,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             value={cost}
             max={budget}
             text={`${formatWon(cost)} / ${formatWon(budget)}`}
-            note={`장소 ${formatWon(costParts.places)}, 이동 ${formatWon(costParts.travel)}, 렌터카 ${formatWon(costParts.rental)}, 숙소 ${formatWon(costParts.lodging)}, 항공권 ${formatWon(costParts.flight)}`}
+            note={`장소 ${formatWon(costParts.places)}, 이동 ${formatWon(costParts.travel)}, 렌터카 ${formatWon(costParts.rental)}, 숙소 ${formatWon(costParts.lodging)}, 얼리 체크인 ${formatWon(costParts.earlyCheckIn)}, 항공권 ${formatWon(costParts.flight)}`}
           />
           <Gauge label="태그 매칭" good value={match.matched} max={match.total} text={`${match.matched} / ${match.total}`} />
         </div>
@@ -330,6 +329,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const nightLodging = dayIndex < itinerary.nights ? stayLodging(itinerary, dayIndex) : null
   const morningStay = dayIndex > 0 ? itinerary.stays[dayIndex - 1] : null
   const morningLodging = dayIndex > 0 ? stayLodging(itinerary, dayIndex - 1) : null
+  const earlyAt = checkInMinuteOf(itinerary, dayIndex, places)
+  const earlyFee = earlyCheckInFee(itinerary, dayIndex, places)
   const lodgingPanel = (
     <section className="panel cream step-panel" aria-label="숙소 선택">
       <h2 className="sub">{dayIndex + 1}일차 숙소</h2>
@@ -360,18 +361,16 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
               ))}
             </select>
           </label>
-          <label>
-            체크인{' '}
-            <select aria-label="체크인 시각" value={nightStay.checkIn} onChange={(e) => setStay(dayIndex, { checkIn: Number(e.target.value) })}>
-              {timeOptions(CHECK_IN.min, CHECK_IN.max).map((m) => <option key={m} value={m}>{clock(m)}</option>)}
-            </select>
-          </label>
-          <span className="field-note">체크인 전에는 숙소에 머물 수 없어 돌아오는 시각이 이보다 이를 수 없습니다. 회복 시간당 {nightLodging.restPerHour}. {AREA_LABEL[nightLodging.area]}.</span>
+          <span className="field-note">
+            체크인 입장 가능 {clock(CHECK_IN_MINUTE)}. {earlyAt === null ? '전날과 같은 숙소라 체크인이 없습니다.' : `숙소에 들어가는 시각 ${clock(earlyAt)}.`}
+            {earlyFee > 0 ? ` 15시 전이라 얼리 체크인 추가 요금 ${formatWon(earlyFee)}이 듭니다.` : ` 얼리 체크인 추가 요금은 ${formatWon(nightLodging.earlyCheckInFee)}입니다.`}
+            {' '}회복 시간당 {nightLodging.restPerHour}. {AREA_LABEL[nightLodging.area]}.
+          </span>
         </div>
       ) : (
         <p className="field-note">마지막날은 밤 숙소가 없습니다. 비행기 출발 전 공항 수속 {DEPARTURE_LEAD_MINUTES}분과 숙소에서 공항까지 이동 시간을 빼고 숙소에 돌아옵니다. 이동 시간은 숙소 위치와 이동 수단에 따라 다릅니다.</p>
       )}
-      <p className="field-note">전체 숙박 {itinerary.nights}박 합계 {formatWon(lodgingCost(itinerary))}. 숙소는 지도에 고정되어 있습니다. 비쌀수록 도심지에 있고 회복량이 큽니다. 도심지에는 호텔과 게스트하우스가, 외곽에는 리조트와 펜션이 있습니다.</p>
+      <p className="field-note">전체 숙박 {itinerary.nights}박 합계 {formatWon(lodgingCost(itinerary))}, 얼리 체크인 {formatWon(costParts.earlyCheckIn)}. 숙소는 지도에 고정되어 있습니다. 비쌀수록 도심지에 있고 회복량이 큽니다. 도심지에는 호텔과 게스트하우스가, 외곽에는 리조트와 펜션이 있습니다.</p>
     </section>
   )
 
@@ -426,7 +425,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           <div id="planner-help" className="help">
             <p>시계는 0시가 위이고 시계 방향으로 흐릅니다. 빈 곳을 누르면 추천 장소가 뜨고, 블록을 누르면 끌어서 옮기거나 양 끝으로 길이를 조절합니다.</p>
             <p>이동 시간은 지도에서 건너는 조각 수와 수단으로 정해집니다. 줄무늬 블록은 시간대 감점이고 ★는 필수 장소로 빼면 {REQUIRED_MISSING_PENALTY}점 감점입니다.</p>
-            <p>체크아웃 뒤와 체크인 전에는 숙소에 머물 수 없습니다. 체력은 숙소에서 쉬어야 회복됩니다.</p>
+            <p>체크아웃 뒤에는 숙소에 머물 수 없고, 15시 전에 새 숙소에 들어가면 얼리 체크인 추가 요금이 듭니다. 체력은 숙소에서 쉬어야 회복됩니다.</p>
           </div>
         )}
 
@@ -563,7 +562,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           x={suggest.x}
           y={suggest.y}
           items={suggestions}
-          onPick={(id) => addPlacement(id, suggest.minute)}
+          onPick={(id, mode) => addPlacement(id, suggest.minute, mode)}
+          rental={rental}
           onFocus={setTipFocus}
           onClose={closeSuggest}
         />

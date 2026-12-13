@@ -62,7 +62,7 @@ body {
   min-height: 100vh;
   font-family: var(--font);
   color: var(--cream);
-  background: linear-gradient(180deg, var(--sea-800) 0%, var(--sea-700) 55%, var(--sea-600) 100%) fixed;
+  background: linear-gradient(180deg, var(--sea-800) 0%, var(--sea-700) 55%, var(--sea-600) 100%);
 }
 h1, h2, h3 { font-weight: 800; margin: 0; }
 p { margin: 0; }
@@ -221,7 +221,7 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 .gauge[data-state='over'] .gauge-value { color: var(--red); }
 .gauge[data-state='near'] .gauge-value { color: var(--warn-amber); }
 
-.suggest { flex: none; max-height: 42%; overflow-y: auto; overscroll-behavior: contain; padding: 10px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-line); }
+.suggest { flex: none; padding: 10px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-line); }
 .suggest ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .suggest li { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--cream); color: var(--ink); }
 .suggest li strong, .suggest li > span:first-of-type { flex-basis: 100%; }
@@ -248,10 +248,15 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 .chip.home { background: var(--glass-soft); border: 1px solid var(--glass-line); }
 
 /* 시간표 빈 구간 추천 툴팁. 누른 자리 근처에 뜬다. */
-.suggest-tip { position: fixed; z-index: 40; width: min(400px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius); background: var(--cream); color: var(--ink); box-shadow: 0 8px 24px var(--float-shadow); }
+.suggest-tip { position: fixed; z-index: 40; width: min(400px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius); background: var(--cream); color: var(--ink); box-shadow: 0 8px 24px var(--float-shadow); }
 .tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .suggest-tip button.tip-close, .suggest-tip button.tip-more { color: var(--ink); background: var(--cream-3); border: 0; box-shadow: none; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
-.tip-list { list-style: none; margin: 0; padding: 0 3px 0 0; display: grid; gap: 8px; min-height: 0; max-height: min(62dvh, 460px); overflow-y: auto; overscroll-behavior: contain; }
+.tip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tip-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tip-mode-title { font-size: 0.78rem; font-weight: 800; }
+.tip-mode-note { font-size: 0.75rem; color: var(--ink-soft); font-weight: 700; }
+.suggest-tip .tip-mode button { color: var(--ink); background: var(--cream-3); border: 1px solid var(--cream-3); box-shadow: none; padding: 0.2rem 0.7rem; font-size: 0.8rem; }
+.suggest-tip .tip-mode button.on { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }
 .tip-art { position: relative; min-height: 96px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--tone-a), var(--tone-b)); font-size: 38px; }
 .tip-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tip-art .tag.zone { position: absolute; left: 6px; top: 6px; margin: 0; background: var(--art-label); }
@@ -276,7 +281,6 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
   .topbar { order: -2; }
   .planner-left { order: -1; grid-column: 1; position: static; max-height: none; overflow: visible; }
   .planner-info { grid-column: 1; }
-  .suggest { max-height: none; }
   .clock { width: min(100%, 520px); }
 }
 

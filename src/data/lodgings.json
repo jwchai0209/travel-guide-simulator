@@ -1,13 +1,13 @@
 {
   "defaultLodgingId": "guesthouse@oldtown",
   "departureLeadMinutes": 60,
-  "checkIn": { "min": 600, "max": 1320, "default": 720 },
+  "checkInMinute": 900,
   "checkOut": { "min": 420, "max": 840, "default": 720 },
   "types": [
-    { "id": "hotel", "name": "호텔", "area": "downtown", "nightCost": 90000, "restPerHour": 6, "icon": "🏨" },
-    { "id": "guesthouse", "name": "게스트하우스", "area": "downtown", "nightCost": 60000, "restPerHour": 5, "icon": "🏠" },
-    { "id": "resort", "name": "리조트", "area": "outskirts", "nightCost": 45000, "restPerHour": 4, "icon": "🏝️" },
-    { "id": "pension", "name": "펜션", "area": "outskirts", "nightCost": 25000, "restPerHour": 3, "icon": "🏡" }
+    { "id": "hotel", "name": "호텔", "area": "downtown", "nightCost": 90000, "earlyCheckInFee": 30000, "restPerHour": 6, "icon": "🏨" },
+    { "id": "guesthouse", "name": "게스트하우스", "area": "downtown", "nightCost": 60000, "earlyCheckInFee": 20000, "restPerHour": 5, "icon": "🏠" },
+    { "id": "resort", "name": "리조트", "area": "outskirts", "nightCost": 45000, "earlyCheckInFee": 15000, "restPerHour": 4, "icon": "🏝️" },
+    { "id": "pension", "name": "펜션", "area": "outskirts", "nightCost": 25000, "earlyCheckInFee": 10000, "restPerHour": 3, "icon": "🏡" }
   ],
   "lodgings": [
     { "typeId": "hotel", "zoneId": "port" },
