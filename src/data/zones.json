@@ -1,50 +1,132 @@
 {
+  "map": {
+    "cols": 11,
+    "rows": 7
+  },
   "zones": [
     {
       "id": "port",
       "name": "항구",
-      "tone": "sea"
+      "tone": "sea",
+      "cells": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
     },
     {
       "id": "oldtown",
       "name": "구도심",
-      "tone": "red"
+      "tone": "red",
+      "cells": [
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          3
+        ]
+      ]
     },
     {
       "id": "beach",
       "name": "해변",
-      "tone": "green"
+      "tone": "green",
+      "cells": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ]
     },
     {
       "id": "hill",
       "name": "언덕",
-      "tone": "orange"
+      "tone": "orange",
+      "cells": [
+        [
+          8,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          1
+        ]
+      ]
     }
-  ],
-  "distanceKm": {
-    "port": {
-      "port": 1,
-      "oldtown": 3,
-      "beach": 6,
-      "hill": 6
-    },
-    "oldtown": {
-      "port": 3,
-      "oldtown": 1,
-      "beach": 4,
-      "hill": 4
-    },
-    "beach": {
-      "port": 6,
-      "oldtown": 4,
-      "beach": 1,
-      "hill": 8
-    },
-    "hill": {
-      "port": 6,
-      "oldtown": 4,
-      "beach": 8,
-      "hill": 1
-    }
-  }
+  ]
 }

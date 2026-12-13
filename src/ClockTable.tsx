@@ -4,7 +4,7 @@ import { C, R_BLOCK, R_DAY, R_FACE, R_LABEL, arc, minuteFromPoint, pt, radialLab
 import { modeById } from './data/transport'
 import { zoneTone } from './data/zones'
 import {
-  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, isInBestHours, lodgingOf, modeOf, resizeSpan, snap, ticketOf,
+  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
   travelSegments,
 } from './game/itinerary'
 import type { Itinerary, PlaceCheck, Placement } from './game/itinerary'
@@ -30,6 +30,8 @@ type Span = { startMinute: number; durationMinutes: number }
 
 interface Drag {
   placeId: string
+  // 누르기 시작할 때 이미 활성화된 블록이었는지이다. 활성화된 블록만 끌어서 옮긴다.
+  wasActive: boolean
   mode: Mode
   pointerMinute: number
   x: number
@@ -48,32 +50,38 @@ interface Props {
   dayLabel: string
   penalty: number
   marker: number | null
+  // 활성화한 배치. 활성화한 블록만 끌어서 옮기고 양 끝 손잡이로 길이를 조절할 수 있다.
+  activeId: string | null
+  // 손님 필수 장소. 이름 앞에 별을 붙인다.
+  requiredIds: string[]
+  onActivate: (placeId: string | null) => void
   // 빈 구간을 누르면 누른 시각과 누른 화면 좌표를 알린다.
   onEmptyClick: (startMinute: number, clientX: number, clientY: number) => void
   onLegClick: (legKey: string) => void
-  onRemove: (placeId: string) => void
   onUpdate: (placeId: string, span: Span) => void
   onInvalid: (reason: PlaceCheck) => void
 }
 
 export default function ClockTable({
-  itinerary, dayIndex, places, svgRef, dayLabel, penalty, marker, onEmptyClick, onLegClick, onRemove, onUpdate, onInvalid,
+  itinerary, dayIndex, places, svgRef, dayLabel, penalty, marker, activeId, requiredIds, onActivate, onEmptyClick, onLegClick, onUpdate, onInvalid,
 }: Props) {
   const suppressClick = useRef(false)
   const [drag, setDrag] = useState<Drag | null>(null)
   const day = itinerary.days[dayIndex]
-  const lodging = lodgingOf(itinerary)
+  const startHome = homeStart(itinerary, dayIndex)
+  const endHome = homeEnd(itinerary, dayIndex)
+  const rental = isRentalDay(itinerary, dayIndex)
   const bounds = dayBounds(itinerary, dayIndex)
 
   const pointAt = (e: { clientX: number; clientY: number }) => minuteFromPoint(svgRef.current!.getBoundingClientRect(), e.clientX, e.clientY)
 
   const startDrag = (e: PointerEvent, placeId: string, mode: Mode, span: Span) => {
     svgRef.current!.setPointerCapture(e.pointerId)
-    setDrag({ placeId, mode, pointerMinute: pointAt(e).minute, x: e.clientX, y: e.clientY, moved: false, cur: span, reason: 'ok' })
+    setDrag({ placeId, wasActive: placeId === activeId, mode, pointerMinute: pointAt(e).minute, x: e.clientX, y: e.clientY, moved: false, cur: span, reason: 'ok' })
   }
 
   const handleMove = (e: PointerEvent<SVGSVGElement>) => {
-    if (!drag) return
+    if (!drag || !drag.wasActive) return
     const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PIXELS
     if (!moved) return
     const orig = day.placements.find((p) => p.placeId === drag.placeId)
@@ -83,7 +91,7 @@ export default function ClockTable({
     if (drag.mode === 'move') cur = { startMinute: snap(orig.startMinute + delta), durationMinutes: orig.durationMinutes }
     else if (drag.mode === 'end') cur = resizeSpan(itinerary, dayIndex, drag.placeId, 'end', endMinute(orig) + delta, places)
     else cur = resizeSpan(itinerary, dayIndex, drag.placeId, 'start', orig.startMinute + delta, places)
-    const reason = checkSpan(itinerary, dayIndex, drag.placeId, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes, places, modeOf(orig))
+    const reason = checkSpan(itinerary, dayIndex, drag.placeId, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes, places, orig.travelMode)
     setDrag({ ...drag, moved, cur, reason })
   }
 
@@ -91,7 +99,7 @@ export default function ClockTable({
     if (!drag) return
     suppressClick.current = true
     if (!drag.moved) {
-      if (drag.mode === 'move') onRemove(drag.placeId)
+      if (drag.mode === 'move') onActivate(drag.placeId)
     } else if (drag.reason === 'ok') {
       onUpdate(drag.placeId, drag.cur)
     } else {
@@ -107,13 +115,14 @@ export default function ClockTable({
       return
     }
     const p = pointAt(e)
+    onActivate(null)
     if (p.inside) onEmptyClick(snap(p.minute) % 1440, e.clientX, e.clientY)
   }
 
   // 화면에 그리는 배치. 끌고 있는 블록은 끄는 위치로 바꿔서 그린다.
   const shown: Placement[] = day.placements.map((pl) => (drag && drag.moved && drag.placeId === pl.placeId ? { ...pl, ...drag.cur } : pl))
-  const range = assemblyRange(shown, day.returnMode, lodging, places)
-  const legs = buildLegs(shown, day.returnMode, lodging, places)
+  const range = assemblyRange(shown, day.returnMode, startHome, endHome, places, rental)
+  const legs = buildLegs(shown, day.returnMode, startHome, endHome, places, rental)
   const segments = travelSegments(legs)
 
   // 가운데 글자. 끌고 있으면 끄는 배치, 아니면 날짜와 집결 해산과 감점이다.
@@ -121,7 +130,7 @@ export default function ClockTable({
   if (drag?.moved) {
     const pl = shown.find((p) => p.placeId === drag.placeId)!
     const ext = extensionMinutes(pl, places)
-    info = [places.find((x) => x.id === pl.placeId)?.name ?? '', `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
+    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
   } else {
     info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `감점 ${penalty}점`]
   }
@@ -190,6 +199,7 @@ export default function ClockTable({
         if (!p) return null
         const end = endMinute(pl)
         const dragging = drag?.moved && drag.placeId === pl.placeId
+        const active = pl.placeId === activeId
         const cls = dragging && drag.reason !== 'ok' ? 'bad' : isInBestHours(pl, places) ? '' : 'off'
         const ext = extensionMinutes(pl, places)
         const origin = day.placements.find((o) => o.placeId === pl.placeId)!
@@ -198,21 +208,28 @@ export default function ClockTable({
         return (
           <g
             key={pl.placeId}
-            className={`clock-block tone-${zoneTone(p.zoneId)} ${cls} ${dragging ? 'dragging' : ''}`}
+            className={`clock-block tone-${zoneTone(p.zoneId)} ${cls} ${dragging ? 'dragging' : ''} ${active ? 'active' : ''}`}
             role="button"
-            aria-label={`${p.name}, ${formatMinute(pl.startMinute)}부터 ${formatMinute(end)}까지${ext > 0 ? `, 연장 ${ext}분` : ''}${cls === 'off' ? ', 시간대 감점' : ''}. 짧게 누르면 제거하고 끌면 옮깁니다.`}
+            tabIndex={0}
+            aria-pressed={active}
+            aria-label={`${requiredIds.includes(p.id) ? '손님 필수 장소, ' : ''}${p.name}, ${formatMinute(pl.startMinute)}부터 ${formatMinute(end)}까지${ext > 0 ? `, 연장 ${ext}분` : ''}${cls === 'off' ? ', 시간대 감점' : ''}. 누르면 활성화합니다. 활성화하면 끌어서 옮기고 양 끝을 끌어 길이를 조절하며 삭제 버튼으로 지웁니다.`}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onActivate(pl.placeId) } }}
             onPointerDown={(e) => startDrag(e, pl.placeId, 'move', { startMinute: origin.startMinute, durationMinutes: origin.durationMinutes })}
           >
             <path className="fill" d={arc(R_BLOCK, pl.startMinute, end)} />
             {cls !== '' && <path className="hatch" d={arc(R_BLOCK, pl.startMinute, end)} fill={cls === 'off' ? 'url(#hatch-off)' : 'url(#hatch-bad)'} />}
-            <g className="clock-knob" onPointerDown={(e) => { e.stopPropagation(); startDrag(e, pl.placeId, 'start', origin) }}>
-              <circle cx={sx} cy={sy} r={KNOB_HIT} className="hit" />
-              <circle cx={sx} cy={sy} r={KNOB_SIZE} />
-            </g>
-            <g className="clock-knob" onPointerDown={(e) => { e.stopPropagation(); startDrag(e, pl.placeId, 'end', origin) }}>
-              <circle cx={ex} cy={ey} r={KNOB_HIT} className="hit" />
-              <circle cx={ex} cy={ey} r={KNOB_SIZE} />
-            </g>
+            {active && (
+              <>
+                <g className="clock-knob" onPointerDown={(e) => { e.stopPropagation(); startDrag(e, pl.placeId, 'start', origin) }}>
+                  <circle cx={sx} cy={sy} r={KNOB_HIT} className="hit" />
+                  <circle cx={sx} cy={sy} r={KNOB_SIZE} />
+                </g>
+                <g className="clock-knob" onPointerDown={(e) => { e.stopPropagation(); startDrag(e, pl.placeId, 'end', origin) }}>
+                  <circle cx={ex} cy={ey} r={KNOB_HIT} className="hit" />
+                  <circle cx={ex} cy={ey} r={KNOB_SIZE} />
+                </g>
+              </>
+            )}
           </g>
         )
       })}
@@ -221,7 +238,7 @@ export default function ClockTable({
         const p = places.find((x) => x.id === pl.placeId)
         if (!p) return null
         const { x, y, rot } = radialLabel(pl.startMinute, endMinute(pl))
-        return <text key={`name-${pl.placeId}`} className="clock-name" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">{p.name}</text>
+        return <text key={`name-${pl.placeId}`} className="clock-name" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">{requiredIds.includes(p.id) ? '★ ' : ''}{p.name}</text>
       })}
       {planes.map((p) => {
         const { x, y, rot } = radialLabel(p.from, p.to)

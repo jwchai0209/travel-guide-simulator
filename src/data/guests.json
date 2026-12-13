@@ -16,8 +16,8 @@
     "pickCount": 3,
     "budgetWeights": {
       "low": 2,
-      "medium": 6,
-      "high": 2
+      "medium": 7,
+      "high": 1
     },
     "stamina": [
       50,
@@ -47,8 +47,8 @@
     "pickCount": 2,
     "budgetWeights": {
       "low": 0,
-      "medium": 3,
-      "high": 7
+      "medium": 7,
+      "high": 3
     },
     "stamina": [
       70,
@@ -76,8 +76,8 @@
     ],
     "pickCount": 3,
     "budgetWeights": {
-      "low": 7,
-      "medium": 3,
+      "low": 8,
+      "medium": 2,
       "high": 0
     },
     "stamina": [

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { placeImageUrl } from './data/placeImages'
+import PlaceArt from './PlaceArt'
 import { zoneName, zoneTone } from './data/zones'
 import { formatMinute } from './game/itinerary'
 import type { CostLevel, Place, Tag } from './data/types'
@@ -14,6 +14,8 @@ export interface SuggestItem {
   inBest: boolean
   // 손님 선호 태그와 겹치는 태그이다.
   matched: Tag[]
+  // 손님이 그날 꼭 가고 싶은 장소이다. 별을 붙인다.
+  required: boolean
   // 이 시각에 배치할 때 앞에서 오는 이동이다. 앞 블록이 없으면 숙소에서 온다.
   travel: { fromName: string; minutes: number }
 }
@@ -25,22 +27,25 @@ interface Props {
   y: number
   items: SuggestItem[]
   onPick: (placeId: string) => void
+  // 카드를 선택하면 지도에서 그 장소를 강조하도록 알린다.
+  onFocus?: (placeId: string) => void
   onClose: () => void
 }
 
 // 추천 항목 한 장. 일러스트 자리와 구역 색상과 태그와 체류 시간과 비용과 이동 시간을 보여 준다.
 // 그림 파일이 있으면 그림을, 없으면 구역 그라데이션과 아이콘을 보여 준다.
-function SuggestCard({ item, onPick }: { item: SuggestItem; onPick: (placeId: string) => void }) {
-  const { place, inBest, matched, travel } = item
-  const url = placeImageUrl(place)
+// 카드를 누르면 선택되어 3초 루프 영상이 재생되고, 선택된 카드의 배치 버튼으로 그 시각에 배치한다.
+function SuggestCard({ item, selected, onSelect, onPick }: { item: SuggestItem; selected: boolean; onSelect: (placeId: string) => void; onPick: (placeId: string) => void }) {
+  const { place, inBest, matched, required, travel } = item
   return (
-    <button type="button" className={`tip-card tone-${zoneTone(place.zoneId)}`} onClick={() => onPick(place.id)}>
-      <span className="tip-art" aria-hidden="true">
-        {url ? <img src={url} alt="" loading="lazy" /> : <span className="tip-emoji">{place.icon}</span>}
-        <span className="tag zone">{zoneName(place.zoneId)}</span>
-      </span>
+    <div className={`tip-card tone-${zoneTone(place.zoneId)} ${selected ? 'selected' : ''}`}>
+      <button type="button" className="tip-select" aria-pressed={selected} aria-label={`${required ? '손님 필수 장소, ' : ''}${place.name} 선택`} onClick={() => onSelect(place.id)}>
+        <span className="tip-art" aria-hidden="true">
+          <PlaceArt place={place} playing={selected} />
+          <span className="tag zone">{zoneName(place.zoneId)}</span>
+        </span>
       <span className="tip-body">
-        <span className="tip-name">{place.name}</span>
+        <span className="tip-name">{required && <span className="star" title="손님 필수 장소">★ </span>}{place.name}</span>
         <span className="tip-tags">
           {place.tags.map((t) => <span key={t} className={matched.includes(t) ? 'tag pref' : 'tag'}>{t}{matched.includes(t) ? ' 선호' : ''}</span>)}
         </span>
@@ -49,16 +54,19 @@ function SuggestCard({ item, onPick }: { item: SuggestItem; onPick: (placeId: st
           <span>비용 {COST_LABEL[place.costLevel]}</span>
           <span>{travel.fromName}에서 {travel.minutes}분</span>
         </span>
-        <span className={inBest ? 'tip-time good' : 'tip-time'}>{inBest ? '적합 시간대' : '적합 시간대 밖'}</span>
+        <span className={inBest ? 'tip-time good' : 'tip-time'}>{inBest ? '적합 시간대' : '적합 시간대 밖'}{required ? '. 손님 필수 장소' : ''}</span>
       </span>
-    </button>
+      </button>
+      {selected && <button type="button" className="tip-place" onClick={() => onPick(place.id)}>이 시각에 배치</button>}
+    </div>
   )
 }
 
 // 시간표 빈 구간을 눌렀을 때 누른 자리 근처에 뜨는 추천 툴팁이다.
 // 추천 상위 네 곳을 카드로 보여 주고, 전체보기를 누르면 배치할 수 있는 모든 장소가 같은 카드로 스크롤되어 펼쳐진다.
-export default function SuggestTooltip({ minute, x, y, items, onPick, onClose }: Props) {
+export default function SuggestTooltip({ minute, x, y, items, onPick, onFocus, onClose }: Props) {
   const [expanded, setExpanded] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const shown = expanded ? items : items.slice(0, TOP_COUNT)
 
@@ -109,7 +117,7 @@ export default function SuggestTooltip({ minute, x, y, items, onPick, onClose }:
         <ul className="tip-list">
           {shown.map((item) => (
             <li key={item.place.id}>
-              <SuggestCard item={item} onPick={onPick} />
+              <SuggestCard item={item} selected={item.place.id === selectedId} onSelect={(id) => { setSelectedId(id); onFocus?.(id) }} onPick={onPick} />
             </li>
           ))}
         </ul>

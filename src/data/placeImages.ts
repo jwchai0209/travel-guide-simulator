@@ -7,3 +7,13 @@ const byName = new Map(Object.entries(files).map(([path, url]) => [path.slice(pa
 
 // 장소 데이터의 image 파일 이름에 맞는 그림 주소. 일러스트 파일만 넣으면 교체된다. 없으면 null이다.
 export const placeImageUrl = (p: Place): string | null => byName.get(p.image) ?? null
+
+// 장소 카드의 3초 루프 영상. 파일 이름 규칙은 그림과 같은 이름에 확장자만 mp4나 webm이다. 예는 hill-view-cafe.mp4이다.
+// 파일이 없으면 null이라 그림만 보인다. 이 목록의 주소는 영상을 재생할 때만 내려받는다.
+const videoFiles = import.meta.glob('../assets/places/*.{mp4,webm}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+
+const videoByName = new Map(Object.entries(videoFiles).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+const stem = (file: string) => file.replace(/\.[^.]+$/, '')
+
+export const placeVideoUrl = (p: Place): string | null => videoByName.get(`${stem(p.image)}.mp4`) ?? videoByName.get(`${stem(p.image)}.webm`) ?? null

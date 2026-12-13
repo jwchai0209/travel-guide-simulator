@@ -1,5 +1,7 @@
 import raw from './guests.json'
-import type { BudgetLevel, Guest, GuestDef, Tag } from './types'
+import { isGenerousRound } from '../game/rounds'
+import { places } from './places'
+import type { BudgetLevel, Guest, GuestDef, Place, Tag } from './types'
 
 const TAGS: Tag[] = ['맛집', '쇼핑', '사진', '자연', '휴식', '역사', '가족', '체험']
 const BUDGETS: BudgetLevel[] = ['low', 'medium', 'high']
@@ -45,21 +47,46 @@ function pickTags(pool: Tag[], count: number): Tag[] {
   return picked
 }
 
-export function createGuest(d: GuestDef): Guest {
+// 날마다 손님이 꼭 가고 싶은 장소 수와 후보 조건이다. 후보는 낮 시간에 갈 수 있는 장소이다. 새벽이나 밤 전용 장소는 빼서 비행기 시각과 겹치지 않게 한다.
+export const MUST_PER_DAY = 1
+export const MUST_DAYS = 6
+const mustCandidate = (p: Place) => p.bestStartHour <= 11 && p.bestEndHour >= 16
+
+// 날짜마다 서로 다른 장소를 고른다. 손님 선호 태그와 겹치는 장소가 더 잘 뽑힌다.
+function pickMustVisit(preferred: Tag[]): string[][] {
+  const pool = places.filter(mustCandidate)
+  const days: string[][] = []
+  for (let d = 0; d < MUST_DAYS; d++) {
+    const picked: string[] = []
+    for (let k = 0; k < MUST_PER_DAY && pool.length > 0; k++) {
+      const weights = Object.fromEntries(pool.map((p) => [p.id, 1 + 2 * p.tags.filter((t) => preferred.includes(t)).length]))
+      const id = weightedPick(weights)
+      pool.splice(pool.findIndex((p) => p.id === id), 1)
+      picked.push(id)
+    }
+    days.push(picked)
+  }
+  return days
+}
+
+// round는 회차이다. 3회차까지는 넉넉한 예산이 나온다.
+export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER): Guest {
+  const preferredTags = [...d.fixedTags, ...pickTags(d.tagPool, d.pickCount)]
   return {
     id: d.id,
     name: d.name,
     party: d.party,
     partySize: d.partySize,
     icon: d.icon,
-    preferredTags: [...d.fixedTags, ...pickTags(d.tagPool, d.pickCount)],
-    budgetLevel: weightedPick(d.budgetWeights),
+    preferredTags,
+    budgetLevel: isGenerousRound(round) ? 'high' : weightedPick(d.budgetWeights),
     stamina: randInt(...d.stamina),
     desiredNights: Number(weightedPick(d.nightsWeights)),
+    mustVisit: pickMustVisit(preferredTags),
   }
 }
 
 // 유형을 먼저 고른 뒤 범위 안에서 수치를 뽑는다. 히든 손님은 호출하는 쪽이 pool에 섞어 넘기면 된다.
-export function pickGuest(pool: GuestDef[] = guestDefs): Guest {
-  return createGuest(pool[randInt(0, pool.length - 1)])
+export function pickGuest(pool: GuestDef[] = guestDefs, round?: number): Guest {
+  return createGuest(pool[randInt(0, pool.length - 1)], round)
 }

@@ -1,12 +1,13 @@
 {
-  "defaultId": "oldtown-guesthouse",
+  "defaultTypeId": "guesthouse",
+  "defaultZoneId": "oldtown",
   "nightCost": { "free": 0, "low": 20000, "medium": 40000, "high": 80000 },
   "airportTransferMinutes": 60,
   "departureLeadMinutes": 120,
-  "lodgings": [
-    { "id": "port-hotel", "name": "항구 뷰 호텔", "zoneId": "port", "grade": "high", "costLevel": "high", "icon": "🏨" },
-    { "id": "oldtown-guesthouse", "name": "구도심 게스트하우스", "zoneId": "oldtown", "grade": "medium", "costLevel": "medium", "icon": "🏠" },
-    { "id": "beach-resort", "name": "해변 리조트", "zoneId": "beach", "grade": "high", "costLevel": "high", "icon": "🏝️" },
-    { "id": "hill-pension", "name": "언덕 펜션", "zoneId": "hill", "grade": "low", "costLevel": "low", "icon": "🏡" }
+  "types": [
+    { "id": "hotel", "name": "호텔", "grade": "high", "costLevel": "high", "icon": "🏨" },
+    { "id": "guesthouse", "name": "게스트하우스", "grade": "medium", "costLevel": "medium", "icon": "🏠" },
+    { "id": "resort", "name": "리조트", "grade": "high", "costLevel": "high", "icon": "🏝️" },
+    { "id": "pension", "name": "펜션", "grade": "low", "costLevel": "low", "icon": "🏡" }
   ]
 }

@@ -31,6 +31,8 @@ export interface Guest {
   desiredNights: number
   partySize: number
   icon: string
+  // 날짜마다 손님이 꼭 가고 싶은 장소 id이다. 손님을 배정할 때 정하고, 인덱스는 일차이다.
+  mustVisit: string[][]
 }
 
 export interface City {
@@ -62,16 +64,20 @@ export interface Zone {
   id: string
   name: string
   tone: Tone
+  // 퍼즐 지도에서 이 지역이 차지하는 조각의 [열, 행] 좌표이다. 첫 조각부터 장소가 순서대로 놓인다. 숙소는 첫 조각에 놓인다.
+  cells: [number, number][]
 }
 
-// 이동 수단 하나의 임시 수치. 비용은 한 번 이동할 때 기본 비용과 킬로미터당 비용이다.
+export type Cell = readonly [number, number]
+
+// 이동 수단 하나의 임시 수치. 이동 시간과 비용은 지도에서 건너는 조각 수로 계산한다. 비용은 한 번 이동할 때 기본 비용과 조각당 비용이다.
 // perPerson이 참이면 인원수를 곱하고, 거짓이면 차량 한 대 값이다. dayFixedCost는 그날 한 번만 더한다.
 export interface TransportMode {
   id: string
   name: string
-  speedKmh: number
+  minutesPerPiece: number
   baseCost: number
-  costPerKm: number
+  costPerPiece: number
   perPerson: boolean
   dayFixedCost: number
   fatiguePer10Min: number
@@ -79,8 +85,19 @@ export interface TransportMode {
 
 export type LodgingGrade = 'low' | 'medium' | 'high'
 
+// 숙소 종류. 어느 지역에든 놓을 수 있다. 같은 종류도 지역마다 따로 놓을 수 있다.
+export interface LodgingType {
+  id: string
+  name: string
+  grade: LodgingGrade
+  costLevel: CostLevel
+  icon: string
+}
+
+// 종류와 지역이 정해진 숙소. id는 종류와 지역을 합친 값이다.
 export interface Lodging {
   id: string
+  typeId: string
   name: string
   zoneId: string
   grade: LodgingGrade

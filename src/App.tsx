@@ -5,6 +5,7 @@ import { places } from './data/places'
 import type { BudgetLevel, City, Guest } from './data/types'
 import { createItinerary } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
+import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 
@@ -15,6 +16,7 @@ export default function App() {
   const [guest, setGuest] = useState<Guest | null>(null)
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
+  const [round, setRound] = useState(0)
 
   if (screen === 'guest' && guest) {
     return (
@@ -28,6 +30,10 @@ export default function App() {
             <p>예산 단계: {BUDGET_LABEL[guest.budgetLevel]}</p>
             <p>체력: {guest.stamina}</p>
             <p>희망 박수: {guest.desiredNights}박</p>
+            <p>{round}회차. {isGenerousRound(round) ? `${GENEROUS_ROUNDS}회차까지는 예산이 넉넉하게 주어집니다.` : '예산 단계는 손님마다 다릅니다.'}</p>
+            <p>
+              손님이 꼭 가고 싶은 장소. {guest.mustVisit.slice(0, guest.desiredNights + 1).map((ids, i) => `${i + 1}일차 ★ ${ids.map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ')}`).join(' / ')}
+            </p>
             <p>비행기 티켓은 일정 설계 화면에서 고릅니다. 티켓 등급에 따라 첫날 도착 시각과 마지막날 출발 시각이 정해지고, 항공권 비용이 예산에 들어갑니다.</p>
           </li>
         </ul>
@@ -36,7 +42,7 @@ export default function App() {
         </div>
         <p className="dev-note">아래 두 버튼은 개발 확인용 임시 버튼입니다. 실제 게임 흐름에는 없습니다.</p>
         <div className="row">
-          <button type="button" onClick={() => setGuest(pickGuest())}>다시 배정</button>
+          <button type="button" onClick={() => setGuest(pickGuest(undefined, round))}>다시 배정</button>
           <button type="button" onClick={() => setScreen('title')}>제목으로</button>
         </div>
       </main>
@@ -52,7 +58,7 @@ export default function App() {
             <li key={c.id}>
               <h2>{c.name}</h2>
               <p>{c.description}</p>
-              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest.desiredNights)); setScreen('plan') }}>이 도시로 정한다</button>
+              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest.desiredNights, guest, places.filter((p) => p.cityId === c.id))); setScreen('plan') }}>이 도시로 정한다</button>
             </li>
           ))}
         </ul>
@@ -82,7 +88,7 @@ export default function App() {
     <main className="title">
       <h1>미항 여행 가이드</h1>
       <p>항구 도시 미항에서 3박 4일 일정을 짜고, 가이드가 되어 손님을 안내하세요.</p>
-      <button type="button" onClick={() => { setGuest(pickGuest()); setScreen('guest') }}>시작하기</button>
+      <button type="button" onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>시작하기</button>
     </main>
   )
 }

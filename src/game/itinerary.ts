@@ -1,6 +1,6 @@
-import { AIRPORT_TRANSFER_MINUTES, DEFAULT_LODGING, DEPARTURE_LEAD_MINUTES, lodgingById, nightCost } from '../data/lodgings'
+import { AIRPORT_TRANSFER_MINUTES, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
 import { DEFAULT_TICKET, ticketByGrade } from '../data/flights'
-import { DEFAULT_MODE, modeById } from '../data/transport'
+import { DEFAULT_MODE, RENTAL_DAY_COST, RENTAL_MODE } from '../data/transport'
 import type { BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
 import { legCost, legFatigue, legMinutes } from './travel'
 
@@ -14,17 +14,30 @@ export interface Placement {
 }
 
 // 집결과 해산은 저장하지 않는다. 숙소 출발과 도착 시각으로 계산한다. returnMode는 마지막 장소에서 숙소로 돌아가는 수단이다.
+// rental은 당일 대여를 골랐을 때 그날 렌터카를 빌리는지이다.
 export interface DayPlan {
   placements: Placement[]
   returnMode?: string
+  rental?: boolean
 }
 
+// 하룻밤 숙소. 날짜마다 종류와 지역을 따로 고른다.
+export interface Stay {
+  typeId: string
+  zoneId: string
+}
+
+// none은 대여 안 함, all은 일정 전체 대여, day는 당일 대여이다. 당일 대여는 날짜마다 DayPlan.rental로 정한다.
+export type RentalPlan = 'none' | 'all' | 'day'
+
 // ticket은 비행기 티켓 등급이다. 티켓이 첫날 공항 도착 시각과 마지막날 공항 출발 시각을 정한다.
+// stays는 박마다 하나이다. 일차 i의 밤이 stays[i]이다.
 export interface Itinerary {
   nights: number
   days: DayPlan[]
-  lodgingId: string
+  stays: Stay[]
   ticket: TicketGrade
+  rentalPlan: RentalPlan
 }
 
 export const SNAP_MINUTES = 10
@@ -33,24 +46,88 @@ export const MIN_NIGHTS = 1
 export const MAX_NIGHTS = 5
 const DAY_MINUTES = 24 * 60
 
-export function createItinerary(nights: number): Itinerary {
-  return {
-    nights,
-    days: Array.from({ length: nights + 1 }, () => ({ placements: [] })),
-    lodgingId: DEFAULT_LODGING,
-    ticket: DEFAULT_TICKET,
-  }
+const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE }
+
+// 새 일정. 날짜마다 손님이 꼭 가고 싶은 장소를 미리 배치한다.
+export function createItinerary(nights: number, guest: Guest, places: Place[]): Itinerary {
+  return fillRequired(
+    {
+      nights,
+      days: Array.from({ length: nights + 1 }, () => ({ placements: [] })),
+      stays: Array.from({ length: nights }, () => ({ ...DEFAULT_STAY })),
+      ticket: DEFAULT_TICKET,
+      rentalPlan: 'none',
+    },
+    guest,
+    places,
+    0,
+  )
 }
 
-// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 빈 날짜를 붙인다. 첫날과 마지막날 기준은 바뀐 일정에 맞게 다시 적용된다.
-export function resizeItinerary(it: Itinerary, nights: number): Itinerary {
+// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 빈 날짜를 붙인다. 새 날짜에는 필수 장소를 미리 배치한다.
+// 첫날과 마지막날 기준은 바뀐 일정에 맞게 다시 적용된다. 새 밤의 숙소는 마지막 숙소와 같게 시작한다.
+export function resizeItinerary(it: Itinerary, nights: number, guest: Guest, places: Place[]): Itinerary {
   const days = it.days.slice(0, nights + 1)
   while (days.length < nights + 1) days.push({ placements: [] })
-  return { ...it, nights, days }
+  const stays = it.stays.slice(0, nights)
+  while (stays.length < nights) stays.push({ ...(stays.at(-1) ?? DEFAULT_STAY) })
+  const next: Itinerary = { ...it, nights, days, stays }
+  // 날짜가 줄면 새 마지막날이 바뀐다. 마지막날의 비행기 기준에 맞지 않는 필수 장소는 떼어 내고 다시 배치한다.
+  if (it.days.length > nights + 1) {
+    const last = days[nights]
+    const kept = last.placements.filter(
+      (pl) => !requiredIds(guest, nights).includes(pl.placeId) || checkSpan(next, nights, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode) === 'ok',
+    )
+    next.days = days.map((d, i) => (i === nights ? { ...d, placements: kept } : d))
+  }
+  return fillRequired(next, guest, places, Math.min(it.days.length, nights))
 }
 
-export const lodgingOf = (it: Itinerary): Lodging => lodgingById(it.lodgingId)
 export const ticketOf = (it: Itinerary): Ticket => ticketByGrade(it.ticket)
+
+// 박 번호(0부터)의 숙소. 범위 밖이면 가까운 박의 숙소이다.
+export function stayLodging(it: Itinerary, night: number): Lodging {
+  const s = it.stays[Math.max(0, Math.min(night, it.stays.length - 1))] ?? DEFAULT_STAY
+  return makeLodging(s.typeId, s.zoneId)
+}
+
+// 그날 아침에 나서는 숙소와 밤에 돌아오는 숙소. 첫날은 공항에서 온 첫 숙소에서 나선다. 마지막날은 전날 밤 숙소에서 나서고 그곳으로 돌아온다.
+export const homeStart = (it: Itinerary, dayIndex: number): Lodging => stayLodging(it, Math.max(0, dayIndex - 1))
+export const homeEnd = (it: Itinerary, dayIndex: number): Lodging => stayLodging(it, Math.min(dayIndex, it.nights - 1))
+
+// 그날 렌터카를 빌렸는지. 빌린 날의 모든 이동은 렌터카로 고정된다.
+export const isRentalDay = (it: Itinerary, dayIndex: number) => it.rentalPlan === 'all' || (it.rentalPlan === 'day' && !!it.days[dayIndex]?.rental)
+export const rentalDays = (it: Itinerary) => it.days.filter((_d, i) => isRentalDay(it, i)).length
+
+// 구간에 실제로 쓰는 수단. 렌터카를 빌린 날은 렌터카이고, 아니면 고른 수단이다. 렌터카를 빌리지 않은 날에는 렌터카가 나오지 않는다.
+export const effectiveMode = (it: Itinerary, dayIndex: number, stored?: string): string =>
+  isRentalDay(it, dayIndex) ? RENTAL_MODE : stored && stored !== RENTAL_MODE ? stored : DEFAULT_MODE
+
+// 손님이 그날 꼭 가고 싶은 장소 id 목록이다.
+export const requiredIds = (guest: Guest, dayIndex: number): string[] => guest.mustVisit[dayIndex] ?? []
+
+// 필수 장소를 아직 배치하지 않은 날에 미리 배치한다. fromDay 이후 날짜만 채운다.
+// 자리는 적합 시간대의 가장 이른 빈 곳이고, 없으면 비행기 경계 안에서 6시 이후의 가장 이른 곳이고, 그것도 없으면 하루 전체에서 가장 이른 곳이다. 어디에도 못 넣으면 적합 시작 시각에 넣고 경고로 알린다.
+function fillRequired(it: Itinerary, guest: Guest, places: Place[], fromDay: number): Itinerary {
+  let cur = it
+  for (let d = fromDay; d < cur.days.length; d++) {
+    for (const id of requiredIds(guest, d)) {
+      const place = placeOf(places, id)
+      if (!place || cur.days[d].placements.some((pl) => pl.placeId === id)) continue
+      const bounds = dayBounds(cur, d)
+      const search = (from: number, to: number) => {
+        for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) {
+          if (checkSpan(cur, d, null, id, s, s + place.stayMinutes, places) === 'ok') return s
+        }
+        return null
+      }
+      const start = search(place.bestStartHour * 60, place.bestEndHour * 60) ?? search(Math.max(bounds.from, 6 * 60), bounds.to) ?? search(bounds.from, bounds.to) ?? place.bestStartHour * 60
+      const day = { ...cur.days[d], placements: [...cur.days[d].placements, newPlacement(id, start, places)] }
+      cur = { ...cur, days: cur.days.map((x, i) => (i === d ? day : x)) }
+    }
+  }
+  return cur
+}
 
 // 하루에 숙소를 나설 수 있는 가장 이른 시각(from)과 숙소로 돌아와야 하는 가장 늦은 시각(to)이다.
 // 첫날은 도착 시각에 공항 이동을 더한 때부터이고, 마지막날은 비행기 출발 2시간 전까지이다.
@@ -72,8 +149,6 @@ export function dayBounds(it: Itinerary, dayIndex: number): DayBounds {
 }
 
 const placeOf = (places: Place[], id: string) => places.find((p) => p.id === id)
-
-export const modeOf = (pl: Placement) => pl.travelMode ?? DEFAULT_MODE
 
 export const snap = (minute: number) => Math.round(minute / SNAP_MINUTES) * SNAP_MINUTES
 
@@ -119,32 +194,33 @@ export interface Leg {
 
 const lodgingEnd = (l: Lodging): LegEnd => ({ id: l.id, name: l.name, zoneId: l.zoneId })
 
-export function buildLegs(placements: Placement[], returnMode: string | undefined, lodging: Lodging, places: Place[]): Leg[] {
+// start는 그날 나서는 숙소, end는 돌아오는 숙소이다. rental이 참이면 모든 구간이 렌터카이다.
+export function buildLegs(placements: Placement[], returnMode: string | undefined, start: Lodging, end: Lodging, places: Place[], rental = false): Leg[] {
   const sorted = [...placements].sort((a, b) => a.startMinute - b.startMinute)
-  const home = lodgingEnd(lodging)
+  const pick = (stored?: string) => (rental ? RENTAL_MODE : stored && stored !== RENTAL_MODE ? stored : DEFAULT_MODE)
   const legs: Leg[] = []
   const firstPlace = sorted[0] && placeOf(places, sorted[0].placeId)
   if (firstPlace) {
-    const mode = modeOf(sorted[0])
-    legs.push({ key: 'depart', kind: 'depart', from: null, to: sorted[0], fromPlace: home, toPlace: firstPlace, mode, minutes: legMinutes(lodging, firstPlace, mode) })
+    const mode = pick(sorted[0].travelMode)
+    legs.push({ key: 'depart', kind: 'depart', from: null, to: sorted[0], fromPlace: lodgingEnd(start), toPlace: firstPlace, mode, minutes: legMinutes(start, firstPlace, mode) })
   }
   for (let i = 1; i < sorted.length; i++) {
     const fromPlace = placeOf(places, sorted[i - 1].placeId)
     const toPlace = placeOf(places, sorted[i].placeId)
     if (!fromPlace || !toPlace) continue
-    const mode = modeOf(sorted[i])
+    const mode = pick(sorted[i].travelMode)
     legs.push({ key: sorted[i].placeId, kind: 'between', from: sorted[i - 1], to: sorted[i], fromPlace, toPlace, mode, minutes: legMinutes(fromPlace, toPlace, mode) })
   }
   const lastPlace = sorted.length > 0 && placeOf(places, sorted[sorted.length - 1].placeId)
   if (lastPlace) {
-    const mode = returnMode ?? DEFAULT_MODE
-    legs.push({ key: 'return', kind: 'return', from: sorted[sorted.length - 1], to: null, fromPlace: lastPlace, toPlace: home, mode, minutes: legMinutes(lastPlace, lodging, mode) })
+    const mode = pick(returnMode)
+    legs.push({ key: 'return', kind: 'return', from: sorted[sorted.length - 1], to: null, fromPlace: lastPlace, toPlace: lodgingEnd(end), mode, minutes: legMinutes(lastPlace, end, mode) })
   }
   return legs
 }
 
 export const dayLegs = (it: Itinerary, dayIndex: number, places: Place[]) =>
-  buildLegs(it.days[dayIndex].placements, it.days[dayIndex].returnMode, lodgingOf(it), places)
+  buildLegs(it.days[dayIndex].placements, it.days[dayIndex].returnMode, homeStart(it, dayIndex), homeEnd(it, dayIndex), places, isRentalDay(it, dayIndex))
 
 export const travelMinutes = (it: Itinerary, dayIndex: number, places: Place[]) =>
   dayLegs(it, dayIndex, places).reduce((sum, l) => sum + l.minutes, 0)
@@ -153,11 +229,13 @@ export const travelMinutes = (it: Itinerary, dayIndex: number, places: Place[]) 
 export function assemblyRange(
   placements: Placement[],
   returnMode: string | undefined,
-  lodging: Lodging,
+  start: Lodging,
+  end: Lodging,
   places: Place[],
+  rental = false,
 ): { start: number; end: number } | null {
   if (placements.length === 0) return null
-  const legs = buildLegs(placements, returnMode, lodging, places)
+  const legs = buildLegs(placements, returnMode, start, end, places, rental)
   const depart = legs.find((l) => l.kind === 'depart')
   const back = legs.find((l) => l.kind === 'return')
   return {
@@ -167,7 +245,7 @@ export function assemblyRange(
 }
 
 export const dayRange = (it: Itinerary, dayIndex: number, places: Place[]) =>
-  assemblyRange(it.days[dayIndex].placements, it.days[dayIndex].returnMode, lodgingOf(it), places)
+  assemblyRange(it.days[dayIndex].placements, it.days[dayIndex].returnMode, homeStart(it, dayIndex), homeEnd(it, dayIndex), places, isRentalDay(it, dayIndex))
 
 // 이동 구간 표시용. 출발은 첫 장소가 시작하기 전 이동 시간만큼, 사이와 복귀는 앞 블록이 끝난 뒤 이동 시간만큼 칠한다.
 export function travelSegments(legs: Leg[]) {
@@ -190,13 +268,15 @@ export function checkSpan(
   start: number,
   end: number,
   places: Place[],
-  mode: string = DEFAULT_MODE,
+  stored?: string,
 ): SpanCheck {
   if (start < 0 || end > DAY_MINUTES) return 'range'
   const me = placeOf(places, placeId)
   if (!me) return 'ok'
   const day = it.days[dayIndex]
-  const lodging = lodgingOf(it)
+  const mode = effectiveMode(it, dayIndex, stored)
+  const startHome = homeStart(it, dayIndex)
+  const endHome = homeEnd(it, dayIndex)
   const bounds = dayBounds(it, dayIndex)
   const others = day.placements.filter((o) => o.placeId !== ignoreId)
   const before = others.filter((o) => o.startMinute < start).sort((a, b) => b.startMinute - a.startMinute)[0]
@@ -204,9 +284,9 @@ export function checkSpan(
   const beforePlace = before && placeOf(places, before.placeId)
   if (before && beforePlace && start < endMinute(before) + legMinutes(beforePlace, me, mode)) return 'overlap'
   const afterPlace = after && placeOf(places, after.placeId)
-  if (after && afterPlace && after.startMinute < end + legMinutes(me, afterPlace, modeOf(after))) return 'overlap'
-  if (!before && start - legMinutes(lodging, me, mode) < bounds.from) return bounds.arrivalEnd !== null ? 'flight' : 'range'
-  if (!after && end + legMinutes(me, lodging, day.returnMode ?? DEFAULT_MODE) > bounds.to) return bounds.departureStart !== null ? 'flight' : 'range'
+  if (after && afterPlace && after.startMinute < end + legMinutes(me, afterPlace, effectiveMode(it, dayIndex, after.travelMode))) return 'overlap'
+  if (!before && start - legMinutes(startHome, me, mode) < bounds.from) return bounds.arrivalEnd !== null ? 'flight' : 'range'
+  if (!after && end + legMinutes(me, endHome, effectiveMode(it, dayIndex, day.returnMode)) > bounds.to) return bounds.departureStart !== null ? 'flight' : 'range'
   return 'ok'
 }
 
@@ -234,6 +314,8 @@ export function checkPlacement(it: Itinerary, dayIndex: number, placeId: string,
 export function canSetMode(it: Itinerary, dayIndex: number, legKey: string, mode: string, places: Place[]): boolean {
   const leg = dayLegs(it, dayIndex, places).find((l) => l.key === legKey)
   if (!leg) return true
+  if (isRentalDay(it, dayIndex)) return mode === RENTAL_MODE && leg.mode === RENTAL_MODE
+  if (mode === RENTAL_MODE) return false
   const minutes = legMinutes(leg.fromPlace, leg.toPlace, mode)
   const bounds = dayBounds(it, dayIndex)
   if (leg.kind === 'depart') return leg.to!.startMinute - minutes >= bounds.from
@@ -246,12 +328,12 @@ export const matchedTags = (place: Place, guest: Guest) => place.tags.filter((t)
 // 이 시각에 배치할 때 앞 이동. 앞 블록이 있으면 그 장소에서, 없으면 숙소에서 기본 수단으로 걸리는 시간이다.
 export function travelBefore(it: Itinerary, dayIndex: number, startMinute: number, place: Place, places: Place[]): { fromName: string; minutes: number } {
   const prev = sortedPlacements(it.days[dayIndex]).filter((pl) => pl.startMinute < startMinute).at(-1)
-  const from = (prev && placeOf(places, prev.placeId)) || lodgingOf(it)
-  return { fromName: from.name, minutes: legMinutes(from, place, DEFAULT_MODE) }
+  const from = (prev && placeOf(places, prev.placeId)) || homeStart(it, dayIndex)
+  return { fromName: from.name, minutes: legMinutes(from, place, effectiveMode(it, dayIndex)) }
 }
 
 // 빈 구간 추천. 그 시각에 실제로 배치할 수 있는 장소만 남긴다. 중복 규칙과 비행기 시간에 걸리는 장소는 빠진다.
-// 정렬은 적합 시간대에 그 시각이 들어가는 장소가 먼저이고, 같은 묶음에서는 손님 선호 태그가 많이 겹치는 장소가 앞이다.
+// 정렬은 손님 필수 장소가 맨 앞이고, 다음은 적합 시간대에 그 시각이 들어가는 장소이고, 같은 묶음에서는 손님 선호 태그가 많이 겹치는 장소가 앞이다.
 export function recommendFor(it: Itinerary, dayIndex: number, startMinute: number, guest: Guest, places: Place[]) {
   return places
     .filter((p) => checkPlacement(it, dayIndex, p.id, startMinute, places) === 'ok')
@@ -259,9 +341,10 @@ export function recommendFor(it: Itinerary, dayIndex: number, startMinute: numbe
       place,
       inBest: place.bestStartHour * 60 <= startMinute && startMinute < place.bestEndHour * 60,
       matched: matchedTags(place, guest),
+      required: requiredIds(guest, dayIndex).includes(place.id),
       travel: travelBefore(it, dayIndex, startMinute, place, places),
     }))
-    .sort((a, b) => Number(b.inBest) - Number(a.inBest) || b.matched.length - a.matched.length)
+    .sort((a, b) => Number(b.required) - Number(a.required) || Number(b.inBest) - Number(a.inBest) || b.matched.length - a.matched.length)
 }
 
 // 자동 배치 위치. 적합 시간대의 빈 자리 중 가장 이른 곳을 먼저 찾고, 없으면 비행기 경계 안의 하루 전체에서 찾는다.
@@ -294,18 +377,19 @@ export function resizeSpan(
   const pl = day.placements.find((x) => x.placeId === placeId)
   const me = placeOf(places, placeId)
   if (!pl || !me) throw new Error(`배치가 없는 장소 ${placeId}`)
-  const lodging = lodgingOf(it)
+  const startHome = homeStart(it, dayIndex)
+  const endHome = homeEnd(it, dayIndex)
   const bounds = dayBounds(it, dayIndex)
   const others = day.placements.filter((x) => x.placeId !== placeId)
   const before = others.filter((o) => o.startMinute < pl.startMinute).sort((a, b) => b.startMinute - a.startMinute)[0]
   const after = others.filter((o) => o.startMinute >= pl.startMinute).sort((a, b) => a.startMinute - b.startMinute)[0]
   const beforePlace = before && placeOf(places, before.placeId)
   const afterPlace = after && placeOf(places, after.placeId)
-  const lower = before && beforePlace ? endMinute(before) + legMinutes(beforePlace, me, modeOf(pl)) : bounds.from + legMinutes(lodging, me, modeOf(pl))
+  const lower = before && beforePlace ? endMinute(before) + legMinutes(beforePlace, me, effectiveMode(it, dayIndex, pl.travelMode)) : bounds.from + legMinutes(startHome, me, effectiveMode(it, dayIndex, pl.travelMode))
   const upper =
     after && afterPlace
-      ? after.startMinute - legMinutes(me, afterPlace, modeOf(after))
-      : Math.min(DAY_MINUTES, bounds.to) - legMinutes(me, lodging, day.returnMode ?? DEFAULT_MODE)
+      ? after.startMinute - legMinutes(me, afterPlace, effectiveMode(it, dayIndex, after.travelMode))
+      : Math.min(DAY_MINUTES, bounds.to) - legMinutes(me, endHome, effectiveMode(it, dayIndex, day.returnMode))
   const keep = { startMinute: pl.startMinute, durationMinutes: pl.durationMinutes }
   if (edge === 'end') {
     const end = Math.min(upper, Math.max(pl.startMinute + me.stayMinutes, snap(value)))
@@ -322,11 +406,22 @@ export function isInBestHours(pl: Placement, places: Place[]): boolean {
   return pl.startMinute >= p.bestStartHour * 60 && endMinute(pl) <= p.bestEndHour * 60
 }
 
-// 시간대 감점은 표시만 한다. 정산 점수에는 아직 쓰지 않는다.
+// 감점은 표시만 한다. 정산 점수에는 아직 쓰지 않는다.
 export const dayPenalty = (day: DayPlan, places: Place[]) =>
   day.placements.filter((pl) => !isInBestHours(pl, places)).length * OUT_OF_HOURS_PENALTY
 
-export const totalPenalty = (it: Itinerary, places: Place[]) => it.days.reduce((sum, d) => sum + dayPenalty(d, places), 0)
+// 손님 필수 장소를 빼면 큰 감점이다. 시간대 감점보다 훨씬 크다.
+export const REQUIRED_MISSING_PENALTY = 30
+
+// 그날 배치에서 빠진 필수 장소 id 목록이다.
+export const missingRequired = (it: Itinerary, dayIndex: number, guest: Guest): string[] =>
+  requiredIds(guest, dayIndex).filter((id) => !it.days[dayIndex]?.placements.some((pl) => pl.placeId === id))
+
+export const requiredPenalty = (it: Itinerary, guest: Guest) =>
+  it.days.reduce((sum, _d, i) => sum + missingRequired(it, i, guest).length * REQUIRED_MISSING_PENALTY, 0)
+
+export const totalPenalty = (it: Itinerary, places: Place[], guest?: Guest) =>
+  it.days.reduce((sum, d) => sum + dayPenalty(d, places), 0) + (guest ? requiredPenalty(it, guest) : 0)
 
 export function formatMinute(m: number): string {
   const h = Math.floor(m / 60)
@@ -351,7 +446,7 @@ function conflictWarnings(it: Itinerary, dayIndex: number, places: Place[]): str
   const out: string[] = []
   for (const pl of sortedPlacements(it.days[dayIndex])) {
     const p = placeOf(places, pl.placeId)
-    const reason = checkSpan(it, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, modeOf(pl))
+    const reason = checkSpan(it, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
     if (!p || reason === 'ok') continue
     const flight = dayIndex === 0 ? '비행기 도착' : '비행기 출발'
     out.push(
@@ -370,42 +465,49 @@ export function dayWarnings(it: Itinerary, dayIndex: number, guest: Guest, place
   const warnings: string[] = []
   const fatigue = dayFatigue(it, dayIndex, places)
   if (fatigue > guest.stamina) warnings.push(`체력 소모 ${fatigue}이(가) 손님 체력 ${guest.stamina}을(를) 넘습니다.`)
+  for (const id of missingRequired(it, dayIndex, guest)) {
+    warnings.push(`손님이 꼭 가고 싶은 ${placeOf(places, id)?.name ?? id}이(가) 빠졌습니다. 큰 감점입니다.`)
+  }
   return [...warnings, ...conflictWarnings(it, dayIndex, places)]
 }
 
-// 이동 비용. 숙소 출발과 복귀도 포함한다. 렌터카처럼 하루 고정비가 있는 수단은 그날 한 번이라도 쓰면 고정비를 한 번만 더한다.
+// 이동 비용. 숙소 출발과 복귀도 포함한다. 렌터카 대여비는 여기에 넣지 않고 대여 일수로 따로 더한다.
 export function dayTravelCost(it: Itinerary, dayIndex: number, partySize: number, places: Place[]): number {
-  const legs = dayLegs(it, dayIndex, places)
-  const perLeg = legs.reduce((sum, l) => sum + legCost(l.fromPlace, l.toPlace, l.mode, partySize), 0)
-  const fixed = [...new Set(legs.map((l) => l.mode))].reduce((sum, id) => sum + modeById(id).dayFixedCost, 0)
-  return perLeg + fixed
+  return dayLegs(it, dayIndex, places).reduce((sum, l) => sum + legCost(l.fromPlace, l.toPlace, l.mode, partySize), 0)
 }
 
-// 비용 등급의 1인 금액과 예산 단계별 총예산이다. 예산은 장소와 이동과 숙소와 항공권을 모두 포함한다. 모두 임시값이다. 연장해도 장소 비용은 늘지 않는다.
-export const COST_PER_PERSON: Record<CostLevel, number> = { free: 0, low: 10000, medium: 30000, high: 60000 }
-export const BUDGET_TOTAL: Record<BudgetLevel, number> = { low: 600000, medium: 1000000, high: 1500000 }
+// 렌터카 비용은 대여 일수에 하루 대여비를 곱한다. 일정 전체 대여는 모든 날짜, 당일 대여는 고른 날짜만 센다.
+export const rentalCost = (it: Itinerary) => rentalDays(it) * RENTAL_DAY_COST
 
-// 숙소 비용은 1박 비용에 박수를 곱한다. 공항에서 숙소까지 이동 비용은 없다.
-export const lodgingCost = (it: Itinerary) => nightCost(lodgingOf(it)) * it.nights
+// 비용 등급의 1인 금액과 예산 단계별 기본 예산이다. 예산은 장소와 이동과 렌터카와 숙소와 항공권을 모두 포함한다. 모두 임시값이다. 연장해도 장소 비용은 늘지 않는다.
+export const COST_PER_PERSON: Record<CostLevel, number> = { free: 0, low: 10000, medium: 30000, high: 60000 }
+export const BUDGET_BASE: Record<BudgetLevel, number> = { low: 600000, medium: 1000000, high: 1500000 }
+// 인원수만큼 더하는 1인 추가 예산이다. 단계가 높을수록 조금 더 얹는다.
+export const BUDGET_PER_PERSON: Record<BudgetLevel, number> = { low: 50000, medium: 80000, high: 120000 }
+
+export const budgetTotal = (guest: Guest) => BUDGET_BASE[guest.budgetLevel] + BUDGET_PER_PERSON[guest.budgetLevel] * guest.partySize
+
+// 숙소 비용은 박마다 고른 숙소의 1박 비용을 더한 값이다. 공항에서 숙소까지 이동 비용은 없다.
+export const lodgingCost = (it: Itinerary) => it.stays.reduce((sum, s) => sum + nightCost(makeLodging(s.typeId, s.zoneId)), 0)
 
 // 항공권 비용은 티켓 1인 가격에 인원수를 곱한다.
 export const flightCost = (it: Itinerary, guest: Guest) => ticketOf(it).pricePerPerson * guest.partySize
 
-export function itineraryCostParts(it: Itinerary, guest: Guest, places: Place[]): { places: number; travel: number; lodging: number; flight: number } {
+export function itineraryCostParts(it: Itinerary, guest: Guest, places: Place[]): { places: number; travel: number; rental: number; lodging: number; flight: number } {
   const stay = it.days
     .flatMap((d) => d.placements)
     .reduce((sum, pl) => sum + COST_PER_PERSON[placeOf(places, pl.placeId)?.costLevel ?? 'free'] * guest.partySize, 0)
   const travel = it.days.reduce((sum, _d, i) => sum + dayTravelCost(it, i, guest.partySize, places), 0)
-  return { places: stay, travel, lodging: lodgingCost(it), flight: flightCost(it, guest) }
+  return { places: stay, travel, rental: rentalCost(it), lodging: lodgingCost(it), flight: flightCost(it, guest) }
 }
 
 export function itineraryCost(it: Itinerary, guest: Guest, places: Place[]): number {
   const c = itineraryCostParts(it, guest, places)
-  return c.places + c.travel + c.lodging + c.flight
+  return c.places + c.travel + c.rental + c.lodging + c.flight
 }
 
 export const isOverBudget = (it: Itinerary, guest: Guest, places: Place[]) =>
-  itineraryCost(it, guest, places) > BUDGET_TOTAL[guest.budgetLevel]
+  itineraryCost(it, guest, places) > budgetTotal(guest)
 
 // 선호 태그 중 일정에 한 번이라도 나온 태그의 비율. 선호 태그가 없으면 0이다.
 export function tagMatch(it: Itinerary, guest: Guest, places: Place[]): { matched: number; total: number } {
