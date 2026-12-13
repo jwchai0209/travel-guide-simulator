@@ -59,12 +59,15 @@ export interface GuestDef {
 }
 
 export type Tone = 'sea' | 'red' | 'green' | 'orange'
+// 도심지는 항구와 구도심이고 외곽은 해변과 언덕이다.
+export type Area = 'downtown' | 'outskirts'
 
 export interface Zone {
   id: string
   name: string
   tone: Tone
-  // 퍼즐 지도에서 이 지역이 차지하는 조각의 [열, 행] 좌표이다. 첫 조각부터 장소가 순서대로 놓인다. 숙소는 첫 조각에 놓인다.
+  area: Area
+  // 퍼즐 지도에서 이 지역이 차지하는 육각 조각의 [열, 행] 좌표이다. 앞 조각부터 장소가 놓이고 뒤 조각에 숙소가 놓인다.
   cells: [number, number][]
 }
 
@@ -83,25 +86,26 @@ export interface TransportMode {
   fatiguePer10Min: number
 }
 
-export type LodgingGrade = 'low' | 'medium' | 'high'
-
-// 숙소 종류. 어느 지역에든 놓을 수 있다. 같은 종류도 지역마다 따로 놓을 수 있다.
+// 숙소 종류. 도심지 종류는 호텔과 게스트하우스이고 외곽 종류는 리조트와 펜션이다. 비쌀수록 회복량이 크다.
 export interface LodgingType {
   id: string
   name: string
-  grade: LodgingGrade
-  costLevel: CostLevel
+  area: Area
+  nightCost: number
+  // 숙소에서 쉴 때 한 시간에 회복하는 체력이다.
+  restPerHour: number
   icon: string
 }
 
-// 종류와 지역이 정해진 숙소. id는 종류와 지역을 합친 값이다.
+// 지도에 고정된 숙소. id는 종류와 지역을 합친 값이다.
 export interface Lodging {
   id: string
   typeId: string
   name: string
   zoneId: string
-  grade: LodgingGrade
-  costLevel: CostLevel
+  area: Area
+  nightCost: number
+  restPerHour: number
   icon: string
 }
 

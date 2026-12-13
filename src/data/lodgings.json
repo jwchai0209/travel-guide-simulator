@@ -1,13 +1,23 @@
 {
-  "defaultTypeId": "guesthouse",
-  "defaultZoneId": "oldtown",
-  "nightCost": { "free": 0, "low": 20000, "medium": 40000, "high": 80000 },
+  "defaultLodgingId": "guesthouse@oldtown",
   "airportTransferMinutes": 60,
   "departureLeadMinutes": 120,
+  "checkIn": { "min": 600, "max": 1320, "default": 720 },
+  "checkOut": { "min": 420, "max": 840, "default": 720 },
   "types": [
-    { "id": "hotel", "name": "호텔", "grade": "high", "costLevel": "high", "icon": "🏨" },
-    { "id": "guesthouse", "name": "게스트하우스", "grade": "medium", "costLevel": "medium", "icon": "🏠" },
-    { "id": "resort", "name": "리조트", "grade": "high", "costLevel": "high", "icon": "🏝️" },
-    { "id": "pension", "name": "펜션", "grade": "low", "costLevel": "low", "icon": "🏡" }
+    { "id": "hotel", "name": "호텔", "area": "downtown", "nightCost": 90000, "restPerHour": 6, "icon": "🏨" },
+    { "id": "guesthouse", "name": "게스트하우스", "area": "downtown", "nightCost": 60000, "restPerHour": 5, "icon": "🏠" },
+    { "id": "resort", "name": "리조트", "area": "outskirts", "nightCost": 45000, "restPerHour": 4, "icon": "🏝️" },
+    { "id": "pension", "name": "펜션", "area": "outskirts", "nightCost": 25000, "restPerHour": 3, "icon": "🏡" }
+  ],
+  "lodgings": [
+    { "typeId": "hotel", "zoneId": "port" },
+    { "typeId": "guesthouse", "zoneId": "port" },
+    { "typeId": "hotel", "zoneId": "oldtown" },
+    { "typeId": "guesthouse", "zoneId": "oldtown" },
+    { "typeId": "resort", "zoneId": "beach" },
+    { "typeId": "pension", "zoneId": "beach" },
+    { "typeId": "resort", "zoneId": "hill" },
+    { "typeId": "pension", "zoneId": "hill" }
   ]
 }

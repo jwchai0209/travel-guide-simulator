@@ -1,7 +1,7 @@
-import { AIRPORT_TRANSFER_MINUTES, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
+import { AIRPORT_TRANSFER_MINUTES, CHECK_IN, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
 import { DEFAULT_TICKET, ticketByGrade } from '../data/flights'
 import { DEFAULT_MODE, RENTAL_DAY_COST, RENTAL_MODE } from '../data/transport'
-import type { BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
+import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
 import { legCost, legFatigue, legMinutes } from './travel'
 
 // 시작 분은 0시 기준 분 단위이다. 배치 길이는 최소 체류 시간 이상이다.
@@ -21,13 +21,16 @@ export interface DayPlan {
   rental?: boolean
 }
 
-// 하룻밤 숙소. 날짜마다 종류와 지역을 따로 고른다.
+// 하룻밤 숙소. 날짜마다 지도에 고정된 숙소(종류와 지역)와 체크인과 체크아웃 시각을 따로 고른다. 시각은 0시 기준 분 단위이다.
+// 체크인 전과 체크아웃 후에는 숙소에 머물 수 없다. 체크인은 그날 밤 숙소, 체크아웃은 다음 날 아침 숙소를 나서는 시각이다.
 export interface Stay {
   typeId: string
   zoneId: string
+  checkIn: number
+  checkOut: number
 }
 
-// none은 대여 안 함, all은 일정 전체 대여, day는 당일 대여이다. 당일 대여는 날짜마다 DayPlan.rental로 정한다.
+// none은 대여 안 함, all은 일정 전체 대여, day는 당일 대여이다. 당일 대여는 하루만 고르며 그날의 DayPlan.rental만 참이다.
 export type RentalPlan = 'none' | 'all' | 'day'
 
 // ticket은 비행기 티켓 등급이다. 티켓이 첫날 공항 도착 시각과 마지막날 공항 출발 시각을 정한다.
@@ -46,7 +49,7 @@ export const MIN_NIGHTS = 1
 export const MAX_NIGHTS = 5
 const DAY_MINUTES = 24 * 60
 
-const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE }
+const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE, checkIn: CHECK_IN.default, checkOut: CHECK_OUT.default }
 
 // 새 일정. 날짜마다 손님이 꼭 가고 싶은 장소를 미리 배치한다.
 export function createItinerary(nights: number, guest: Guest, places: Place[]): Itinerary {
@@ -64,7 +67,7 @@ export function createItinerary(nights: number, guest: Guest, places: Place[]): 
   )
 }
 
-// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 빈 날짜를 붙인다. 새 날짜에는 필수 장소를 미리 배치한다.
+// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 빈 날짜를 붙인다. 새 날짜와 기준이 바뀐 날짜에는 필수 장소를 미리 배치한다.
 // 첫날과 마지막날 기준은 바뀐 일정에 맞게 다시 적용된다. 새 밤의 숙소는 마지막 숙소와 같게 시작한다.
 export function resizeItinerary(it: Itinerary, nights: number, guest: Guest, places: Place[]): Itinerary {
   const days = it.days.slice(0, nights + 1)
@@ -72,15 +75,15 @@ export function resizeItinerary(it: Itinerary, nights: number, guest: Guest, pla
   const stays = it.stays.slice(0, nights)
   while (stays.length < nights) stays.push({ ...(stays.at(-1) ?? DEFAULT_STAY) })
   const next: Itinerary = { ...it, nights, days, stays }
-  // 날짜가 줄면 새 마지막날이 바뀐다. 마지막날의 비행기 기준에 맞지 않는 필수 장소는 떼어 내고 다시 배치한다.
-  if (it.days.length > nights + 1) {
-    const last = days[nights]
-    const kept = last.placements.filter(
-      (pl) => !requiredIds(guest, nights).includes(pl.placeId) || checkSpan(next, nights, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode) === 'ok',
-    )
-    next.days = days.map((d, i) => (i === nights ? { ...d, placements: kept } : d))
-  }
-  return fillRequired(next, guest, places, Math.min(it.days.length, nights))
+  // 박수가 바뀌면 마지막날이 바뀐다. 마지막날은 비행기 기준을 받고 아닌 날은 체크인 기준을 받는다.
+  // 바뀐 기준에 맞지 않게 된 필수 장소는 떼어 내고 다시 배치한다.
+  next.days = days.map((d, i) => ({
+    ...d,
+    placements: d.placements.filter(
+      (pl) => !requiredIds(guest, i).includes(pl.placeId) || checkSpan(next, i, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode) === 'ok',
+    ),
+  }))
+  return fillRequired(next, guest, places, 0)
 }
 
 export const ticketOf = (it: Itinerary): Ticket => ticketByGrade(it.ticket)
@@ -137,6 +140,10 @@ export interface DayBounds {
   // 비행기 블록을 그릴 구간이다. 해당하는 날이 아니면 null이다.
   arrivalEnd: number | null
   departureStart: number | null
+  // 아침 숙소의 체크아웃 시각이다. 첫 장소로 가려고 숙소를 나서는 시각이 이보다 늦을 수 없다. 첫날은 null이다.
+  latestDepart: number | null
+  // 밤 숙소의 체크인 시각이다. 마지막 장소에서 숙소로 돌아오는 시각이 이보다 이를 수 없다. 마지막날은 null이다.
+  earliestReturn: number | null
 }
 
 export function dayBounds(it: Itinerary, dayIndex: number): DayBounds {
@@ -145,7 +152,14 @@ export function dayBounds(it: Itinerary, dayIndex: number): DayBounds {
   const ticket = ticketOf(it)
   const from = first ? ticket.arrivalMinute + AIRPORT_TRANSFER_MINUTES : 0
   const to = last ? ticket.departureMinute - DEPARTURE_LEAD_MINUTES : DAY_MINUTES
-  return { from, to, arrivalEnd: first ? from : null, departureStart: last ? to : null }
+  return {
+    from,
+    to,
+    arrivalEnd: first ? from : null,
+    departureStart: last ? to : null,
+    latestDepart: first ? null : (it.stays[dayIndex - 1]?.checkOut ?? null),
+    earliestReturn: last ? null : (it.stays[dayIndex]?.checkIn ?? null),
+  }
 }
 
 const placeOf = (places: Place[], id: string) => places.find((p) => p.id === id)
@@ -255,10 +269,10 @@ export function travelSegments(legs: Leg[]) {
   })
 }
 
-// 구간 검사. 하루(0시에서 24시) 밖이거나, 앞뒤 이웃 블록과 이동 시간보다 가깝거나, 첫 블록의 숙소 출발이나
+// 구간 검사. 숙소 체크아웃 뒤에 나서거나 체크인 전에 돌아오는 경우도 막는다. 하루(0시에서 24시) 밖이거나, 앞뒤 이웃 블록과 이동 시간보다 가깝거나, 첫 블록의 숙소 출발이나
 // 마지막 블록의 숙소 복귀가 비행기 시간(첫날 도착, 마지막날 출발)이나 하루 밖에 걸리면 막는다.
 // mode는 이 장소로 올 때 쓰는 수단이다. 뒤 이웃으로 가는 이동은 그 이웃의 수단을 쓴다.
-export type SpanCheck = 'ok' | 'range' | 'overlap' | 'flight'
+export type SpanCheck = 'ok' | 'range' | 'overlap' | 'flight' | 'checkout' | 'checkin'
 
 export function checkSpan(
   it: Itinerary,
@@ -285,8 +299,12 @@ export function checkSpan(
   if (before && beforePlace && start < endMinute(before) + legMinutes(beforePlace, me, mode)) return 'overlap'
   const afterPlace = after && placeOf(places, after.placeId)
   if (after && afterPlace && after.startMinute < end + legMinutes(me, afterPlace, effectiveMode(it, dayIndex, after.travelMode))) return 'overlap'
-  if (!before && start - legMinutes(startHome, me, mode) < bounds.from) return bounds.arrivalEnd !== null ? 'flight' : 'range'
-  if (!after && end + legMinutes(me, endHome, effectiveMode(it, dayIndex, day.returnMode)) > bounds.to) return bounds.departureStart !== null ? 'flight' : 'range'
+  const depart = start - legMinutes(startHome, me, mode)
+  if (!before && depart < bounds.from) return bounds.arrivalEnd !== null ? 'flight' : 'range'
+  if (!before && bounds.latestDepart !== null && depart > bounds.latestDepart) return 'checkout'
+  const back = end + legMinutes(me, endHome, effectiveMode(it, dayIndex, day.returnMode))
+  if (!after && back > bounds.to) return bounds.departureStart !== null ? 'flight' : 'range'
+  if (!after && bounds.earliestReturn !== null && back < bounds.earliestReturn) return 'checkin'
   return 'ok'
 }
 
@@ -348,13 +366,13 @@ export function recommendFor(it: Itinerary, dayIndex: number, startMinute: numbe
 }
 
 // 자동 배치 위치. 적합 시간대의 빈 자리 중 가장 이른 곳을 먼저 찾고, 없으면 비행기 경계 안의 하루 전체에서 찾는다.
-// 어느 쪽이든 그 장소를 넣어도 그날 체력 소모가 손님 체력을 넘지 않는 자리만 쓴다.
+// 어느 쪽이든 그 장소를 넣어도 그날 체력이 바닥나지 않는 자리만 쓴다.
 export function findSlot(it: Itinerary, dayIndex: number, place: Place, guest: Guest, places: Place[]): number | null {
   const bounds = dayBounds(it, dayIndex)
   const ok = (s: number) => {
     if (checkSpan(it, dayIndex, null, place.id, s, s + place.stayMinutes, places) !== 'ok') return false
     const next = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, placements: [...d.placements, newPlacement(place.id, s, places)] } : d)) }
-    return dayFatigue(next, dayIndex, places) <= guest.stamina
+    return staminaTimeline(next, guest, places)[dayIndex].end >= 0
   }
   const search = (from: number, to: number) => {
     for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) if (ok(s)) return s
@@ -411,7 +429,7 @@ export const dayPenalty = (day: DayPlan, places: Place[]) =>
   day.placements.filter((pl) => !isInBestHours(pl, places)).length * OUT_OF_HOURS_PENALTY
 
 // 손님 필수 장소를 빼면 큰 감점이다. 시간대 감점보다 훨씬 크다.
-export const REQUIRED_MISSING_PENALTY = 30
+export const REQUIRED_MISSING_PENALTY = 20
 
 // 그날 배치에서 빠진 필수 장소 id 목록이다.
 export const missingRequired = (it: Itinerary, dayIndex: number, guest: Guest): string[] =>
@@ -429,16 +447,87 @@ export function formatMinute(m: number): string {
   return r === 0 ? `${h}시` : `${h}시 ${r}분`
 }
 
-// 하루 체력 소모. 장소 체류 소모와 숙소 출발과 복귀를 포함한 이동 소모의 합이다. 체류 소모는 장소 데이터의 staminaCost이다.
-export function dayFatigueParts(it: Itinerary, dayIndex: number, places: Place[]): { stay: number; move: number } {
-  const stay = it.days[dayIndex].placements.reduce((sum, pl) => sum + (placeOf(places, pl.placeId)?.staminaCost ?? 0), 0)
+// 체력 공식. 임시 수치이다.
+// 초기 체력은 손님 체력이고 그 값이 상한이다. 하루가 끝났을 때 체력 = 그날 시작 체력 - 소모 + 숙소 밖 휴식.
+// 소모 = 장소 체류 소모(장소 데이터) + 이동 소모(수단별 10분당 소모 x 이동 시간) + 배치 수 부담(3곳을 넘는 장소마다 2).
+// 숙소 밖 휴식 = 활동 사이 빈 시간(체크아웃 뒤 포함) 한 시간당 2.
+// 밤 회복 = 숙소에 머문 시간으로 계산한 가중 시간 x 숙소 시간당 회복량 x 위치 계수 x 날짜 계수.
+// 머문 시간은 체크인과 체크아웃 사이이고 숙소에 실제로 있는 시간이다. 밤 22시부터 7시까지는 1배, 나머지는 0.5배로 센다.
+// 위치 계수는 도심지 1.0, 외곽 1.1이다. 날짜 계수는 첫 밤 1.0에서 밤마다 0.1씩 줄어 0.6에서 멈춘다.
+// 다음 날 시작 체력 = min(상한, max(0, 그날 끝 체력) + 밤 회복).
+export const PLACE_LOAD_FREE = 3
+export const PLACE_LOAD_COST = 2
+export const OUTSIDE_REST_RATE = 2
+export const NIGHT_FROM = 22 * 60
+export const NIGHT_TO = 7 * 60
+export const DAYTIME_REST_WEIGHT = 0.5
+export const AREA_REST_FACTOR: Record<Area, number> = { downtown: 1, outskirts: 1.1 }
+export const dayRestFactor = (night: number) => Math.max(0.6, 1 - 0.1 * night)
+
+const overlap = (a: number, b: number, c: number, d: number) => Math.max(0, Math.min(b, d) - Math.max(a, c))
+
+// 숙소에 머문 구간의 가중 시간. 단위는 시간이다.
+export function weightedRestHours(from: number, to: number): number {
+  if (to <= from) return 0
+  const full = overlap(from, to, 0, NIGHT_TO) + overlap(from, to, NIGHT_FROM, DAY_MINUTES)
+  return (full + (to - from - full) * DAYTIME_REST_WEIGHT) / 60
+}
+
+export interface DayStamina {
+  start: number
+  stay: number
+  move: number
+  load: number
+  outside: number
+  end: number
+  // 그날 밤 회복량. 마지막날은 0이다.
+  night: number
+  // 그날 밤 숙소에서 쉰 시간(체크인에서 체크아웃 사이, 숙소에 있던 시간). 마지막날은 0이다.
+  restMinutes: number
+}
+
+export function dayFatigueParts(it: Itinerary, dayIndex: number, places: Place[]): { stay: number; move: number; load: number } {
+  const day = it.days[dayIndex]
+  const stay = day.placements.reduce((sum, pl) => sum + (placeOf(places, pl.placeId)?.staminaCost ?? 0), 0)
   const move = dayLegs(it, dayIndex, places).reduce((sum, l) => sum + legFatigue(l.fromPlace, l.toPlace, l.mode), 0)
-  return { stay, move }
+  const load = Math.max(0, day.placements.length - PLACE_LOAD_FREE) * PLACE_LOAD_COST
+  return { stay, move, load }
 }
 
 export function dayFatigue(it: Itinerary, dayIndex: number, places: Place[]): number {
   const p = dayFatigueParts(it, dayIndex, places)
-  return p.stay + p.move
+  return p.stay + p.move + p.load
+}
+
+// 날마다 시작 체력과 소모와 회복을 이어서 계산한다.
+export function staminaTimeline(it: Itinerary, guest: Guest, places: Place[]): DayStamina[] {
+  const out: DayStamina[] = []
+  const ranges = it.days.map((_d, i) => dayRange(it, i, places))
+  let start = guest.stamina
+  for (let d = 0; d < it.days.length; d++) {
+    const parts = dayFatigueParts(it, d, places)
+    const range = ranges[d]
+    const busy = it.days[d].placements.reduce((sum, pl) => sum + pl.durationMinutes, 0) + travelMinutes(it, d, places)
+    const idle = range ? Math.max(0, range.end - range.start - busy) : 0
+    const outside = (idle / 60) * OUTSIDE_REST_RATE
+    const end = start - parts.stay - parts.move - parts.load + outside
+    let night = 0
+    let restMinutes = 0
+    if (d < it.nights) {
+      const s = it.stays[d]
+      const lodging = stayLodging(it, d)
+      const returnAt = range ? range.end : d === 0 ? dayBounds(it, 0).from : 0
+      const eveningFrom = Math.max(returnAt, s.checkIn)
+      const nextDepart = ranges[d + 1]?.start ?? DAY_MINUTES
+      const morningTo = Math.min(nextDepart, s.checkOut)
+      restMinutes = Math.max(0, DAY_MINUTES - eveningFrom) + Math.max(0, morningTo)
+      const hours = weightedRestHours(eveningFrom, DAY_MINUTES) + weightedRestHours(0, morningTo)
+      night = hours * lodging.restPerHour * AREA_REST_FACTOR[lodging.area] * dayRestFactor(d)
+    }
+    out.push({ start, ...parts, outside, end, night, restMinutes })
+    start = Math.min(guest.stamina, Math.max(0, end) + night)
+  }
+  return out
 }
 
 // 일정을 바꿔서 비행기 시간이나 이동 시간과 겹치게 된 배치를 찾아 문구로 돌려준다. 정상이면 빈 목록이다.
@@ -454,17 +543,21 @@ function conflictWarnings(it: Itinerary, dayIndex: number, places: Place[]): str
         ? `${p.name}이(가) ${flight} 시간과 겹칩니다. 숙소 출발이나 복귀 이동까지 넣어 다시 맞춰 주세요.`
         : reason === 'overlap'
           ? `${p.name}이(가) 앞뒤 이동 시간과 겹칩니다.`
-          : `${p.name}이(가) 하루 안에 숙소 출발과 복귀를 마칠 수 없습니다.`,
+          : reason === 'checkout'
+            ? `${p.name}으로 가려고 숙소를 나서는 시각이 체크아웃 ${formatMinute(it.stays[dayIndex - 1]?.checkOut ?? 0)}보다 늦습니다.`
+            : reason === 'checkin'
+              ? `${p.name} 뒤 숙소에 돌아오는 시각이 체크인 ${formatMinute(it.stays[dayIndex]?.checkIn ?? 0)}보다 이릅니다.`
+              : `${p.name}이(가) 하루 안에 숙소 출발과 복귀를 마칠 수 없습니다.`,
     )
   }
   return out
 }
 
-// 하루 경고. 체력 소모가 손님 체력을 넘는 경우와, 일정이 바뀌어 비행기 시간이나 이동 시간과 겹치게 된 경우이다.
+// 하루 경고. 체력이 바닥나는 경우와, 일정이 바뀌어 비행기 시간이나 이동 시간과 겹치게 된 경우이다.
 export function dayWarnings(it: Itinerary, dayIndex: number, guest: Guest, places: Place[]): string[] {
   const warnings: string[] = []
-  const fatigue = dayFatigue(it, dayIndex, places)
-  if (fatigue > guest.stamina) warnings.push(`체력 소모 ${fatigue}이(가) 손님 체력 ${guest.stamina}을(를) 넘습니다.`)
+  const s = staminaTimeline(it, guest, places)[dayIndex]
+  if (s.end < 0) warnings.push(`체력이 바닥납니다. 그날 시작 체력 ${Math.round(s.start)}보다 소모가 ${Math.round(-s.end)}만큼 큽니다. 휴식을 늘리거나 장소를 줄여 주세요.`)
   for (const id of missingRequired(it, dayIndex, guest)) {
     warnings.push(`손님이 꼭 가고 싶은 ${placeOf(places, id)?.name ?? id}이(가) 빠졌습니다. 큰 감점입니다.`)
   }
