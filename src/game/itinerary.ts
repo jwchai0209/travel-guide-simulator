@@ -1,8 +1,8 @@
-import { AIRPORT_TRANSFER_MINUTES, CHECK_IN, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
+import { CHECK_IN, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
 import { DEFAULT_TICKET, ticketByGrade } from '../data/flights'
 import { DEFAULT_MODE, RENTAL_DAY_COST, RENTAL_MODE } from '../data/transport'
 import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
-import { legCost, legFatigue, legMinutes } from './travel'
+import { airportMinutes, legCost, legFatigue, legMinutes } from './travel'
 
 // 시작 분은 0시 기준 분 단위이다. 배치 길이는 최소 체류 시간 이상이다.
 // travelMode는 앞 장소에서 이 장소로 올 때 쓰는 이동 수단이다. 그날 첫 장소에서는 숙소에서 오는 수단이다. 없으면 기본 수단이다.
@@ -133,10 +133,12 @@ function fillRequired(it: Itinerary, guest: Guest, places: Place[], fromDay: num
 }
 
 // 하루에 숙소를 나설 수 있는 가장 이른 시각(from)과 숙소로 돌아와야 하는 가장 늦은 시각(to)이다.
-// 첫날은 도착 시각에 공항 이동을 더한 때부터이고, 마지막날은 비행기 출발 2시간 전까지이다.
+// 첫날은 도착 시각에 공항 이동을 더한 때부터이고, 마지막날은 비행기 출발 전 수속 여유와 공항 이동을 뺀 때까지이다.
 export interface DayBounds {
   from: number
   to: number
+  // 공항과 숙소 사이 이동 시간이다. 첫날과 마지막날만 있다.
+  transferMinutes: number | null
   // 비행기 블록을 그릴 구간이다. 해당하는 날이 아니면 null이다.
   arrivalEnd: number | null
   departureStart: number | null
@@ -150,11 +152,14 @@ export function dayBounds(it: Itinerary, dayIndex: number): DayBounds {
   const first = dayIndex === 0
   const last = dayIndex === it.days.length - 1
   const ticket = ticketOf(it)
-  const from = first ? ticket.arrivalMinute + AIRPORT_TRANSFER_MINUTES : 0
-  const to = last ? ticket.departureMinute - DEPARTURE_LEAD_MINUTES : DAY_MINUTES
+  // 공항 이동은 첫날은 첫 숙소로, 마지막날은 전날 밤 숙소에서 한다. 그날 쓰는 수단과 숙소 위치로 시간이 달라진다.
+  const transfer = airportMinutes(first ? homeEnd(it, 0) : homeStart(it, dayIndex), effectiveMode(it, dayIndex))
+  const from = first ? ticket.arrivalMinute + transfer : 0
+  const to = last ? ticket.departureMinute - DEPARTURE_LEAD_MINUTES - transfer : DAY_MINUTES
   return {
     from,
     to,
+    transferMinutes: first || last ? transfer : null,
     arrivalEnd: first ? from : null,
     departureStart: last ? to : null,
     latestDepart: first ? null : (it.stays[dayIndex - 1]?.checkOut ?? null),

@@ -1,1 +1,32 @@
-{"map":{"cols":11,"rows":8},"airport":{"id":"airport","name":"공항","cell":[3,1]},"zones":[{"id":"port","name":"항구","tone":"sea","area":"downtown","cells":[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]]},{"id":"oldtown","name":"구도심","tone":"red","area":"downtown","cells":[[5,0],[6,0],[7,0],[5,1],[6,1],[7,1],[5,2],[6,2],[7,2]]},{"id":"beach","name":"해변","tone":"green","area":"outskirts","cells":[[0,5],[1,5],[2,5],[0,6],[1,6],[2,6],[0,7],[1,7],[2,7]]},{"id":"hill","name":"언덕","tone":"orange","area":"outskirts","cells":[[8,5],[9,5],[10,5],[8,6],[9,6],[10,6],[8,7],[9,7],[10,7]]}]}
+{
+ "airport": {
+  "id": "airport",
+  "name": "공항"
+ },
+ "zones": [
+  {
+   "id": "port",
+   "name": "항구",
+   "tone": "sea",
+   "area": "downtown"
+  },
+  {
+   "id": "oldtown",
+   "name": "구도심",
+   "tone": "red",
+   "area": "downtown"
+  },
+  {
+   "id": "beach",
+   "name": "해변",
+   "tone": "green",
+   "area": "outskirts"
+  },
+  {
+   "id": "hill",
+   "name": "언덕",
+   "tone": "orange",
+   "area": "outskirts"
+  }
+ ]
+}

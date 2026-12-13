@@ -135,10 +135,23 @@ export default function ClockTable({
     info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `감점 ${penalty}점`]
   }
 
-  // 비행기 블록. 첫날은 0시부터 공항에서 숙소까지 도착하는 시각까지, 마지막날은 숙소 출발 시각부터 하루 끝까지이다.
-  const planes: { key: string; from: number; to: number; label: string }[] = []
-  if (bounds.arrivalEnd !== null) planes.push({ key: 'arrival', from: 0, to: bounds.arrivalEnd, label: `비행기 도착 ${clock(ticketOf(itinerary).arrivalMinute)}` })
-  if (bounds.departureStart !== null) planes.push({ key: 'departure', from: bounds.departureStart, to: 1440, label: `비행기 출발 ${clock(ticketOf(itinerary).departureMinute)}` })
+  // 비행기 블록과 공항 이동 블록은 구분한다. 비행기 블록은 비행기 시간이고 공항 이동 블록은 숙소와 공항 사이를 오가는 시간이다.
+  // 첫날은 0시부터 도착 시각까지가 비행기이고 도착부터 숙소 출발 가능 시각까지가 공항 이동이다.
+  // 마지막날은 숙소 출발 시각부터 공항 이동이고 공항 도착부터 하루 끝까지가 비행기이다. 도착과 출발 시각에는 시간 라벨을 붙인다.
+  const ticket = ticketOf(itinerary)
+  const transfer = bounds.transferMinutes ?? 0
+  const planes: { key: string; kind: 'plane' | 'transfer'; from: number; to: number; label: string }[] = []
+  const stamps: { key: string; minute: number; label: string }[] = []
+  if (bounds.arrivalEnd !== null) {
+    planes.push({ key: 'arrival', kind: 'plane', from: 0, to: ticket.arrivalMinute, label: `비행기 도착 ${clock(ticket.arrivalMinute)}` })
+    planes.push({ key: 'arrival-transfer', kind: 'transfer', from: ticket.arrivalMinute, to: bounds.arrivalEnd, label: `공항에서 숙소 ${transfer}분` })
+    stamps.push({ key: 'arrival', minute: ticket.arrivalMinute, label: `도착 ${clock(ticket.arrivalMinute)}` })
+  }
+  if (bounds.departureStart !== null) {
+    planes.push({ key: 'departure-transfer', kind: 'transfer', from: bounds.departureStart, to: bounds.departureStart + transfer, label: `숙소에서 공항 ${transfer}분` })
+    planes.push({ key: 'departure', kind: 'plane', from: bounds.departureStart + transfer, to: 1440, label: `비행기 출발 ${clock(ticket.departureMinute)}` })
+    stamps.push({ key: 'departure', minute: ticket.departureMinute, label: `출발 ${clock(ticket.departureMinute)}` })
+  }
 
   return (
     <svg
@@ -177,9 +190,9 @@ export default function ClockTable({
         return <text key={h} x={x} y={y} className="clock-hour" textAnchor="middle" dominantBaseline="middle">{h}시</text>
       })}
       {planes.map((p) => (
-        <g key={p.key} className={`clock-plane ${p.key}`} role="img" aria-label={`${p.label}. 이 시간에는 장소를 배치할 수 없습니다.`}>
+        <g key={p.key} className={`clock-plane ${p.kind}`} role="img" aria-label={`${p.label}. 이 시간에는 장소를 배치할 수 없습니다.`}>
           <path className="fill" d={arc(R_BLOCK, p.from, p.to)} />
-          <path d={arc(R_BLOCK, p.from, p.to)} fill="url(#hatch-plane)" className="hatch" />
+          {p.kind === 'plane' && <path d={arc(R_BLOCK, p.from, p.to)} fill="url(#hatch-plane)" className="hatch" />}
         </g>
       ))}
       {segments.map((seg, i) => (
@@ -242,7 +255,18 @@ export default function ClockTable({
       })}
       {planes.map((p) => {
         const { x, y, rot } = radialLabel(p.from, p.to)
-        return <text key={`plane-${p.key}`} className="clock-plane-label" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">✈ {p.label}</text>
+        return <text key={`plane-${p.key}`} className="clock-plane-label" x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle" aria-hidden="true">{p.kind === 'plane' ? '✈ ' : '🚐 '}{p.label}</text>
+      })}
+      {stamps.map((st) => {
+        const [x1, y1] = pt(R_BLOCK[0] - 4, toDeg(st.minute))
+        const [x2, y2] = pt(R_BLOCK[1] + 4, toDeg(st.minute))
+        const [tx, ty] = pt(R_BLOCK[0] - 16, toDeg(st.minute))
+        return (
+          <g key={`stamp-${st.key}`} className="clock-stamp" aria-hidden="true">
+            <line x1={x1} y1={y1} x2={x2} y2={y2} />
+            <text x={tx} y={ty} textAnchor="middle" dominantBaseline="middle">{st.label}</text>
+          </g>
+        )
       })}
       {segments.map((seg) => {
         const { x, y, rot } = radialLabel(seg.from, seg.to)

@@ -1,7 +1,6 @@
 {
   "defaultLodgingId": "guesthouse@oldtown",
-  "airportTransferMinutes": 60,
-  "departureLeadMinutes": 120,
+  "departureLeadMinutes": 60,
   "checkIn": { "min": 600, "max": 1320, "default": 720 },
   "checkOut": { "min": 420, "max": 840, "default": 720 },
   "types": [

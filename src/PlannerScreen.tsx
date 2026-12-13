@@ -6,8 +6,8 @@ import PuzzleMap from './PuzzleMap'
 import type { MapRoute } from './PuzzleMap'
 import SuggestTooltip from './SuggestTooltip'
 import { tickets } from './data/flights'
-import { AIRPORT_TRANSFER_MINUTES, AREA_LABEL, CHECK_IN, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
-import { pieceCount, routeCells } from './data/puzzleMap'
+import { AREA_LABEL, CHECK_IN, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
+import { pieceCount, routePoints } from './data/puzzleMap'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
 import {
@@ -89,8 +89,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   // 비행기 시간에 걸려 배치할 수 없을 때 보이는 안내. 날짜에 맞는 기준 시각을 알려 준다.
   const flightNotice =
     dayIndex === 0
-      ? `비행기 도착(${clock(ticket.arrivalMinute)}) 뒤 공항에서 숙소까지 ${AIRPORT_TRANSFER_MINUTES}분이 걸려서, ${formatMinute(bounds.from)} 전에는 숙소를 나설 수 없습니다. 첫 장소는 숙소 출발 이동까지 넣어 그 뒤에 시작해야 합니다.`
-      : `비행기 출발(${clock(ticket.departureMinute)}) ${DEPARTURE_LEAD_MINUTES / 60}시간 전인 ${formatMinute(bounds.to)}까지 숙소로 돌아와야 합니다. 마지막 장소는 복귀 이동까지 넣어 그 전에 끝나야 합니다.`
+      ? `비행기 도착(${clock(ticket.arrivalMinute)}) 뒤 공항에서 숙소까지 ${bounds.transferMinutes}분이 걸려서, ${formatMinute(bounds.from)} 전에는 숙소를 나설 수 없습니다. 첫 장소는 숙소 출발 이동까지 넣어 그 뒤에 시작해야 합니다.`
+      : `비행기 출발(${clock(ticket.departureMinute)}) 전 공항 수속 ${DEPARTURE_LEAD_MINUTES}분과 숙소에서 공항까지 ${bounds.transferMinutes}분을 빼면 ${formatMinute(bounds.to)}까지 숙소로 돌아와야 합니다. 마지막 장소는 복귀 이동까지 넣어 그 전에 끝나야 합니다.`
   const noticeFor = (reason: Exclude<PlaceCheck, 'ok'>) => (reason === 'flight' ? flightNotice : NOTICE[reason])
 
   const addPlacement = (placeId: string, startMinute: number) => {
@@ -205,7 +205,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </button>
     )
 
-  const routes: MapRoute[] = legs.map((l) => ({ key: l.key, cells: routeCells(l.fromPlace, l.toPlace), mode: l.mode, active: l.key === legPick }))
+  const routes: MapRoute[] = legs.map((l) => ({ key: l.key, points: routePoints(l.fromPlace, l.toPlace), mode: l.mode, active: l.key === legPick }))
   const mapMarkers = sortedPlacements(day).map((pl, i) => ({ placeId: pl.placeId, order: i + 1 }))
   const rentalCount = rentalDays(itinerary)
 
@@ -253,7 +253,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           <h2 className="sub">이동 수단</h2>
           <p className="dev-note">
             {endName(openLeg.fromPlace)}에서 {endName(openLeg.toPlace)}으로. {zoneName(openLeg.fromPlace.zoneId)}에서 {zoneName(openLeg.toPlace.zoneId)},
-            건너는 조각 {pieceCount(openLeg.fromPlace, openLeg.toPlace)}개.
+            지도 거리 {pieceCount(openLeg.fromPlace, openLeg.toPlace)}칸.
             여유 {openLeg.kind === 'depart' ? openLeg.to!.startMinute - bounds.from : openLeg.kind === 'return' ? bounds.to - endMinute(openLeg.from!) : openLeg.to!.startMinute - endMinute(openLeg.from!)}분.
           </p>
           <ul>
@@ -369,7 +369,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           <span className="field-note">체크인 전에는 숙소에 머물 수 없어 돌아오는 시각이 이보다 이를 수 없습니다. 회복 시간당 {nightLodging.restPerHour}. {AREA_LABEL[nightLodging.area]}.</span>
         </div>
       ) : (
-        <p className="field-note">마지막날은 밤 숙소가 없습니다. 비행기 출발 {DEPARTURE_LEAD_MINUTES / 60}시간 전까지 숙소에 돌아옵니다.</p>
+        <p className="field-note">마지막날은 밤 숙소가 없습니다. 비행기 출발 전 공항 수속 {DEPARTURE_LEAD_MINUTES}분과 숙소에서 공항까지 이동 시간을 빼고 숙소에 돌아옵니다. 이동 시간은 숙소 위치와 이동 수단에 따라 다릅니다.</p>
       )}
       <p className="field-note">전체 숙박 {itinerary.nights}박 합계 {formatWon(lodgingCost(itinerary))}. 숙소는 지도에 고정되어 있습니다. 비쌀수록 도심지에 있고 회복량이 큽니다. 도심지에는 호텔과 게스트하우스가, 외곽에는 리조트와 펜션이 있습니다.</p>
     </section>
@@ -504,7 +504,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </div>
       </div>
       <div className="panel dark map-panel">
-        <h2 className="sub">퍼즐 지도. {dayIndex + 1}일차 이동 경로</h2>
+        <h2 className="sub">미항 지도. {dayIndex + 1}일차 이동 경로</h2>
         <PuzzleMap
           places={places}
           focusId={focusId}
@@ -519,7 +519,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           }}
           onPlaceClick={(id) => { const pl = day.placements.some((x) => x.placeId === id); if (pl) setActive(id); else setTipFocus(id) }}
         />
-        <p className="map-legend">번호는 방문 순서이고 ★는 손님 필수 장소입니다. 숙소 조각의 숫자는 박 번호이고, 누르면 그날 밤 숙소가 바뀝니다. 선은 건너는 조각을 따라가는 이동 경로입니다. {focusId ? `${nameOf(focusId)}의 위치를 강조했습니다.` : '장소를 고르면 위치가 강조됩니다.'}</p>
+        <p className="map-legend">번호는 방문 순서이고 ★는 손님 필수 장소입니다. 숙소 조각의 숫자는 박 번호이고, 누르면 그날 밤 숙소가 바뀝니다. 선은 이동 경로입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. {focusId ? `${nameOf(focusId)}의 위치를 강조했습니다.` : '장소를 고르면 위치가 강조됩니다.'}</p>
       </div>
     </div>
   )
@@ -546,9 +546,9 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           <div className="day-step stacked">
             {nightsStep}
             <div className="panel dark map-panel">
-              <h2 className="sub">퍼즐 지도</h2>
+              <h2 className="sub">미항 지도</h2>
               <PuzzleMap places={places} focusId={null} markers={[]} requiredIds={[]} routes={[]} homes={null} />
-              <p className="map-legend">지역마다 조각이 모여 있고 지역 사이의 빈 조각이 거리를 만듭니다. 이동 시간은 건너는 조각 수와 이동 수단으로 계산합니다.</p>
+              <p className="map-legend">색으로 칠해진 곳이 각각의 여행 장소입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. 이동 시간은 지도 위 거리와 이동 수단으로 계산합니다.</p>
             </div>
           </div>
         )}

@@ -67,11 +67,9 @@ export interface Zone {
   name: string
   tone: Tone
   area: Area
-  // 퍼즐 지도에서 이 지역이 차지하는 육각 조각의 [열, 행] 좌표이다. 앞 조각부터 장소가 놓이고 뒤 조각에 숙소가 놓인다.
-  cells: [number, number][]
 }
 
-export type Cell = readonly [number, number]
+export type Point = readonly [number, number]
 
 // 이동 수단 하나의 임시 수치. 이동 시간과 비용은 지도에서 건너는 조각 수로 계산한다. 비용은 한 번 이동할 때 기본 비용과 조각당 비용이다.
 // perPerson이 참이면 인원수를 곱하고, 거짓이면 차량 한 대 값이다. dayFixedCost는 그날 한 번만 더한다.

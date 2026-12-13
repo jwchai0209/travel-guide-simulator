@@ -1,5 +1,6 @@
 import { pieceCount } from '../data/puzzleMap'
 import { modeById } from '../data/transport'
+import { AIRPORT } from '../data/zones'
 
 // 구역과 id만 있으면 되므로 장소와 숙소를 모두 받는다.
 interface HasPos {
@@ -23,3 +24,6 @@ export function legCost(from: HasPos, to: HasPos, modeId: string, partySize: num
 export function legFatigue(from: HasPos, to: HasPos, modeId: string): number {
   return (modeById(modeId).fatiguePer10Min * legMinutes(from, to, modeId)) / 10
 }
+
+// 공항과 숙소 사이 이동 시간. 숙소 위치와 공항 조각의 거리, 이동 수단으로 계산한다.
+export const airportMinutes = (lodging: HasPos, modeId: string): number => legMinutes(AIRPORT, lodging, modeId)
