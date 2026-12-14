@@ -51,15 +51,19 @@ export const MUST_DAYS = 6
 const mustCandidate = (p: Place) => p.bestStartHour <= 11 && p.bestEndHour >= 16
 
 // 날짜마다 서로 다른 장소를 고른다. 손님 선호 태그와 겹치는 장소가 더 잘 뽑힌다.
+// 이미 뽑힌 구역의 장소는 가중치를 나눠서 필수 장소가 한 구역에 몰리지 않게 한다.
 function pickMustVisit(preferred: Tag[]): string[][] {
   const pool = places.filter(mustCandidate)
+  const zoneCount: Record<string, number> = {}
   const days: string[][] = []
   for (let d = 0; d < MUST_DAYS; d++) {
     const picked: string[] = []
     for (let k = 0; k < MUST_PER_DAY && pool.length > 0; k++) {
-      const weights = Object.fromEntries(pool.map((p) => [p.id, 1 + 2 * p.tags.filter((t) => preferred.includes(t)).length]))
+      const weights = Object.fromEntries(pool.map((p) => [p.id, (1 + 2 * p.tags.filter((t) => preferred.includes(t)).length) / (1 + (zoneCount[p.zoneId] ?? 0))]))
       const id = weightedPick(weights)
-      pool.splice(pool.findIndex((p) => p.id === id), 1)
+      const at = pool.findIndex((p) => p.id === id)
+      zoneCount[pool[at].zoneId] = (zoneCount[pool[at].zoneId] ?? 0) + 1
+      pool.splice(at, 1)
       picked.push(id)
     }
     days.push(picked)
