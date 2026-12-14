@@ -213,8 +213,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   }
 
   const routes: MapRoute[] = legs.map((l) => ({ key: l.key, points: routePoints(l.fromPlace, l.toPlace), mode: l.mode, active: l.key === legPick }))
-  // 순번은 지도에서 고른 순서이다. 시간표에서 시작 시간을 바꿔도 유지한다.
-  const mapMarkers = day.placements.map((pl, i) => ({ placeId: pl.placeId, order: i + 1, day: dayIndex + 1 }))
+  // 순번은 시간표의 시작 시간 순서이다. 시작 시간을 바꾸면 다시 매긴다. 날짜별로 따로 매긴다.
+  const mapMarkers = sortedPlacements(day).map((pl, i) => ({ placeId: pl.placeId, order: i + 1, day: dayIndex + 1 }))
   const rentalCount = rentalDays(itinerary)
 
   const info = (
@@ -524,7 +524,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           }}
           onPlaceClick={pickOnMap}
         />
-        <p className="map-legend">표시는 날짜와 방문 순서이고 ★는 손님 필수 장소입니다. 숙소 조각의 숫자는 박 번호이고, 누르면 그날 밤 숙소가 바뀝니다. 선은 이동 경로입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. {focusId ? `${nameOf(focusId)}의 위치를 강조했습니다.` : '장소를 고르면 위치가 강조됩니다.'}</p>
+        <p className="map-legend">숫자는 그날 방문 순서로 시간표의 시작 시간 순서를 따릅니다. 필수는 손님 필수 장소입니다. 숙소 조각의 숫자는 박 번호이고, 누르면 그날 밤 숙소가 바뀝니다. 선은 이동 경로입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. {focusId ? `${nameOf(focusId)}의 위치를 강조했습니다.` : '장소를 고르면 위치가 강조됩니다.'}</p>
       </div>
     </div>
   )

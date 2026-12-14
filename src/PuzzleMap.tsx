@@ -144,7 +144,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTapped(p.id); onPlaceClick?.(p.id) } }}
             aria-label={`${p.name}${n !== undefined ? `, ${mk?.day}일차 ${n}번째` : ''}${required ? ', 손님 필수 장소' : ''}`}
           >
-            <title>{`${required ? '★ ' : ''}${p.name}, ${zoneName(p.zoneId)}`}</title>
+            <title>{`${required ? '필수 ' : ''}${p.name}, ${zoneName(p.zoneId)}`}</title>
             {/* 색칠된 지역이 장소이다. 임시 이미지는 장소의 이모지이다. */}
             <path d={regionPath(p.id)} className={`region tone-${zoneTone(p.zoneId)}`} />
             <text x={x} y={y - 5} textAnchor="middle" dominantBaseline="central" className="map-icon">{p.icon}</text>
@@ -152,10 +152,10 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             {n !== undefined && (
               <g className="map-badge">
                 <rect x={x - 30} y={y - 27} width={30} height={18} rx={9} />
-                <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{mk?.day}일 {n}</text>
+                <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{n}</text>
               </g>
             )}
-            {required && <text x={x + 16} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">★</text>}
+            {required && <text x={x + 18} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">필수</text>}
           </g>
         )
       })}
