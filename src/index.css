@@ -428,3 +428,20 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .guide-event.neutral { border-left: 4px solid #8a8a8a; }
 .guide-event.negative { border-left: 4px solid #c0392b; }
 .guide-event.special { border-left: 4px solid #8e44ad; }
+
+.guide-art { position: relative; overflow: hidden; height: 200px; margin: 0.6rem 0; border-radius: 12px; background: var(--sea-800); display: grid; place-items: center; }
+.guide-art img, .guide-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.guide-art-empty { position: relative; font-weight: 700; }
+.guide-guest { position: absolute; bottom: 10px; left: 45%; font-size: 2.6rem; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.guide-guest.walking { animation: guide-walk 1.6s ease-in-out forwards; }
+@keyframes guide-walk { from { left: 5%; } to { left: 80%; } }
+.guide-card { padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--cream-3); color: var(--ink); border-left: 6px solid #8a8a8a; }
+.guide-card.positive { border-left-color: #3a8f4f; }
+.guide-card.negative { border-left-color: #c0392b; }
+.guide-card.special { border-left-color: #8e44ad; }
+.guide-card.move { border-left-color: #2a6f97; }
+.guide-card h2 { margin: 0 0 4px; }
+.guide-card p { margin: 4px 0; }
+.guide-card-count { font-size: 0.85rem; color: var(--ink-soft); }
+.guide-choices { display: grid; gap: 6px; margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .guide-guest.walking { animation: none; left: 45%; } }
