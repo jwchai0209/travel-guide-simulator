@@ -340,6 +340,27 @@ export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: 
   return null
 }
 
+// 테스트용 자동 완성. 기존 배치를 지우고 필수 장소와 선호 태그가 겹치는 장소부터 하루 3곳까지 채운다.
+// 게임 흐름에는 쓰지 않고 개발 확인용 버튼에서만 부른다.
+export function autoFill(it: Itinerary, guest: Guest, places: Place[]): Itinerary {
+  let cur: Itinerary = { ...it, days: it.days.map((d) => ({ ...d, placements: [] })) }
+  const must = requiredIds(guest)
+  const order = [...places].sort((a, b) => Number(must.includes(b.id)) - Number(must.includes(a.id)) || matchedTags(b, guest).length - matchedTags(a, guest).length)
+  for (let d = 0; d < cur.days.length; d++) {
+    let count = 0
+    for (const place of order) {
+      if (count >= 3) break
+      const slot = nextSlot(cur, d, place, places)
+      if (slot === null) continue
+      const next: Itinerary = { ...cur, days: cur.days.map((x, i) => (i === d ? { ...x, placements: [...x.placements, newPlacement(place.id, slot, places)] } : x)) }
+      if (staminaTimeline(next, guest, places)[d].end < 0) continue
+      cur = next
+      count++
+    }
+  }
+  return cur
+}
+
 // 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 이웃 블록과 이동 시간을 침범하지 않게 맞춘다.
 // 이웃이 없으면 숙소 출발과 복귀가 하루 경계(첫날 도착, 마지막날 출발)를 넘지 않게 맞춘다.
 export function resizeSpan(
