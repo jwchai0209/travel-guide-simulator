@@ -12,7 +12,7 @@ import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
 import {
   MAX_NIGHTS, MIN_NIGHTS, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
-  endMinute, findSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  endMinute, findSlot, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   recommendFor, rentalDays, requiredIds, requiredPenalty, resizeItinerary, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
@@ -55,6 +55,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const [legPick, setLegPick] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
   const [tipFocus, setTipFocus] = useState<string | null>(null)
+  const [view, setView] = useState<'table' | 'map'>('table')
   const svgRef = useRef<SVGSVGElement>(null)
 
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
@@ -203,6 +204,23 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
         {modeById(leg.mode).name} {leg.minutes}분
       </button>
     )
+
+  // 지도에서 장소를 누르면 그날 순서의 맨 뒤에 넣고 시간표로 넘어간다. 이미 넣은 장소는 활성화만 한다.
+  const pickOnMap = (id: string) => {
+    const place = places.find((p) => p.id === id)
+    if (!place) return
+    if (day.placements.some((x) => x.placeId === id)) {
+      setActive(id)
+      return setView('table')
+    }
+    const slot = nextSlot(itinerary, dayIndex, place, places)
+    if (slot === null) {
+      setTipFocus(id)
+      return setNotice(`${place.name}을(를) 그날 일정 뒤에 넣을 자리가 없습니다. 같은 날 중복이나 다른 날 사용 여부와 비행기 시간을 확인해 주세요.`)
+    }
+    addPlacement(id, slot)
+    setView('table')
+  }
 
   const routes: MapRoute[] = legs.map((l) => ({ key: l.key, points: routePoints(l.fromPlace, l.toPlace), mode: l.mode, active: l.key === legPick }))
   const mapMarkers = sortedPlacements(day).map((pl, i) => ({ placeId: pl.placeId, order: i + 1 }))
@@ -401,7 +419,11 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   )
 
   const daysStep = (
-    <div className="day-step stacked">
+    <div className={`day-step stacked view-${view}`}>
+      <div className="view-tabs" role="tablist" aria-label="지도와 시간표 전환">
+        <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>지도</button>
+        <button type="button" role="tab" aria-selected={view === 'table'} className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>시간표</button>
+      </div>
       <div className="day-main">
       {rentalPanel}
       {lodgingPanel}
@@ -504,6 +526,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </div>
       <div className="panel dark map-panel">
         <h2 className="sub">미항 지도. {dayIndex + 1}일차 이동 경로</h2>
+        <p className="map-hint">장소를 누르면 그날 순서의 맨 뒤에 들어가고 시간표로 넘어갑니다. 세부 시작 시간과 체류 시간은 시간표에서 조정합니다.</p>
         <PuzzleMap
           places={places}
           focusId={focusId}
@@ -516,7 +539,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             const l = fixedLodgings.find((x) => x.id === id)
             if (l && dayIndex < itinerary.nights) setStay(dayIndex, { typeId: l.typeId, zoneId: l.zoneId })
           }}
-          onPlaceClick={(id) => { const pl = day.placements.some((x) => x.placeId === id); if (pl) setActive(id); else setTipFocus(id) }}
+          onPlaceClick={pickOnMap}
         />
         <p className="map-legend">번호는 방문 순서이고 ★는 손님 필수 장소입니다. 숙소 조각의 숫자는 박 번호이고, 누르면 그날 밤 숙소가 바뀝니다. 선은 이동 경로입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. {focusId ? `${nameOf(focusId)}의 위치를 강조했습니다.` : '장소를 고르면 위치가 강조됩니다.'}</p>
       </div>

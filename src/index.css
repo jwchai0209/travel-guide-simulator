@@ -388,3 +388,30 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 /* 지도는 이름이 읽히도록 한 줄을 다 쓴다. */
 .day-step.stacked { grid-template-columns: minmax(0, 1fr); }
 .day-step.stacked .map-panel { order: -1; }
+
+/* 지도와 시간표 전환. 좁은 화면은 탭으로 하나만 보이고 넓은 화면은 나란히 보인다. */
+.view-tabs { display: flex; gap: 6px; }
+.view-tabs button { flex: 1; min-height: 44px; font-size: 1rem; }
+.view-tabs button.active { outline: 2px solid var(--ink); font-weight: 800; }
+.day-step.view-map .day-main { display: none; }
+.day-step.view-table .map-panel { display: none; }
+.map-hint { margin: 0 0 6px; font-size: 0.85rem; }
+@media (min-width: 1300px) {
+  .day-step.stacked { grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); }
+  .day-step.stacked .map-panel { order: 0; }
+  .day-step.view-map .day-main, .day-step.view-table .map-panel { display: grid; }
+  .day-step.view-table .map-panel { display: block; }
+  .view-tabs { display: none; }
+}
+@media (max-width: 599px) {
+  .view-tabs button { font-size: 0.95rem; }
+}
+
+/* 가이드 진행 화면 */
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.guide-step { display: flex; gap: 8px; align-items: baseline; padding: 0.5rem 0.7rem; border-radius: 8px; background: var(--cream-3); }
+.guide-step.past { opacity: 0.55; }
+.guide-step.now { outline: 2px solid var(--ink); font-weight: 800; }
+.guide-step.later { opacity: 0.85; }
+.guide-kind { flex: none; min-width: 3rem; font-weight: 800; }
+.guide-step.move .guide-kind { color: #2a6f97; }

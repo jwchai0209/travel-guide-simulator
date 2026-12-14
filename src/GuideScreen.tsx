@@ -1,0 +1,82 @@
+import { useState } from 'react'
+import { modeById } from './data/transport'
+import { dayLegs, dayRange, endMinute, formatMinute, isRentalDay, sortedPlacements } from './game/itinerary'
+import type { Itinerary } from './game/itinerary'
+import type { City, Guest, Place } from './data/types'
+
+interface Props {
+  guest: Guest
+  city: City
+  places: Place[]
+  itinerary: Itinerary
+  onFinish: () => void
+}
+
+interface Step {
+  key: string
+  kind: 'move' | 'arrive' | 'stay'
+  from: number
+  to: number
+  text: string
+}
+
+// 하루 일정을 이동, 도착, 체류 순서의 단계 목록으로 펼친다. 이벤트는 다음 세션에서 이 단계 사이에 붙인다.
+function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
+  const legs = dayLegs(it, dayIndex, places)
+  const nameOf = (id: string) => places.find((p) => p.id === id)?.name ?? id
+  const steps: Step[] = []
+  for (const pl of sortedPlacements(it.days[dayIndex])) {
+    const leg = legs.find((l) => l.to?.placeId === pl.placeId)
+    if (leg) {
+      steps.push({ key: `${pl.placeId}-move`, kind: 'move', from: pl.startMinute - leg.minutes, to: pl.startMinute, text: `${leg.fromPlace.name}에서 ${nameOf(pl.placeId)}까지 ${modeById(leg.mode).name}로 이동` })
+    }
+    steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: `${nameOf(pl.placeId)} 도착` })
+    steps.push({ key: `${pl.placeId}-stay`, kind: 'stay', from: pl.startMinute, to: endMinute(pl), text: `${nameOf(pl.placeId)} 체류` })
+  }
+  const back = legs.find((l) => l.kind === 'return')
+  const last = sortedPlacements(it.days[dayIndex]).at(-1)
+  if (back && last) {
+    steps.push({ key: 'return', kind: 'move', from: endMinute(last), to: endMinute(last) + back.minutes, text: `${back.fromPlace.name}에서 숙소(${back.toPlace.name})까지 ${modeById(back.mode).name}로 이동` })
+  }
+  return steps
+}
+
+const KIND_LABEL = { move: '이동', arrive: '도착', stay: '체류' } as const
+
+export default function GuideScreen({ guest, city, places, itinerary, onFinish }: Props) {
+  const [day, setDay] = useState(0)
+  const [cursor, setCursor] = useState(0)
+  const steps = buildSteps(itinerary, day, places)
+  const range = dayRange(itinerary, day, places)
+  const lastDay = day === itinerary.days.length - 1
+  const done = steps.length === 0 || cursor >= steps.length
+
+  const next = () => {
+    if (!done) return setCursor(cursor + 1)
+    if (lastDay) return onFinish()
+    setDay(day + 1)
+    setCursor(0)
+  }
+
+  return (
+    <main className="places guide">
+      <h1>가이드 진행. {guest.name}, {city.name}</h1>
+      <p>{day + 1}일차 / {itinerary.days.length}일{isRentalDay(itinerary, day) ? '. 렌터카 대여일' : ''}{range ? `. 집결 ${formatMinute(range.start)}, 해산 ${formatMinute(range.end)}` : ''}</p>
+      {steps.length === 0 && <p>이 날은 배치한 장소가 없습니다.</p>}
+      <ol className="guide-steps" aria-label={`${day + 1}일차 진행`}>
+        {steps.map((s, i) => (
+          <li key={s.key} className={`guide-step ${s.kind} ${i < cursor ? 'past' : i === cursor ? 'now' : 'later'}`} aria-current={i === cursor ? 'step' : undefined}>
+            <span className="guide-kind">{KIND_LABEL[s.kind]}</span>
+            <span>{s.kind === 'arrive' ? formatMinute(s.from) : `${formatMinute(s.from)}부터 ${formatMinute(s.to)}까지`}. {s.text}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="row">
+        <button type="button" className="cta" onClick={next}>
+          {!done ? '다음 진행 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
+        </button>
+      </div>
+      <p className="dev-note">이벤트 발생은 다음 세션에서 붙입니다.</p>
+    </main>
+  )
+}

@@ -6,13 +6,14 @@ import type { BudgetLevel, City, Guest } from './data/types'
 import { createItinerary } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
+import GuideScreen from './GuideScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 
 const BUDGET_LABEL: Record<BudgetLevel, string> = { low: '최소', medium: '중간', high: '최대' }
 
 export default function App() {
-  const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'summary'>('title')
+  const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'guide' | 'summary'>('title')
   const [guest, setGuest] = useState<Guest | null>(null)
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -75,9 +76,13 @@ export default function App() {
         places={places.filter((p) => p.cityId === city.id)}
         itinerary={itinerary}
         onChange={setItinerary}
-        onConfirm={() => setScreen('summary')}
+        onConfirm={() => setScreen('guide')}
       />
     )
+  }
+
+  if (screen === 'guide' && guest && city && itinerary) {
+    return <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={() => setScreen('summary')} />
   }
 
   if (screen === 'summary' && guest && city && itinerary) {

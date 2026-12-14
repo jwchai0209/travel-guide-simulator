@@ -374,6 +374,16 @@ export function findSlot(it: Itinerary, dayIndex: number, place: Place, guest: G
   return search(place.bestStartHour * 60, place.bestEndHour * 60) ?? search(bounds.from, bounds.to)
 }
 
+// 지도에서 순서를 지정할 때 쓰는 자리. 그날 마지막 장소 뒤의 가장 이른 빈 자리이다. 장소가 없으면 하루 시작부터 찾는다.
+export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: Place[]): number | null {
+  const bounds = dayBounds(it, dayIndex)
+  const last = it.days[dayIndex].placements.reduce((m, pl) => Math.max(m, endMinute(pl)), bounds.from)
+  for (let s = Math.ceil(last / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= bounds.to; s += SNAP_MINUTES) {
+    if (checkPlacement(it, dayIndex, place.id, s, places) === 'ok') return s
+  }
+  return null
+}
+
 // 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 이웃 블록과 이동 시간을 침범하지 않게 맞춘다.
 // 이웃이 없으면 숙소 출발과 복귀가 하루 경계(첫날 도착, 마지막날 출발)를 넘지 않게 맞춘다.
 export function resizeSpan(
