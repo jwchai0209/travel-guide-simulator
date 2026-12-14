@@ -6,6 +6,7 @@ interface LodgingData {
   defaultLodgingId: string
   departureLeadMinutes: number
   checkInMinute: number
+  checkIn: { min: number; max: number; default: number }
   checkOut: { min: number; max: number; default: number }
   types: LodgingType[]
   lodgings: { typeId: string; zoneId: string }[]
@@ -41,6 +42,7 @@ export const lodgingTypes = data.types
 export const DEPARTURE_LEAD_MINUTES = data.departureLeadMinutes
 // 체크인 입장 가능 시각이다. 이 시각 전에 숙소에 들어가면 얼리 체크인이고 숙소별 추가 요금을 낸다.
 export const CHECK_IN_MINUTE = data.checkInMinute
+export const CHECK_IN = data.checkIn
 export const CHECK_OUT = data.checkOut
 export const lodgingTypeById = (id: string) => lodgingTypes.find((l) => l.id === id)!
 const [DEFAULT_TYPE, DEFAULT_ZONE] = data.defaultLodgingId.split('@')

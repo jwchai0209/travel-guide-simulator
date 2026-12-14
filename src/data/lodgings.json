@@ -2,6 +2,7 @@
   "defaultLodgingId": "guesthouse@oldtown",
   "departureLeadMinutes": 60,
   "checkInMinute": 900,
+  "checkIn": { "min": 360, "max": 1350, "default": 900 },
   "checkOut": { "min": 420, "max": 840, "default": 720 },
   "types": [
     { "id": "hotel", "name": "호텔", "area": "downtown", "nightCost": 90000, "earlyCheckInFee": 30000, "restPerHour": 6, "icon": "🏨" },

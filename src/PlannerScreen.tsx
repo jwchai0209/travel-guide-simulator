@@ -6,7 +6,7 @@ import PuzzleMap from './PuzzleMap'
 import type { MapRoute } from './PuzzleMap'
 import SuggestTooltip from './SuggestTooltip'
 import { tickets } from './data/flights'
-import { AREA_LABEL, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
+import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount, routePoints } from './data/puzzleMap'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
@@ -79,8 +79,9 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const legs = dayLegs(itinerary, dayIndex, places)
   const openLeg = legs.find((l) => l.key === legPick) ?? null
   const returnLeg = legs.find((l) => l.kind === 'return')
-  const must = requiredIds(guest, dayIndex)
-  const missing = missingRequired(itinerary, dayIndex, guest)
+  const must = requiredIds(guest)
+  const missing = missingRequired(itinerary, guest)
+  const lastDay = dayIndex === itinerary.days.length - 1
   const activePlacement = day.placements.find((pl) => pl.placeId === active) ?? null
   const activePlace = places.find((p) => p.id === activePlacement?.placeId) ?? null
   const focusId = activePlace?.id ?? tipFocus
@@ -228,14 +229,15 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           </div>
         </div>
         <ul className="must-list" aria-label="손님 필수 장소">
-          {itinerary.days.map((_d, i) => (
-            <li key={i} className={missingRequired(itinerary, i, guest).length > 0 ? 'missing' : ''}>
-              <span className="must-day">{i + 1}일차</span>
-              {requiredIds(guest, i).map((id) => (
-                <span key={id} className="must-place"><span className="star">★</span> {shortName(nameOf(id))}{missingRequired(itinerary, i, guest).includes(id) ? ' (빠짐)' : ''}</span>
-              ))}
-            </li>
-          ))}
+          {must.map((id) => {
+            const at = itinerary.days.findIndex((d) => d.placements.some((pl) => pl.placeId === id))
+            return (
+              <li key={id} className={at < 0 ? 'missing' : ''}>
+                <span className="must-place"><span className="star">★</span> {shortName(nameOf(id))}</span>
+                <span className="must-day">{at < 0 ? '아직 안 넣음' : `${at + 1}일차`}</span>
+              </li>
+            )
+          })}
         </ul>
         <div className="gauges">
           <Gauge
@@ -297,10 +299,16 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     </nav>
   )
 
+  // 일정 단계에서는 하루씩 설정하고 다음 날로 넘어간다. 마지막 날에서만 일정을 확정한다.
   const stepNav = (
     <div className="step-nav">
-      {step > 0 && <button type="button" className="ghost" onClick={() => goStep(step - 1)}>◀ 이전 단계</button>}
-      {step < STEPS.length - 1 ? <button type="button" className="cta" onClick={() => goStep(step + 1)}>다음 단계 ▶</button> : <button type="button" className="cta" onClick={onConfirm}>일정 확정 ▶</button>}
+      {step === 0 && <button type="button" className="cta" onClick={() => goStep(1)}>다음 단계 ▶</button>}
+      {step === 1 && (
+        <>
+          {dayIndex === 0 ? <button type="button" className="ghost" onClick={() => goStep(0)}>◀ 이전 단계</button> : <button type="button" className="ghost" onClick={() => goDay(dayIndex - 1)}>◀ {dayIndex}일차로</button>}
+          {lastDay ? <button type="button" className="cta" onClick={onConfirm}>일정 확정 ▶</button> : <button type="button" className="cta" onClick={() => goDay(dayIndex + 1)}>{dayIndex + 1}일차 완료. {dayIndex + 2}일차로 ▶</button>}
+        </>
+      )}
     </div>
   )
 
@@ -330,8 +338,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const nightLodging = dayIndex < itinerary.nights ? stayLodging(itinerary, dayIndex) : null
   const morningStay = dayIndex > 0 ? itinerary.stays[dayIndex - 1] : null
   const morningLodging = dayIndex > 0 ? stayLodging(itinerary, dayIndex - 1) : null
-  const earlyAt = checkInMinuteOf(itinerary, dayIndex, places)
-  const earlyFee = earlyCheckInFee(itinerary, dayIndex, places)
+  const earlyAt = checkInMinuteOf(itinerary, dayIndex)
+  const earlyFee = earlyCheckInFee(itinerary, dayIndex)
   const lodgingPanel = (
     <section className="panel cream step-panel" aria-label="숙소 선택">
       <h2 className="sub">{dayIndex + 1}일차 숙소</h2>
@@ -362,8 +370,14 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
               ))}
             </select>
           </label>
+          <label>
+            체크인{' '}
+            <select aria-label={`${dayIndex + 1}일차 체크인 시각`} value={nightStay.checkIn} disabled={earlyAt === null} onChange={(e) => setStay(dayIndex, { checkIn: Number(e.target.value) })}>
+              {timeOptions(CHECK_IN.min, CHECK_IN.max).map((m) => <option key={m} value={m}>{clock(m)}</option>)}
+            </select>
+          </label>
           <span className="field-note">
-            체크인 입장 가능 {clock(CHECK_IN_MINUTE)}. {earlyAt === null ? '전날과 같은 숙소라 체크인이 없습니다.' : `숙소에 들어가는 시각 ${clock(earlyAt)}.`}
+            체크인 입장 가능 {clock(CHECK_IN_MINUTE)}. {earlyAt === null ? '전날과 같은 숙소라 체크인이 없습니다.' : `숙소에 들어가는 시각 ${clock(earlyAt)}. 숙소에서 쉬는 시간은 이 시각부터 셉니다.`}
             {earlyFee > 0 ? ` 15시 전이라 얼리 체크인 추가 요금 ${formatWon(earlyFee)}이 듭니다.` : ` 얼리 체크인 추가 요금은 ${formatWon(nightLodging.earlyCheckInFee)}입니다.`}
             {' '}회복 시간당 {nightLodging.restPerHour}. {AREA_LABEL[nightLodging.area]}.
           </span>
@@ -441,7 +455,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           places={places}
           svgRef={svgRef}
           dayLabel={`${dayIndex + 1}일차`}
-          penalty={dayPenalty(day, places) + missing.length * REQUIRED_MISSING_PENALTY}
+          penalty={dayPenalty(day, places)}
           marker={suggest?.minute ?? null}
           activeId={active}
           requiredIds={must}

@@ -1,4 +1,4 @@
-import { CHECK_IN_MINUTE, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
+import { CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
 import { DEFAULT_TICKET, ticketByGrade } from '../data/flights'
 import { DEFAULT_MODE, RENTAL_DAY_COST, RENTAL_MODE } from '../data/transport'
 import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
@@ -27,6 +27,8 @@ export interface DayPlan {
 export interface Stay {
   typeId: string
   zoneId: string
+  // 새 숙소에 들어가는 시각이다. 15시 전이면 얼리 체크인이다. 전날과 같은 숙소를 이어 쓰면 쓰지 않는다.
+  checkIn: number
   checkOut: number
 }
 
@@ -49,23 +51,18 @@ export const OUT_OF_HOURS_PENALTY = 5
 export const TRIP_NIGHTS = 3
 const DAY_MINUTES = 24 * 60
 
-const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE, checkOut: CHECK_OUT.default }
+const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE, checkIn: CHECK_IN.default, checkOut: CHECK_OUT.default }
 
-// 새 일정. 날짜마다 손님이 꼭 가고 싶은 장소를 미리 배치한다.
-export function createItinerary(guest: Guest, places: Place[]): Itinerary {
+// 새 일정. 필수 장소는 미리 넣지 않는다. 어느 날짜에 넣을지는 유저가 정한다.
+export function createItinerary(): Itinerary {
   const nights = TRIP_NIGHTS
-  return fillRequired(
-    {
-      nights,
-      days: Array.from({ length: nights + 1 }, () => ({ placements: [] })),
-      stays: Array.from({ length: nights }, () => ({ ...DEFAULT_STAY })),
-      ticket: DEFAULT_TICKET,
-      rentalPlan: 'none',
-    },
-    guest,
-    places,
-    0,
-  )
+  return {
+    nights,
+    days: Array.from({ length: nights + 1 }, () => ({ placements: [] })),
+    stays: Array.from({ length: nights }, () => ({ ...DEFAULT_STAY })),
+    ticket: DEFAULT_TICKET,
+    rentalPlan: 'none',
+  }
 }
 
 export const ticketOf = (it: Itinerary): Ticket => ticketByGrade(it.ticket)
@@ -88,31 +85,8 @@ export const rentalDays = (it: Itinerary) => it.days.filter((_d, i) => isRentalD
 export const effectiveMode = (it: Itinerary, dayIndex: number, stored?: string): string =>
   isRentalDay(it, dayIndex) ? RENTAL_MODE : stored && stored !== RENTAL_MODE ? stored : DEFAULT_MODE
 
-// 손님이 그날 꼭 가고 싶은 장소 id 목록이다.
-export const requiredIds = (guest: Guest, dayIndex: number): string[] => guest.mustVisit[dayIndex] ?? []
-
-// 필수 장소를 아직 배치하지 않은 날에 미리 배치한다. fromDay 이후 날짜만 채운다.
-// 자리는 적합 시간대의 가장 이른 빈 곳이고, 없으면 비행기 경계 안에서 6시 이후의 가장 이른 곳이고, 그것도 없으면 하루 전체에서 가장 이른 곳이다. 어디에도 못 넣으면 적합 시작 시각에 넣고 경고로 알린다.
-function fillRequired(it: Itinerary, guest: Guest, places: Place[], fromDay: number): Itinerary {
-  let cur = it
-  for (let d = fromDay; d < cur.days.length; d++) {
-    for (const id of requiredIds(guest, d)) {
-      const place = placeOf(places, id)
-      if (!place || cur.days[d].placements.some((pl) => pl.placeId === id)) continue
-      const bounds = dayBounds(cur, d)
-      const search = (from: number, to: number) => {
-        for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) {
-          if (checkSpan(cur, d, null, id, s, s + place.stayMinutes, places) === 'ok') return s
-        }
-        return null
-      }
-      const start = search(place.bestStartHour * 60, place.bestEndHour * 60) ?? search(Math.max(bounds.from, 6 * 60), bounds.to) ?? search(bounds.from, bounds.to) ?? place.bestStartHour * 60
-      const day = { ...cur.days[d], placements: [...cur.days[d].placements, newPlacement(id, start, places)] }
-      cur = { ...cur, days: cur.days.map((x, i) => (i === d ? day : x)) }
-    }
-  }
-  return cur
-}
+// 손님이 꼭 가고 싶은 장소 id 목록이다. 날짜는 정해져 있지 않고 여행 중 어느 날에 넣어도 된다.
+export const requiredIds = (guest: Guest): string[] => [...new Set(guest.mustVisit.flat())]
 
 // 하루에 숙소를 나설 수 있는 가장 이른 시각(from)과 숙소로 돌아와야 하는 가장 늦은 시각(to)이다.
 // 첫날은 도착 시각에 공항 이동을 더한 때부터이고, 마지막날은 비행기 출발 전 수속 여유와 공항 이동을 뺀 때까지이다.
@@ -335,7 +309,7 @@ export function recommendFor(it: Itinerary, dayIndex: number, startMinute: numbe
       place,
       inBest: place.bestStartHour * 60 <= startMinute && startMinute < place.bestEndHour * 60,
       matched: matchedTags(place, guest),
-      required: requiredIds(guest, dayIndex).includes(place.id),
+      required: requiredIds(guest).includes(place.id),
     }))
     .sort((a, b) => Number(b.required) - Number(a.required) || Number(b.inBest) - Number(a.inBest) || b.matched.length - a.matched.length)
 }
@@ -417,11 +391,12 @@ export const dayPenalty = (day: DayPlan, places: Place[]) =>
 export const REQUIRED_MISSING_PENALTY = 20
 
 // 그날 배치에서 빠진 필수 장소 id 목록이다.
-export const missingRequired = (it: Itinerary, dayIndex: number, guest: Guest): string[] =>
-  requiredIds(guest, dayIndex).filter((id) => !it.days[dayIndex]?.placements.some((pl) => pl.placeId === id))
+// 여행 전체에서 어느 날에도 배치하지 않은 필수 장소 id 목록이다.
+export const missingRequired = (it: Itinerary, guest: Guest): string[] =>
+  requiredIds(guest).filter((id) => !it.days.some((d) => d.placements.some((pl) => pl.placeId === id)))
 
 export const requiredPenalty = (it: Itinerary, guest: Guest) =>
-  it.days.reduce((sum, _d, i) => sum + missingRequired(it, i, guest).length * REQUIRED_MISSING_PENALTY, 0)
+  missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY
 
 export const totalPenalty = (it: Itinerary, places: Place[], guest?: Guest) =>
   it.days.reduce((sum, d) => sum + dayPenalty(d, places), 0) + (guest ? requiredPenalty(it, guest) : 0)
@@ -502,7 +477,7 @@ export function staminaTimeline(it: Itinerary, guest: Guest, places: Place[]): D
       const s = it.stays[d]
       const lodging = stayLodging(it, d)
       const returnAt = range ? range.end : d === 0 ? dayBounds(it, 0).from : 0
-      const eveningFrom = returnAt
+      const eveningFrom = Math.max(returnAt, checkInMinuteOf(it, d) ?? 0)
       const nextDepart = ranges[d + 1]?.start ?? DAY_MINUTES
       const morningTo = Math.min(nextDepart, s.checkOut)
       restMinutes = Math.max(0, DAY_MINUTES - eveningFrom) + Math.max(0, morningTo)
@@ -541,7 +516,7 @@ export function dayWarnings(it: Itinerary, dayIndex: number, guest: Guest, place
   const warnings: string[] = []
   const s = staminaTimeline(it, guest, places)[dayIndex]
   if (s.end < 0) warnings.push(`체력이 바닥납니다. 그날 시작 체력 ${Math.round(s.start)}보다 소모가 ${Math.round(-s.end)}만큼 큽니다. 휴식을 늘리거나 장소를 줄여 주세요.`)
-  for (const id of missingRequired(it, dayIndex, guest)) {
+  if (dayIndex === it.days.length - 1) for (const id of missingRequired(it, guest)) {
     warnings.push(`손님이 꼭 가고 싶은 ${placeOf(places, id)?.name ?? id}이(가) 빠졌습니다. 큰 감점입니다.`)
   }
   return [...warnings, ...conflictWarnings(it, dayIndex, places)]
@@ -566,27 +541,25 @@ export const budgetTotal = (guest: Guest) => BUDGET_BASE[guest.budgetLevel] + BU
 // 숙소 비용은 박마다 고른 숙소의 1박 비용을 더한 값이다. 얼리 체크인 추가 요금은 따로 센다. 공항에서 숙소까지 이동 비용은 없다.
 export const lodgingCost = (it: Itinerary) => it.stays.reduce((sum, s) => sum + nightCost(makeLodging(s.typeId, s.zoneId)), 0)
 
-// 얼리 체크인. 그날 밤 숙소가 새 숙소(첫날이거나 전날 밤과 다른 숙소)이고 숙소에 들어가는 시각이 15시 전이면 숙소별 추가 요금을 낸다.
-// 들어가는 시각은 마지막 장소에서 돌아오는 시각이다. 장소가 없으면 첫날은 공항에서 도착한 시각이고 다른 날은 전날 숙소의 체크아웃 시각이다.
-// 같은 숙소에서 이어서 묵는 날과 마지막날(밤 숙소 없음)에는 없다.
-export function checkInMinuteOf(it: Itinerary, dayIndex: number, places: Place[]): number | null {
+// 얼리 체크인. 그날 밤 숙소가 새 숙소(첫날이거나 전날 밤과 다른 숙소)이면 유저가 고른 체크인 시각에 들어간다.
+// 그 시각이 15시 전이면 숙소별 추가 요금을 낸다. 같은 숙소에서 이어서 묵는 날과 마지막날(밤 숙소 없음)에는 체크인이 없다.
+export function checkInMinuteOf(it: Itinerary, dayIndex: number): number | null {
   if (dayIndex >= it.nights) return null
   const s = it.stays[dayIndex]
   const prev = dayIndex > 0 ? it.stays[dayIndex - 1] : null
   if (prev && prev.typeId === s.typeId && prev.zoneId === s.zoneId) return null
-  const range = dayRange(it, dayIndex, places)
-  return range ? range.end : dayIndex === 0 ? dayBounds(it, 0).from : (prev?.checkOut ?? 0)
+  return s.checkIn
 }
 
-export const earlyCheckInFee = (it: Itinerary, dayIndex: number, places: Place[]): number => {
-  const at = checkInMinuteOf(it, dayIndex, places)
+export const earlyCheckInFee = (it: Itinerary, dayIndex: number): number => {
+  const at = checkInMinuteOf(it, dayIndex)
   return at !== null && at < CHECK_IN_MINUTE ? makeLodging(it.stays[dayIndex].typeId, it.stays[dayIndex].zoneId).earlyCheckInFee : 0
 }
 
-export const earlyCheckInNights = (it: Itinerary, places: Place[]): number[] =>
-  it.stays.map((_s, i) => i).filter((i) => earlyCheckInFee(it, i, places) > 0)
+export const earlyCheckInNights = (it: Itinerary): number[] =>
+  it.stays.map((_s, i) => i).filter((i) => earlyCheckInFee(it, i) > 0)
 
-export const earlyCheckInCost = (it: Itinerary, places: Place[]) => it.stays.reduce((sum, _s, i) => sum + earlyCheckInFee(it, i, places), 0)
+export const earlyCheckInCost = (it: Itinerary) => it.stays.reduce((sum, _s, i) => sum + earlyCheckInFee(it, i), 0)
 
 // 항공권 비용은 티켓 1인 가격에 인원수를 곱한다.
 export const flightCost = (it: Itinerary, guest: Guest) => ticketOf(it).pricePerPerson * guest.partySize
@@ -596,7 +569,7 @@ export function itineraryCostParts(it: Itinerary, guest: Guest, places: Place[])
     .flatMap((d) => d.placements)
     .reduce((sum, pl) => sum + COST_PER_PERSON[placeOf(places, pl.placeId)?.costLevel ?? 'free'] * guest.partySize, 0)
   const travel = it.days.reduce((sum, _d, i) => sum + dayTravelCost(it, i, guest.partySize, places), 0)
-  return { places: stay, travel, rental: rentalCost(it), lodging: lodgingCost(it), earlyCheckIn: earlyCheckInCost(it, places), flight: flightCost(it, guest) }
+  return { places: stay, travel, rental: rentalCost(it), lodging: lodgingCost(it), earlyCheckIn: earlyCheckInCost(it), flight: flightCost(it, guest) }
 }
 
 export function itineraryCost(it: Itinerary, guest: Guest, places: Place[]): number {
@@ -622,7 +595,7 @@ export function dayCost(it: Itinerary, dayIndex: number, guest: Guest, places: P
   const rental = isRentalDay(it, dayIndex) ? RENTAL_DAY_COST : 0
   const stay = it.stays[dayIndex]
   const lodging = stay ? nightCost(makeLodging(stay.typeId, stay.zoneId)) : 0
-  const early = stay ? earlyCheckInFee(it, dayIndex, places) : 0
+  const early = stay ? earlyCheckInFee(it, dayIndex) : 0
   const flight = dayIndex === 0 ? flightCost(it, guest) : 0
   return placeSum + dayTravelCost(it, dayIndex, guest.partySize, places) + rental + lodging + early + flight
 }
@@ -642,7 +615,7 @@ export function satisfactionTimeline(it: Itinerary, guest: Guest, places: Place[
   let value = SATISFACTION_START
   for (let d = 0; d < it.days.length; d++) {
     const match = it.days[d].placements.filter((pl) => { const p = placeOf(places, pl.placeId); return p && matchedTags(p, guest).length > 0 }).length * SATISFACTION_PER_MATCH
-    const penalty = dayPenalty(it.days[d], places) + missingRequired(it, d, guest).length * REQUIRED_MISSING_PENALTY
+    const penalty = dayPenalty(it.days[d], places) + (d === it.days.length - 1 ? missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY : 0)
     const end = Math.min(100, Math.max(0, value + match - penalty))
     out.push({ start: value, match, penalty, end })
     value = end
