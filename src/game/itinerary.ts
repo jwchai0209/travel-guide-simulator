@@ -615,3 +615,37 @@ export function tagMatch(it: Itinerary, guest: Guest, places: Place[]): { matche
 
 // 만 원으로 나누어떨어지면 만 원 단위로, 아니면 원 단위로 쓴다.
 export const formatWon = (n: number) => (n % 10000 === 0 ? `${n / 10000}만 원` : `${n.toLocaleString('ko-KR')}원`)
+
+// 날짜별 비용. 장소와 이동과 렌터카와 그날 밤 숙소와 얼리 체크인과 항공권을 날짜에 나눠 담는다. 합계는 itineraryCost와 같다.
+export function dayCost(it: Itinerary, dayIndex: number, guest: Guest, places: Place[]): number {
+  const placeSum = it.days[dayIndex].placements.reduce((sum, pl) => sum + COST_PER_PERSON[placeOf(places, pl.placeId)?.costLevel ?? 'free'] * guest.partySize, 0)
+  const rental = isRentalDay(it, dayIndex) ? RENTAL_DAY_COST : 0
+  const stay = it.stays[dayIndex]
+  const lodging = stay ? nightCost(makeLodging(stay.typeId, stay.zoneId)) : 0
+  const early = stay ? earlyCheckInFee(it, dayIndex, places) : 0
+  const flight = dayIndex === 0 ? flightCost(it, guest) : 0
+  return placeSum + dayTravelCost(it, dayIndex, guest.partySize, places) + rental + lodging + early + flight
+}
+
+// 만족도는 임시 규칙이다. 밸런스 수치가 아니라 표시용이다. 시작 50에서 날마다 변한다.
+export const SATISFACTION_START = 50
+export const SATISFACTION_PER_MATCH = 3
+export interface DaySatisfaction {
+  start: number
+  match: number
+  penalty: number
+  end: number
+}
+
+export function satisfactionTimeline(it: Itinerary, guest: Guest, places: Place[]): DaySatisfaction[] {
+  const out: DaySatisfaction[] = []
+  let value = SATISFACTION_START
+  for (let d = 0; d < it.days.length; d++) {
+    const match = it.days[d].placements.filter((pl) => { const p = placeOf(places, pl.placeId); return p && matchedTags(p, guest).length > 0 }).length * SATISFACTION_PER_MATCH
+    const penalty = dayPenalty(it.days[d], places) + missingRequired(it, d, guest).length * REQUIRED_MISSING_PENALTY
+    const end = Math.min(100, Math.max(0, value + match - penalty))
+    out.push({ start: value, match, penalty, end })
+    value = end
+  }
+  return out
+}

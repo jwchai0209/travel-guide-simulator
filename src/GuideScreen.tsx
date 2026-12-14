@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { modeById } from './data/transport'
-import { dayLegs, dayRange, endMinute, formatMinute, isRentalDay, sortedPlacements } from './game/itinerary'
+import { dayCost, dayLegs, dayRange, endMinute, formatMinute, formatWon, isRentalDay, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 
@@ -49,6 +49,13 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   const steps = buildSteps(itinerary, day, places)
   const range = dayRange(itinerary, day, places)
   const lastDay = day === itinerary.days.length - 1
+  const stamina = staminaTimeline(itinerary, guest, places)
+  const satisfaction = satisfactionTimeline(itinerary, guest, places)
+  const costs = itinerary.days.map((_d, i) => dayCost(itinerary, i, guest, places))
+  const costTotal = costs.slice(0, day + 1).reduce((a, b) => a + b, 0)
+  const st = stamina[day]
+  const sa = satisfaction[day]
+  const delta = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   const done = steps.length === 0 || cursor >= steps.length
 
   const next = () => {
@@ -71,6 +78,11 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
           </li>
         ))}
       </ol>
+      <section className="guide-status" aria-label="상태">
+        <p>체력. 시작 {Math.round(st.start)}에서 하루 끝 {Math.round(st.end)}까지. 변화 {delta(st.end - st.start)}{st.night > 0 ? `. 밤 회복 ${delta(st.night)}` : ''}</p>
+        <p>만족도. {Math.round(sa.start)}에서 {Math.round(sa.end)}까지. 변화 {delta(sa.end - sa.start)}. 선호 장소 {delta(sa.match)}, 감점 {delta(-sa.penalty)}</p>
+        <p>비용. 오늘 {formatWon(costs[day])}. 누적 {formatWon(costTotal)}</p>
+      </section>
       <div className="row">
         <button type="button" className="cta" onClick={next}>
           {!done ? '다음 진행 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
