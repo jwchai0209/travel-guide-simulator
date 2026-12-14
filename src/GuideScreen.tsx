@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import PlaceArt from './PlaceArt'
 import { kindOf, tierName } from './data/events'
-import type { GameEvent } from './data/events'
+import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
 import { modeById } from './data/transport'
 import { dayCost, dayLegs, dayRange, endMinute, formatMinute, formatWon, isRentalDay, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
@@ -32,22 +32,6 @@ interface Card {
   event?: GameEvent
   eventKey?: string
 }
-
-interface Choice {
-  id: string
-  label: string
-  stamina: number
-  satisfaction: number
-  cost: number
-}
-
-// 임시 수치이다. 이벤트 카드마다 같은 선택지가 나온다.
-const CHOICES: Choice[] = [
-  { id: 'ask', label: '손님 의견을 묻고 따른다', stamina: -1, satisfaction: 3, cost: 0 },
-  { id: 'handle', label: '가이드가 알아서 수습한다', stamina: 0, satisfaction: 1, cost: 0 },
-  { id: 'pay', label: '비용을 들여 편하게 해결한다', stamina: 2, satisfaction: 2, cost: 10000 },
-  { id: 'skip', label: '신경 쓰지 않고 진행한다', stamina: 0, satisfaction: -2, cost: 0 },
-]
 
 // 하루 일정을 이동, 도착, 체류 순서의 단계 목록으로 펼친다. 이벤트는 체류 단계에 붙는다.
 function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
@@ -95,7 +79,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   const delta = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   const done = cards.length === 0 || cursor >= cards.length
   const card = done ? undefined : cards[cursor]
-  const choiceOf = (k: string | undefined) => CHOICES.find((c) => c.id === (k ? chosen[k] : undefined))
+  const choiceOf = (e: GameEvent | undefined, k: string | undefined): EventChoice | undefined => e?.choices.find((c) => c.id === (k ? chosen[k] : undefined))
   // 지금까지 드러난 이벤트와 선택 효과를 모은다. 현재 카드의 이벤트도 포함한다.
   const shown: { e: GameEvent; k: string }[] = []
   for (let d = 0; d <= day; d++) {
@@ -103,7 +87,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       if (c.event && c.eventKey && (d < day || i <= cursor)) shown.push({ e: c.event, k: c.eventKey })
     })
   }
-  const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.k)?.[k] ?? 0), 0)
+  const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0)
   const needChoice = !!card?.eventKey && !chosen[card.eventKey]
 
   const finish = () => {
@@ -111,10 +95,10 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
     const out: Record<string, GameEvent[]> = Object.fromEntries(Object.entries(rolled).map(([k, v]) => [k, [...v]]))
     itinerary.days.forEach((_d, d) => {
       for (const c of cardsOf(d)) {
-        const ch = choiceOf(c.eventKey)
+        const ch = choiceOf(c.event, c.eventKey)
         if (!ch || !c.step.placeId) continue
         const key = eventKey(d, c.step.placeId)
-        out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: `선택. ${ch.label}`, stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost }]
+        out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: `선택. ${ch.label}`, stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
       }
     })
     onFinish(out)
@@ -151,7 +135,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
               <p>{formatMinute(card.step.from)}. {card.event.text}</p>
               <p>기본 효과. 체력 {delta(card.event.stamina)}, 만족도 {delta(card.event.satisfaction)}, 비용 {card.event.cost >= 0 ? '+' : '-'}{formatWon(Math.abs(card.event.cost))}</p>
               <div className="guide-choices" role="group" aria-label="선택지">
-                {CHOICES.map((c) => (
+                {card.event.choices.map((c) => (
                   <button key={c.id} type="button" className={chosen[card.eventKey ?? ''] === c.id ? 'cta' : 'ghost'} disabled={!!chosen[card.eventKey ?? ''] && chosen[card.eventKey ?? ''] !== c.id} onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
                     {c.label}. 체력 {delta(c.stamina)}, 만족도 {delta(c.satisfaction)}{c.cost > 0 ? `, 비용 +${formatWon(c.cost)}` : ''}
                   </button>

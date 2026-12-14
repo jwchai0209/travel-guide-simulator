@@ -1,24 +1,1618 @@
 [
-  {"id": "pos1-street-snack", "tier": "positive1", "text": "골목에서 맛있는 간식을 발견했다", "stamina": 2, "satisfaction": 2, "cost": 0, "tags": ["맛집"]},
-  {"id": "pos1-nice-weather", "tier": "positive1", "text": "날씨가 좋아 기분이 올랐다", "stamina": 0, "satisfaction": 2, "cost": 0, "fromHour": 9, "toHour": 17},
-  {"id": "pos2-local-tip", "tier": "positive2", "text": "현지 주민이 숨은 명소를 알려 주었다", "stamina": 0, "satisfaction": 4, "cost": 0},
-  {"id": "pos2-photo-spot", "tier": "positive2", "text": "손님이 인생 사진을 건졌다", "stamina": 0, "satisfaction": 5, "cost": 0, "tags": ["사진", "자연"]},
-  {"id": "pos3-sunset", "tier": "positive3", "text": "완벽한 노을을 만났다", "stamina": 3, "satisfaction": 8, "cost": 0, "fromHour": 16, "toHour": 20},
-  {"id": "pos3-free-service", "tier": "positive3", "text": "가게 주인이 서비스를 크게 내주었다", "stamina": 3, "satisfaction": 6, "cost": -10000, "tags": ["맛집", "쇼핑"]},
-  {"id": "neu1-vendor", "tier": "neutral1", "text": "잡상인이 말을 걸었지만 정중히 거절했다", "stamina": 0, "satisfaction": 0, "cost": 0},
-  {"id": "neu1-crowd", "tier": "neutral1", "text": "사람이 많아 잠시 줄을 섰다", "stamina": -1, "satisfaction": 0, "cost": 0, "fromHour": 11, "toHour": 15},
-  {"id": "neu2-souvenir", "tier": "neutral2", "text": "손님이 기념품을 조금 샀다", "stamina": 0, "satisfaction": 1, "cost": 10000, "tags": ["쇼핑", "체험"]},
-  {"id": "neu2-detour", "tier": "neutral2", "text": "길을 잘못 들어 조금 돌아갔다", "stamina": -2, "satisfaction": 0, "cost": 0},
-  {"id": "neu3-rest-ask", "tier": "neutral3", "text": "손님이 잠깐 쉬어 가자고 했다", "stamina": 3, "satisfaction": 0, "cost": 5000},
-  {"id": "neu3-photo-request", "tier": "neutral3", "text": "다른 관광객이 사진을 부탁했다", "stamina": -1, "satisfaction": 1, "cost": 0, "tags": ["사진"]},
-  {"id": "neg1-late", "tier": "negative1", "text": "손님 한 명이 늦게 나와 집결이 늦어졌다", "stamina": -1, "satisfaction": -2, "cost": 0},
-  {"id": "neg1-drizzle", "tier": "negative1", "text": "갑자기 이슬비가 내렸다", "stamina": -2, "satisfaction": -2, "cost": 0, "tags": ["자연", "사진"]},
-  {"id": "neg2-lost-item", "tier": "negative2", "text": "손님이 휴대폰을 잃어버려 찾느라 시간을 썼다", "stamina": -4, "satisfaction": -5, "cost": 0},
-  {"id": "neg2-overpriced", "tier": "negative2", "text": "바가지 가격에 당황했다", "stamina": -1, "satisfaction": -4, "cost": 20000, "tags": ["맛집", "쇼핑"]},
-  {"id": "neg3-stomach", "tier": "negative3", "text": "손님이 배탈이 나서 약국에 들렀다", "stamina": -6, "satisfaction": -8, "cost": 15000, "tags": ["맛집"]},
-  {"id": "neg3-wallet", "tier": "negative3", "text": "지갑을 잃어버려 경찰서에 다녀왔다", "stamina": -6, "satisfaction": -8, "cost": 30000},
-  {"id": "rare-pickpocket", "tier": "rare", "text": "소매치기가 나타나 소지품을 노렸다", "stamina": -5, "satisfaction": -10, "cost": 50000, "fromHour": 11, "toHour": 22},
-  {"id": "rare-thug", "tier": "rare", "text": "양아치가 시비를 걸어 급히 자리를 피했다", "stamina": -6, "satisfaction": -9, "cost": 0, "fromHour": 17, "toHour": 24},
-  {"id": "vrare-typhoon", "tier": "veryRare", "text": "갑작스러운 태풍으로 일정이 크게 흔들렸다", "stamina": -10, "satisfaction": -15, "cost": 40000},
-  {"id": "vrare-protest", "tier": "veryRare", "text": "시위로 길이 막혀 먼 길로 돌아갔다", "stamina": -8, "satisfaction": -12, "cost": 20000, "tags": ["역사", "쇼핑"]}
+ {
+  "id": "pos1-street-snack",
+  "tier": "positive1",
+  "text": "골목에서 맛있는 간식을 발견했다",
+  "stamina": 2,
+  "satisfaction": 2,
+  "cost": 0,
+  "tags": [
+   "맛집"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "함께 나눠 먹는다",
+    "stamina": 1,
+    "satisfaction": 2,
+    "cost": 3000
+   },
+   {
+    "id": "c2",
+    "label": "사진만 찍고 지나간다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "포장해서 나중에 먹는다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 2000
+   }
+  ]
+ },
+ {
+  "id": "pos1-nice-weather",
+  "tier": "positive1",
+  "text": "날씨가 좋아 기분이 올랐다",
+  "stamina": 0,
+  "satisfaction": 2,
+  "cost": 0,
+  "fromHour": 9,
+  "toHour": 17,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "잠시 산책을 더 한다",
+    "stamina": -1,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "그늘에서 쉰다",
+    "stamina": 1,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "그대로 진행한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos1-breeze",
+  "tier": "positive1",
+  "text": "시원한 바닷바람이 불어왔다",
+  "stamina": 1,
+  "satisfaction": 1,
+  "cost": 0,
+  "tags": [
+   "자연",
+   "휴식"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "바람 쐬며 쉬어 간다",
+    "stamina": 2,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "걸으며 이야기를 나눈다",
+    "stamina": 0,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "서둘러 이동한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos1-kind-clerk",
+  "tier": "positive1",
+  "text": "점원이 친절하게 길을 안내해 주었다",
+  "stamina": 0,
+  "satisfaction": 2,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "고맙다고 인사한다",
+    "stamina": 0,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "작은 답례를 건넨다",
+    "stamina": 0,
+    "satisfaction": 3,
+    "cost": 3000
+   },
+   {
+    "id": "c3",
+    "label": "그냥 지나간다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos2-local-tip",
+  "tier": "positive2",
+  "text": "현지 주민이 숨은 명소를 알려 주었다",
+  "stamina": 0,
+  "satisfaction": 4,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "바로 들러 본다",
+    "stamina": -2,
+    "satisfaction": 6,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "다음 일정에 넣기로 한다",
+    "stamina": 0,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "정중히 사양한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos2-photo-spot",
+  "tier": "positive2",
+  "text": "손님이 인생 사진을 건졌다",
+  "stamina": 0,
+  "satisfaction": 5,
+  "cost": 0,
+  "tags": [
+   "사진",
+   "자연"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "사진을 더 찍어 준다",
+    "stamina": -1,
+    "satisfaction": 6,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "바로 공유하게 돕는다",
+    "stamina": 0,
+    "satisfaction": 5,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "다음 장소로 간다",
+    "stamina": 0,
+    "satisfaction": 2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos2-street-music",
+  "tier": "positive2",
+  "text": "거리 공연이 열려 손님이 즐거워했다",
+  "stamina": 1,
+  "satisfaction": 4,
+  "cost": 0,
+  "fromHour": 12,
+  "toHour": 21,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "끝까지 함께 본다",
+    "stamina": 1,
+    "satisfaction": 6,
+    "cost": 2000
+   },
+   {
+    "id": "c2",
+    "label": "한 곡만 보고 간다",
+    "stamina": 0,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "일정이 급해 지나친다",
+    "stamina": 0,
+    "satisfaction": -1,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos2-cheap-deal",
+  "tier": "positive2",
+  "text": "마침 할인 행사를 하고 있었다",
+  "stamina": 0,
+  "satisfaction": 3,
+  "cost": -8000,
+  "tags": [
+   "쇼핑",
+   "맛집"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "조금 더 둘러본다",
+    "stamina": -1,
+    "satisfaction": 4,
+    "cost": 5000
+   },
+   {
+    "id": "c2",
+    "label": "할인만 받고 나온다",
+    "stamina": 0,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "지나친다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos3-sunset",
+  "tier": "positive3",
+  "text": "완벽한 노을을 만났다",
+  "stamina": 3,
+  "satisfaction": 8,
+  "cost": 0,
+  "fromHour": 16,
+  "toHour": 20,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "자리를 잡고 끝까지 본다",
+    "stamina": 3,
+    "satisfaction": 10,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "사진을 찍어 준다",
+    "stamina": 0,
+    "satisfaction": 9,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "일정 때문에 서둘러 떠난다",
+    "stamina": 0,
+    "satisfaction": 2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos3-free-service",
+  "tier": "positive3",
+  "text": "가게 주인이 서비스를 크게 내주었다",
+  "stamina": 3,
+  "satisfaction": 6,
+  "cost": -10000,
+  "tags": [
+   "맛집",
+   "쇼핑"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "감사하다고 후기를 남긴다",
+    "stamina": 2,
+    "satisfaction": 8,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "정중히 받는다",
+    "stamina": 2,
+    "satisfaction": 6,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "사양하고 값을 낸다",
+    "stamina": 0,
+    "satisfaction": 4,
+    "cost": 5000
+   }
+  ]
+ },
+ {
+  "id": "pos3-celebrity",
+  "tier": "positive3",
+  "text": "유명인과 마주쳐 함께 사진을 찍었다",
+  "stamina": 0,
+  "satisfaction": 9,
+  "cost": 0,
+  "fromHour": 10,
+  "toHour": 20,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "용기 내어 사진을 부탁한다",
+    "stamina": -1,
+    "satisfaction": 11,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "멀리서 지켜본다",
+    "stamina": 0,
+    "satisfaction": 6,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "모른 척한다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "pos3-festival",
+  "tier": "positive3",
+  "text": "작은 축제가 열려 분위기가 달아올랐다",
+  "stamina": -2,
+  "satisfaction": 9,
+  "cost": 3000,
+  "fromHour": 11,
+  "toHour": 22,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "함께 참여한다",
+    "stamina": -3,
+    "satisfaction": 12,
+    "cost": 10000
+   },
+   {
+    "id": "c2",
+    "label": "구경만 한다",
+    "stamina": 0,
+    "satisfaction": 7,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "붐벼서 피한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu1-vendor",
+  "tier": "neutral1",
+  "text": "잡상인이 말을 걸었지만 정중히 거절했다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "단호하게 거절한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "잠깐 구경한다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 3000
+   },
+   {
+    "id": "c3",
+    "label": "자리를 피한다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu1-crowd",
+  "tier": "neutral1",
+  "text": "사람이 많아 잠시 줄을 섰다",
+  "stamina": -1,
+  "satisfaction": 0,
+  "cost": 0,
+  "fromHour": 11,
+  "toHour": 15,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "기다린다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "다른 가게로 바꾼다",
+    "stamina": 0,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "줄 사이 설명을 해 준다",
+    "stamina": -1,
+    "satisfaction": 2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu1-signboard",
+  "tier": "neutral1",
+  "text": "안내판을 읽느라 잠깐 멈췄다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "역사"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "내용을 설명해 준다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "사진만 찍는다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "그냥 지나간다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu1-phone",
+  "tier": "neutral1",
+  "text": "손님이 잠시 전화를 받았다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "조용히 기다린다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "그 사이 다음 일정을 확인한다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "통화를 재촉한다",
+    "stamina": 0,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu2-souvenir",
+  "tier": "neutral2",
+  "text": "손님이 기념품을 조금 샀다",
+  "stamina": 0,
+  "satisfaction": 1,
+  "cost": 10000,
+  "tags": [
+   "쇼핑",
+   "체험"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "고르는 것을 돕는다",
+    "stamina": -1,
+    "satisfaction": 3,
+    "cost": 10000
+   },
+   {
+    "id": "c2",
+    "label": "가격만 알려 준다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 10000
+   },
+   {
+    "id": "c3",
+    "label": "재촉한다",
+    "stamina": 0,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu2-detour",
+  "tier": "neutral2",
+  "text": "길을 잘못 들어 조금 돌아갔다",
+  "stamina": -2,
+  "satisfaction": 0,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "솔직히 사과한다",
+    "stamina": -1,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "지도를 다시 확인한다",
+    "stamina": -2,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "택시를 부른다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 8000
+   }
+  ]
+ },
+ {
+  "id": "neu2-closed",
+  "tier": "neutral2",
+  "text": "가려던 가게가 임시 휴업이었다",
+  "stamina": -1,
+  "satisfaction": -1,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "근처 대신할 곳을 찾는다",
+    "stamina": -2,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "다음 일정을 앞당긴다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "손님에게 선택을 맡긴다",
+    "stamina": -1,
+    "satisfaction": 2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu2-queue-skip",
+  "tier": "neutral2",
+  "text": "새치기하는 사람과 작은 실랑이가 있었다",
+  "stamina": -1,
+  "satisfaction": -1,
+  "cost": 0,
+  "fromHour": 11,
+  "toHour": 20,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "정중히 항의한다",
+    "stamina": -2,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "그냥 양보한다",
+    "stamina": 0,
+    "satisfaction": -2,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "손님을 데리고 자리를 옮긴다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu3-rest-ask",
+  "tier": "neutral3",
+  "text": "손님이 잠깐 쉬어 가자고 했다",
+  "stamina": 3,
+  "satisfaction": 0,
+  "cost": 5000,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "카페로 안내한다",
+    "stamina": 4,
+    "satisfaction": 2,
+    "cost": 8000
+   },
+   {
+    "id": "c2",
+    "label": "벤치에서 쉰다",
+    "stamina": 3,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "조금만 더 가자고 설득한다",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu3-photo-request",
+  "tier": "neutral3",
+  "text": "다른 관광객이 사진을 부탁했다",
+  "stamina": -1,
+  "satisfaction": 1,
+  "cost": 0,
+  "tags": [
+   "사진"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "흔쾌히 찍어 준다",
+    "stamina": -1,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "정중히 거절한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "손님에게 부탁한다",
+    "stamina": 0,
+    "satisfaction": -1,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu3-route-change",
+  "tier": "neutral3",
+  "text": "손님이 갑자기 가고 싶은 곳이 생겼다고 했다",
+  "stamina": -3,
+  "satisfaction": 1,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "잠깐 들르도록 바꾼다",
+    "stamina": -4,
+    "satisfaction": 4,
+    "cost": 5000
+   },
+   {
+    "id": "c2",
+    "label": "다음 날로 미룬다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "거절한다",
+    "stamina": 0,
+    "satisfaction": -4,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neu3-meal-timing",
+  "tier": "neutral3",
+  "text": "식사 시간이 어긋나 손님이 허기를 느꼈다",
+  "stamina": -2,
+  "satisfaction": -1,
+  "cost": 0,
+  "fromHour": 11,
+  "toHour": 21,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "간단한 간식을 산다",
+    "stamina": 1,
+    "satisfaction": 1,
+    "cost": 6000
+   },
+   {
+    "id": "c2",
+    "label": "식당을 서둘러 찾는다",
+    "stamina": -2,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "조금만 참자고 한다",
+    "stamina": -3,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg1-late",
+  "tier": "negative1",
+  "text": "손님 한 명이 늦게 나와 집결이 늦어졌다",
+  "stamina": -1,
+  "satisfaction": -2,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "여유 있게 기다린다",
+    "stamina": 0,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "일정을 줄여 맞춘다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "재촉한다",
+    "stamina": 0,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg1-drizzle",
+  "tier": "negative1",
+  "text": "갑자기 이슬비가 내렸다",
+  "stamina": -2,
+  "satisfaction": -2,
+  "cost": 0,
+  "tags": [
+   "자연",
+   "사진"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "우산을 사 준다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 6000
+   },
+   {
+    "id": "c2",
+    "label": "처마 밑에서 기다린다",
+    "stamina": -1,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "그대로 걷는다",
+    "stamina": -3,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg1-shoes",
+  "tier": "negative1",
+  "text": "손님의 신발이 불편해 발걸음이 느려졌다",
+  "stamina": -2,
+  "satisfaction": -1,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "밴드를 사다 준다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 3000
+   },
+   {
+    "id": "c2",
+    "label": "천천히 걷는다",
+    "stamina": -2,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "참고 가자고 한다",
+    "stamina": -3,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg1-noise",
+  "tier": "negative1",
+  "text": "주변이 시끄러워 대화하기 어려웠다",
+  "stamina": 0,
+  "satisfaction": -2,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "조용한 곳으로 옮긴다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "설명을 짧게 한다",
+    "stamina": 0,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "그대로 진행한다",
+    "stamina": 0,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg2-lost-item",
+  "tier": "negative2",
+  "text": "손님이 휴대폰을 잃어버려 찾느라 시간을 썼다",
+  "stamina": -4,
+  "satisfaction": -5,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "함께 끝까지 찾는다",
+    "stamina": -5,
+    "satisfaction": -2,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "분실물 센터에 맡긴다",
+    "stamina": -2,
+    "satisfaction": -4,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "나중에 찾기로 한다",
+    "stamina": 0,
+    "satisfaction": -7,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg2-overpriced",
+  "tier": "negative2",
+  "text": "바가지 가격에 당황했다",
+  "stamina": -1,
+  "satisfaction": -4,
+  "cost": 20000,
+  "tags": [
+   "맛집",
+   "쇼핑"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "항의해 가격을 깎는다",
+    "stamina": -3,
+    "satisfaction": -1,
+    "cost": 8000
+   },
+   {
+    "id": "c2",
+    "label": "그냥 낸다",
+    "stamina": 0,
+    "satisfaction": -4,
+    "cost": 20000
+   },
+   {
+    "id": "c3",
+    "label": "자리를 뜬다",
+    "stamina": -1,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg2-lost-kid",
+  "tier": "negative2",
+  "text": "일행 한 명이 잠깐 보이지 않았다",
+  "stamina": -4,
+  "satisfaction": -5,
+  "cost": 0,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "즉시 흩어져 찾는다",
+    "stamina": -5,
+    "satisfaction": -3,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "안내 방송을 요청한다",
+    "stamina": -2,
+    "satisfaction": -4,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "제자리에서 기다린다",
+    "stamina": -3,
+    "satisfaction": -6,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg2-taxi-dispute",
+  "tier": "negative2",
+  "text": "택시 요금 시비가 붙었다",
+  "stamina": -2,
+  "satisfaction": -4,
+  "cost": 12000,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "직접 협상한다",
+    "stamina": -3,
+    "satisfaction": -2,
+    "cost": 6000
+   },
+   {
+    "id": "c2",
+    "label": "요금을 내고 끝낸다",
+    "stamina": 0,
+    "satisfaction": -4,
+    "cost": 12000
+   },
+   {
+    "id": "c3",
+    "label": "다른 차를 잡는다",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg3-stomach",
+  "tier": "negative3",
+  "text": "손님이 배탈이 나서 약국에 들렀다",
+  "stamina": -6,
+  "satisfaction": -8,
+  "cost": 15000,
+  "tags": [
+   "맛집"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "약국과 화장실로 안내한다",
+    "stamina": -5,
+    "satisfaction": -5,
+    "cost": 15000
+   },
+   {
+    "id": "c2",
+    "label": "일정을 접고 숙소로 간다",
+    "stamina": -2,
+    "satisfaction": -7,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "조금 더 참자고 한다",
+    "stamina": -8,
+    "satisfaction": -12,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg3-wallet",
+  "tier": "negative3",
+  "text": "지갑을 잃어버려 경찰서에 다녀왔다",
+  "stamina": -6,
+  "satisfaction": -8,
+  "cost": 30000,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "신고를 함께 처리한다",
+    "stamina": -7,
+    "satisfaction": -5,
+    "cost": 30000
+   },
+   {
+    "id": "c2",
+    "label": "카드 정지만 돕는다",
+    "stamina": -4,
+    "satisfaction": -7,
+    "cost": 20000
+   },
+   {
+    "id": "c3",
+    "label": "손님이 알아서 하게 둔다",
+    "stamina": -2,
+    "satisfaction": -11,
+    "cost": 10000
+   }
+  ]
+ },
+ {
+  "id": "neg3-sprain",
+  "tier": "negative3",
+  "text": "손님이 발목을 삐끗했다",
+  "stamina": -7,
+  "satisfaction": -7,
+  "cost": 10000,
+  "tags": [
+   "자연",
+   "체험"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "응급 처치를 한다",
+    "stamina": -5,
+    "satisfaction": -4,
+    "cost": 10000
+   },
+   {
+    "id": "c2",
+    "label": "택시로 숙소에 보낸다",
+    "stamina": -3,
+    "satisfaction": -6,
+    "cost": 15000
+   },
+   {
+    "id": "c3",
+    "label": "그대로 걷게 한다",
+    "stamina": -9,
+    "satisfaction": -11,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "neg3-booking",
+  "tier": "negative3",
+  "text": "예약이 누락되어 자리가 없었다",
+  "stamina": -3,
+  "satisfaction": -8,
+  "cost": 10000,
+  "tags": [
+   "맛집",
+   "체험"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "다른 곳을 급히 구한다",
+    "stamina": -5,
+    "satisfaction": -4,
+    "cost": 10000
+   },
+   {
+    "id": "c2",
+    "label": "현장에서 사정한다",
+    "stamina": -4,
+    "satisfaction": -5,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "손님에게 사과하고 건너뛴다",
+    "stamina": 0,
+    "satisfaction": -9,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "rare-pickpocket",
+  "tier": "rare",
+  "text": "소매치기가 나타나 소지품을 노렸다",
+  "stamina": -5,
+  "satisfaction": -10,
+  "cost": 50000,
+  "fromHour": 11,
+  "toHour": 22,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "즉시 외쳐 막는다",
+    "stamina": -6,
+    "satisfaction": -6,
+    "cost": 10000
+   },
+   {
+    "id": "c2",
+    "label": "피해를 확인하고 신고한다",
+    "stamina": -5,
+    "satisfaction": -8,
+    "cost": 30000
+   },
+   {
+    "id": "c3",
+    "label": "모른 척 지나간다",
+    "stamina": -3,
+    "satisfaction": -14,
+    "cost": 50000
+   }
+  ]
+ },
+ {
+  "id": "rare-thug",
+  "tier": "rare",
+  "text": "양아치가 시비를 걸어 급히 자리를 피했다",
+  "stamina": -6,
+  "satisfaction": -9,
+  "cost": 0,
+  "fromHour": 17,
+  "toHour": 24,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "손님을 감싸고 피한다",
+    "stamina": -6,
+    "satisfaction": -6,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "정중히 대응한다",
+    "stamina": -8,
+    "satisfaction": -8,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "맞받아친다",
+    "stamina": -9,
+    "satisfaction": -13,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "rare-scam",
+  "tier": "rare",
+  "text": "가짜 가이드가 접근해 손님을 끌어가려 했다",
+  "stamina": -3,
+  "satisfaction": -7,
+  "cost": 20000,
+  "fromHour": 9,
+  "toHour": 21,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "단호히 막는다",
+    "stamina": -4,
+    "satisfaction": -4,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "경찰에 알린다",
+    "stamina": -5,
+    "satisfaction": -6,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "손님이 이미 돈을 냈다",
+    "stamina": -2,
+    "satisfaction": -10,
+    "cost": 20000
+   }
+  ]
+ },
+ {
+  "id": "rare-flat-tire",
+  "tier": "rare",
+  "text": "이동 수단이 고장 나 오래 멈췄다",
+  "stamina": -5,
+  "satisfaction": -8,
+  "cost": 25000,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "대체 수단을 부른다",
+    "stamina": -3,
+    "satisfaction": -5,
+    "cost": 25000
+   },
+   {
+    "id": "c2",
+    "label": "수리를 기다린다",
+    "stamina": -6,
+    "satisfaction": -8,
+    "cost": 10000
+   },
+   {
+    "id": "c3",
+    "label": "걸어서 이동한다",
+    "stamina": -8,
+    "satisfaction": -9,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "vrare-typhoon",
+  "tier": "veryRare",
+  "text": "갑작스러운 태풍으로 일정이 크게 흔들렸다",
+  "stamina": -10,
+  "satisfaction": -15,
+  "cost": 40000,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "실내로 대피하고 일정을 접는다",
+    "stamina": -6,
+    "satisfaction": -10,
+    "cost": 40000
+   },
+   {
+    "id": "c2",
+    "label": "숙소로 돌아간다",
+    "stamina": -4,
+    "satisfaction": -12,
+    "cost": 20000
+   },
+   {
+    "id": "c3",
+    "label": "강행한다",
+    "stamina": -14,
+    "satisfaction": -20,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "vrare-protest",
+  "tier": "veryRare",
+  "text": "시위로 길이 막혀 먼 길로 돌아갔다",
+  "stamina": -8,
+  "satisfaction": -12,
+  "cost": 20000,
+  "tags": [
+   "역사",
+   "쇼핑"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "우회로를 안내한다",
+    "stamina": -8,
+    "satisfaction": -8,
+    "cost": 20000
+   },
+   {
+    "id": "c2",
+    "label": "가까운 곳으로 일정을 바꾼다",
+    "stamina": -4,
+    "satisfaction": -10,
+    "cost": 10000
+   },
+   {
+    "id": "c3",
+    "label": "기다린다",
+    "stamina": -6,
+    "satisfaction": -14,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "vrare-blackout",
+  "tier": "veryRare",
+  "text": "정전으로 주변이 한동안 어두워졌다",
+  "stamina": -6,
+  "satisfaction": -10,
+  "cost": 15000,
+  "fromHour": 17,
+  "toHour": 24,
+  "choices": [
+   {
+    "id": "c1",
+    "label": "손님을 안심시키며 이동한다",
+    "stamina": -5,
+    "satisfaction": -7,
+    "cost": 15000
+   },
+   {
+    "id": "c2",
+    "label": "밝은 건물로 들어간다",
+    "stamina": -3,
+    "satisfaction": -9,
+    "cost": 10000
+   },
+   {
+    "id": "c3",
+    "label": "어둠 속에서 진행한다",
+    "stamina": -8,
+    "satisfaction": -14,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "riddle-hint",
+  "tier": "rare",
+  "text": "손님이 말했다. 바다가 가장 오래 기억하는 곳으로 가고 싶다",
+  "stamina": -2,
+  "satisfaction": 0,
+  "cost": 0,
+  "guestIds": [
+   "riddle"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "등대라고 풀이한다",
+    "stamina": -2,
+    "satisfaction": 6,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "수산시장이라고 풀이한다",
+    "stamina": -2,
+    "satisfaction": -2,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "무슨 뜻인지 되묻는다",
+    "stamina": 0,
+    "satisfaction": -3,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "riddle-menu",
+  "tier": "rare",
+  "text": "손님이 말했다. 아침에 뜬 것을 저녁에 먹고 싶다",
+  "stamina": -1,
+  "satisfaction": 0,
+  "cost": 5000,
+  "guestIds": [
+   "riddle"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "생선 요리를 권한다",
+    "stamina": 0,
+    "satisfaction": 6,
+    "cost": 8000
+   },
+   {
+    "id": "c2",
+    "label": "해돋이 명소를 안내한다",
+    "stamina": -2,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "모르겠다고 답한다",
+    "stamina": 0,
+    "satisfaction": -4,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "riddle-door",
+  "tier": "veryRare",
+  "text": "손님이 말했다. 문이 없는데 들어가는 곳을 보여 달라",
+  "stamina": -3,
+  "satisfaction": 0,
+  "cost": 0,
+  "guestIds": [
+   "riddle"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "바닷길 산책로로 안내한다",
+    "stamina": -3,
+    "satisfaction": 9,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "골목 입구를 가리킨다",
+    "stamina": -2,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "농담으로 받아넘긴다",
+    "stamina": 0,
+    "satisfaction": -5,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "fickle-swap",
+  "tier": "rare",
+  "text": "손님이 방금 고른 곳 대신 다른 곳으로 가자고 했다",
+  "stamina": -3,
+  "satisfaction": 0,
+  "cost": 0,
+  "guestIds": [
+   "fickle"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "군말 없이 바꾼다",
+    "stamina": -4,
+    "satisfaction": 3,
+    "cost": 3000
+   },
+   {
+    "id": "c2",
+    "label": "이유를 묻고 설득한다",
+    "stamina": -2,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "정해진 일정을 고수한다",
+    "stamina": 0,
+    "satisfaction": -5,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "fickle-meal",
+  "tier": "rare",
+  "text": "손님이 주문한 음식을 바꿔 달라고 했다",
+  "stamina": -1,
+  "satisfaction": -1,
+  "cost": 8000,
+  "guestIds": [
+   "fickle"
+  ],
+  "tags": [
+   "맛집"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "점원에게 부탁해 바꾼다",
+    "stamina": -2,
+    "satisfaction": 3,
+    "cost": 8000
+   },
+   {
+    "id": "c2",
+    "label": "나눠 먹자고 제안한다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 4000
+   },
+   {
+    "id": "c3",
+    "label": "그대로 먹자고 한다",
+    "stamina": 0,
+    "satisfaction": -5,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "fickle-return",
+  "tier": "veryRare",
+  "text": "손님이 갑자기 숙소로 돌아가겠다고 했다가 다시 나가자고 했다",
+  "stamina": -5,
+  "satisfaction": -2,
+  "cost": 10000,
+  "guestIds": [
+   "fickle"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "두 번 모두 따른다",
+    "stamina": -7,
+    "satisfaction": 2,
+    "cost": 10000
+   },
+   {
+    "id": "c2",
+    "label": "한 번 더 의사를 확인한다",
+    "stamina": -3,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "지쳤다며 일정을 접는다",
+    "stamina": 0,
+    "satisfaction": -8,
+    "cost": 0
+   }
+  ]
+ }
 ]

@@ -106,58 +106,57 @@
     "spawnWeight": 16.5
   },
   {
-    "id": "pizza_good",
-    "name": "좋은 피자",
-    "party": "황당무계한 손님",
+    "id": "riddle",
+    "name": "수수께끼 손님",
+    "party": "뜻을 숨기고 말하는 손님",
     "partySize": 1,
     "fixedTags": [
-      "맛집"
+      "역사"
     ],
     "tagPool": [
-      "휴식",
       "사진",
       "자연",
-      "쇼핑"
+      "맛집",
+      "휴식"
     ],
     "pickCount": 2,
     "budgetWeights": {
-      "low": 2,
-      "medium": 6,
+      "low": 3,
+      "medium": 5,
       "high": 2
     },
     "stamina": [
-      80,
-      100
+      75,
+      95
     ],
-    "icon": "🍕",
+    "icon": "🎭",
     "spawnWeight": 1.5,
     "hidden": true
   },
   {
-    "id": "pizza_bad",
-    "name": "나쁜 피자",
-    "party": "황당무계한 손님",
+    "id": "fickle",
+    "name": "변덕쟁이 손님",
+    "party": "요구가 자주 바뀌는 손님",
     "partySize": 1,
-    "fixedTags": [
-      "맛집"
-    ],
+    "fixedTags": [],
     "tagPool": [
+      "쇼핑",
+      "체험",
       "휴식",
       "사진",
-      "자연",
-      "쇼핑"
+      "맛집"
     ],
-    "pickCount": 2,
+    "pickCount": 3,
     "budgetWeights": {
-      "low": 2,
-      "medium": 6,
-      "high": 2
+      "low": 1,
+      "medium": 5,
+      "high": 4
     },
     "stamina": [
-      60,
-      80
+      55,
+      85
     ],
-    "icon": "🍕",
+    "icon": "🌀",
     "spawnWeight": 1.5,
     "hidden": true
   }

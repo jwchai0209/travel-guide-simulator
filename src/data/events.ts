@@ -4,6 +4,15 @@ import type { Tag } from './types'
 export type EventTier = 'positive1' | 'positive2' | 'positive3' | 'neutral1' | 'neutral2' | 'neutral3' | 'negative1' | 'negative2' | 'negative3' | 'rare' | 'veryRare'
 export type EventKind = 'positive' | 'neutral' | 'negative' | 'special'
 
+// 선택지 수치도 임시값이다. 체력과 만족도와 비용은 이벤트와 같은 단위이다.
+export interface EventChoice {
+  id: string
+  label: string
+  stamina: number
+  satisfaction: number
+  cost: number
+}
+
 // 체력과 만족도는 증감이고 비용은 원 단위 증감이다. 음수 비용은 절약이다.
 // tags가 있으면 그 태그를 가진 장소에서만, 시간 범위가 있으면 그 시간대에만 나온다.
 export interface GameEvent {
@@ -16,6 +25,9 @@ export interface GameEvent {
   tags?: Tag[]
   fromHour?: number
   toHour?: number
+  choices: EventChoice[]
+  // 있으면 이 손님 유형에게만 나오는 전용 이벤트이다.
+  guestIds?: string[]
 }
 
 export const TIERS: EventTier[] = ['positive1', 'positive2', 'positive3', 'neutral1', 'neutral2', 'neutral3', 'negative1', 'negative2', 'negative3', 'rare', 'veryRare']
@@ -29,6 +41,8 @@ function validate(list: GameEvent[]): GameEvent[] {
     if (ids.has(e.id)) throw new Error(`events.json: 중복 id ${e.id}`)
     ids.add(e.id)
     if (!TIERS.includes(e.tier)) throw new Error(`events.json: ${e.id}의 알 수 없는 단계 ${e.tier}`)
+    if (!e.choices || e.choices.length < 2) throw new Error(`events.json: ${e.id}의 선택지가 2개 미만`)
+    if (e.guestIds && kindOf(e.tier) !== 'special') throw new Error(`events.json: ${e.id}의 전용 이벤트는 특별 이벤트 풀에 둔다`)
   }
   return list
 }
