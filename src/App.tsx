@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { GameEvent } from './data/events'
 import { cities } from './data/cities'
 import { pickGuest } from './data/guests'
 import { places } from './data/places'
@@ -18,6 +19,7 @@ export default function App() {
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
   const [round, setRound] = useState(0)
+  const [rolled, setRolled] = useState<Record<string, GameEvent[]>>({})
 
   if (screen === 'guest' && guest) {
     return (
@@ -81,11 +83,11 @@ export default function App() {
   }
 
   if (screen === 'guide' && guest && city && itinerary) {
-    return <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={() => setScreen('summary')} />
+    return <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
   }
 
   if (screen === 'summary' && guest && city && itinerary) {
-    return <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} onRestart={() => setScreen('title')} />
+    return <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => setScreen('title')} />
   }
 
   return (

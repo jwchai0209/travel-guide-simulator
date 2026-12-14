@@ -1,5 +1,8 @@
 import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, earlyCheckInCost, lodgingCost, missingRequired, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
+import type { GameEvent } from './data/events'
+import { tierName } from './data/events'
+import { settle } from './game/settlement'
 import type { City, Guest, Place } from './data/types'
 
 interface Props {
@@ -7,15 +10,32 @@ interface Props {
   city: City
   places: Place[]
   itinerary: Itinerary
+  rolled: Record<string, GameEvent[]>
   onRestart: () => void
 }
 
-export default function SummaryScreen({ guest, city, places, itinerary, onRestart }: Props) {
+export default function SummaryScreen({ guest, city, places, itinerary, rolled, onRestart }: Props) {
   const ticket = ticketOf(itinerary)
+  const result = settle(itinerary, guest, city, places, rolled)
+  const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
     <main className="places">
-      <h1>일정 요약. 임시 화면</h1>
+      <h1>정산</h1>
       <ul>
+        <li>
+          <h2>최종 등급 {result.grade}. 점수 {result.score}</h2>
+          <p>손님 후기. "{result.review}"</p>
+          <p>가이드비 {formatWon(result.fee)}. 기본 {formatWon(result.baseFee)}에 등급 보정을 곱했습니다.</p>
+          {result.overBudget && <p>예산을 넘겨 {result.budgetPenalty}점이 깎였습니다.</p>}
+          {result.staminaPenalty > 0 && <p>체력이 바닥난 날이 있어 {result.staminaPenalty}점이 깎였습니다.</p>}
+        </li>
+        {result.days.map((d, i) => (
+          <li key={`s${i}`}>
+            <h2>{i + 1}일차 정산. 이벤트 점수 {sign(d.eventScore)}</h2>
+            <p>하루 끝 체력 {d.stamina}, 만족도 {d.satisfaction}, 비용 {formatWon(d.cost)}. 이벤트 비용 {d.eventCost >= 0 ? '+' : '-'}{formatWon(Math.abs(d.eventCost))}</p>
+            {d.events.length === 0 ? <p>발생한 이벤트가 없습니다.</p> : d.events.map((e, k) => <p key={k}>이벤트 ({tierName(e.tier)}). {e.text}. 만족도 {sign(e.satisfaction)}</p>)}
+          </li>
+        ))}
         <li>
           <h2>{guest.name}, {city.name}</h2>
           <p>{itinerary.nights}박 {itinerary.nights + 1}일</p>

@@ -12,7 +12,7 @@ interface Props {
   city: City
   places: Place[]
   itinerary: Itinerary
-  onFinish: () => void
+  onFinish: (rolled: Record<string, GameEvent[]>) => void
 }
 
 interface Step {
@@ -71,7 +71,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
 
   const next = () => {
     if (!done) return setCursor(cursor + 1)
-    if (lastDay) return onFinish()
+    if (lastDay) return onFinish(rolled)
     setDay(day + 1)
     setCursor(0)
   }
