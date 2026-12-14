@@ -54,6 +54,10 @@ export interface GuestDef {
   pickCount: number
   budgetWeights: Record<BudgetLevel, number>
   stamina: [number, number]
+  // 랜덤 배정 가중치이다. 전체 합 대비 비율이 배정 확률이 된다.
+  spawnWeight: number
+  // 히든 손님 여부이다.
+  hidden?: boolean
 }
 
 export type Tone = 'sea' | 'red' | 'green' | 'orange'

@@ -16,6 +16,7 @@ function validate(list: GuestDef[]): GuestDef[] {
     ids.add(d.id)
     for (const t of [...d.fixedTags, ...d.tagPool]) if (!TAGS.includes(t)) throw new Error(`${at} 알 수 없는 태그 ${t}`)
     if (d.pickCount < 0 || d.pickCount > d.tagPool.length) throw new Error(`${at} 뽑을 태그 수가 태그 풀보다 많거나 음수`)
+    if (!(d.spawnWeight > 0)) throw new Error(`${at} 배정 가중치가 0 이하`)
     if (!(d.partySize > 0)) throw new Error(`${at} 인원수가 0 이하`)
     if (!(d.stamina[0] > 0)) throw new Error(`${at} 체력이 0 이하`)
     if (d.stamina[0] > d.stamina[1]) throw new Error(`${at} 체력 범위 역전`)
@@ -87,7 +88,8 @@ export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER): Guest
   }
 }
 
-// 유형을 먼저 고른 뒤 범위 안에서 수치를 뽑는다. 히든 손님은 호출하는 쪽이 pool에 섞어 넘기면 된다.
+// 가중치로 유형을 먼저 고른 뒤 범위 안에서 수치를 뽑는다. 히든 손님도 같은 풀에 들어 있다.
 export function pickGuest(pool: GuestDef[] = guestDefs, round?: number): Guest {
-  return createGuest(pool[randInt(0, pool.length - 1)], round)
+  const id = weightedPick(Object.fromEntries(pool.map((d) => [d.id, d.spawnWeight])))
+  return createGuest(pool.find((d) => d.id === id)!, round)
 }

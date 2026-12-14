@@ -23,7 +23,8 @@
       50,
       70
     ],
-    "icon": "👨‍👩‍👦"
+    "icon": "👨‍👩‍👦",
+    "spawnWeight": 32
   },
   {
     "id": "couple",
@@ -49,11 +50,12 @@
       70,
       90
     ],
-    "icon": "💑"
+    "icon": "💑",
+    "spawnWeight": 32
   },
   {
-    "id": "solo",
-    "name": "혼자 여행자",
+    "id": "solo_m",
+    "name": "혼자 여행자 (남)",
     "party": "혼자",
     "partySize": 1,
     "fixedTags": [],
@@ -66,14 +68,97 @@
     ],
     "pickCount": 3,
     "budgetWeights": {
-      "low": 8,
-      "medium": 2,
-      "high": 0
+      "low": 5,
+      "medium": 4,
+      "high": 1
     },
     "stamina": [
       90,
       110
     ],
-    "icon": "🧳"
+    "icon": "🧳",
+    "spawnWeight": 16.5
+  },
+  {
+    "id": "solo_f",
+    "name": "혼자 여행자 (여)",
+    "party": "혼자",
+    "partySize": 1,
+    "fixedTags": [],
+    "tagPool": [
+      "맛집",
+      "역사",
+      "자연",
+      "사진",
+      "쇼핑"
+    ],
+    "pickCount": 3,
+    "budgetWeights": {
+      "low": 5,
+      "medium": 4,
+      "high": 1
+    },
+    "stamina": [
+      90,
+      110
+    ],
+    "icon": "👜",
+    "spawnWeight": 16.5
+  },
+  {
+    "id": "pizza_good",
+    "name": "좋은 피자",
+    "party": "황당무계한 손님",
+    "partySize": 1,
+    "fixedTags": [
+      "맛집"
+    ],
+    "tagPool": [
+      "휴식",
+      "사진",
+      "자연",
+      "쇼핑"
+    ],
+    "pickCount": 2,
+    "budgetWeights": {
+      "low": 2,
+      "medium": 6,
+      "high": 2
+    },
+    "stamina": [
+      80,
+      100
+    ],
+    "icon": "🍕",
+    "spawnWeight": 1.5,
+    "hidden": true
+  },
+  {
+    "id": "pizza_bad",
+    "name": "나쁜 피자",
+    "party": "황당무계한 손님",
+    "partySize": 1,
+    "fixedTags": [
+      "맛집"
+    ],
+    "tagPool": [
+      "휴식",
+      "사진",
+      "자연",
+      "쇼핑"
+    ],
+    "pickCount": 2,
+    "budgetWeights": {
+      "low": 2,
+      "medium": 6,
+      "high": 2
+    },
+    "stamina": [
+      60,
+      80
+    ],
+    "icon": "🍕",
+    "spawnWeight": 1.5,
+    "hidden": true
   }
 ]
