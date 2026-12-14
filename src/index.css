@@ -417,3 +417,8 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .guide-step.move .guide-kind { color: #2a6f97; }
 .guide-status { display: grid; gap: 4px; padding: 0.6rem 0.8rem; margin: 0.8rem 0; border-radius: 8px; background: var(--cream-3); }
 .guide-status p { margin: 0; }
+.guide-event { display: block; margin-top: 4px; padding: 0.3rem 0.5rem; border-radius: 6px; background: var(--cream); font-weight: 600; }
+.guide-event.positive { border-left: 4px solid #3a8f4f; }
+.guide-event.neutral { border-left: 4px solid #8a8a8a; }
+.guide-event.negative { border-left: 4px solid #c0392b; }
+.guide-event.special { border-left: 4px solid #8e44ad; }

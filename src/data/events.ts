@@ -1,0 +1,36 @@
+import raw from './events.json'
+import type { Tag } from './types'
+
+export type EventTier = 'positive1' | 'positive2' | 'positive3' | 'neutral1' | 'neutral2' | 'neutral3' | 'negative1' | 'negative2' | 'negative3' | 'rare' | 'veryRare'
+export type EventKind = 'positive' | 'neutral' | 'negative' | 'special'
+
+// 체력과 만족도는 증감이고 비용은 원 단위 증감이다. 음수 비용은 절약이다.
+// tags가 있으면 그 태그를 가진 장소에서만, 시간 범위가 있으면 그 시간대에만 나온다.
+export interface GameEvent {
+  id: string
+  tier: EventTier
+  text: string
+  stamina: number
+  satisfaction: number
+  cost: number
+  tags?: Tag[]
+  fromHour?: number
+  toHour?: number
+}
+
+export const TIERS: EventTier[] = ['positive1', 'positive2', 'positive3', 'neutral1', 'neutral2', 'neutral3', 'negative1', 'negative2', 'negative3', 'rare', 'veryRare']
+export const kindOf = (tier: EventTier): EventKind => (tier === 'rare' || tier === 'veryRare' ? 'special' : (tier.replace(/\d$/, '') as EventKind))
+export const KIND_NAME: Record<EventKind, string> = { positive: '긍정', neutral: '중립', negative: '부정', special: '특별' }
+export const tierName = (tier: EventTier) => (tier === 'rare' ? '희소' : tier === 'veryRare' ? '매우 희소' : `${KIND_NAME[kindOf(tier)]} ${tier.slice(-1)}단계`)
+
+function validate(list: GameEvent[]): GameEvent[] {
+  const ids = new Set<string>()
+  for (const e of list) {
+    if (ids.has(e.id)) throw new Error(`events.json: 중복 id ${e.id}`)
+    ids.add(e.id)
+    if (!TIERS.includes(e.tier)) throw new Error(`events.json: ${e.id}의 알 수 없는 단계 ${e.tier}`)
+  }
+  return list
+}
+
+export const events = validate(raw as GameEvent[])
