@@ -30,7 +30,7 @@ interface Props {
   // 지도에서 위치를 강조할 장소이다. 고르거나 활성화한 장소이다.
   focusId: string | null
   // 그날 배치한 장소와 시간순 번호이다.
-  markers: { placeId: string; order: number }[]
+  markers: { placeId: string; order: number; day: number }[]
   requiredIds: string[]
   routes: MapRoute[]
   // 그날 나서는 숙소와 돌아오는 숙소이다. 없으면 숙소 강조가 없다.
@@ -56,7 +56,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
   const [tapped, setTapped] = useState<string | null>(null)
   const [width, height] = MAP_SIZE
   const zoneIds = [...new Set(places.map((p) => p.zoneId))]
-  const order = new Map(markers.map((m) => [m.placeId, m.order]))
+  const order = new Map(markers.map((m) => [m.placeId, m]))
   const outlineIds = [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))]
   const spot = (id: string) => ({
     onPointerEnter: () => setHover(id),
@@ -129,7 +129,8 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
 
       {places.map((p) => {
         const [x, y] = centerOf(p.id)
-        const n = order.get(p.id)
+        const mk = order.get(p.id)
+        const n = mk?.order
         const required = requiredIds.includes(p.id)
         const focus = p.id === focusId
         return (
@@ -141,7 +142,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             role="button"
             tabIndex={0}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTapped(p.id); onPlaceClick?.(p.id) } }}
-            aria-label={`${p.name}${n !== undefined ? `, ${n}번째` : ''}${required ? ', 손님 필수 장소' : ''}`}
+            aria-label={`${p.name}${n !== undefined ? `, ${mk?.day}일차 ${n}번째` : ''}${required ? ', 손님 필수 장소' : ''}`}
           >
             <title>{`${required ? '★ ' : ''}${p.name}, ${zoneName(p.zoneId)}`}</title>
             {/* 색칠된 지역이 장소이다. 임시 이미지는 장소의 이모지이다. */}
@@ -150,8 +151,8 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             <Label text={p.name} x={x} y={y + 15} className="map-name" />
             {n !== undefined && (
               <g className="map-badge">
-                <circle cx={x - 15} cy={y - 18} r={8} />
-                <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{n}</text>
+                <rect x={x - 30} y={y - 27} width={30} height={18} rx={9} />
+                <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{mk?.day}일 {n}</text>
               </g>
             )}
             {required && <text x={x + 16} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">★</text>}

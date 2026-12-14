@@ -21,8 +21,6 @@ function validate(list: GuestDef[]): GuestDef[] {
     if (d.stamina[0] > d.stamina[1]) throw new Error(`${at} 체력 범위 역전`)
     for (const b of Object.keys(d.budgetWeights)) if (!BUDGETS.includes(b as BudgetLevel)) throw new Error(`${at} 알 수 없는 예산 ${b}`)
     if (!(sum(Object.values(d.budgetWeights)) > 0)) throw new Error(`${at} 예산 가중치 합이 0`)
-    if (!(sum(Object.values(d.nightsWeights)) > 0)) throw new Error(`${at} 희망 박수 가중치 합이 0`)
-    for (const n of Object.keys(d.nightsWeights)) if (!(Number(n) > 0)) throw new Error(`${at} 희망 박수 ${n}이 0 이하`)
   }
   return list
 }
@@ -81,7 +79,6 @@ export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER): Guest
     preferredTags,
     budgetLevel: isGenerousRound(round) ? 'high' : weightedPick(d.budgetWeights),
     stamina: randInt(...d.stamina),
-    desiredNights: Number(weightedPick(d.nightsWeights)),
     mustVisit: pickMustVisit(preferredTags),
   }
 }

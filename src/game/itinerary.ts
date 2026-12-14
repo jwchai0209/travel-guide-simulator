@@ -45,14 +45,15 @@ export interface Itinerary {
 
 export const SNAP_MINUTES = 10
 export const OUT_OF_HOURS_PENALTY = 5
-export const MIN_NIGHTS = 1
-export const MAX_NIGHTS = 5
+// 모든 여행은 3박 4일이다.
+export const TRIP_NIGHTS = 3
 const DAY_MINUTES = 24 * 60
 
 const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE, checkOut: CHECK_OUT.default }
 
 // 새 일정. 날짜마다 손님이 꼭 가고 싶은 장소를 미리 배치한다.
-export function createItinerary(nights: number, guest: Guest, places: Place[]): Itinerary {
+export function createItinerary(guest: Guest, places: Place[]): Itinerary {
+  const nights = TRIP_NIGHTS
   return fillRequired(
     {
       nights,
@@ -65,25 +66,6 @@ export function createItinerary(nights: number, guest: Guest, places: Place[]): 
     places,
     0,
   )
-}
-
-// 날짜가 줄면 뒤쪽 날짜를 버리고, 늘면 빈 날짜를 붙인다. 새 날짜와 기준이 바뀐 날짜에는 필수 장소를 미리 배치한다.
-// 첫날과 마지막날 기준은 바뀐 일정에 맞게 다시 적용된다. 새 밤의 숙소는 마지막 숙소와 같게 시작한다.
-export function resizeItinerary(it: Itinerary, nights: number, guest: Guest, places: Place[]): Itinerary {
-  const days = it.days.slice(0, nights + 1)
-  while (days.length < nights + 1) days.push({ placements: [] })
-  const stays = it.stays.slice(0, nights)
-  while (stays.length < nights) stays.push({ ...(stays.at(-1) ?? DEFAULT_STAY) })
-  const next: Itinerary = { ...it, nights, days, stays }
-  // 박수가 바뀌면 마지막날이 바뀐다. 마지막날은 비행기 기준을 받고 아닌 날은 체크인 기준을 받는다.
-  // 바뀐 기준에 맞지 않게 된 필수 장소는 떼어 내고 다시 배치한다.
-  next.days = days.map((d, i) => ({
-    ...d,
-    placements: d.placements.filter(
-      (pl) => !requiredIds(guest, i).includes(pl.placeId) || checkSpan(next, i, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode) === 'ok',
-    ),
-  }))
-  return fillRequired(next, guest, places, 0)
 }
 
 export const ticketOf = (it: Itinerary): Ticket => ticketByGrade(it.ticket)

@@ -28,7 +28,6 @@ export interface Guest {
   preferredTags: Tag[]
   budgetLevel: BudgetLevel
   stamina: number
-  desiredNights: number
   partySize: number
   icon: string
   // 날짜마다 손님이 꼭 가고 싶은 장소 id이다. 손님을 배정할 때 정하고, 인덱스는 일차이다.
@@ -55,7 +54,6 @@ export interface GuestDef {
   pickCount: number
   budgetWeights: Record<BudgetLevel, number>
   stamina: [number, number]
-  nightsWeights: Record<string, number>
 }
 
 export type Tone = 'sea' | 'red' | 'green' | 'orange'

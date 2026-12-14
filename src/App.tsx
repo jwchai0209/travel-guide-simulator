@@ -3,7 +3,7 @@ import { cities } from './data/cities'
 import { pickGuest } from './data/guests'
 import { places } from './data/places'
 import type { BudgetLevel, City, Guest } from './data/types'
-import { createItinerary } from './game/itinerary'
+import { TRIP_NIGHTS, createItinerary } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
@@ -30,10 +30,9 @@ export default function App() {
             <p>선호 태그: {guest.preferredTags.join(', ')}</p>
             <p>예산 단계: {BUDGET_LABEL[guest.budgetLevel]}</p>
             <p>체력: {guest.stamina}</p>
-            <p>희망 박수: {guest.desiredNights}박</p>
             <p>{round}회차. {isGenerousRound(round) ? `${GENEROUS_ROUNDS}회차까지는 예산이 넉넉하게 주어집니다.` : '예산 단계는 손님마다 다릅니다.'}</p>
             <p>
-              손님이 꼭 가고 싶은 장소. {guest.mustVisit.slice(0, guest.desiredNights + 1).map((ids, i) => `${i + 1}일차 ★ ${ids.map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ')}`).join(' / ')}
+              손님이 꼭 가고 싶은 장소. {guest.mustVisit.slice(0, TRIP_NIGHTS + 1).map((ids, i) => `${i + 1}일차 ★ ${ids.map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ')}`).join(' / ')}
             </p>
             <p>비행기 티켓은 일정 설계 화면에서 고릅니다. 티켓 등급에 따라 첫날 도착 시각과 마지막날 출발 시각이 정해지고, 항공권 비용이 예산에 들어갑니다.</p>
           </li>
@@ -59,7 +58,7 @@ export default function App() {
             <li key={c.id}>
               <h2>{c.name}</h2>
               <p>{c.description}</p>
-              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest.desiredNights, guest, places.filter((p) => p.cityId === c.id))); setScreen('plan') }}>이 도시로 정한다</button>
+              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary(guest, places.filter((p) => p.cityId === c.id))); setScreen('plan') }}>이 도시로 정한다</button>
             </li>
           ))}
         </ul>
