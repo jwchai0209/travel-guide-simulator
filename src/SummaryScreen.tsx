@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, earlyCheckInCost, lodgingCost, missingRequired, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { GameEvent } from './data/events'
@@ -16,7 +17,7 @@ interface Props {
 
 export default function SummaryScreen({ guest, city, places, itinerary, rolled, onRestart }: Props) {
   const ticket = ticketOf(itinerary)
-  const result = settle(itinerary, guest, city, places, rolled)
+  const [result] = useState(() => settle(itinerary, guest, city, places, rolled))
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
     <main className="places">

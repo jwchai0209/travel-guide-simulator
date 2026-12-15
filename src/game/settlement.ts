@@ -3,12 +3,15 @@ import type { City, Guest, Place } from '../data/types'
 import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaTimeline, totalPenalty } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { eventKey } from './events'
+import { poolKeyOf, reviewPools } from '../data/reviews'
 
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F'
 export const GRADE_CUTS: [Grade, number][] = [['S', 85], ['A', 70], ['B', 55], ['C', 40], ['D', 25], ['F', -Infinity]]
-export const GRADE_FEE_RATE: Record<Grade, number> = { S: 1.5, A: 1.2, B: 1, C: 0.8, D: 0.5, F: 0.2 }
+export const GRADE_FEE_RATE: Record<Grade, number> = { S: 2, A: 1.5, B: 1, C: 0.5, D: 0.2, F: 0.05 }
 export const BASE_FEE_PER_NIGHT = 100000
+// 기본 가이드비는 손님 예산의 이 비율을 넘지 않는다. 최고 등급 가이드비도 예산의 절반을 넘지 않게 한다.
+export const BASE_FEE_BUDGET_CAP = 0.2
 export const OVER_BUDGET_PENALTY = 15
 export const ZERO_STAMINA_PENALTY = 5
 
@@ -34,13 +37,23 @@ export interface Settlement {
   review: string
 }
 
-const REVIEWS: Record<Grade, string[]> = {
-  S: ['일정도 가이드도 완벽했습니다. 다음 여행도 부탁하고 싶습니다.', '꿈꾸던 여행이었습니다. 모든 순간이 좋았습니다.'],
-  A: ['만족스러운 여행이었습니다. 추천하고 싶습니다.', '대체로 훌륭했습니다. 아쉬운 점은 거의 없습니다.'],
-  B: ['무난하게 즐겼습니다. 몇 가지는 아쉬웠습니다.', '나쁘지 않았습니다. 다음에는 조금 더 맞춰 주면 좋겠습니다.'],
-  C: ['기대에는 못 미쳤습니다. 일정이 우리와 잘 맞지 않았습니다.', '힘든 순간이 많았습니다. 보통 수준이었습니다.'],
-  D: ['많이 불편했습니다. 다시 맡기기는 어렵습니다.', '지치고 실망스러운 여행이었습니다.'],
-  F: ['여행을 망쳤습니다. 환불을 요구하고 싶습니다.', '최악이었습니다. 두 번 다시 이용하지 않겠습니다.'],
+// 이번 접속에서 이미 보여 준 리뷰 문장이다. 같은 풀에서 다 쓰기 전에는 다시 뽑지 않는다.
+const shownReviews = new Set<string>()
+
+// 일반 손님은 공통 문장과 유형 전용 문장에서, 히든 손님은 전용 문장에서만 뽑는다. 풀이 비면 기록을 비우고 다시 뽑는다.
+export function pickReview(guest: Guest, grade: Grade): string {
+  const key = poolKeyOf(guest.id)
+  const own = reviewPools[key]?.[grade] ?? []
+  const all = guest.id === 'riddle' || guest.id === 'fickle' ? own : [...own, ...reviewPools.common[grade]]
+  const pool = all.length > 0 ? all : reviewPools.common[grade]
+  let fresh = pool.filter((r) => !shownReviews.has(r))
+  if (fresh.length === 0) {
+    pool.forEach((r) => shownReviews.delete(r))
+    fresh = pool
+  }
+  const review = fresh[Math.floor(Math.random() * fresh.length)]
+  shownReviews.add(review)
+  return review
 }
 
 export const gradeOf = (score: number): Grade => GRADE_CUTS.find(([, cut]) => score >= cut)?.[0] ?? 'F'
@@ -71,9 +84,9 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   const base = days.at(-1)?.satisfaction ?? 0
   const score = Math.round(base - budgetPenalty - staminaPenalty)
   const grade = gradeOf(score)
-  const baseFee = BASE_FEE_PER_NIGHT * it.nights
+  const baseFee = Math.min(BASE_FEE_PER_NIGHT * it.nights, Math.round(budgetTotal(guest) * BASE_FEE_BUDGET_CAP))
   // 궁합 계수는 정산에만 쓰고 화면에 공개하지 않는다.
-  const fee = Math.round((baseFee * GRADE_FEE_RATE[grade] * (city.guestAffinity[guest.id] ?? 1)) / 10000) * 10000
-  const reviews = REVIEWS[grade]
-  return { days, score, grade, overBudget, planPenalty, budgetPenalty, staminaPenalty, baseFee, fee, review: reviews[Math.floor(Math.random() * reviews.length)] }
+  const rawFee = Math.round((baseFee * GRADE_FEE_RATE[grade] * (city.guestAffinity[guest.id] ?? 1)) / 10000) * 10000
+  const fee = Math.min(rawFee, Math.floor(budgetTotal(guest) / 2 / 10000) * 10000)
+  return { days, score, grade, overBudget, planPenalty, budgetPenalty, staminaPenalty, baseFee, fee, review: pickReview(guest, grade) }
 }
