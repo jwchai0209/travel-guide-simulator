@@ -6,7 +6,10 @@ export interface Place {
   id: string
   name: string
   tags: Tag[]
+  // 최소 체류 시간이다. 처음 배치할 때 이 길이만큼 슬롯을 차지한다.
   stayMinutes: number
+  // 최대 체류 시간이다. 체류를 늘려도 이 길이를 넘지 못한다.
+  maxStayMinutes: number
   costLevel: CostLevel
   crowdedNote: string
   bestStartHour: number

@@ -12,7 +12,7 @@ import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
 import {
   autoFill, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
-  endMinute, findSlot, isInBestHours, OUT_OF_HOURS_PENALTY, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  endMinute, slotCount, findSlot, pushSpan, dayBonus, totalBonus, IN_BEST_HOURS_BONUS, isInBestHours, OUT_OF_HOURS_PENALTY, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   recommendFor, rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
@@ -114,7 +114,9 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     addPlacement(placeId, slot)
   }
   const update = (placeId: string, span: { startMinute: number; durationMinutes: number }) => {
-    setDay({ placements: day.placements.map((pl) => (pl.placeId === placeId ? { ...pl, ...span } : pl)) })
+    const res = pushSpan(itinerary, dayIndex, placeId, span, places)
+    if (res.reason !== 'ok') { setNotice(noticeFor(res.reason)); return }
+    setDay({ placements: res.itinerary.days[dayIndex].placements })
     setNotice('')
   }
   const remove = (placeId: string) => {
@@ -489,6 +491,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           svgRef={svgRef}
           dayLabel={`${dayIndex + 1}일차`}
           penalty={dayPenalty(day, places)}
+          bonus={dayBonus(day, places)}
           marker={suggest?.minute ?? null}
           activeId={active}
           requiredIds={must}
@@ -508,12 +511,12 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             return (
               <li key={pl.placeId}>
                 <strong>{shortName(p.name)}</strong>
-                <span>{clock(pl.startMinute)}에서 {clock(endMinute(pl))}. 적합 {pad(p.bestStartHour)}:00에서 {pad(p.bestEndHour)}:00.</span>
-                <span className={fit ? 'fit' : 'unfit'}>{fit ? '적합 감점 0' : `부적합 -${OUT_OF_HOURS_PENALTY}점`}</span>
+                <span>{clock(pl.startMinute)}에서 {clock(endMinute(pl))}. 슬롯 {slotCount(pl.durationMinutes)}칸({p.stayMinutes / 10}에서 {p.maxStayMinutes / 10}칸). 적합 {pad(p.bestStartHour)}:00에서 {pad(p.bestEndHour)}:00.</span>
+                <span className={fit ? 'fit' : 'unfit'}>{fit ? `적합 +${IN_BEST_HOURS_BONUS}점` : `부적합 -${OUT_OF_HOURS_PENALTY}점`}</span>
               </li>
             )
           })}
-          {day.placements.length > 0 && <li><strong>{dayIndex + 1}일차 시간대 감점</strong><span className={dayPenalty(day, places) > 0 ? 'unfit' : 'fit'}>-{dayPenalty(day, places)}점. 정산 점수에 반영됩니다.</span></li>}
+          {day.placements.length > 0 && <li><strong>{dayIndex + 1}일차 시간대 점수</strong><span className={dayBonus(day, places) - dayPenalty(day, places) >= 0 ? 'fit' : 'unfit'}>가점 +{dayBonus(day, places)}, 감점 -{dayPenalty(day, places)}. 정산 점수에 반영됩니다.</span></li>}
         </ul>
 
         {activePlacement && activePlace && (
@@ -602,7 +605,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           <span className="total" data-kind="stamina" data-state={sta.end < 0 ? 'over' : 'ok'}>
             {dayIndex + 1}일차 체력 {Math.round(sta.start)} → {Math.round(sta.end)}
           </span>
-          <span className="total" data-kind="penalty" data-state={penaltyTotal > 0 ? 'warn' : 'ok'}>감점 {penaltyTotal}점{requiredPenalty(itinerary, guest) > 0 ? ' (필수 장소 포함)' : ''}</span>
+          <span className="total" data-kind="penalty" data-state={penaltyTotal > 0 ? 'warn' : 'ok'}>가점 +{totalBonus(itinerary, places)} 감점 {penaltyTotal}점{requiredPenalty(itinerary, guest) > 0 ? ' (필수 장소 포함)' : ''}</span>
         </div>
       </header>
 

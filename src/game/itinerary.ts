@@ -47,6 +47,10 @@ export interface Itinerary {
 
 export const SNAP_MINUTES = 10
 export const OUT_OF_HOURS_PENALTY = 5
+// 적합 시간대 안에 완전히 들어가면 가점이다. 부적합 감점보다 작게 두었다. 임시 수치이다.
+export const IN_BEST_HOURS_BONUS = 3
+// 슬롯 하나는 10분이다. 체류 시간은 슬롯 개수로 센다.
+export const slotCount = (minutes: number) => Math.round(minutes / SNAP_MINUTES)
 // 모든 여행은 3박 4일이다.
 export const TRIP_NIGHTS = 3
 const DAY_MINUTES = 24 * 60
@@ -268,6 +272,26 @@ export function checkSpan(
   return 'ok'
 }
 
+// 슬롯 조절 결과. 한 배치의 시작과 길이를 바꾸고 뒤 일정을 이동 시간까지 포함해 뒤로 민다. 줄일 때는 뒤 일정을 당기지 않는다.
+// 밀린 결과가 비행기 시간이나 하루 경계에 걸리면 reason에 이유를 돌려주고 일정은 그대로 둔다.
+export function pushSpan(it: Itinerary, dayIndex: number, placeId: string, span: { startMinute: number; durationMinutes: number }, places: Place[]): { itinerary: Itinerary; reason: SpanCheck } {
+  const next = sortedPlacements(it.days[dayIndex]).map((pl) => (pl.placeId === placeId ? { ...pl, ...span } : { ...pl }))
+  const idx = next.findIndex((pl) => pl.placeId === placeId)
+  for (let i = idx + 1; i < next.length; i++) {
+    const a = placeOf(places, next[i - 1].placeId)
+    const b = placeOf(places, next[i].placeId)
+    if (!a || !b) continue
+    const need = endMinute(next[i - 1]) + legMinutes(a, b, effectiveMode(it, dayIndex, next[i].travelMode))
+    if (next[i].startMinute < need) next[i].startMinute = Math.ceil(need / SNAP_MINUTES) * SNAP_MINUTES
+  }
+  const out: Itinerary = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, placements: next } : d)) }
+  for (const pl of next) {
+    const reason = checkSpan(out, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
+    if (reason !== 'ok') return { itinerary: it, reason }
+  }
+  return { itinerary: out, reason: 'ok' }
+}
+
 // 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있다.
 export const isRepeatable = (place: Place) => place.tags.includes('맛집')
 
@@ -364,7 +388,7 @@ export function autoFill(it: Itinerary, guest: Guest, places: Place[]): Itinerar
   return cur
 }
 
-// 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고, 앞뒤 이웃 블록과 이동 시간을 침범하지 않게 맞춘다.
+// 끝단 조절. 최소 체류 시간 미만으로 줄이지 않고 최대 체류 시간을 넘기지 않는다. 시작 쪽은 앞 이웃과 이동 시간을 침범하지 않게 맞춘다. 종료 쪽은 뒤 일정을 밀어낸다.
 // 이웃이 없으면 숙소 출발과 복귀가 하루 경계(첫날 도착, 마지막날 출발)를 넘지 않게 맞춘다.
 export function resizeSpan(
   it: Itinerary,
@@ -379,24 +403,18 @@ export function resizeSpan(
   const me = placeOf(places, placeId)
   if (!pl || !me) throw new Error(`배치가 없는 장소 ${placeId}`)
   const startHome = homeStart(it, dayIndex)
-  const endHome = homeEnd(it, dayIndex)
   const bounds = dayBounds(it, dayIndex)
   const others = day.placements.filter((x) => x.placeId !== placeId)
   const before = others.filter((o) => o.startMinute < pl.startMinute).sort((a, b) => b.startMinute - a.startMinute)[0]
-  const after = others.filter((o) => o.startMinute >= pl.startMinute).sort((a, b) => a.startMinute - b.startMinute)[0]
   const beforePlace = before && placeOf(places, before.placeId)
-  const afterPlace = after && placeOf(places, after.placeId)
   const lower = before && beforePlace ? endMinute(before) + legMinutes(beforePlace, me, effectiveMode(it, dayIndex, pl.travelMode)) : bounds.from + legMinutes(startHome, me, effectiveMode(it, dayIndex, pl.travelMode))
-  const upper =
-    after && afterPlace
-      ? after.startMinute - legMinutes(me, afterPlace, effectiveMode(it, dayIndex, after.travelMode))
-      : Math.min(DAY_MINUTES, bounds.to) - legMinutes(me, endHome, effectiveMode(it, dayIndex, day.returnMode))
   const keep = { startMinute: pl.startMinute, durationMinutes: pl.durationMinutes }
   if (edge === 'end') {
-    const end = Math.min(upper, Math.max(pl.startMinute + me.stayMinutes, snap(value)))
-    return end - pl.startMinute >= me.stayMinutes ? { startMinute: pl.startMinute, durationMinutes: end - pl.startMinute } : keep
+    // 늘린 슬롯은 뒤 일정을 밀어내므로 이웃 때문에 막지 않는다. 밀려난 결과가 맞는지는 pushSpan이 검사한다.
+    const end = Math.min(pl.startMinute + me.maxStayMinutes, Math.max(pl.startMinute + me.stayMinutes, snap(value)))
+    return { startMinute: pl.startMinute, durationMinutes: end - pl.startMinute }
   }
-  const start = Math.max(lower, Math.min(endMinute(pl) - me.stayMinutes, snap(value)))
+  const start = Math.max(lower, Math.max(endMinute(pl) - me.maxStayMinutes, Math.min(endMinute(pl) - me.stayMinutes, snap(value))))
   return endMinute(pl) - start >= me.stayMinutes ? { startMinute: start, durationMinutes: endMinute(pl) - start } : keep
 }
 
@@ -407,9 +425,15 @@ export function isInBestHours(pl: Placement, places: Place[]): boolean {
   return pl.startMinute >= p.bestStartHour * 60 && endMinute(pl) <= p.bestEndHour * 60
 }
 
-// 감점은 표시만 한다. 정산 점수에는 아직 쓰지 않는다.
+// 시간대 감점. 적합 시간대 밖이면 장소마다 감점이다. 만족도에 반영된다.
 export const dayPenalty = (day: DayPlan, places: Place[]) =>
   day.placements.filter((pl) => !isInBestHours(pl, places)).length * OUT_OF_HOURS_PENALTY
+
+// 시간대 가점. 적합 시간대 안에 완전히 들어간 장소마다 가점이다. 만족도에 반영된다.
+export const dayBonus = (day: DayPlan, places: Place[]) =>
+  day.placements.filter((pl) => isInBestHours(pl, places)).length * IN_BEST_HOURS_BONUS
+
+export const totalBonus = (it: Itinerary, places: Place[]) => it.days.reduce((sum, d) => sum + dayBonus(d, places), 0)
 
 // 손님 필수 장소를 빼면 큰 감점이다. 시간대 감점보다 훨씬 크다.
 export const REQUIRED_MISSING_PENALTY = 20
@@ -630,6 +654,7 @@ export const SATISFACTION_PER_MATCH = 3
 export interface DaySatisfaction {
   start: number
   match: number
+  bonus: number
   penalty: number
   end: number
 }
@@ -640,8 +665,9 @@ export function satisfactionTimeline(it: Itinerary, guest: Guest, places: Place[
   for (let d = 0; d < it.days.length; d++) {
     const match = it.days[d].placements.filter((pl) => { const p = placeOf(places, pl.placeId); return p && matchedTags(p, guest).length > 0 }).length * SATISFACTION_PER_MATCH
     const penalty = dayPenalty(it.days[d], places) + (d === it.days.length - 1 ? missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY : 0)
-    const end = Math.min(100, Math.max(0, value + match - penalty))
-    out.push({ start: value, match, penalty, end })
+    const bonus = dayBonus(it.days[d], places)
+    const end = Math.min(100, Math.max(0, value + match + bonus - penalty))
+    out.push({ start: value, match, bonus, penalty, end })
     value = end
   }
   return out

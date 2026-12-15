@@ -182,7 +182,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       <section className="guide-status" aria-label="상태">
         <p>이벤트 반영. 체력 {Math.max(0, Math.round(st.end + sumOf('stamina')))}, 평가 점수 {Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction'))))}, 이벤트 비용 {formatWon(sumOf('cost'))}</p>
         <p>체력. 시작 {Math.round(st.start)}에서 하루 끝 {Math.round(st.end)}까지. 변화 {delta(st.end - st.start)}{st.night > 0 ? `. 밤 회복 ${delta(st.night)}` : ''}</p>
-        <p>만족도. {Math.round(sa.start)}에서 {Math.round(sa.end)}까지. 변화 {delta(sa.end - sa.start)}. 선호 장소 {delta(sa.match)}, 감점 {delta(-sa.penalty)}</p>
+        <p>만족도. {Math.round(sa.start)}에서 {Math.round(sa.end)}까지. 변화 {delta(sa.end - sa.start)}. 선호 장소 {delta(sa.match)}, 적합 시간대 가점 {delta(sa.bonus)}, 감점 {delta(-sa.penalty)}</p>
         <p>비용. 오늘 {formatWon(costs[day])}. 누적 {formatWon(costTotal)}</p>
       </section>
       <div className="row">

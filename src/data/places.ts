@@ -18,6 +18,7 @@ function validate(list: Place[]): Place[] {
     if (!zones.some((z) => z.id === p.zoneId)) throw new Error(`places.json: ${p.id}의 알 수 없는 구역 ${p.zoneId}`)
     if (!(p.staminaCost >= 0)) throw new Error(`places.json: ${p.id}의 체력 소모가 음수`)
     if (!(p.stayMinutes > 0)) throw new Error(`places.json: ${p.id}의 체류 시간이 0 이하`)
+    if (!(p.maxStayMinutes >= p.stayMinutes)) throw new Error(`places.json: ${p.id}의 최대 체류 시간이 최소보다 짧음`)
   }
   return list
 }

@@ -4,7 +4,7 @@ import { C, R_BLOCK, R_GUEST, R_DAY, R_FACE, R_LABEL, arc, minuteFromPoint, pt, 
 import { modeById } from './data/transport'
 import { zoneTone } from './data/zones'
 import {
-  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, OUT_OF_HOURS_PENALTY, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
+  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, OUT_OF_HOURS_PENALTY, IN_BEST_HOURS_BONUS, pushSpan, slotCount, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
   travelSegments,
 } from './game/itinerary'
 import type { Itinerary, PlaceCheck, Placement } from './game/itinerary'
@@ -39,6 +39,8 @@ interface Drag {
   moved: boolean
   cur: Span
   reason: PlaceCheck
+  // 길이를 조절할 때 뒤 일정을 민 결과이다. 옮기기에서는 null이다.
+  pushed: Placement[] | null
 }
 
 interface Props {
@@ -49,6 +51,7 @@ interface Props {
   // 가운데에 보여 줄 날짜 이름과 그날 시간대 감점 합계이다.
   dayLabel: string
   penalty: number
+  bonus: number
   marker: number | null
   // 활성화한 배치. 활성화한 블록만 끌어서 옮기고 양 끝 손잡이로 길이를 조절할 수 있다.
   activeId: string | null
@@ -63,7 +66,7 @@ interface Props {
 }
 
 export default function ClockTable({
-  itinerary, dayIndex, places, svgRef, dayLabel, penalty, marker, activeId, requiredIds, onActivate, onEmptyClick, onLegClick, onUpdate, onInvalid,
+  itinerary, dayIndex, places, svgRef, dayLabel, penalty, bonus, marker, activeId, requiredIds, onActivate, onEmptyClick, onLegClick, onUpdate, onInvalid,
 }: Props) {
   const suppressClick = useRef(false)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -80,7 +83,7 @@ export default function ClockTable({
     e.preventDefault()
     window.getSelection()?.removeAllRanges()
     svgRef.current!.setPointerCapture(e.pointerId)
-    setDrag({ placeId, wasActive: placeId === activeId, mode, pointerMinute: pointAt(e).minute, x: e.clientX, y: e.clientY, moved: false, cur: span, reason: 'ok' })
+    setDrag({ placeId, wasActive: placeId === activeId, mode, pointerMinute: pointAt(e).minute, x: e.clientX, y: e.clientY, moved: false, cur: span, reason: 'ok', pushed: null })
   }
 
   const handleMove = (e: PointerEvent<SVGSVGElement>) => {
@@ -94,8 +97,13 @@ export default function ClockTable({
     if (drag.mode === 'move') cur = { startMinute: snap(orig.startMinute + delta), durationMinutes: orig.durationMinutes }
     else if (drag.mode === 'end') cur = resizeSpan(itinerary, dayIndex, drag.placeId, 'end', endMinute(orig) + delta, places)
     else cur = resizeSpan(itinerary, dayIndex, drag.placeId, 'start', orig.startMinute + delta, places)
-    const reason = checkSpan(itinerary, dayIndex, drag.placeId, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes, places, orig.travelMode)
-    setDrag({ ...drag, moved, cur, reason })
+    if (drag.mode === 'move') {
+      const reason = checkSpan(itinerary, dayIndex, drag.placeId, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes, places, orig.travelMode)
+      setDrag({ ...drag, moved, cur, reason, pushed: null })
+    } else {
+      const res = pushSpan(itinerary, dayIndex, drag.placeId, cur, places)
+      setDrag({ ...drag, moved, cur, reason: res.reason, pushed: res.reason === 'ok' ? res.itinerary.days[dayIndex].placements : null })
+    }
   }
 
   const finishDrag = () => {
@@ -124,7 +132,7 @@ export default function ClockTable({
   }
 
   // 화면에 그리는 배치. 끌고 있는 블록은 끄는 위치로 바꿔서 그린다.
-  const shown: Placement[] = day.placements.map((pl) => (drag && drag.moved && drag.placeId === pl.placeId ? { ...pl, ...drag.cur } : pl))
+  const shown: Placement[] = drag && drag.moved && drag.pushed ? drag.pushed : day.placements.map((pl) => (drag && drag.moved && drag.placeId === pl.placeId ? { ...pl, ...drag.cur } : pl))
   const range = assemblyRange(shown, day.returnMode, startHome, endHome, places, rental)
   const legs = buildLegs(shown, day.returnMode, startHome, endHome, places, rental)
   const segments = travelSegments(legs)
@@ -134,9 +142,9 @@ export default function ClockTable({
   if (drag?.moved) {
     const pl = shown.find((p) => p.placeId === drag.placeId)!
     const ext = extensionMinutes(pl, places)
-    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, isInBestHours(pl, places) ? '적합 시간대 감점 0' : `부적합 감점 -${OUT_OF_HOURS_PENALTY}점`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
+    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, isInBestHours(pl, places) ? `적합 시간대 가점 +${IN_BEST_HOURS_BONUS}점` : `부적합 감점 -${OUT_OF_HOURS_PENALTY}점`, `슬롯 ${slotCount(pl.durationMinutes)}칸`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
   } else {
-    info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `감점 ${penalty}점`]
+    info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `가점 +${bonus} 감점 -${penalty}`]
   }
 
   // 비행기 블록과 공항 이동 블록은 구분한다. 비행기 블록은 비행기 시간이고 공항 이동 블록은 숙소와 공항 사이를 오가는 시간이다.

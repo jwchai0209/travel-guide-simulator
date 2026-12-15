@@ -1,6 +1,6 @@
 import type { GameEvent } from '../data/events'
 import type { City, Guest, Place } from '../data/types'
-import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaTimeline, totalPenalty } from './itinerary'
+import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaTimeline, totalBonus, totalPenalty } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { eventKey } from './events'
 import { poolKeyOf, reviewPools } from '../data/reviews'
@@ -30,6 +30,7 @@ export interface Settlement {
   grade: Grade
   overBudget: boolean
   planPenalty: number
+  planBonus: number
   budgetPenalty: number
   staminaPenalty: number
   baseFee: number
@@ -81,6 +82,7 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   const budgetPenalty = overBudget ? OVER_BUDGET_PENALTY : 0
   const staminaPenalty = days.filter((d) => d.stamina <= 0).length * ZERO_STAMINA_PENALTY
   const planPenalty = totalPenalty(it, places, guest)
+  const planBonus = totalBonus(it, places)
   const base = days.at(-1)?.satisfaction ?? 0
   const score = Math.round(base - budgetPenalty - staminaPenalty)
   const grade = gradeOf(score)
@@ -88,5 +90,5 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   // 궁합 계수는 정산에만 쓰고 화면에 공개하지 않는다.
   const rawFee = Math.round((baseFee * GRADE_FEE_RATE[grade] * (city.guestAffinity[guest.id] ?? 1)) / 10000) * 10000
   const fee = Math.min(rawFee, Math.floor(budgetTotal(guest) / 2 / 10000) * 10000)
-  return { days, score, grade, overBudget, planPenalty, budgetPenalty, staminaPenalty, baseFee, fee, review: pickReview(guest, grade) }
+  return { days, score, grade, overBudget, planPenalty, planBonus, budgetPenalty, staminaPenalty, baseFee, fee, review: pickReview(guest, grade) }
 }
