@@ -15,8 +15,8 @@ M2에서 한 판 길이 실측이 빠졌다.
 목표는 한 판 10분에서 15분이다.
 미니게임 목표는 15초에서 30초이다.
 
-테스트 케이스는 playtest-cases.md에 있다.
-실행 기록지는 playtest-log.md에 있다.
+테스트 케이스는 .shared/playtest-cases.md에 있다.
+실행 기록지는 .shared/playtest-log.md에 있다.
 케이스 여덟 개를 세 판으로 줄였다.
 
 2026년 12월 15일 낮에 하한선 실측을 먼저 했다.
