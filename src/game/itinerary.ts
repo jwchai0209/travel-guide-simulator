@@ -50,6 +50,9 @@ export const OUT_OF_HOURS_PENALTY = 5
 // 모든 여행은 3박 4일이다.
 export const TRIP_NIGHTS = 3
 const DAY_MINUTES = 24 * 60
+// 일정은 6시부터 순차로 짠다. 23시부터 6시까지는 숙소 휴식 시간이다.
+export const DAY_START = 6 * 60
+export const DAY_END = 23 * 60
 
 const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE, checkIn: CHECK_IN.default, checkOut: CHECK_OUT.default }
 
@@ -108,8 +111,8 @@ export function dayBounds(it: Itinerary, dayIndex: number): DayBounds {
   const ticket = ticketOf(it)
   // 공항 이동은 첫날은 첫 숙소로, 마지막날은 전날 밤 숙소에서 한다. 그날 쓰는 수단과 숙소 위치로 시간이 달라진다.
   const transfer = airportMinutes(first ? homeEnd(it, 0) : homeStart(it, dayIndex), effectiveMode(it, dayIndex))
-  const from = first ? ticket.arrivalMinute + transfer : 0
-  const to = last ? ticket.departureMinute - DEPARTURE_LEAD_MINUTES - transfer : DAY_MINUTES
+  const from = Math.max(DAY_START, first ? ticket.arrivalMinute + transfer : 0)
+  const to = last ? ticket.departureMinute - DEPARTURE_LEAD_MINUTES - transfer : DAY_END
   return {
     from,
     to,

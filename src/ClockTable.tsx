@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent, RefObject } from 'react'
-import { C, R_BLOCK, R_DAY, R_FACE, R_LABEL, arc, minuteFromPoint, pt, radialLabel, toDeg } from './clockGeometry'
+import { C, R_BLOCK, R_GUEST, R_DAY, R_FACE, R_LABEL, arc, minuteFromPoint, pt, radialLabel, toDeg } from './clockGeometry'
 import { modeById } from './data/transport'
 import { zoneTone } from './data/zones'
 import {
-  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
+  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, OUT_OF_HOURS_PENALTY, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
   travelSegments,
 } from './game/itinerary'
 import type { Itinerary, PlaceCheck, Placement } from './game/itinerary'
@@ -76,12 +76,15 @@ export default function ClockTable({
   const pointAt = (e: { clientX: number; clientY: number }) => minuteFromPoint(svgRef.current!.getBoundingClientRect(), e.clientX, e.clientY)
 
   const startDrag = (e: PointerEvent, placeId: string, mode: Mode, span: Span) => {
+    // 끌 때 글자나 블록이 범위로 선택되지 않게 기본 동작을 막는다.
+    e.preventDefault()
+    window.getSelection()?.removeAllRanges()
     svgRef.current!.setPointerCapture(e.pointerId)
     setDrag({ placeId, wasActive: placeId === activeId, mode, pointerMinute: pointAt(e).minute, x: e.clientX, y: e.clientY, moved: false, cur: span, reason: 'ok' })
   }
 
   const handleMove = (e: PointerEvent<SVGSVGElement>) => {
-    if (!drag || !drag.wasActive) return
+    if (!drag) return
     const moved = drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_PIXELS
     if (!moved) return
     const orig = day.placements.find((p) => p.placeId === drag.placeId)
@@ -101,6 +104,7 @@ export default function ClockTable({
     if (!drag.moved) {
       if (drag.mode === 'move') onActivate(drag.placeId)
     } else if (drag.reason === 'ok') {
+      onActivate(drag.placeId)
       onUpdate(drag.placeId, drag.cur)
     } else {
       onInvalid(drag.reason)
@@ -130,7 +134,7 @@ export default function ClockTable({
   if (drag?.moved) {
     const pl = shown.find((p) => p.placeId === drag.placeId)!
     const ext = extensionMinutes(pl, places)
-    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
+    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, isInBestHours(pl, places) ? '적합 시간대 감점 0' : `부적합 감점 -${OUT_OF_HOURS_PENALTY}점`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
   } else {
     info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `감점 ${penalty}점`]
   }
@@ -189,6 +193,12 @@ export default function ClockTable({
         const [x, y] = pt(R_LABEL, toDeg(h * 60))
         return <text key={h} x={x} y={y} className="clock-hour" textAnchor="middle" dominantBaseline="middle">{h}시</text>
       })}
+      {(() => {
+        const focus = shown.find((pl) => pl.placeId === (drag?.moved ? drag.placeId : activeId))
+        const fp = focus && places.find((x) => x.id === focus.placeId)
+        if (!fp) return null
+        return <path className={`clock-best ${isInBestHours(focus, places) ? 'fit' : 'unfit'}`} d={arc(R_GUEST, fp.bestStartHour * 60, fp.bestEndHour * 60)} aria-hidden="true" />
+      })()}
       {planes.map((p) => (
         <g key={p.key} className={`clock-plane ${p.kind}`} role="img" aria-label={`${p.label}. 이 시간에는 장소를 배치할 수 없습니다.`}>
           <path className="fill" d={arc(R_BLOCK, p.from, p.to)} />

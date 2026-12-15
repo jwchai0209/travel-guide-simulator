@@ -178,7 +178,16 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 .chip-empty { color: var(--sea-300); }
 
 /* 시간표 */
-.clock { display: block; width: clamp(280px, calc(100dvh - 330px), 560px); max-width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0 auto; overflow: visible; touch-action: pan-y; user-select: none; cursor: pointer; }
+.clock { display: block; width: clamp(280px, calc(100dvh - 330px), 560px); max-width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0 auto; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.clock text { user-select: none; -webkit-user-select: none; }
+.clock-block:focus, .clock-block:focus-visible { outline: none; }
+.clock-best { stroke: none; opacity: 0.9; pointer-events: none; }
+.clock-best.fit { fill: #6fcf7a; }
+.clock-best.unfit { fill: #e5564b; }
+.slot-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.85rem; }
+.slot-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--glass-soft); }
+.slot-list .fit { color: #8fe39a; font-weight: 800; }
+.slot-list .unfit { color: #ff9b8f; font-weight: 800; }
 .clock-face { fill: var(--clock-face); stroke: var(--clock-line); stroke-width: 2; }
 .clock-night { fill: var(--night); opacity: 0.55; }
 .clock-day { fill: var(--clock-day); stroke: var(--clock-line); stroke-width: 1; }
@@ -191,7 +200,7 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 .clock-travel-label { font-size: 9px; font-weight: 800; fill: var(--cream); stroke: var(--sea-900); stroke-width: 3px; paint-order: stroke; cursor: pointer; }
 .clock-block { cursor: pointer; }
 .clock-block .fill { fill: var(--tone); stroke: var(--sea-900); stroke-width: 2; }
-.clock-block.active, .clock-knob { touch-action: none; }
+.clock-block, .clock-knob { touch-action: none; }
 .clock-block.dragging { opacity: 0.85; }
 .clock-block .hatch, .clock-preview .hatch { stroke: none; pointer-events: none; }
 .hatch-line { stroke: var(--cream); stroke-width: 3; opacity: 0.8; fill: none; }
@@ -394,6 +403,8 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .view-tabs { display: flex; gap: 6px; }
 .view-tabs button { flex: 1; min-height: 44px; font-size: 1rem; }
 .view-tabs button.active { outline: 2px solid var(--ink); font-weight: 800; }
+
+
 .day-step.view-map .day-main { display: none; }
 .day-step.view-table .map-panel { display: none; }
 .map-hint { margin: 0 0 6px; font-size: 0.85rem; }

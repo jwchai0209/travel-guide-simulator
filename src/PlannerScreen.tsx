@@ -12,7 +12,7 @@ import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
 import {
   autoFill, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
-  endMinute, findSlot, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  endMinute, findSlot, isInBestHours, OUT_OF_HOURS_PENALTY, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   recommendFor, rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
@@ -21,7 +21,7 @@ import type { Itinerary, PlaceCheck, RentalPlan, Stay } from './game/itinerary'
 import type { BudgetLevel, City, Guest, Place, TicketGrade } from './data/types'
 
 const BUDGET_LABEL: Record<BudgetLevel, string> = { low: '최소', medium: '중간', high: '최대' }
-const STEPS = ['숙소 및 항공편 설정', '일정 및 이동수단 선택'] as const
+const STEPS = ['숙소 및 항공편 설정', '지도에서 장소 선택', '시간표에서 시간 조정'] as const
 const RENTAL_LABEL: Record<RentalPlan, string> = { none: '대여 안 함', all: '일정 전체 대여', day: '당일 대여' }
 const NOTICE: Record<Exclude<PlaceCheck, 'ok' | 'flight'> | 'mode' | 'rental', string> = {
   checkout: '숙소를 나서는 시각이 체크아웃 시각보다 늦습니다. 체크아웃 뒤에는 숙소에 머물 수 없으니 더 일찍 나서거나 체크아웃 시각을 늦춰 주세요.',
@@ -57,10 +57,10 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const [legPick, setLegPick] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
   const [tipFocus, setTipFocus] = useState<string | null>(null)
-  const [view, setView] = useState<'table' | 'map'>('map')
   const [lodgeNight, setLodgeNight] = useState(0)
   const svgRef = useRef<SVGSVGElement>(null)
 
+  const view = step === 1 ? 'map' : 'table'
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
   const day = itinerary.days[dayIndex]
   const ticket = ticketOf(itinerary)
@@ -161,7 +161,6 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   }
   const goStep = (i: number) => {
     setStep(i)
-    if (i === 1) setView('map')
     setNotice('')
     setSuggest(null)
     setLegPick(null)
@@ -262,7 +261,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </section>
   )
 
-  const legPanel = step === 1 && openLeg && (
+  const legPanel = step === 2 && openLeg && (
         <section className="suggest" aria-live="polite">
           <h2 className="sub">이동 수단</h2>
           <p className="dev-note">
@@ -305,11 +304,13 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const stepNav = (
     <div className="step-nav">
       {step === 0 && <button type="button" className="cta" onClick={() => goStep(1)}>다음 단계 ▶</button>}
-      {step === 1 && (
+      {step >= 1 && (
         <>
           {TEST_TOOLS && <button type="button" className="ghost" title="테스트용. 기존 배치를 지우고 자동으로 채웁니다." onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>[테스트] 일정 자동 완성</button>}
-          {dayIndex === 0 ? <button type="button" className="ghost" onClick={() => goStep(0)}>◀ 이전 단계</button> : <button type="button" className="ghost" onClick={() => goDay(dayIndex - 1)}>◀ {dayIndex}일차로</button>}
-          {lastDay ? <button type="button" className="cta" onClick={onConfirm}>일정 확정 ▶</button> : <button type="button" className="cta" onClick={() => goDay(dayIndex + 1)}>{dayIndex + 1}일차 완료. {dayIndex + 2}일차로 ▶</button>}
+          {dayIndex === 0 ? <button type="button" className="ghost" onClick={() => goStep(step - 1)}>◀ 이전 단계</button> : <button type="button" className="ghost" onClick={() => goDay(dayIndex - 1)}>◀ {dayIndex}일차로</button>}
+          {!lastDay && <button type="button" className="cta" onClick={() => goDay(dayIndex + 1)}>{dayIndex + 1}일차 완료. {dayIndex + 2}일차로 ▶</button>}
+          {lastDay && step === 1 && <button type="button" className="cta" onClick={() => { goStep(2); setSelected(0) }}>장소 선택 완료. 시간표로 ▶</button>}
+          {lastDay && step === 2 && <button type="button" className="cta" onClick={onConfirm}>일정 확정 ▶</button>}
         </>
       )}
     </div>
@@ -446,12 +447,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
 
   const daysStep = (
     <div className={`day-step stacked view-${view}`}>
-      <div className="substep" aria-label="2단계 화면">
-        <span className="substep-label"><span className="step-no">2</span> 안의 화면</span>
-        <div className="view-tabs" role="tablist" aria-label="지도와 시간표 전환">
-          <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? 'active' : ''} onClick={() => setView('map')}>{view === 'map' ? '✓ ' : ''}지도</button>
-          <button type="button" role="tab" aria-selected={view === 'table'} className={view === 'table' ? 'active' : ''} onClick={() => setView('table')}>{view === 'table' ? '✓ ' : ''}시간표</button>
-        </div>
+      <div className="substep" aria-label="일정 단계 날짜">
         <div className="tabs">
           {itinerary.days.map((_d, i) => {
             const warn = dayWarnings(itinerary, i, guest, places).length > 0
@@ -463,9 +459,14 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           })}
         </div>
       </div>
+      {view === 'map' && (
+        <>
+          {rentalPanel}
+          {lodgingPanel}
+          {notice && <p className="warn notice" role="alert">{notice}</p>}
+        </>
+      )}
       <div className="day-main">
-      {rentalPanel}
-      {lodgingPanel}
       <div className="panel dark clock-panel">
         <div className="tabs-row">
           <button type="button" className="help-button" aria-expanded={help} aria-controls="planner-help" onClick={() => setHelp(!help)}>
@@ -498,6 +499,22 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           onInvalid={reject}
         />
         {notice && <p className="warn notice" role="alert">{notice}</p>}
+
+        <ul className="slot-list" aria-label={`${dayIndex + 1}일차 시간대 점수`}>
+          {sortedPlacements(day).map((pl) => {
+            const p = places.find((x) => x.id === pl.placeId)
+            if (!p) return null
+            const fit = isInBestHours(pl, places)
+            return (
+              <li key={pl.placeId}>
+                <strong>{shortName(p.name)}</strong>
+                <span>{clock(pl.startMinute)}에서 {clock(endMinute(pl))}. 적합 {pad(p.bestStartHour)}:00에서 {pad(p.bestEndHour)}:00.</span>
+                <span className={fit ? 'fit' : 'unfit'}>{fit ? '적합 감점 0' : `부적합 -${OUT_OF_HOURS_PENALTY}점`}</span>
+              </li>
+            )
+          })}
+          {day.placements.length > 0 && <li><strong>{dayIndex + 1}일차 시간대 감점</strong><span className={dayPenalty(day, places) > 0 ? 'unfit' : 'fit'}>-{dayPenalty(day, places)}점. 정산 점수에 반영됩니다.</span></li>}
+        </ul>
 
         {activePlacement && activePlace && (
           <section className={`active-card tone-${zoneTone(activePlace.zoneId)}`} aria-label="활성화한 일정">
@@ -555,7 +572,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </div>
       <div className="panel dark map-panel">
         <h2 className="sub">미항 지도. {dayIndex + 1}일차 이동 경로</h2>
-        <p className="map-hint">장소를 누르면 선택한 날짜 순서의 맨 뒤에 들어갑니다. 다시 누르면 선택이 취소되고 뒤 번호가 당겨집니다. 시간표는 위의 시간표 버튼을 눌러 엽니다. 세부 시작 시간과 체류 시간은 시간표에서 조정합니다.</p>
+        <p className="map-hint">날짜 탭을 고르고 장소를 누르면 그날 순서의 맨 뒤에 6시부터 차례로 들어갑니다. 다시 누르면 선택이 취소되고 뒤 번호가 당겨집니다. 4일치를 모두 고른 뒤 다음 단계의 시간표에서 시간만 조정합니다.</p>
         <PuzzleMap
           places={places}
           focusId={focusId}
@@ -580,7 +597,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       <header className="topbar">
         <div className="brand">⚓ {city.name} 여행 가이드</div>
         <div className="totals" aria-label="합계">
-          <span className="pill">{step + 1}단계 {STEPS[step]}{step === 1 ? `. ${dayIndex + 1}일차 / ${itinerary.days.length}일` : ''}</span>
+          <span className="pill">{step + 1}단계 {STEPS[step]}{step >= 1 ? `. ${dayIndex + 1}일차 / ${itinerary.days.length}일` : ''}</span>
           <span className="total" data-kind="cost" data-state={cost > budget ? 'over' : 'ok'}>비용 {formatWon(cost)} / {formatWon(budget)}</span>
           <span className="total" data-kind="stamina" data-state={sta.end < 0 ? 'over' : 'ok'}>
             {dayIndex + 1}일차 체력 {Math.round(sta.start)} → {Math.round(sta.end)}
@@ -614,7 +631,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           </div>
         )}
         {legPanel}
-        {step === 1 && daysStep}
+        {step >= 1 && daysStep}
         {stepNav}
       </section>
 
