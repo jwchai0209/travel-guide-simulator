@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import PlaceArt from './PlaceArt'
+import PhotoGame from './PhotoGame'
+import { PHOTO_MAX_PER_RUN, isPhotoPlace, photoEffect } from './game/photo'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
@@ -31,6 +33,8 @@ interface Card {
   step: Step
   event?: GameEvent
   eventKey?: string
+  // 사진 타이밍 미니게임 카드이다.
+  photoKey?: string
 }
 
 // 하루 일정을 이동, 도착, 체류 순서의 단계 목록으로 펼친다. 이벤트는 체류 단계에 붙는다.
@@ -62,10 +66,15 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   const [rolled] = useState(() => rollItinerary(itinerary, guest, places))
   // 선택 기록. 키는 이벤트 카드 키이고 값은 선택지 id이다.
   const [chosen, setChosen] = useState<Record<string, string>>({})
+  // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
+  const [photos, setPhotos] = useState<Record<string, number | null>>({})
+  // 사진 장소 체류 중 앞에서부터 상한 횟수만큼만 미니게임이 발동한다.
+  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && isPhotoPlace(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`)).slice(0, PHOTO_MAX_PER_RUN)
   const cardsOf = (d: number): Card[] =>
     buildSteps(itinerary, d, places).flatMap((step): Card[] => {
       const evs = step.placeId ? rolled[eventKey(d, step.placeId)] ?? [] : []
-      return [{ key: step.key, step }, ...evs.map((e, i) => ({ key: `${d}-${step.key}-${e.id}-${i}`, step, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }))]
+      const pk = `${d}-${step.key}`
+      return [{ key: step.key, step }, ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : []), ...evs.map((e, i) => ({ key: `${d}-${step.key}-${e.id}-${i}`, step, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }))]
     })
   const cards = cardsOf(day)
   const range = dayRange(itinerary, day, places)
@@ -87,8 +96,10 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       if (c.event && c.eventKey && (d < day || i <= cursor)) shown.push({ e: c.event, k: c.eventKey })
     })
   }
-  const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0)
-  const needChoice = !!card?.eventKey && !chosen[card.eventKey]
+  // 지금까지 끝낸 미니게임 효과이다. 점수가 있는 것만 반영한다.
+  const photoSum = (k: 'stamina' | 'satisfaction' | 'cost') => photoKeys.reduce((a, pk) => (photos[pk] == null ? a : a + photoEffect(photos[pk], guest)[k]), 0)
+  const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0) + photoSum(k)
+  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
 
   const finish = () => {
     // 선택 효과는 정산에 반영하도록 장소 이벤트 목록에 덧붙인다.
@@ -101,6 +112,15 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: `선택. ${ch.label}`, stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
       }
     })
+    // 미니게임 효과도 같은 방식으로 덧붙인다.
+    for (const [pk, score] of Object.entries(photos)) {
+      if (score == null) continue
+      const [d, ...rest] = pk.split('-')
+      const placeId = rest.join('-').replace(/-stay$/, '')
+      const fx = photoEffect(score, guest)
+      const key = eventKey(Number(d), placeId)
+      out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: `사진 미니게임 ${score}점`, ...fx, choices: [] }]
+    }
     onFinish(out)
   }
 
@@ -129,7 +149,16 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       {card && (
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
-          {card.event ? (
+          {card.photoKey ? (
+            <>
+              <h2>사진 타이밍 맞추기</h2>
+              {card.photoKey in photos ? (
+                <p>{photos[card.photoKey] == null ? '건너뛰었습니다.' : `평균 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
+              ) : (
+                <PhotoGame onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
+              )}
+            </>
+          ) : card.event ? (
             <>
               <h2>이벤트 ({tierName(card.event.tier)})</h2>
               <p>{formatMinute(card.step.from)}. {card.event.text}</p>
@@ -158,7 +187,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       </section>
       <div className="row">
         <button type="button" className="cta" disabled={needChoice} onClick={next}>
-          {needChoice ? '선택지를 고르세요' : !done ? '다음 카드 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
+          {needChoice ? (card?.photoKey ? '촬영을 마치거나 건너뛰세요' : '선택지를 고르세요') : !done ? '다음 카드 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
         </button>
       </div>
     </main>

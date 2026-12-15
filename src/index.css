@@ -445,3 +445,9 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .guide-card-count { font-size: 0.85rem; color: var(--ink-soft); }
 .guide-choices { display: grid; gap: 6px; margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .guide-guest.walking { animation: none; left: 45%; } }
+
+.photo-game { display: grid; gap: 8px; margin-top: 8px; }
+.photo-bar { position: relative; height: 28px; border-radius: 14px; background: var(--sea-800); overflow: hidden; }
+.photo-zone { position: absolute; top: 0; bottom: 0; background: #3a8f4f; opacity: 0.8; }
+.photo-needle { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #fff; }
+.photo-tap { min-height: 56px; font-size: 1.2rem; touch-action: manipulation; }
