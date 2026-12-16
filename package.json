@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "validate": "node scripts/validate-content.ts",
+    "build": "node scripts/validate-content.ts && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
