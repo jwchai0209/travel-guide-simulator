@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import PlaceArt from './PlaceArt'
-import PhotoGame from './PhotoGame'
-import { PHOTO_MAX_PER_RUN, isPhotoPlace, photoEffect } from './game/photo'
+import MiniGame from './MiniGame'
+import { PHOTO_MAX_PER_RUN, photoEffect } from './game/photo'
+import { minigameOf } from './game/minigames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
@@ -71,7 +72,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
   const [photos, setPhotos] = useState<Record<string, number | null>>({})
   // 사진 장소 체류 중 앞에서부터 상한 횟수만큼만 미니게임이 발동한다.
-  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && isPhotoPlace(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`)).slice(0, PHOTO_MAX_PER_RUN)
+  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!minigameOf(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`)).slice(0, PHOTO_MAX_PER_RUN)
   const cardsOf = (d: number): Card[] =>
     (() => {
       const steps = buildSteps(itinerary, d, places)
@@ -128,7 +129,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       const placeId = rest.join('-').replace(/-stay$/, '')
       const fx = photoEffect(score, guest)
       const key = eventKey(Number(d), placeId)
-      out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: `사진 미니게임 ${score}점`, ...fx, choices: [] }]
+      out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: `미니게임 ${score}점`, ...fx, choices: [] }]
     }
     onFinish(out)
   }
@@ -148,17 +149,26 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
 
   return (
     <main className="places guide">
+      <div className="guide-head">
       <h1>가이드 진행. {guest.name}, {city.name}</h1>
       <p>{day + 1}일차 / {itinerary.days.length}일{isRentalDay(itinerary, day) ? '. 렌터카 대여일' : ''}{range ? `. 집결 ${formatMinute(range.start)}, 해산 ${formatMinute(range.end)}` : ''}</p>
+      </div>
       <section className="guide-art" aria-label="장소 일러스트">
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? '하루 일정이 끝났습니다' : '장소 없음'}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={`손님 ${guest.name}`}>{guest.icon}</span>
         {card && needChoice && (
-          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '사진 미니게임' : '선택지'}>
+          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '미니게임' : '선택지'}>
             {card.photoKey ? (
               <>
-                <h2>사진 타이밍 맞추기</h2>
-                <PhotoGame onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
+                {(() => {
+                  const mg = minigameOf(places.find((p) => p.id === card.step.placeId))
+                  return mg ? (
+                    <>
+                      <h2>미니게임. {mg.name}</h2>
+                      <MiniGame game={mg} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
+                    </>
+                  ) : null
+                })()}
               </>
             ) : card.event ? (
               <>
@@ -177,12 +187,13 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
           </div>
         )}
       </section>
+      <div className="guide-hud">
       {cards.length === 0 && <p>이 날은 배치한 장소가 없습니다.</p>}
       {card && (
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
           {card.photoKey ? (
-            <p>{!(card.photoKey in photos) ? '사진 미니게임 중입니다.' : photos[card.photoKey] == null ? '사진 미니게임을 건너뛰었습니다.' : `사진 평균 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
+            <p>{!(card.photoKey in photos) ? '미니게임 중입니다.' : photos[card.photoKey] == null ? '미니게임을 건너뛰었습니다.' : `미니게임 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? ` 선택. ${choiceOf(card.event, card.eventKey)?.label}` : ' 선택지를 고르세요.'}</p>
           ) : (
@@ -190,16 +201,20 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
           )}
         </article>
       )}
+      <details className="guide-status-box">
+      <summary>상태 보기</summary>
       <section className="guide-status" aria-label="상태">
         <p>이벤트 반영. 체력 {Math.max(0, Math.round(st.end + sumOf('stamina')))}, 평가 점수 {Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction'))))}, 이벤트 비용 {formatWon(sumOf('cost'))}</p>
         <p>체력. 시작 {Math.round(st.start)}에서 하루 끝 {Math.round(st.end)}까지. 변화 {delta(st.end - st.start)}{st.night > 0 ? `. 밤 회복 ${delta(st.night)}` : ''}</p>
         <p>만족도. {Math.round(sa.start)}에서 {Math.round(sa.end)}까지. 변화 {delta(sa.end - sa.start)}. 선호 장소 {delta(sa.match)}, 적합 시간대 가점 {delta(sa.bonus)}, 감점 {delta(-sa.penalty)}</p>
         <p>비용. 오늘 {formatWon(costs[day])}. 누적 {formatWon(costTotal)}</p>
       </section>
+      </details>
       <div className="row">
         <button type="button" className="cta" disabled={needChoice} onClick={next}>
-          {needChoice ? (card?.photoKey ? '촬영을 마치거나 건너뛰세요' : '선택지를 고르세요') : !done ? '다음 카드 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
+          {needChoice ? (card?.photoKey ? '미니게임을 마치거나 건너뛰세요' : '선택지를 고르세요') : !done ? '다음 카드 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
         </button>
+      </div>
       </div>
     </main>
   )

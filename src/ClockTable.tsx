@@ -4,7 +4,7 @@ import { C, R_BLOCK, R_GUEST, R_DAY, R_FACE, R_LABEL, arc, minuteFromPoint, pt, 
 import { modeById } from './data/transport'
 import { zoneTone } from './data/zones'
 import {
-  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, OUT_OF_HOURS_PENALTY, IN_BEST_HOURS_BONUS, pushSpan, slotCount, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
+  assemblyRange, buildLegs, checkSpan, dayBounds, endMinute, extensionMinutes, formatMinute, SNAP_MINUTES, OUT_OF_HOURS_PENALTY, IN_BEST_HOURS_BONUS, pushSpan, slotCount, homeEnd, homeStart, isInBestHours, isRentalDay, resizeSpan, snap, ticketOf,
   travelSegments,
 } from './game/itinerary'
 import type { Itinerary, PlaceCheck, Placement } from './game/itinerary'
@@ -98,7 +98,19 @@ export default function ClockTable({
     else if (drag.mode === 'end') cur = resizeSpan(itinerary, dayIndex, drag.placeId, 'end', endMinute(orig) + delta, places)
     else cur = resizeSpan(itinerary, dayIndex, drag.placeId, 'start', orig.startMinute + delta, places)
     if (drag.mode === 'move') {
-      const reason = checkSpan(itinerary, dayIndex, drag.placeId, drag.placeId, cur.startMinute, cur.startMinute + cur.durationMinutes, places, orig.travelMode)
+      const check = (start: number) => checkSpan(itinerary, dayIndex, drag.placeId, drag.placeId, start, start + cur.durationMinutes, places, orig.travelMode)
+      let reason = check(cur.startMinute)
+      // 이동 시간 때문에 경계에 붙은 카드(6시 등)가 막히지 않도록 끄는 쪽에서 가장 가까운 가능한 칸까지 붙여 준다.
+      if (reason !== 'ok') {
+        const dir = Math.sign(orig.startMinute - cur.startMinute)
+        for (let s = cur.startMinute + dir * SNAP_MINUTES; dir !== 0 && (s - orig.startMinute) * dir <= 0; s += dir * SNAP_MINUTES) {
+          if (check(s) === 'ok') {
+            cur = { ...cur, startMinute: s }
+            reason = 'ok'
+            break
+          }
+        }
+      }
       setDrag({ ...drag, moved, cur, reason, pushed: null })
     } else {
       const res = pushSpan(itinerary, dayIndex, drag.placeId, cur, places)
