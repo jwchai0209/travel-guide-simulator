@@ -4,7 +4,7 @@ import { MAP_SIZE, centerOf, regionPath } from './data/puzzleMap'
 import type { Lodging, Place, Point } from './data/types'
 
 import { useState } from 'react'
-import mapUrl from './assets/map/mihang-map.svg'
+import mapUrl from './assets/map/mihang-map-redraw.webp'
 // 이름이 길면 공백에서 두 줄로 나눈다.
 function lines(name: string): string[] {
   const words = name.replace(/^미항 /, '').split(' ')

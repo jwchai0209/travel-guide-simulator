@@ -1,6 +1,7 @@
 import raw from './guests.json'
 import { isGenerousRound } from '../game/rounds'
 import { places } from './places'
+import { guestPortraits } from './characters'
 import type { BudgetLevel, Guest, GuestDef, Place, Tag } from './types'
 
 const TAGS: Tag[] = ['맛집', '쇼핑', '사진', '자연', '휴식', '역사', '가족', '체험']
@@ -81,6 +82,7 @@ export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER): Guest
     party: d.party,
     partySize: d.partySize,
     icon: d.icon,
+    portraits: guestPortraits(d.id),
     preferredTags,
     budgetLevel: isGenerousRound(round) ? 'high' : weightedPick(d.budgetWeights),
     stamina: randInt(...d.stamina),

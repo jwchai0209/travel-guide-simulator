@@ -238,7 +238,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const guestPanel = (
       <section className="panel cream guest-panel" aria-label="손님">
         <div className="guest-head">
-          <div className="guest-icon" aria-hidden="true">{guest.icon}</div>
+          <div className="guest-icon" aria-hidden="true">{guest.portraits[0] ? <img src={guest.portraits[0]} alt="" /> : guest.icon}</div>
           <div>
             <div className="guest-title">{guest.name} 손님, {guest.partySize}명</div>
             <div className="guest-sub">선호 {guest.preferredTags.join(', ')}. 예산 단계 {BUDGET_LABEL[guest.budgetLevel]}. 체력 {guest.stamina}.</div>

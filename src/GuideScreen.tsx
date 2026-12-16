@@ -155,7 +155,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       </div>
       <section className="guide-art" aria-label="장소 일러스트">
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? '하루 일정이 끝났습니다' : '장소 없음'}</span>}
-        <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={`손님 ${guest.name}`}>{guest.icon}</span>
+        <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={`손님 ${guest.name}`}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
         {card && needChoice && (
           <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '미니게임' : '선택지'}>
             {card.photoKey ? (
