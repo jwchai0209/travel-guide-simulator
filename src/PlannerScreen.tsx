@@ -58,6 +58,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const [active, setActive] = useState<string | null>(null)
   const [tipFocus, setTipFocus] = useState<string | null>(null)
   const [lodgeNight, setLodgeNight] = useState(0)
+  // 2박째 이후에 직접 숙소를 바꾼 박이다. 1박째 변경이 이 박들에는 번지지 않는다.
+  const [manualNights, setManualNights] = useState<number[]>([])
   const svgRef = useRef<SVGSVGElement>(null)
 
   const view = step === 1 ? 'map' : 'table'
@@ -186,6 +188,16 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   }
   const setStay = (n: number, patch: Partial<Stay>) => {
     onChange({ ...itinerary, stays: itinerary.stays.map((s, i) => (i === n ? { ...s, ...patch } : s)) })
+    setNotice('')
+  }
+
+  // 숙소 종류를 바꾼다. 1박째를 바꾸면 직접 바꾸지 않은 나머지 박도 같은 숙소가 된다.
+  const setLodging = (n: number, l: { typeId: Stay['typeId']; zoneId: Stay['zoneId'] }) => {
+    if (n > 0) {
+      setManualNights(manualNights.includes(n) ? manualNights : [...manualNights, n])
+      return setStay(n, l)
+    }
+    onChange({ ...itinerary, stays: itinerary.stays.map((s, i) => (i === 0 || !manualNights.includes(i) ? { ...s, ...l } : s)) })
     setNotice('')
   }
 
@@ -336,7 +348,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
 
   const pickLodging = (night: number, id: string) => {
     const l = fixedLodgings.find((x) => x.id === id)
-    if (l) setStay(night, { typeId: l.typeId, zoneId: l.zoneId })
+    if (l) setLodging(night, { typeId: l.typeId, zoneId: l.zoneId })
   }
   const lodgeSelect = (night: number) => (
     <select aria-label={`${night + 1}박 숙소`} value={lodgingId(itinerary.stays[night].typeId, itinerary.stays[night].zoneId)} onChange={(e) => pickLodging(night, e.target.value)}>
@@ -393,7 +405,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             <span className="field-title">밤 숙소</span>{' '}
             <select aria-label={`${dayIndex + 1}일차 밤 숙소`} value={lodgingId(nightStay.typeId, nightStay.zoneId)} onChange={(e) => {
               const l = fixedLodgings.find((x) => x.id === e.target.value)
-              if (l) setStay(dayIndex, { typeId: l.typeId, zoneId: l.zoneId })
+              if (l) setLodging(dayIndex, { typeId: l.typeId, zoneId: l.zoneId })
             }}>
               {(['downtown', 'outskirts'] as const).map((area) => (
                 <optgroup key={area} label={AREA_LABEL[area]}>
@@ -511,7 +523,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             return (
               <li key={pl.placeId}>
                 <strong>{shortName(p.name)}</strong>
-                <span>{clock(pl.startMinute)}에서 {clock(endMinute(pl))}. 슬롯 {slotCount(pl.durationMinutes)}칸({p.stayMinutes / 10}에서 {p.maxStayMinutes / 10}칸). 적합 {pad(p.bestStartHour)}:00에서 {pad(p.bestEndHour)}:00.</span>
+                <span>{clock(pl.startMinute)}에서 {clock(endMinute(pl))}. 슬롯 {slotCount(pl.durationMinutes)}칸({slotCount(p.stayMinutes)}에서 {slotCount(p.maxStayMinutes)}칸, 한 칸 30분). 적합 {pad(p.bestStartHour)}:00에서 {pad(p.bestEndHour)}:00.</span>
                 <span className={fit ? 'fit' : 'unfit'}>{fit ? `적합 +${IN_BEST_HOURS_BONUS}점` : `부적합 -${OUT_OF_HOURS_PENALTY}점`}</span>
               </li>
             )
@@ -586,7 +598,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex }))}
           onLodgingClick={(id) => {
             const l = fixedLodgings.find((x) => x.id === id)
-            if (l && dayIndex < itinerary.nights) setStay(dayIndex, { typeId: l.typeId, zoneId: l.zoneId })
+            if (l && dayIndex < itinerary.nights) setLodging(dayIndex, { typeId: l.typeId, zoneId: l.zoneId })
           }}
           onPlaceClick={pickOnMap}
         />

@@ -33,6 +33,8 @@ interface Card {
   step: Step
   event?: GameEvent
   eventKey?: string
+  // 이벤트와 미니게임이 속한 장소이다.
+  placeId?: string
   // 사진 타이밍 미니게임 카드이다.
   photoKey?: string
 }
@@ -71,11 +73,18 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   // 사진 장소 체류 중 앞에서부터 상한 횟수만큼만 미니게임이 발동한다.
   const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && isPhotoPlace(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`)).slice(0, PHOTO_MAX_PER_RUN)
   const cardsOf = (d: number): Card[] =>
-    buildSteps(itinerary, d, places).flatMap((step): Card[] => {
-      const evs = step.placeId ? rolled[eventKey(d, step.placeId)] ?? [] : []
-      const pk = `${d}-${step.key}`
-      return [{ key: step.key, step }, ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : []), ...evs.map((e, i) => ({ key: `${d}-${step.key}-${e.id}-${i}`, step, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }))]
-    })
+    (() => {
+      const steps = buildSteps(itinerary, d, places)
+      // 선택지 이벤트는 장소로 이동할 때 뜬다. 이동 단계가 없으면 도착 단계에 붙는다.
+      const idOf = (st: Step) => st.key.replace(/-(move|arrive|stay)$/, '')
+      const carrier = (st: Step) => (st.kind === 'move' && st.key !== 'return') || (st.kind === 'arrive' && !steps.some((x) => x.kind === 'move' && idOf(x) === idOf(st)))
+      return steps.flatMap((step): Card[] => {
+        const pid = idOf(step)
+        const evs = carrier(step) ? rolled[eventKey(d, pid)] ?? [] : []
+        const pk = `${d}-${step.key}`
+        return [{ key: step.key, step }, ...evs.map((e, i) => ({ key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` })), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : [])]
+      })
+    })()
   const cards = cardsOf(day)
   const range = dayRange(itinerary, day, places)
   const lastDay = day === itinerary.days.length - 1
@@ -107,8 +116,8 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
     itinerary.days.forEach((_d, d) => {
       for (const c of cardsOf(d)) {
         const ch = choiceOf(c.event, c.eventKey)
-        if (!ch || !c.step.placeId) continue
-        const key = eventKey(d, c.step.placeId)
+        if (!ch || !c.placeId) continue
+        const key = eventKey(d, c.placeId)
         out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: `선택. ${ch.label}`, stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
       }
     })
@@ -144,38 +153,40 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       <section className="guide-art" aria-label="장소 일러스트">
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? '하루 일정이 끝났습니다' : '장소 없음'}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={`손님 ${guest.name}`}>{guest.icon}</span>
+        {card && needChoice && (
+          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '사진 미니게임' : '선택지'}>
+            {card.photoKey ? (
+              <>
+                <h2>사진 타이밍 맞추기</h2>
+                <PhotoGame onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
+              </>
+            ) : card.event ? (
+              <>
+                <h2>이벤트 ({tierName(card.event.tier)})</h2>
+                <p>{formatMinute(card.step.from)}. {card.event.text}</p>
+                <p>기본 효과. 체력 {delta(card.event.stamina)}, 만족도 {delta(card.event.satisfaction)}, 비용 {card.event.cost >= 0 ? '+' : '-'}{formatWon(Math.abs(card.event.cost))}</p>
+                <div className="guide-choices" role="group" aria-label="선택지">
+                  {card.event.choices.map((c) => (
+                    <button key={c.id} type="button" className="ghost" onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
+                      {c.label}. 체력 {delta(c.stamina)}, 만족도 {delta(c.satisfaction)}{c.cost > 0 ? `, 비용 +${formatWon(c.cost)}` : ''}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </div>
+        )}
       </section>
       {cards.length === 0 && <p>이 날은 배치한 장소가 없습니다.</p>}
       {card && (
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
           {card.photoKey ? (
-            <>
-              <h2>사진 타이밍 맞추기</h2>
-              {card.photoKey in photos ? (
-                <p>{photos[card.photoKey] == null ? '건너뛰었습니다.' : `평균 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
-              ) : (
-                <PhotoGame onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
-              )}
-            </>
+            <p>{!(card.photoKey in photos) ? '사진 미니게임 중입니다.' : photos[card.photoKey] == null ? '사진 미니게임을 건너뛰었습니다.' : `사진 평균 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
           ) : card.event ? (
-            <>
-              <h2>이벤트 ({tierName(card.event.tier)})</h2>
-              <p>{formatMinute(card.step.from)}. {card.event.text}</p>
-              <p>기본 효과. 체력 {delta(card.event.stamina)}, 만족도 {delta(card.event.satisfaction)}, 비용 {card.event.cost >= 0 ? '+' : '-'}{formatWon(Math.abs(card.event.cost))}</p>
-              <div className="guide-choices" role="group" aria-label="선택지">
-                {card.event.choices.map((c) => (
-                  <button key={c.id} type="button" className={chosen[card.eventKey ?? ''] === c.id ? 'cta' : 'ghost'} disabled={!!chosen[card.eventKey ?? ''] && chosen[card.eventKey ?? ''] !== c.id} onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
-                    {c.label}. 체력 {delta(c.stamina)}, 만족도 {delta(c.satisfaction)}{c.cost > 0 ? `, 비용 +${formatWon(c.cost)}` : ''}
-                  </button>
-                ))}
-              </div>
-            </>
+            <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? ` 선택. ${choiceOf(card.event, card.eventKey)?.label}` : ' 선택지를 고르세요.'}</p>
           ) : (
-            <>
-              <h2>{KIND_LABEL[card.step.kind]}</h2>
-              <p>{card.step.kind === 'arrive' ? formatMinute(card.step.from) : `${formatMinute(card.step.from)}부터 ${formatMinute(card.step.to)}까지`}. {card.step.text}</p>
-            </>
+            <p><strong>{KIND_LABEL[card.step.kind]}.</strong> {card.step.kind === 'arrive' ? formatMinute(card.step.from) : `${formatMinute(card.step.from)}부터 ${formatMinute(card.step.to)}까지`}. {card.step.text}</p>
           )}
         </article>
       )}

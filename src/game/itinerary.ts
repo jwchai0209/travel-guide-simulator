@@ -50,7 +50,14 @@ export const OUT_OF_HOURS_PENALTY = 5
 // 적합 시간대 안에 완전히 들어가면 가점이다. 부적합 감점보다 작게 두었다. 임시 수치이다.
 export const IN_BEST_HOURS_BONUS = 3
 // 슬롯 하나는 10분이다. 체류 시간은 슬롯 개수로 센다.
-export const slotCount = (minutes: number) => Math.round(minutes / SNAP_MINUTES)
+// 슬롯 한 칸의 크기는 고정이다. 체류 시간은 최소 체류 시간에서 슬롯 단위로만 늘리고 줄인다.
+export const SLOT_MINUTES = 30
+export const slotCount = (minutes: number) => Math.ceil(minutes / SLOT_MINUTES)
+// 최소 체류 시간에서 슬롯 단위로 맞춘 길이이다. 최소와 최대 사이로 제한한다.
+export const slotDuration = (place: { stayMinutes: number; maxStayMinutes: number }, wanted: number) => {
+  const steps = Math.max(0, Math.min(Math.floor((place.maxStayMinutes - place.stayMinutes) / SLOT_MINUTES), Math.round((wanted - place.stayMinutes) / SLOT_MINUTES)))
+  return place.stayMinutes + steps * SLOT_MINUTES
+}
 // 모든 여행은 3박 4일이다.
 export const TRIP_NIGHTS = 3
 const DAY_MINUTES = 24 * 60
@@ -411,11 +418,11 @@ export function resizeSpan(
   const keep = { startMinute: pl.startMinute, durationMinutes: pl.durationMinutes }
   if (edge === 'end') {
     // 늘린 슬롯은 뒤 일정을 밀어내므로 이웃 때문에 막지 않는다. 밀려난 결과가 맞는지는 pushSpan이 검사한다.
-    const end = Math.min(pl.startMinute + me.maxStayMinutes, Math.max(pl.startMinute + me.stayMinutes, snap(value)))
-    return { startMinute: pl.startMinute, durationMinutes: end - pl.startMinute }
+    return { startMinute: pl.startMinute, durationMinutes: slotDuration(me, value - pl.startMinute) }
   }
-  const start = Math.max(lower, Math.max(endMinute(pl) - me.maxStayMinutes, Math.min(endMinute(pl) - me.stayMinutes, snap(value))))
-  return endMinute(pl) - start >= me.stayMinutes ? { startMinute: start, durationMinutes: endMinute(pl) - start } : keep
+  const dur = slotDuration(me, endMinute(pl) - value)
+  const start = endMinute(pl) - dur
+  return start >= lower ? { startMinute: start, durationMinutes: dur } : keep
 }
 
 // 배치 구간이 적합 시간대 안에 완전히 들어가면 적합이다.
