@@ -1,4 +1,5 @@
 import type { Place } from '../data/types'
+import { t } from '../strings'
 
 // 장소별 미니게임 정의이다. 새 그림 없이 이모지로 표현한다. 시간과 점수는 임시값이다.
 // 한 판은 같은 길이의 시도 5번이고 성공당 20점이다. 시도마다 첫 입력만 판정한다.
@@ -22,29 +23,30 @@ export interface MiniGame {
   scene?: string
 }
 
-const g = (placeId: string, name: string, rule: string, kind: MiniKind, secs: number, extra: Partial<MiniGame>): MiniGame => ({ placeId, name, rule, kind, secs, ...extra })
+// 이름과 규칙 문구는 스트링 파일에서 가져온다. 키는 minigame.<장소 식별자>.name 과 minigame.<장소 식별자>.rule 이다.
+const g = (placeId: string, kind: MiniKind, secs: number, extra: Partial<MiniGame>): MiniGame => ({ placeId, name: t(`minigame.${placeId}.name`), rule: t(`minigame.${placeId}.rule`), kind, secs, ...extra })
 
 export const MINIGAMES: MiniGame[] = [
-  g('fish-market', '얼음 매대의 한 끼', '같은 생선이 담긴 접시를 탭하세요.', 'pick', 4, { pool: ['🐟', '🦐', '🦑', '🐙', '🦀', '🐠'] }),
-  g('lighthouse', '등대와 돛단배', '돛단배가 등대 옆 프레임에 들어올 때 탭하세요.', 'shutter', 4, { subject: '⛵', scene: '🗼' }),
-  g('wave-beach-promenade', '물결 뒤의 조개 사진', '조개가 프레임에 보일 때 탭하세요.', 'shutter', 3, { subject: '🐚', scene: '🌊' }),
-  g('old-town-cafe-street', '카페거리의 디저트', '음료와 디저트가 함께 담긴 세트를 탭하세요.', 'pick', 4, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
-  g('history-museum', '전시실에서 찾은 배', '같은 배 모형을 탭하세요.', 'pick', 4, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
-  g('harbor-cruise', '내 승선교 찾기', '같은 표식이 붙은 탑승교 쪽으로 스와이프하세요.', 'swipe', 4, { pool: ['⚓', '🌊', '🐋', '🦭', '🐧'] }),
-  g('dawn-fish-tour', '가이드 사진의 생선', '같은 생선을 탭하세요.', 'pick', 4, { pool: ['🐟', '🐡', '🐠', '🦈', '🐙', '🦑'] }),
-  g('hill-view-cafe', '노을 엽서', '노을이 수평선 프레임에 들어올 때 탭하세요.', 'shutter', 4, { subject: '🌇', scene: '🏞️' }),
-  g('traditional-market-food-alley', '한입 시식 세트', '두 가지 간식이 모두 담긴 세트를 탭하세요.', 'pick', 4, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
-  g('coastal-bike-path', '바다가 보이는 갈림길', '바다 표식이 붙은 길로 스와이프하세요.', 'swipe', 3, { pool: ['🌊'] }),
-  g('kids-ocean-center', '수조 탐험 스탬프', '스탬프와 같은 생물을 탭하세요.', 'pick', 4, { pool: ['🐢', '🐬', '🐙', '🦀', '🐠', '🦭'] }),
-  g('night-market', '등불 아래 기념품', '같은 등 모양 기념품을 탭하세요.', 'pick', 6, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
-  g('seafood-street', '저녁 메뉴 고르기', '해산물과 조리법이 모두 맞는 메뉴를 탭하세요.', 'pick', 5, { pool: ['🦞', '🦀', '🦐', '🍲', '🍤', '🍣'], pair: true }),
-  g('yacht-pier', '요트 기념사진', '돛 전체가 프레임에 들어올 때 탭하세요.', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
-  g('old-town-alley-tour', '타일 표식을 따라', '같은 타일 표식이 붙은 골목으로 스와이프하세요.', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),
-  g('beach-cafe', '바다 앞 음료 주문', '과일과 얼음이 맞는 음료를 탭하세요.', 'pick', 4, { pool: ['🍋', '🍓', '🍉', '🥭', '🧊', '🍍'], pair: true }),
-  g('scenic-train', '창가 풍경 사진', '풍경이 창문 안에 들어올 때 탭하세요.', 'shutter', 4, { subject: '🏔️', scene: '🚂' }),
-  g('fishing-village-walk', '마을의 부표 사진', '부표가 화면 중앙에 올 때 탭하세요.', 'shutter', 4, { subject: '🛟', scene: '🏘️' }),
-  g('salt-warehouse-gallery', '창고 엽서 고르기', '같은 도장이 찍힌 엽서를 탭하세요.', 'pick', 4, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
-  g('night-sea-promenade', '불빛의 반영', '가로등 반영이 표시선과 겹칠 때 탭하세요.', 'shutter', 4, { subject: '💡', scene: '🌙' }),
+  g('fish-market', 'pick', 4, { pool: ['🐟', '🦐', '🦑', '🐙', '🦀', '🐠'] }),
+  g('lighthouse', 'shutter', 4, { subject: '⛵', scene: '🗼' }),
+  g('wave-beach-promenade', 'shutter', 3, { subject: '🐚', scene: '🌊' }),
+  g('old-town-cafe-street', 'pick', 4, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
+  g('history-museum', 'pick', 4, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
+  g('harbor-cruise', 'swipe', 4, { pool: ['⚓', '🌊', '🐋', '🦭', '🐧'] }),
+  g('dawn-fish-tour', 'pick', 4, { pool: ['🐟', '🐡', '🐠', '🦈', '🐙', '🦑'] }),
+  g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️' }),
+  g('traditional-market-food-alley', 'pick', 4, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
+  g('coastal-bike-path', 'swipe', 3, { pool: ['🌊'] }),
+  g('kids-ocean-center', 'pick', 4, { pool: ['🐢', '🐬', '🐙', '🦀', '🐠', '🦭'] }),
+  g('night-market', 'pick', 6, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
+  g('seafood-street', 'pick', 5, { pool: ['🦞', '🦀', '🦐', '🍲', '🍤', '🍣'], pair: true }),
+  g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
+  g('old-town-alley-tour', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),
+  g('beach-cafe', 'pick', 4, { pool: ['🍋', '🍓', '🍉', '🥭', '🧊', '🍍'], pair: true }),
+  g('scenic-train', 'shutter', 4, { subject: '🏔️', scene: '🚂' }),
+  g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️' }),
+  g('salt-warehouse-gallery', 'pick', 4, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
+  g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙' }),
 ]
 
 export const minigameOf = (place: Place | undefined): MiniGame | undefined => (place ? MINIGAMES.find((m) => m.placeId === place.id) : undefined)

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from './strings'
 import { PHOTO_PERIODS, PHOTO_SHOTS, PHOTO_ZONE_HALF, averageScore, gaugePos, shotScore } from './game/photo'
 
 interface Props {
@@ -44,21 +45,21 @@ export default function PhotoGame({ onDone, onSkip }: Props) {
   const avg = averageScore(shots)
   return (
     <div className="photo-game">
-      <p>게이지가 가운데 구간에 올 때 탭하세요. 세 번 찍습니다.</p>
+      <p>{t('minigame.photo.rule')}</p>
       <div className="photo-bar" aria-hidden="true">
         <span className="photo-zone" style={{ left: `${(0.5 - PHOTO_ZONE_HALF) * 100}%`, width: `${PHOTO_ZONE_HALF * 200}%` }} />
         <span className="photo-needle" style={{ left: `${pos * 100}%` }} />
       </div>
-      <p>{shots.length} / {PHOTO_SHOTS}장. {shots.length > 0 ? `점수 ${shots.join(', ')}` : '아직 찍지 않았습니다.'}</p>
+      <p>{t('minigame.photo.progress', { count: shots.length, total: PHOTO_SHOTS, detail: shots.length > 0 ? t('minigame.photo.scores', { scores: shots.join(', ') }) : t('minigame.photo.none') })}</p>
       {finished ? (
         <>
-          <p>평균 {avg}점. 걸린 시간 {seconds}초</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(avg)}>결과 반영</button>
+          <p>{t('minigame.photo.average', { avg, seconds: seconds ?? 0 })}</p>
+          <button type="button" className="cta photo-tap" onClick={() => onDone(avg)}>{t('minigame.common.apply')}</button>
         </>
       ) : (
-        <button type="button" className="cta photo-tap" onClick={tap}>찰칵</button>
+        <button type="button" className="cta photo-tap" onClick={tap}>{t('minigame.common.shutter')}</button>
       )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>건너뛰기</button>}
+      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

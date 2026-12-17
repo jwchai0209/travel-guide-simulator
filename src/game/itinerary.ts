@@ -1,6 +1,7 @@
 import { CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
 import { DEFAULT_TICKET, ticketByGrade } from '../data/flights'
 import { DEFAULT_MODE, RENTAL_DAY_COST, RENTAL_MODE } from '../data/transport'
+import { t } from '../strings'
 import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
 import { airportMinutes, legCost, legFatigue, legMinutes } from './travel'
 
@@ -552,15 +553,15 @@ function conflictWarnings(it: Itinerary, dayIndex: number, places: Place[]): str
     const p = placeOf(places, pl.placeId)
     const reason = checkSpan(it, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
     if (!p || reason === 'ok') continue
-    const flight = dayIndex === 0 ? '비행기 도착' : '비행기 출발'
+    const flight = dayIndex === 0 ? t('ui.warn.flight_arrive') : t('ui.warn.flight_depart')
     out.push(
       reason === 'flight'
-        ? `${p.name}이(가) ${flight} 시간과 겹칩니다. 숙소 출발이나 복귀 이동까지 넣어 다시 맞춰 주세요.`
+        ? t('ui.warn.span_flight', { place: p.name, flight })
         : reason === 'overlap'
-          ? `${p.name}이(가) 앞뒤 이동 시간과 겹칩니다.`
+          ? t('ui.warn.span_overlap', { place: p.name })
           : reason === 'checkout'
-            ? `${p.name}으로 가려고 숙소를 나서는 시각이 체크아웃 ${formatMinute(it.stays[dayIndex - 1]?.checkOut ?? 0)}보다 늦습니다.`
-            : `${p.name}이(가) 하루 안에 숙소 출발과 복귀를 마칠 수 없습니다.`,
+            ? t('ui.warn.span_checkout', { place: p.name, checkout: formatMinute(it.stays[dayIndex - 1]?.checkOut ?? 0) })
+            : t('ui.warn.span_day', { place: p.name }),
     )
   }
   return out
@@ -570,9 +571,9 @@ function conflictWarnings(it: Itinerary, dayIndex: number, places: Place[]): str
 export function dayWarnings(it: Itinerary, dayIndex: number, guest: Guest, places: Place[]): string[] {
   const warnings: string[] = []
   const s = staminaTimeline(it, guest, places)[dayIndex]
-  if (s.end < 0) warnings.push(`체력이 바닥납니다. 그날 시작 체력 ${Math.round(s.start)}보다 소모가 ${Math.round(-s.end)}만큼 큽니다. 휴식을 늘리거나 장소를 줄여 주세요.`)
+  if (s.end < 0) warnings.push(t('ui.warn.stamina_out', { start: Math.round(s.start), loss: Math.round(-s.end) }))
   if (dayIndex === it.days.length - 1) for (const id of missingRequired(it, guest)) {
-    warnings.push(`손님이 꼭 가고 싶은 ${placeOf(places, id)?.name ?? id}이(가) 빠졌습니다. 큰 감점입니다.`)
+    warnings.push(t('ui.warn.must_missing', { place: placeOf(places, id)?.name ?? id }))
   }
   return [...warnings, ...conflictWarnings(it, dayIndex, places)]
 }

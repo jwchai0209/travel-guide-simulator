@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { MINIGAME_ATTEMPTS, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
+import { t } from './strings'
 import type { MiniGame as Def, Round, SwipeDir } from './game/minigames'
 
 interface Props {
@@ -64,17 +65,17 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
 
   return (
     <div className="mini-game">
-      <p className="mini-rule">{game.name}. {game.rule}</p>
-      <p className="mini-marks" aria-label="시도 결과">{Array.from({ length: MINIGAME_ATTEMPTS }, (_, i) => mark(i)).join(' ')}</p>
+      <p className="mini-rule">{t('minigame.common.rule_line', { name: game.name, rule: game.rule })}</p>
+      <p className="mini-marks" aria-label={t('minigame.common.marks_label')}>{Array.from({ length: MINIGAME_ATTEMPTS }, (_, i) => mark(i)).join(' ')}</p>
       {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / game.secs) * 100}%` }} /></div>}
       {finished ? (
         <>
-          <p className="mini-result">성공 {hits}번. {miniScore(hits)}점</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(miniScore(hits))}>결과 반영</button>
+          <p className="mini-result">{t('minigame.common.result', { hits, score: miniScore(hits) })}</p>
+          <button type="button" className="cta photo-tap" onClick={() => onDone(miniScore(hits))}>{t('minigame.common.apply')}</button>
         </>
       ) : game.kind === 'pick' ? (
         <>
-          <p className="mini-target" aria-label="목표">{round.target.join(' ')}</p>
+          <p className="mini-target" aria-label={t('minigame.common.target_label')}>{round.target.join(' ')}</p>
           <div className="mini-options">
             {round.options.map((o, i) => (
               <button key={i} type="button" className="mini-option" disabled={answered} onClick={() => judge(i === round.answer)}>{o.join(' ')}</button>
@@ -88,11 +89,11 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
             <span className="mini-frame" />
             <span className="mini-subject" style={{ left: `${pos * 100}%` }}>{game.subject}</span>
           </div>
-          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(shutterHit(posRef.current))}>찰칵</button>
+          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
         </>
       ) : (
         <>
-          <p className="mini-target" aria-label="목표">{round.target.join(' ')}</p>
+          <p className="mini-target" aria-label={t('minigame.common.target_label')}>{round.target.join(' ')}</p>
           <div className="mini-options mini-dirs">
             {SWIPE_DIRS.map((d, i) => <span key={d} className={`mini-option dir-${d}`}>{ARROW[d]} {round.options[i].join(' ')}</span>)}
           </div>
@@ -102,11 +103,11 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
             onPointerUp={onSwipeEnd}
             onPointerCancel={() => { swipeStart.current = null }}
           >
-            여기서 한 번 쓸어 넘기세요
+            {t('minigame.common.swipe_pad')}
           </div>
         </>
       )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>건너뛰기</button>}
+      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

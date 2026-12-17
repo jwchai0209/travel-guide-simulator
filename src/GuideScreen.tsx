@@ -130,7 +130,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       const placeId = rest.join('-').replace(/-stay$/, '')
       const fx = photoEffect(score, guest)
       const key = eventKey(Number(d), placeId)
-      out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: `미니게임 ${score}점`, ...fx, choices: [] }]
+      out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: t('minigame.guide.event_text', { score }), ...fx, choices: [] }]
     }
     onFinish(out)
   }
@@ -158,14 +158,14 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={t('ui.guide.guest_label', { name: guest.name })}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
         {card && needChoice && (
-          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '미니게임' : t('ui.guide.choices_label')}>
+          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? t('minigame.guide.dialog_label') : t('ui.guide.choices_label')}>
             {card.photoKey ? (
               <>
                 {(() => {
                   const mg = minigameOf(places.find((p) => p.id === card.step.placeId))
                   return mg ? (
                     <>
-                      <h2>미니게임. {mg.name}</h2>
+                      <h2>{t('minigame.guide.title', { name: mg.name })}</h2>
                       <MiniGame game={mg} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
                     </>
                   ) : null
@@ -194,7 +194,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
           {card.photoKey ? (
-            <p>{!(card.photoKey in photos) ? '미니게임 중입니다.' : photos[card.photoKey] == null ? '미니게임을 건너뛰었습니다.' : `미니게임 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
+            <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
           ) : (
@@ -213,7 +213,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       </details>
       <div className="row">
         <button type="button" className="cta" disabled={needChoice} onClick={next}>
-          {needChoice ? (card?.photoKey ? '미니게임을 마치거나 건너뛰세요' : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
+          {needChoice ? (card?.photoKey ? t('minigame.guide.need_finish') : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
         </button>
       </div>
       </div>

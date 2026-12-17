@@ -267,5 +267,13 @@
   "ui.planner.total_penalty_required": " (필수 장소 포함)",
   "ui.planner.main_label": "일정 설계",
   "ui.planner.map_lodging_title": "미항 지도. {night}박 숙소 고르기",
-  "ui.planner.map_lodging_legend": "숙소 조각의 숫자는 박 번호입니다. 눌러서 {night}박 숙소를 정합니다. 색으로 칠해진 곳이 각각의 여행 장소입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. 이동 시간은 지도 위 거리와 이동 수단으로 계산합니다."
+  "ui.planner.map_lodging_legend": "숙소 조각의 숫자는 박 번호입니다. 눌러서 {night}박 숙소를 정합니다. 색으로 칠해진 곳이 각각의 여행 장소입니다. 장소에 마우스를 올리거나 탭하면 외곽선이 그려집니다. 이동 시간은 지도 위 거리와 이동 수단으로 계산합니다.",
+  "ui.warn.flight_arrive": "비행기 도착",
+  "ui.warn.flight_depart": "비행기 출발",
+  "ui.warn.span_flight": "{place}이(가) {flight} 시간과 겹칩니다. 숙소 출발이나 복귀 이동까지 넣어 다시 맞춰 주세요.",
+  "ui.warn.span_overlap": "{place}이(가) 앞뒤 이동 시간과 겹칩니다.",
+  "ui.warn.span_checkout": "{place}으로 가려고 숙소를 나서는 시각이 체크아웃 {checkout}보다 늦습니다.",
+  "ui.warn.span_day": "{place}이(가) 하루 안에 숙소 출발과 복귀를 마칠 수 없습니다.",
+  "ui.warn.stamina_out": "체력이 바닥납니다. 그날 시작 체력 {start}보다 소모가 {loss}만큼 큽니다. 휴식을 늘리거나 장소를 줄여 주세요.",
+  "ui.warn.must_missing": "손님이 꼭 가고 싶은 {place}이(가) 빠졌습니다. 큰 감점입니다."
 }

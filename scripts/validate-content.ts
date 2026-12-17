@@ -86,16 +86,31 @@ if (existsSync(stringsDir)) {
   const all = new Set(Object.values(byLang).flatMap((s) => [...s]))
   for (const [lang, set] of Object.entries(byLang)) for (const k of all) if (!set.has(k)) errors.push(`빠진 스트링 키 ${k} (src/strings/${lang})`)
   for (const k of byLang.ko ?? []) koKeys.add(k)
-  // 화면 코드가 쓰는 UI 스트링 키 검사. 따옴표 안의 ui.로 시작하는 값을 키로 본다.
-  const srcFiles = readdirSync(join(root, 'src')).filter((f) => /\.tsx?$/.test(f))
+  // 코드가 쓰는 UI 스트링과 미니게임 스트링 키 검사. 따옴표 안의 ui. 또는 minigame. 으로 시작하는 값을 키로 본다.
+  const listSrc = (dir: string): string[] => readdirSync(join(root, dir)).flatMap((f) => {
+    const rel = `${dir}/${f}`
+    if (statSync(join(root, rel)).isDirectory()) return f === 'strings' || f === 'assets' ? [] : listSrc(rel)
+    return /\.tsx?$/.test(f) ? [rel] : []
+  })
   const used = new Set<string>()
-  for (const f of srcFiles) {
-    for (const m of readFileSync(join(root, 'src', f), 'utf8').matchAll(/['"`](ui\.[a-z0-9_.]+)['"`]/g)) {
+  for (const f of listSrc('src')) {
+    const text = readFileSync(join(root, f), 'utf8')
+    for (const m of text.matchAll(/['"`]((?:ui|minigame)\.[a-z0-9_.-]+)['"`]/g)) {
       used.add(m[1])
-      if (!koKeys.has(m[1])) errors.push(`빠진 UI 스트링 키 ${m[1]} (src/${f})`)
+      if (!koKeys.has(m[1])) errors.push(`빠진 ${m[1].split('.')[0] === 'ui' ? 'UI' : '미니게임'} 스트링 키 ${m[1]} (${f})`)
+    }
+    // 미니게임 정의는 장소 식별자로 이름과 규칙 키를 만든다.
+    if (f === 'src/game/minigames.ts') {
+      for (const m of text.matchAll(/^\s*g\('([a-z0-9-]+)'/gm)) {
+        for (const part of ['name', 'rule']) {
+          const key = `minigame.${m[1]}.${part}`
+          used.add(key)
+          if (!koKeys.has(key)) errors.push(`빠진 미니게임 스트링 키 ${key} (${f})`)
+        }
+      }
     }
   }
-  for (const k of koKeys) if (k.startsWith('ui.') && !used.has(k)) warnings.push(`쓰지 않는 UI 스트링 키 ${k}`)
+  for (const k of koKeys) if ((k.startsWith('ui.') || k.startsWith('minigame.')) && !used.has(k)) warnings.push(`쓰지 않는 스트링 키 ${k}`)
 } else errors.push('src/strings 폴더가 없다')
 
 // 좌표. 지도 구역 좌표는 viewBox 안에 있어야 한다. 0에서 1 사이로 옮기는 일은 지도 세션에서 한다.
