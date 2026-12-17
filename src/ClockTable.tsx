@@ -104,12 +104,14 @@ export default function ClockTable({
       // 이동 시간 때문에 경계에 붙은 카드(6시 등)가 막히지 않도록 끄는 쪽에서 가장 가까운 가능한 칸까지 붙여 준다.
       if (reason !== 'ok') {
         const dir = Math.sign(orig.startMinute - cur.startMinute)
-        for (let s = cur.startMinute + dir * SNAP_MINUTES; dir !== 0 && (s - orig.startMinute) * dir <= 0; s += dir * SNAP_MINUTES) {
-          if (check(s) === 'ok') {
-            cur = { ...cur, startMinute: s }
-            reason = 'ok'
-            break
-          }
+        // 가장 이른 배치는 시작 시각이 10분 칸에 맞지 않을 수 있다. 칸을 모두 지나 원래 자리까지 막히면 원래 시작 시각으로 되돌려 멈추지 않게 한다.
+        const found = dir === 0 ? undefined : [
+          ...Array.from({ length: Math.max(0, Math.floor(Math.abs(orig.startMinute - cur.startMinute) / SNAP_MINUTES)) }, (_, i) => cur.startMinute + dir * (i + 1) * SNAP_MINUTES),
+          orig.startMinute,
+        ].find((s) => (s - orig.startMinute) * dir <= 0 && check(s) === 'ok')
+        if (found !== undefined) {
+          cur = { ...cur, startMinute: found }
+          reason = 'ok'
         }
       }
       setDrag({ ...drag, moved, cur, reason, pushed: null })

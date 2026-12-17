@@ -158,7 +158,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={t('ui.guide.guest_label', { name: guest.name })}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
         {card && needChoice && (
-          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? t('minigame.guide.dialog_label') : t('ui.guide.choices_label')}>
+          <div className={`guide-modal ${card.photoKey ? '' : 'event'}`} role="dialog" aria-modal="false" aria-label={card.photoKey ? t('minigame.guide.dialog_label') : t('ui.guide.choices_label')}>
             {card.photoKey ? (
               <>
                 {(() => {

@@ -1,5 +1,9 @@
 /* 색은 모두 여기 변수에서 관리한다. 기준은 .session_guide/mockups 의 목업이다. */
 :root {
+  /* 대화상자 규격. 일정 추천 말풍선과 가이드 진행 대화상자가 함께 쓴다. */
+  --dialog-width: 400px;
+  --dialog-pad: 10px;
+  --dialog-gap: 6px;
   /* 바다색 */
   --sea-900: #0a3247;
   --sea-800: #0d3b4c;
@@ -260,7 +264,7 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 .chip.home { background: var(--glass-soft); border: 1px solid var(--glass-line); }
 
 /* 시간표 빈 구간 추천 툴팁. 누른 자리 근처에 뜬다. */
-.suggest-tip { position: fixed; z-index: 40; width: min(400px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius); background: var(--cream); color: var(--ink); box-shadow: 0 8px 24px var(--float-shadow); }
+.suggest-tip { position: fixed; z-index: 40; width: min(var(--dialog-width), calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--dialog-gap); padding: var(--dialog-pad); border-radius: var(--radius); background: var(--cream); color: var(--ink); box-shadow: 0 8px 24px var(--float-shadow); }
 .tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .suggest-tip button.tip-close, .suggest-tip button.tip-more { color: var(--ink); background: var(--cream-3); border: 0; box-shadow: none; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
 .tip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -479,6 +483,8 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .guide .guide-hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; gap: 6px; padding: 0.6rem 0.8rem; background: rgba(8, 40, 56, 0.85); }
 .guide .guide-hud .row { margin: 0; }
 .guide .guide-modal { inset: 4% 4% 30%; }
+/* 이벤트 선택 대화상자는 가로 너비를 고정하고 세로는 문구 길이에 맞춘다. 화면보다 길면 안에서 스크롤한다. */
+.guide .guide-modal.event { inset: auto; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(var(--dialog-width), calc(100% - 16px)); height: auto; max-height: 70%; padding: var(--dialog-pad) calc(var(--dialog-pad) + 4px); }
 .guide-status-box summary { cursor: pointer; font-weight: 700; }
 .guide-status-box .guide-status { max-height: 28vh; overflow: auto; margin: 0.4rem 0 0; color: var(--ink); }
 .mini-game { display: grid; gap: 8px; }
