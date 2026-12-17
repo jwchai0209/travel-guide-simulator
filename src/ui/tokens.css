@@ -1,0 +1,21 @@
+/* 가이드 데스크 디자인 토큰. 종이와 잉크와 도장과 바다색이 기본이다. */
+:root {
+  --paper: #f6ecd6;
+  --paper-2: #ebdfc3;
+  --paper-line: #cdbd98;
+  --ink-deep: #1f2d33;
+  --stamp: #c4453c;
+  --stamp-soft: #f3d3cd;
+  --sea-desk: #0d3b4c;
+  --sea-desk-2: #14607a;
+  --led: #ffd166;
+  --led-bg: #0a1f29;
+  --ok: #3a8f4f;
+  --low: #e0a030;
+  --danger: #d6453d;
+  --scene-ms: 260ms;
+  --hud-h: 56px;
+  --cta-h: 56px;
+  --space: 12px;
+  --paper-shadow: 0 3px 0 rgba(31, 45, 51, 0.35);
+}

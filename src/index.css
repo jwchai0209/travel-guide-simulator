@@ -1,3 +1,4 @@
+@import "./ui/tokens.css";
 /* 색은 모두 여기 변수에서 관리한다. 기준은 .session_guide/mockups 의 목업이다. */
 :root {
   /* 대화상자 규격. 일정 추천 말풍선과 가이드 진행 대화상자가 함께 쓴다. */
@@ -577,3 +578,93 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .guide-vehicle.walking { animation: guide-walk 1.6s ease-in-out forwards; margin-left: 4.5rem; }
 .guide-card.neutral { border-left-color: #8a8a8a; }
 @media (prefers-reduced-motion: reduce) { .guide-vehicle.walking { animation: none; left: 45%; } }
+
+/* 가이드 데스크 공통 틀. 게임 중에는 페이지 스크롤이 없고 안쪽 영역만 필요할 때 스크롤한다. */
+html, body { height: 100%; overflow: hidden; }
+#root, .game-shell { height: 100dvh; }
+.game-shell { overflow: hidden; position: relative; background: var(--sea-desk); }
+.stage { height: 100%; animation: scene-in var(--scene-ms) ease-out backwards; }
+@keyframes scene-in { from { opacity: 0; transform: scale(1.05) translateY(10px); } to { opacity: 1; transform: none; } }
+.desk-screen { height: 100%; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
+.desk-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space); display: grid; gap: var(--space); align-content: start; }
+.desk-scroll.planner-wrap { display: block; max-width: none; padding: 0; }
+.desk-screen:has(.planner-wrap) { max-width: none; }
+.game-shell > .stage > .desk-scroll { height: 100%; }
+.desk-title { font-size: 1.4rem; }
+.desk-help { color: var(--sea-300); font-size: 0.9rem; }
+.dev-row { display: flex; gap: 8px; }
+.desk-pick { width: 100%; min-height: 48px; margin-top: 8px; }
+
+/* 종이 패널 */
+.paper { position: relative; padding: 14px 16px; color: var(--ink-deep); background: var(--paper); border: 2px solid var(--paper-line); border-radius: 6px; box-shadow: var(--paper-shadow); }
+.paper p { margin: 3px 0; font-size: 0.95rem; }
+.paper-title { font-size: 1.15rem; margin-bottom: 6px; border-bottom: 2px dashed var(--paper-line); padding-bottom: 4px; }
+.request-name { font-size: 1.3rem; margin: 4px 0; }
+.request-required { margin-top: 8px; font-weight: 800; }
+.pin-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.pin-list li { display: flex; gap: 6px; align-items: center; font-weight: 700; overflow-wrap: anywhere; }
+.stamp { position: absolute; top: 10px; right: 12px; padding: 2px 10px; color: var(--stamp); border: 3px solid var(--stamp); border-radius: 6px; font-weight: 900; transform: rotate(-8deg); letter-spacing: 0.1em; }
+.ticket-panel { border-left: 14px dotted var(--paper-line); }
+.receipt-panel { background: #fffdf5; border-radius: 2px; font-variant-numeric: tabular-nums; }
+.receipt-line { display: flex; align-items: baseline; gap: 6px; }
+.receipt-dots { flex: 1; border-bottom: 2px dotted var(--paper-line); transform: translateY(-3px); }
+.receipt-val { font-weight: 800; }
+.receipt-line.strong { font-size: 1.3rem; font-weight: 900; margin-top: 6px; }
+.receipt-review { margin-top: 8px; font-style: italic; }
+.receipt-cut { margin: 10px 0 4px; text-align: center; color: var(--ink-soft); font-size: 0.8rem; border-top: 2px dashed var(--paper-line); padding-top: 6px; }
+.receipt-detail summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.receipt-detail h3 { margin: 8px 0 2px; font-size: 1rem; }
+.grade-stamp { display: grid; justify-items: center; margin: 4px auto 10px; width: 8rem; padding: 6px; border: 4px solid var(--stamp); border-radius: 12px; color: var(--stamp); transform: rotate(-6deg); animation: stamp-down 420ms cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.grade-label { font-size: 0.85rem; font-weight: 800; }
+.grade-letter { font-size: 4rem; line-height: 1; font-weight: 900; }
+@keyframes stamp-down { from { opacity: 0; transform: scale(2.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
+
+/* 제목 장면 */
+.title-screen { text-align: center; }
+.title-scene { flex: 1; display: grid; place-content: center; gap: 12px; padding: 24px; background: linear-gradient(180deg, var(--sea-desk) 0%, var(--sea-desk-2) 70%, var(--orange) 100%); }
+.title-scene h1 { font-size: clamp(2rem, 9vw, 3.2rem); text-shadow: 0 3px 0 var(--sea-900); }
+.title-agency { color: var(--led); font-weight: 900; letter-spacing: 0.2em; }
+.title-tag { color: var(--sea-300); }
+
+/* CMP-HUD-01. 숫자는 전광판처럼 크게 보인다. */
+.hud { position: relative; z-index: 4; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; min-height: var(--hud-h); padding: 6px 10px; background: var(--led-bg); border-bottom: 2px solid var(--glass-line); }
+.hud-cell { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 6px; padding: 2px 8px; border-left: 4px solid var(--ok); border-radius: 4px; background: rgba(255, 255, 255, 0.05); }
+.hud-cell[data-state='low'] { border-left-color: var(--low); }
+.hud-cell[data-state='danger'] { border-left-color: var(--danger); }
+.hud-cell.hud-day { border-left-color: var(--sea-300); }
+.hud-key { font-size: 0.7rem; color: var(--sea-300); font-weight: 700; }
+.hud-val { color: var(--led); font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
+.hud-cell[data-state='danger'] .hud-val { color: #ff8a80; }
+.hud-flag { grid-column: 1 / -1; min-height: 0.9rem; font-size: 0.7rem; font-weight: 800; color: var(--cream); text-align: right; }
+
+/* CMP-CTA-01. 화면 아래에 하나만 둔다. */
+.cta-bar { flex: none; padding: 8px var(--space) calc(8px + env(safe-area-inset-bottom)); background: var(--led-bg); }
+.cta-main { width: 100%; min-height: var(--cta-h); font-size: 1.15rem; border-radius: 10px; }
+.cta-main[data-done='true'] { background: var(--ok); color: #fff; }
+.guide .cta-bar { background: transparent; padding: 0; }
+.guide .cta-main { min-height: 52px; }
+
+/* CMP-PIN-01. 지도 핀과 동선 표시가 같은 모양이다. */
+.pin { display: inline-grid; place-items: center; flex: none; }
+.pin-head { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--sea-600); border: 2px solid #fff; color: #fff; font-size: 0.75rem; font-weight: 900; }
+.pin-head::first-line { line-height: 1; }
+.pin[data-state='selected'] .pin-head { background: var(--orange); color: var(--orange-ink); }
+.pin[data-state='required'] .pin-head { background: var(--stamp); }
+.pin[data-state='done'] .pin-head { background: var(--ok); }
+
+/* CMP-DIALOG-01과 CMP-CHOICE-01 */
+.dialog { padding: 10px 12px; background: var(--paper); color: var(--ink-deep); border: 2px solid var(--paper-line); border-radius: 8px; }
+.dialog[data-speaker='npc'] { border-left: 6px solid var(--sea-600); }
+.dialog[data-speaker='guest'] { border-left: 6px solid var(--orange); }
+.dialog-name { font-weight: 900; font-size: 0.85rem; }
+.choice { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 48px; text-align: left; color: var(--ink-deep); background: #fff; border: 2px solid var(--ink-deep); box-shadow: none; overflow-wrap: anywhere; }
+.choice[data-picked='true'] { background: var(--stamp-soft); border-color: var(--stamp); border-width: 4px; }
+.choice-mark { flex: none; font-weight: 900; }
+
+/* 가이드 화면은 HUD를 위에 둔다. */
+.guide .hud { position: relative; z-index: 4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage, .grade-stamp { animation: none; }
+  .guide-guest.walking { animation: none; }
+}

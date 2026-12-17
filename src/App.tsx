@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import type { GameEvent } from './data/events'
 import { cities } from './data/cities'
 import { pickGuest } from './data/guests'
@@ -11,6 +12,10 @@ import GuideScreen from './GuideScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 import { t } from './strings'
+import Cta from './ui/Cta'
+import { RequestPanel } from './ui/Panels'
+import Pin from './ui/Pin'
+import Stage from './ui/Stage'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
@@ -22,80 +27,79 @@ export default function App() {
   const [round, setRound] = useState(0)
   const [rolled, setRolled] = useState<Record<string, GameEvent[]>>({})
 
+  let body: ReactNode = null
+
   if (screen === 'guest' && guest) {
-    return (
-      <main className="places">
-        <h1>{t('ui.guest.title')}</h1>
-        <ul>
-          <li>
-            <h2>{guest.name}</h2>
+    body = (
+      <main className="desk-screen">
+        <div className="desk-scroll">
+          <RequestPanel title={t('ui.guest.request_title')} stamp={t('ui.guest.request_stamp')}>
+            <h3 className="request-name">{guest.name}</h3>
             <p>{t('ui.guest.party', { party: guest.party })}</p>
             <p>{t('ui.guest.tags', { tags: guest.preferredTags.join(', ') })}</p>
             <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
             <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
             <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
-            <p>
-              {t('ui.guest.required', { places: requiredIds(guest).map((id) => t('ui.guest.required_item', { name: places.find((p) => p.id === id)?.name ?? id })).join(', ') })}
-            </p>
-            <p>{t('ui.guest.flight_note')}</p>
-          </li>
-        </ul>
-        <div className="row">
-          <button type="button" onClick={() => setScreen('city')}>{t('ui.guest.to_city')}</button>
+            <p className="request-required">{t('ui.guest.required_label')}</p>
+            <ul className="pin-list">
+              {requiredIds(guest).map((id) => <li key={id}><Pin state="required" /> {places.find((p) => p.id === id)?.name ?? id}</li>)}
+            </ul>
+          </RequestPanel>
+          <p className="desk-help">{t('ui.guest.help')}</p>
+          <div className="dev-row">
+            <button type="button" className="ghost" onClick={() => setGuest(pickGuest(undefined, round))}>{t('ui.guest.reroll')}</button>
+            <button type="button" className="ghost" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
+          </div>
         </div>
-        <p className="dev-note">{t('ui.guest.dev_note')}</p>
-        <div className="row">
-          <button type="button" onClick={() => setGuest(pickGuest(undefined, round))}>{t('ui.guest.reroll')}</button>
-          <button type="button" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
-        </div>
+        <Cta onClick={() => setScreen('city')}>{t('ui.guest.accept')}</Cta>
       </main>
     )
-  }
-
-  if (screen === 'city' && guest) {
-    return (
-      <main className="places">
-        <h1>{t('ui.city.title')}</h1>
-        <ul>
+  } else if (screen === 'city' && guest) {
+    body = (
+      <main className="desk-screen">
+        <div className="desk-scroll">
+          <h1 className="desk-title">{t('ui.city.desk_title')}</h1>
           {cities.map((c) => (
-            <li key={c.id}>
-              <h2>{c.name}</h2>
+            <RequestPanel key={c.id} title={c.name}>
               <p>{c.description}</p>
-              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>{t('ui.city.pick')}</button>
-            </li>
+              <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>{t('ui.city.pick')}</button>
+            </RequestPanel>
           ))}
-        </ul>
-        <button type="button" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button>
+          <p className="desk-help">{t('ui.city.help')}</p>
+          <div className="dev-row"><button type="button" className="ghost" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button></div>
+        </div>
+      </main>
+    )
+  } else if (screen === 'plan' && guest && city && itinerary) {
+    body = (
+      <div className="desk-scroll planner-wrap">
+        <PlannerScreen
+          guest={guest}
+          city={city}
+          places={places.filter((p) => p.cityId === city.id)}
+          itinerary={itinerary}
+          onChange={setItinerary}
+          onConfirm={() => setScreen('guide')}
+        />
+      </div>
+    )
+  } else if (screen === 'guide' && guest && city && itinerary) {
+    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
+  } else if (screen === 'summary' && guest && city && itinerary) {
+    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => setScreen('title')} />
+  } else {
+    body = (
+      <main className="desk-screen title-screen">
+        <div className="title-scene">
+          <p className="title-agency">{t('ui.start.agency')}</p>
+          <h1>{t('ui.app.title')}</h1>
+          <p>{t('ui.app.intro')}</p>
+          <p className="title-tag">{t('ui.start.tagline')}</p>
+        </div>
+        <Cta onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
       </main>
     )
   }
 
-  if (screen === 'plan' && guest && city && itinerary) {
-    return (
-      <PlannerScreen
-        guest={guest}
-        city={city}
-        places={places.filter((p) => p.cityId === city.id)}
-        itinerary={itinerary}
-        onChange={setItinerary}
-        onConfirm={() => setScreen('guide')}
-      />
-    )
-  }
-
-  if (screen === 'guide' && guest && city && itinerary) {
-    return <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
-  }
-
-  if (screen === 'summary' && guest && city && itinerary) {
-    return <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => setScreen('title')} />
-  }
-
-  return (
-    <main className="title">
-      <h1>{t('ui.app.title')}</h1>
-      <p>{t('ui.app.intro')}</p>
-      <button type="button" onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.app.start')}</button>
-    </main>
-  )
+  return <div className="game-shell"><Stage screenKey={screen}>{body}</Stage></div>
 }

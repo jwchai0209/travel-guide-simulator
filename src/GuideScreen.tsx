@@ -7,10 +7,13 @@ import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
 import { modeById } from './data/transport'
-import { dayCost, dayLegs, dayRange, endMinute, formatMinute, formatWon, isRentalDay, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
+import { budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
+import Cta from './ui/Cta'
+import Hud from './ui/Hud'
+import { Choice } from './ui/Dialog'
 
 interface Props {
   guest: Guest
@@ -73,7 +76,7 @@ const lineOf = (id: string) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) 
 const VEHICLE_KEY: Record<string, string> = { walk: 'ui.guide.vehicle_walk', transit: 'ui.guide.vehicle_transit', taxi: 'ui.guide.vehicle_taxi', rental: 'ui.guide.vehicle_rental' }
 const KIND_KEY = { move: 'ui.guide.kind_move', arrive: 'ui.guide.kind_arrive', stay: 'ui.guide.kind_stay' } as const
 
-export default function GuideScreen({ guest, city, places, itinerary, onFinish }: Props) {
+export default function GuideScreen({ guest, places, itinerary, onFinish }: Props) {
   const [day, setDay] = useState(0)
   const [cursor, setCursor] = useState(0)
   const [rolled] = useState(() => rollItinerary(itinerary, guest, places))
@@ -97,7 +100,6 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       })
     })()
   const cards = cardsOf(day)
-  const range = dayRange(itinerary, day, places)
   const lastDay = day === itinerary.days.length - 1
   const stamina = staminaTimeline(itinerary, guest, places)
   const satisfaction = satisfactionTimeline(itinerary, guest, places)
@@ -160,10 +162,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
 
   return (
     <main className="places guide">
-      <div className="guide-head">
-      <h1>{t('ui.guide.title', { guest: guest.name, city: city.name })}</h1>
-      <p>{t('ui.guide.day_progress', { day: day + 1, total: itinerary.days.length })}{isRentalDay(itinerary, day) ? t('ui.guide.rental_day') : ''}{range ? t('ui.guide.day_range', { start: formatMinute(range.start), end: formatMinute(range.end) }) : ''}</p>
-      </div>
+      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1, total: itinerary.days.length })} budget={budgetTotal(guest) - costTotal - sumOf('cost')} budgetLimit={budgetTotal(guest)} stamina={st.end + sumOf('stamina')} />
       <section className="guide-art" aria-label={t('ui.guide.art_label')}>
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={t('ui.guide.guest_label', { name: guest.name })}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
@@ -184,14 +183,14 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
               </>
             ) : card.event ? (
               <>
-                <h2>{t('ui.guide.event_title', { tier: tierName(card.event.tier) })}</h2>
+                <h2>{t('ui.guide.event_memo')}. {t('ui.guide.event_title', { tier: tierName(card.event.tier) })}</h2>
                 <p>{formatMinute(card.step.from)}. {card.event.text}</p>
                 <p>{t('ui.guide.event_effect', { stamina: delta(card.event.stamina), satisfaction: delta(card.event.satisfaction), cost: `${card.event.cost >= 0 ? '+' : '-'}${formatWon(Math.abs(card.event.cost))}` })}</p>
                 <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
                   {card.event.choices.map((c) => (
-                    <button key={c.id} type="button" className="ghost" onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
+                    <Choice key={c.id} onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
                       {t('ui.guide.choice_effect', { label: c.label, stamina: delta(c.stamina), satisfaction: delta(c.satisfaction) })}{c.cost > 0 ? t('ui.guide.choice_cost', { cost: formatWon(c.cost) }) : ''}
-                    </button>
+                    </Choice>
                   ))}
                 </div>
               </>
@@ -224,11 +223,9 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         <p>{t('ui.guide.status_cost', { today: formatWon(costs[day]), total: formatWon(costTotal) })}</p>
       </section>
       </details>
-      <div className="row">
-        <button type="button" className="cta" disabled={needChoice} onClick={next}>
-          {needChoice ? (card?.photoKey ? t('minigame.guide.need_finish') : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
-        </button>
-      </div>
+      <Cta disabled={needChoice} onClick={next}>
+        {needChoice ? (card?.photoKey ? t('minigame.guide.need_finish') : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
+      </Cta>
       </div>
     </main>
   )

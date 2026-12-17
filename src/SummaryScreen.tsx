@@ -6,6 +6,8 @@ import { tierName } from './data/events'
 import { settle } from './game/settlement'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
+import Cta from './ui/Cta'
+import { ReceiptLine, ReceiptPanel } from './ui/Panels'
 
 interface Props {
   guest: Guest
@@ -21,46 +23,55 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
   const [result] = useState(() => settle(itinerary, guest, city, places, rolled))
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
-    <main className="places">
-      <h1>{t('ui.summary.title')}</h1>
-      <ul>
-        <li>
-          <h2>{t('ui.summary.final', { grade: result.grade, score: result.score })}</h2>
-          <p>{t('ui.summary.review', { review: result.review })}</p>
-          <p>{t('ui.summary.fee', { fee: formatWon(result.fee), base: formatWon(result.baseFee) })}</p>
-          {result.overBudget && <p>{t('ui.summary.over_budget', { points: result.budgetPenalty })}</p>}
-          {result.staminaPenalty > 0 && <p>{t('ui.summary.stamina_out', { points: result.staminaPenalty })}</p>}
-        </li>
-        {result.days.map((d, i) => (
-          <li key={`s${i}`}>
-            <h2>{t('ui.summary.day_settle', { day: i + 1, score: sign(d.eventScore) })}</h2>
-            <p>{t('ui.summary.day_stats', { stamina: d.stamina, satisfaction: d.satisfaction, cost: formatWon(d.cost), eventCost: `${d.eventCost >= 0 ? '+' : '-'}${formatWon(Math.abs(d.eventCost))}` })}</p>
-            {d.events.length === 0 ? <p>{t('ui.summary.no_events')}</p> : d.events.map((e, k) => <p key={k}>{t('ui.summary.event_line', { tier: tierName(e.tier), text: e.text, satisfaction: sign(e.satisfaction) })}</p>)}
-          </li>
-        ))}
-        <li>
-          <h2>{t('ui.summary.trip_title', { guest: guest.name, city: city.name })}</h2>
-          <p>{t('ui.summary.trip_length', { nights: itinerary.nights, days: itinerary.nights + 1 })}</p>
-          <p>{t('ui.summary.lodging', { stays: itinerary.stays.map((_s, n) => t('ui.summary.lodging_night', { night: n + 1, name: stayLodging(itinerary, n).name })).join(', '), nights: itinerary.nights, cost: formatWon(lodgingCost(itinerary)), early: formatWon(earlyCheckInCost(itinerary)) })}</p>
-          <p>{t('ui.summary.rental', { days: rentalDays(itinerary), cost: formatWon(rentalCost(itinerary)) })}</p>
-          <p>{t('ui.summary.flight', { name: ticket.name, arrival: formatMinute(ticket.arrivalMinute), departure: formatMinute(ticket.departureMinute), cost: formatWon(flightCost(itinerary, guest)) })}</p>
-        </li>
-        {itinerary.days.map((d, i) => {
-          const range = dayRange(itinerary, i, places)
-          return (
-            <li key={i}>
-              <h2>{t('ui.summary.day_title', { day: i + 1 })}{isRentalDay(itinerary, i) ? t('ui.summary.day_rental') : ''}{range ? t('ui.summary.day_range', { start: formatMinute(range.start), end: formatMinute(range.end) }) : ''}</h2>
-              {i === itinerary.days.length - 1 && missingRequired(itinerary, guest).length > 0 && <p>{t('ui.summary.missing_required', { places: missingRequired(itinerary, guest).map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ') })}</p>}
-              {range === null ? <p>{t('ui.summary.no_places')}</p> : sortedPlacements(d).map((pl) => (
-                <p key={pl.placeId}>
-                  {t('ui.summary.place_line', { start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)), name: places.find((p) => p.id === pl.placeId)?.name ?? pl.placeId })}
-                </p>
-              ))}
-            </li>
-          )
-        })}
-      </ul>
-      <button type="button" onClick={onRestart}>{t('ui.common.to_title')}</button>
+    <main className="desk-screen">
+      <div className="desk-scroll">
+        <ReceiptPanel title={t('ui.summary.receipt_title')}>
+          <div className="grade-stamp" data-grade={result.grade} role="img" aria-label={t('ui.summary.final', { grade: result.grade, score: result.score })}>
+            <span className="grade-label">{t('ui.summary.grade_label')}</span>
+            <span className="grade-letter">{result.grade}</span>
+          </div>
+          <ReceiptLine label={t('ui.summary.score_label')} value={String(result.score)} />
+          <ReceiptLine label={t('ui.summary.base_label')} value={formatWon(result.baseFee)} />
+          {result.overBudget && <ReceiptLine label={t('ui.summary.budget_cut')} value={`-${result.budgetPenalty}`} />}
+          {result.staminaPenalty > 0 && <ReceiptLine label={t('ui.summary.stamina_cut')} value={`-${result.staminaPenalty}`} />}
+          <ReceiptLine strong label={t('ui.summary.fee_label')} value={formatWon(result.fee)} />
+          <p className="receipt-review">{t('ui.summary.review', { review: result.review })}</p>
+          <p className="receipt-cut">{t('ui.summary.cut_line')}</p>
+          {result.days.map((d, i) => (
+            <ReceiptLine key={`s${i}`} label={t('ui.summary.day_line', { day: i + 1 })} value={sign(d.eventScore)} />
+          ))}
+        </ReceiptPanel>
+        <details className="receipt-detail">
+          <summary>{t('ui.summary.detail_toggle')}</summary>
+          <ReceiptPanel>
+            {result.days.map((d, i) => (
+              <div key={`d${i}`}>
+                <h3>{t('ui.summary.day_settle', { day: i + 1, score: sign(d.eventScore) })}</h3>
+                <p>{t('ui.summary.day_stats', { stamina: d.stamina, satisfaction: d.satisfaction, cost: formatWon(d.cost), eventCost: `${d.eventCost >= 0 ? '+' : '-'}${formatWon(Math.abs(d.eventCost))}` })}</p>
+                {d.events.length === 0 ? <p>{t('ui.summary.no_events')}</p> : d.events.map((e, k) => <p key={k}>{t('ui.summary.event_line', { tier: tierName(e.tier), text: e.text, satisfaction: sign(e.satisfaction) })}</p>)}
+              </div>
+            ))}
+            <h3>{t('ui.summary.trip_title', { guest: guest.name, city: city.name })}</h3>
+            <p>{t('ui.summary.trip_length', { nights: itinerary.nights, days: itinerary.nights + 1 })}</p>
+            <p>{t('ui.summary.lodging', { stays: itinerary.stays.map((_s, n) => t('ui.summary.lodging_night', { night: n + 1, name: stayLodging(itinerary, n).name })).join(', '), nights: itinerary.nights, cost: formatWon(lodgingCost(itinerary)), early: formatWon(earlyCheckInCost(itinerary)) })}</p>
+            <p>{t('ui.summary.rental', { days: rentalDays(itinerary), cost: formatWon(rentalCost(itinerary)) })}</p>
+            <p>{t('ui.summary.flight', { name: ticket.name, arrival: formatMinute(ticket.arrivalMinute), departure: formatMinute(ticket.departureMinute), cost: formatWon(flightCost(itinerary, guest)) })}</p>
+            {itinerary.days.map((d, i) => {
+              const range = dayRange(itinerary, i, places)
+              return (
+                <div key={i}>
+                  <h3>{t('ui.summary.day_title', { day: i + 1 })}{isRentalDay(itinerary, i) ? t('ui.summary.day_rental') : ''}{range ? t('ui.summary.day_range', { start: formatMinute(range.start), end: formatMinute(range.end) }) : ''}</h3>
+                  {i === itinerary.days.length - 1 && missingRequired(itinerary, guest).length > 0 && <p>{t('ui.summary.missing_required', { places: missingRequired(itinerary, guest).map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ') })}</p>}
+                  {range === null ? <p>{t('ui.summary.no_places')}</p> : sortedPlacements(d).map((pl) => (
+                    <p key={pl.placeId}>{t('ui.summary.place_line', { start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)), name: places.find((p) => p.id === pl.placeId)?.name ?? pl.placeId })}</p>
+                  ))}
+                </div>
+              )
+            })}
+          </ReceiptPanel>
+        </details>
+      </div>
+      <Cta onClick={onRestart}>{t('ui.summary.next_guest')}</Cta>
     </main>
   )
 }
