@@ -300,6 +300,33 @@ export function pushSpan(it: Itinerary, dayIndex: number, placeId: string, span:
   return { itinerary: out, reason: 'ok' }
 }
 
+// 표에서 카드를 끌어 순서를 바꾼 결과. 첫 시작 시각은 그대로 두고 새 순서대로 이동 시간을 더해 시작 시각을 다시 매긴다.
+// 새 시각이 비행기 시간이나 하루 경계에 걸리면 reason에 이유를 돌려주고 일정은 그대로 둔다.
+export function reorderDay(it: Itinerary, dayIndex: number, orderIds: string[], places: Place[]): { itinerary: Itinerary; reason: SpanCheck } {
+  const byId = new Map(it.days[dayIndex].placements.map((pl) => [pl.placeId, pl]))
+  const ordered = orderIds.map((id) => byId.get(id)).filter((pl): pl is Placement => !!pl)
+  if (ordered.length !== byId.size) return { itinerary: it, reason: 'ok' }
+  const first = sortedPlacements(it.days[dayIndex])[0]?.startMinute ?? 0
+  const next: Placement[] = []
+  for (const pl of ordered) {
+    const prev = next[next.length - 1]
+    let startMinute = first
+    if (prev) {
+      const a = placeOf(places, prev.placeId)
+      const b = placeOf(places, pl.placeId)
+      const leg = a && b ? legMinutes(a, b, effectiveMode(it, dayIndex, pl.travelMode)) : 0
+      startMinute = Math.ceil((endMinute(prev) + leg) / SNAP_MINUTES) * SNAP_MINUTES
+    }
+    next.push({ ...pl, startMinute })
+  }
+  const out: Itinerary = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, placements: next } : d)) }
+  for (const pl of next) {
+    const reason = checkSpan(out, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
+    if (reason !== 'ok') return { itinerary: it, reason }
+  }
+  return { itinerary: out, reason: 'ok' }
+}
+
 // 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있다.
 export const isRepeatable = (place: Place) => place.tags.includes('맛집')
 

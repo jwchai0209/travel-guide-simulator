@@ -1,19 +1,18 @@
-import { useCallback, useRef, useState } from 'react'
-import ClockTable from './ClockTable'
+import { useState } from 'react'
+import DayTable from './DayTable'
 import Gauge from './Gauge'
-import PlaceArt from './PlaceArt'
 import PuzzleMap from './PuzzleMap'
 import type { MapRoute } from './PuzzleMap'
-import SuggestTooltip from './SuggestTooltip'
+import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount, routePoints } from './data/puzzleMap'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
-import { zoneName, zoneTone } from './data/zones'
+import { zoneName } from './data/zones'
 import {
   autoFill, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
-  endMinute, slotCount, findSlot, pushSpan, dayBonus, totalBonus, IN_BEST_HOURS_BONUS, isInBestHours, OUT_OF_HOURS_PENALTY, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
-  recommendFor, rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
+  endMinute, findSlot, pushSpan, reorderDay, dayBonus, totalBonus, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
 import { legCost, legFatigue, legMinutes } from './game/travel'
@@ -22,7 +21,12 @@ import type { BudgetLevel, City, Guest, Place, TicketGrade } from './data/types'
 import { t } from './strings'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
-const STEP_KEYS = ['ui.planner.step_lodging', 'ui.planner.step_map', 'ui.planner.step_table'] as const
+const STEP_KEYS = ['ui.planner.step_flight', 'ui.planner.step_lodging', 'ui.planner.step_places', 'ui.planner.step_table', 'ui.planner.step_review'] as const
+const STEP_FLIGHT = 0
+const STEP_LODGING = 1
+const STEP_PLACES = 2
+const STEP_TABLE = 3
+const STEP_REVIEW = 4
 const RENTAL_KEY: Record<RentalPlan, string> = { none: 'ui.planner.rental_none', all: 'ui.planner.rental_all', day: 'ui.planner.rental_day' }
 const NOTICE_KEY: Record<Exclude<PlaceCheck, 'ok' | 'flight'> | 'mode' | 'rental', string> = {
   checkout: 'ui.notice.checkout',
@@ -53,17 +57,13 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
-  const [help, setHelp] = useState(false)
-  const [suggest, setSuggest] = useState<{ minute: number; x: number; y: number } | null>(null)
   const [legPick, setLegPick] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const [tipFocus, setTipFocus] = useState<string | null>(null)
+  const [routeDay, setRouteDay] = useState<number | null>(null)
   const [lodgeNight, setLodgeNight] = useState(0)
   // 2박째 이후에 직접 숙소를 바꾼 박이다. 1박째 변경이 이 박들에는 번지지 않는다.
   const [manualNights, setManualNights] = useState<number[]>([])
-  const svgRef = useRef<SVGSVGElement>(null)
 
-  const view = step === 1 ? 'map' : 'table'
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
   const day = itinerary.days[dayIndex]
   const ticket = ticketOf(itinerary)
@@ -87,10 +87,9 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const returnLeg = legs.find((l) => l.kind === 'return')
   const must = requiredIds(guest)
   const missing = missingRequired(itinerary, guest)
-  const lastDay = dayIndex === itinerary.days.length - 1
   const activePlacement = day.placements.find((pl) => pl.placeId === active) ?? null
   const activePlace = places.find((p) => p.id === activePlacement?.placeId) ?? null
-  const focusId = activePlace?.id ?? tipFocus
+  const focusId = activePlace?.id ?? null
   const nameOf = (id: string) => places.find((p) => p.id === id)?.name ?? id
 
   // 비행기 시간에 걸려 배치할 수 없을 때 보이는 안내. 날짜에 맞는 기준 시각을 알려 준다.
@@ -100,13 +99,11 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       : t('ui.notice.flight_departure', { departure: clock(ticket.departureMinute), lead: DEPARTURE_LEAD_MINUTES, minutes: bounds.transferMinutes ?? 0, to: formatMinute(bounds.to) })
   const noticeFor = (reason: Exclude<PlaceCheck, 'ok'>) => (reason === 'flight' ? flightNotice : t(NOTICE_KEY[reason]))
 
-  const addPlacement = (placeId: string, startMinute: number, mode?: string) => {
-    const check = checkPlacement(itinerary, dayIndex, placeId, startMinute, places, mode)
+  const addPlacement = (placeId: string, startMinute: number) => {
+    const check = checkPlacement(itinerary, dayIndex, placeId, startMinute, places)
     if (check !== 'ok') return setNotice(t('ui.notice.with_time', { notice: noticeFor(check), time: formatMinute(startMinute) }))
-    setDay({ placements: [...day.placements, { ...newPlacement(placeId, startMinute, places), ...(mode ? { travelMode: mode } : {}) }] })
+    setDay({ placements: [...day.placements, newPlacement(placeId, startMinute, places)] })
     setNotice('')
-    setSuggest(null)
-    setTipFocus(null)
     setActive(placeId)
   }
   // 빠진 필수 장소를 가장 이른 빈 자리에 다시 넣는다.
@@ -122,31 +119,22 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     setDay({ placements: res.itinerary.days[dayIndex].placements })
     setNotice('')
   }
+  const reorder = (orderIds: string[]) => {
+    const res = reorderDay(itinerary, dayIndex, orderIds, places)
+    if (res.reason !== 'ok') { setNotice(t('ui.notice.reorder', { notice: noticeFor(res.reason) })); return }
+    setDay({ placements: res.itinerary.days[dayIndex].placements })
+    setNotice('')
+  }
   const remove = (placeId: string) => {
     setDay({ placements: day.placements.filter((pl) => pl.placeId !== placeId) })
     setActive(null)
     setNotice(must.includes(placeId) ? t('ui.notice.required_removed', { name: nameOf(placeId), points: REQUIRED_MISSING_PENALTY }) : '')
   }
-  const reject = (reason: PlaceCheck) => {
-    if (reason !== 'ok') setNotice(noticeFor(reason))
-  }
   const openLegPicker = (legKey: string) => {
-    setSuggest(null)
     if (rental) return setNotice(t(NOTICE_KEY.rental))
     setLegPick(legKey)
     setNotice('')
   }
-  // 빈 구간을 누르면 그 시각에 맞는 추천 툴팁을 연다. 비행기 블록 위를 누르면 안내만 보인다.
-  const openSuggest = (minute: number, x: number, y: number) => {
-    if (minute < bounds.from || minute >= bounds.to) return setNotice(flightNotice)
-    setSuggest({ minute, x, y })
-    setLegPick(null)
-    setNotice('')
-  }
-  const closeSuggest = useCallback(() => {
-    setSuggest(null)
-    setTipFocus(null)
-  }, [])
   // 이동 수단을 바꾼다. 새 이동 시간이 다음 블록이나 비행기 시간과 겹치면 바꾸지 않고 안내한다.
   const chooseMode = (legKey: string, modeId: string) => {
     if (!canSetMode(itinerary, dayIndex, legKey, modeId, places)) return setNotice(t(NOTICE_KEY.mode))
@@ -159,18 +147,14 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const goDay = (i: number) => {
     setSelected(i)
     setNotice('')
-    setSuggest(null)
     setLegPick(null)
     setActive(null)
-    setTipFocus(null)
   }
   const goStep = (i: number) => {
     setStep(i)
     setNotice('')
-    setSuggest(null)
     setLegPick(null)
     setActive(null)
-    setTipFocus(null)
   }
   // 티켓을 바꿔도 기존 일정은 지우지 않는다. 겹치게 된 배치는 날짜 경고로 알린다.
   const changeTicket = (grade: TicketGrade) => {
@@ -202,7 +186,6 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     setNotice('')
   }
 
-  const suggestions = suggest ? recommendFor(itinerary, dayIndex, suggest.minute, guest, places) : []
   const endName = (e: { id: string; name: string }) => (e.id === start.id || e.id === end.id ? t('ui.planner.lodging_name', { name: e.name }) : e.name)
   const modeButton = (leg: { key: string; mode: string; minutes: number; fromPlace: { id: string; name: string } }) =>
     rental ? (
@@ -225,13 +208,18 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     if (day.placements.some((x) => x.placeId === id)) return remove(id)
     const slot = nextSlot(itinerary, dayIndex, place, places)
     if (slot === null) {
-      setTipFocus(id)
       return setNotice(t('ui.notice.map_no_slot', { name: place.name }))
     }
     addPlacement(id, slot)
   }
 
-  const routes: MapRoute[] = legs.map((l) => ({ key: l.key, points: routePoints(l.fromPlace, l.toPlace), mode: l.mode, active: l.key === legPick }))
+  // 일정 확인 단계의 동선이다. 날짜를 고르면 그날만, 전체를 고르면 모든 날을 날짜별 색으로 그린다.
+  const reviewDays = routeDay === null ? itinerary.days.map((_d, i) => i) : [routeDay]
+  const routes: MapRoute[] = reviewDays.flatMap((i) =>
+    dayLegs(itinerary, i, places).map((l) => ({ key: `${i}-${l.key}`, points: routePoints(l.fromPlace, l.toPlace), mode: l.mode, active: false, day: i + 1 })),
+  )
+  const reviewPlaceIds = new Set(reviewDays.flatMap((i) => itinerary.days[i].placements.map((pl) => pl.placeId)))
+  const reviewMarkers = routeDay === null ? [] : sortedPlacements(itinerary.days[routeDay]).map((pl, i) => ({ placeId: pl.placeId, order: i + 1, day: routeDay + 1 }))
   // 순번은 시간표의 시작 시간 순서이다. 시작 시간을 바꾸면 다시 매긴다. 날짜별로 따로 매긴다.
   const mapMarkers = sortedPlacements(day).map((pl, i) => ({ placeId: pl.placeId, order: i + 1, day: dayIndex + 1 }))
   const rentalCount = rentalDays(itinerary)
@@ -276,7 +264,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       </section>
   )
 
-  const legPanel = step === 2 && openLeg && (
+  const legPanel = step === STEP_TABLE && openLeg && (
         <section className="suggest" aria-live="polite">
           <h2 className="sub">{t('ui.common.travel_mode')}</h2>
           <p className="dev-note">
@@ -302,48 +290,6 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
         </section>
   )
 
-  const stepBar = (
-    <nav className="stepbar" aria-label={t('ui.planner.stepbar_label')}>
-      {STEP_KEYS.map((key, i) => (
-        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} onClick={() => goStep(i)}>
-          <span className="step-no">{i + 1}</span> {t(key)}
-        </button>
-      ))}
-    </nav>
-  )
-
-  // 일정 단계에서는 하루씩 설정하고 다음 날로 넘어간다. 마지막 날에서만 일정을 확정한다.
-  const stepNav = (
-    <div className="step-nav">
-      {step === 0 && <button type="button" className="cta" onClick={() => goStep(1)}>{t('ui.planner.next_step')}</button>}
-      {step >= 1 && (
-        <>
-          {TEST_TOOLS && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
-          {dayIndex === 0 ? <button type="button" className="ghost" onClick={() => goStep(step - 1)}>{t('ui.planner.prev_step')}</button> : <button type="button" className="ghost" onClick={() => goDay(dayIndex - 1)}>{t('ui.planner.prev_day', { day: dayIndex })}</button>}
-          {!lastDay && <button type="button" className="cta" onClick={() => goDay(dayIndex + 1)}>{t('ui.planner.day_done', { day: dayIndex + 1, next: dayIndex + 2 })}</button>}
-          {lastDay && step === 1 && <button type="button" className="cta" onClick={() => { goStep(2); setSelected(0) }}>{t('ui.planner.to_table')}</button>}
-          {lastDay && step === 2 && <button type="button" className="cta" onClick={onConfirm}>{t('ui.planner.confirm')}</button>}
-        </>
-      )}
-    </div>
-  )
-
-  const nightsStep = (
-    <section className="panel cream step-panel" aria-label={t('ui.planner.step_lodging')}>
-      <h2 className="sub">{t('ui.planner.nights_title')}</h2>
-      <p className="field-note">{t('ui.planner.nights_note')}</p>
-      <label className="field-block">
-        <span className="field-title">{t('ui.planner.ticket')}</span>
-        <select aria-label={t('ui.planner.ticket')} value={itinerary.ticket} onChange={(e) => changeTicket(e.target.value as TicketGrade)}>
-          {tickets.map((tk) => (
-            <option key={tk.grade} value={tk.grade}>{tk.name}</option>
-          ))}
-        </select>
-        <span className="field-note">{t('ui.planner.ticket_note', { arrival: clock(ticket.arrivalMinute), departure: clock(ticket.departureMinute), price: formatWon(ticket.pricePerPerson), size: guest.partySize, total: formatWon(flightCost(itinerary, guest)) })}</span>
-      </label>
-    </section>
-  )
-
   const pickLodging = (night: number, id: string) => {
     const l = fixedLodgings.find((x) => x.id === id)
     if (l) setLodging(night, { typeId: l.typeId, zoneId: l.zoneId })
@@ -357,19 +303,6 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       ))}
     </select>
   )
-  const lodgingStep = (
-    <section className="panel cream step-panel" aria-label={t('ui.planner.lodging_select')}>
-      <h2 className="sub">{t('ui.planner.lodging_select')}</h2>
-      {itinerary.stays.map((_s, n) => (
-        <div key={n} className={`stay-row ${n === lodgeNight ? 'picked' : ''}`}>
-          <button type="button" className={`ghost small ${n === lodgeNight ? 'on' : ''}`} aria-pressed={n === lodgeNight} onClick={() => setLodgeNight(n)}>{t('ui.planner.night_n', { night: n + 1 })}</button>
-          {lodgeSelect(n)}
-        </div>
-      ))}
-      <p className="field-note">{t('ui.planner.lodging_step_note', { night: lodgeNight + 1, nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)) })}</p>
-    </section>
-  )
-
   const timeOptions = (min: number, max: number) => {
     const out: number[] = []
     for (let m = min; m <= max; m += 30) out.push(m)
@@ -457,119 +390,163 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     </section>
   )
 
-  const daysStep = (
-    <div className={`day-step stacked view-${view}`}>
-      <div className="substep" aria-label={t('ui.planner.day_tabs')}>
-        <div className="tabs">
-          {itinerary.days.map((_d, i) => {
-            const warn = dayWarnings(itinerary, i, guest, places).length > 0
+
+  const stepBar = (
+    <nav className="stepbar" aria-label={t('ui.planner.stepbar_label')}>
+      {STEP_KEYS.map((key, i) => (
+        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} onClick={() => goStep(i)}>
+          <span className="step-no">{i + 1}</span> {t(key)}
+        </button>
+      ))}
+    </nav>
+  )
+
+  // 단계마다 아래 버튼으로 앞뒤로 움직인다. 마지막 단계에서만 일정 설계를 마친다.
+  const stepNav = (
+    <div className="step-nav">
+      {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
+      {step > 0 && <button type="button" className="ghost" onClick={() => goStep(step - 1)}>{t('ui.planner.prev_step')}</button>}
+      {step < STEP_REVIEW && <button type="button" className="cta" onClick={() => goStep(step + 1)}>{t('ui.planner.next_step')}</button>}
+      {step === STEP_REVIEW && <button type="button" className="cta" onClick={onConfirm}>{t('ui.planner.confirm')}</button>}
+    </div>
+  )
+
+  const dayTabs = (withAll: boolean) => (
+    <div className="substep" aria-label={t('ui.planner.day_tabs')}>
+      <div className="tabs">
+        {withAll && (
+          <button type="button" className={routeDay === null ? 'active' : ''} aria-pressed={routeDay === null} onClick={() => setRouteDay(null)}>{t('ui.planner.route_all')}</button>
+        )}
+        {itinerary.days.map((_d, i) => {
+          const warn = dayWarnings(itinerary, i, guest, places).length > 0
+          const on = withAll ? routeDay === i : i === dayIndex
+          return (
+            <button key={i} type="button" className={`${on ? 'active' : ''} ${warn ? 'warn' : ''}`} aria-pressed={on} onClick={() => { if (withAll) setRouteDay(i); else goDay(i) }}>
+              {t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}{warn ? t('ui.planner.tab_warn') : ''}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  // 1단계. 비행기 티켓. 티켓이 첫날 도착 시각과 마지막날 출발 시각을 정한다.
+  const flightStep = (
+    <section className="panel cream step-panel full" aria-label={t('ui.planner.step_flight')}>
+      <h2 className="sub">{t('ui.planner.flight_title')}</h2>
+      <p className="field-note">{t('ui.planner.flight_note')}</p>
+      <div className="ticket-list">
+        {tickets.map((tk) => (
+          <TicketCard key={tk.grade} ticket={tk} size={guest.partySize} selected={tk.grade === itinerary.ticket} onPick={() => changeTicket(tk.grade)} />
+        ))}
+      </div>
+      <p className="field-note">{t('ui.planner.ticket_note', { arrival: clock(ticket.arrivalMinute), departure: clock(ticket.departureMinute), price: formatWon(ticket.pricePerPerson), size: guest.partySize, total: formatWon(flightCost(itinerary, guest)) })}</p>
+    </section>
+  )
+
+  // 2단계. 숙소만 지도에 보인다. 박마다 버튼으로 고른다.
+  const lodgingStepView = (
+    <div className="planner-full">
+      <section className="panel cream step-panel" aria-label={t('ui.planner.lodging_select')}>
+        <h2 className="sub">{t('ui.planner.lodging_select')}</h2>
+        <p className="field-note">{t('ui.planner.lodging_fixed_note')}</p>
+        <div className="night-buttons" role="group" aria-label={t('ui.planner.lodging_select')}>
+          {itinerary.stays.map((_s, n) => (
+            <button key={n} type="button" className={`ghost small ${n === lodgeNight ? 'on' : ''}`} aria-pressed={n === lodgeNight} onClick={() => setLodgeNight(n)}>
+              {t('ui.planner.night_n', { night: n + 1 })} {stayLodging(itinerary, n).name}
+            </button>
+          ))}
+        </div>
+        {itinerary.stays.map((_s, n) => (n === lodgeNight ? <div key={n} className="stay-row picked">{lodgeSelect(n)}</div> : null))}
+        <p className="field-note">{t('ui.planner.lodging_step_note', { night: lodgeNight + 1, nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)) })}</p>
+      </section>
+      <div className="panel dark map-panel">
+        <h2 className="sub">{t('ui.planner.map_lodging_title', { night: lodgeNight + 1 })}</h2>
+        <PuzzleMap
+          variant="lodging"
+          places={places}
+          focusId={null}
+          markers={[]}
+          requiredIds={[]}
+          routes={[]}
+          homes={null}
+          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
+          onLodgingClick={(id) => pickLodging(lodgeNight, id)}
+        />
+        <p className="map-legend">{t('ui.planner.map_lodging_legend', { night: lodgeNight + 1 })}</p>
+      </div>
+    </div>
+  )
+
+  // 3단계. 날짜별로 장소를 고른다. 숙소는 앞 단계에서 고른 그대로 고정이다.
+  const placesStep = (
+    <div className="planner-full">
+      {dayTabs(false)}
+      <section className="panel cream step-panel" aria-label={t('ui.planner.required_list')}>
+        <h2 className="sub">{t('ui.planner.places_title', { day: dayIndex + 1 })}</h2>
+        <p className="map-hint">{t('ui.planner.map_hint')}</p>
+        <div className="required-row">
+          {must.map((id) => {
+            const at = itinerary.days.findIndex((d) => d.placements.some((pl) => pl.placeId === id))
             return (
-              <button key={i} type="button" className={`${i === dayIndex ? 'active' : ''} ${warn ? 'warn' : ''}`} aria-pressed={i === dayIndex} onClick={() => goDay(i)}>
-                {t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}{warn ? t('ui.planner.tab_warn') : ''}
+              <button key={id} type="button" className={`required-chip ${at < 0 ? 'missing' : 'placed'}`} onClick={() => pickOnMap(id)}>
+                <span className="star">★</span> {shortName(nameOf(id))} <em>{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
               </button>
             )
           })}
         </div>
-      </div>
-      {view === 'map' && (
-        <>
-          {rentalPanel}
-          {lodgingPanel}
-          {notice && <p className="warn notice" role="alert">{notice}</p>}
-        </>
-      )}
-      <div className="day-main">
-      <div className="panel dark clock-panel">
-        <div className="tabs-row">
-          <button type="button" className="help-button" aria-expanded={help} aria-controls="planner-help" onClick={() => setHelp(!help)}>
-            {t('ui.planner.help')}
-          </button>
-        </div>
-        {help && (
-          <div id="planner-help" className="help">
-            <p>{t('ui.planner.help_1')}</p>
-            <p>{t('ui.planner.help_2', { points: REQUIRED_MISSING_PENALTY })}</p>
-            <p>{t('ui.planner.help_3')}</p>
-          </div>
-        )}
-
-        <ClockTable
-          key={dayIndex}
-          itinerary={itinerary}
-          dayIndex={dayIndex}
+        <p className="field-note">{sortedPlacements(day).map((pl) => shortName(nameOf(pl.placeId))).join(' > ') || t('ui.planner.no_places')}</p>
+        {notice && <p className="warn notice" role="alert">{notice}</p>}
+      </section>
+      <div className="panel dark map-panel">
+        <PuzzleMap
+          variant="places"
           places={places}
-          svgRef={svgRef}
-          dayLabel={t('ui.common.day_n', { day: dayIndex + 1 })}
-          penalty={dayPenalty(day, places)}
-          bonus={dayBonus(day, places)}
-          marker={suggest?.minute ?? null}
-          activeId={active}
+          focusId={focusId}
+          markers={mapMarkers}
           requiredIds={must}
-          onActivate={(id) => { setActive(id); if (id) { setSuggest(null); setLegPick(null); setNotice('') } }}
-          onEmptyClick={openSuggest}
-          onLegClick={openLegPicker}
-          onUpdate={update}
-          onInvalid={reject}
+          routes={[]}
+          homes={{ start, end }}
+          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex }))}
+          onPlaceClick={pickOnMap}
+        />
+        <p className="map-legend">{t('ui.planner.map_legend')} {focusId ? t('ui.planner.map_focus', { name: nameOf(focusId) }) : t('ui.planner.map_focus_none')}</p>
+      </div>
+    </div>
+  )
+
+  // 4단계. 날짜별 표이다. 카드를 0.5초 이상 누르면 옮길 수 있다.
+  const tableStep = (
+    <div className="planner-full">
+      {dayTabs(false)}
+      {rentalPanel}
+      {lodgingPanel}
+      <div className="panel dark table-panel">
+        <h2 className="sub">{t('ui.planner.table_title', { day: dayIndex + 1 })}</h2>
+        <p className="map-hint">{t('ui.planner.table_hint')}</p>
+        <DayTable
+          key={dayIndex}
+          placements={day.placements}
+          places={places}
+          legs={legs}
+          bounds={bounds}
+          requiredIds={must}
+          activeId={active}
+          modeButton={modeButton}
+          onSelect={(id) => { setActive(id); if (id) { setLegPick(null); setNotice('') } }}
+          onSpan={update}
+          onReorder={reorder}
         />
         {notice && <p className="warn notice" role="alert">{notice}</p>}
-
-        <ul className="slot-list" aria-label={t('ui.planner.slot_list', { day: dayIndex + 1 })}>
-          {sortedPlacements(day).map((pl) => {
-            const p = places.find((x) => x.id === pl.placeId)
-            if (!p) return null
-            const fit = isInBestHours(pl, places)
-            return (
-              <li key={pl.placeId}>
-                <strong>{shortName(p.name)}</strong>
-                <span>{t('ui.planner.slot_line', { start: clock(pl.startMinute), end: clock(endMinute(pl)), slots: slotCount(pl.durationMinutes), min: slotCount(p.stayMinutes), max: slotCount(p.maxStayMinutes), bestStart: pad(p.bestStartHour), bestEnd: pad(p.bestEndHour) })}</span>
-                <span className={fit ? 'fit' : 'unfit'}>{fit ? t('ui.planner.fit', { points: IN_BEST_HOURS_BONUS }) : t('ui.planner.unfit', { points: OUT_OF_HOURS_PENALTY })}</span>
-              </li>
-            )
-          })}
-          {day.placements.length > 0 && <li><strong>{t('ui.planner.slot_list', { day: dayIndex + 1 })}</strong><span className={dayBonus(day, places) - dayPenalty(day, places) >= 0 ? 'fit' : 'unfit'}>{t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) })}</span></li>}
-        </ul>
-
-        {activePlacement && activePlace && (
-          <section className={`active-card tone-${zoneTone(activePlace.zoneId)}`} aria-label={t('ui.planner.active_label')}>
-            <span className="tip-art" aria-hidden="true"><PlaceArt place={activePlace} playing /></span>
-            <div className="active-info">
-              <strong>{must.includes(activePlace.id) && <span className="star">★ </span>}{activePlace.name}</strong>
-              <span>{t('ui.planner.active_info', { start: formatMinute(activePlacement.startMinute), end: formatMinute(endMinute(activePlacement)) })}</span>
-              {must.includes(activePlace.id) && <span className="warn-inline">{t('ui.planner.active_required', { points: REQUIRED_MISSING_PENALTY })}</span>}
-            </div>
-            <div className="active-actions">
-              <button type="button" className="danger" onClick={() => remove(activePlace.id)}>{t('ui.planner.delete')}</button>
-              <button type="button" className="ghost" onClick={() => setActive(null)}>{t('ui.planner.deselect')}</button>
-            </div>
-          </section>
+        {returnLeg && range && (
+          <p className="day-line">{t('ui.planner.home_arrive', { time: clock(range.end) })} {modeButton(returnLeg)}</p>
         )}
-
-        <ol className="plan chips" aria-label={t('ui.planner.summary_label', { day: dayIndex + 1 })}>
-          {day.placements.length === 0 && <li className="chip-empty">{t('ui.planner.no_places')}</li>}
-          {sortedPlacements(day).map((pl) => {
-            const p = places.find((x) => x.id === pl.placeId)
-            const leg = legs.find((l) => l.to?.placeId === pl.placeId)
-            return p && (
-              <li key={pl.placeId} className={`chip tone-${zoneTone(p.zoneId)} ${pl.placeId === active ? 'active' : ''}`} title={t('ui.planner.chip_title', { name: p.name, start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)) })}>
-                <button type="button" className="chip-button chip-main" aria-pressed={pl.placeId === active} aria-label={t('ui.planner.chip_activate', { name: p.name })} onClick={() => setActive(pl.placeId === active ? null : pl.placeId)}>
-                  {must.includes(p.id) && '★ '}{shortName(p.name)} {clock(pl.startMinute)}
-                </button>
-                {leg && modeButton(leg)}
-              </li>
-            )
-          })}
-          {range && returnLeg && (
-            <li className="chip home" title={t('ui.planner.home_arrive', { time: formatMinute(range.end) })}>
-              <span className="chip-text">{t('ui.planner.home_arrive', { time: clock(range.end) })}</span>
-              {modeButton(returnLeg)}
-            </li>
-          )}
-        </ol>
         <p className="day-line">
           {range
             ? t('ui.planner.day_line', { day: dayIndex + 1, start: formatMinute(range.start), end: formatMinute(range.end), stay: stayMinutes(day), travel: travelMinutes(itinerary, dayIndex, places) })
             : t('ui.planner.day_line_empty', { day: dayIndex + 1 })}
           {' '}{t('ui.planner.day_lodgings', { morning: start.name, night: end.name })}{rental ? t('ui.planner.day_rental') : ''}
+          {day.placements.length > 0 && ` ${t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) })}`}
         </p>
         {missing.length > 0 && (
           <div className="warn" role="status">
@@ -582,25 +559,34 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
         {warnings.filter((w) => !w.includes('꼭 가고 싶은')).map((w) => <p key={w} className="warn">{w}</p>)}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
-      </div>
+    </div>
+  )
+
+  // 5단계. 날짜별 이동 동선을 지도에서 확인한다.
+  const reviewStep = (
+    <div className="planner-full">
+      {dayTabs(true)}
       <div className="panel dark map-panel">
-        <h2 className="sub">{t('ui.planner.map_route_title', { day: dayIndex + 1 })}</h2>
-        <p className="map-hint">{t('ui.planner.map_hint')}</p>
+        <h2 className="sub">{routeDay === null ? t('ui.planner.review_all') : t('ui.planner.map_route_title', { day: routeDay + 1 })}</h2>
         <PuzzleMap
-          places={places}
-          focusId={focusId}
-          markers={mapMarkers}
+          variant="route"
+          places={places.filter((p) => reviewPlaceIds.has(p.id))}
+          focusId={null}
+          markers={reviewMarkers}
           requiredIds={must}
           routes={routes}
-          homes={{ start, end }}
-          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex }))}
-          onLodgingClick={(id) => {
-            const l = fixedLodgings.find((x) => x.id === id)
-            if (l && dayIndex < itinerary.nights) setLodging(dayIndex, { typeId: l.typeId, zoneId: l.zoneId })
-          }}
-          onPlaceClick={pickOnMap}
+          homes={routeDay === null ? null : { start: homeStart(itinerary, routeDay), end: homeEnd(itinerary, routeDay) }}
+          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: routeDay !== null && n === routeDay }))}
         />
-        <p className="map-legend">{t('ui.planner.map_legend')} {focusId ? t('ui.planner.map_focus', { name: nameOf(focusId) }) : t('ui.planner.map_focus_none')}</p>
+        <ul className="route-legend" aria-label={t('ui.planner.review_all')}>
+          {itinerary.days.map((d, i) => (
+            <li key={i} className={`day-${i + 1}`}>
+              <strong>{t('ui.common.day_n', { day: i + 1 })}</strong> {sortedPlacements(d).map((pl) => shortName(nameOf(pl.placeId))).join(' > ') || t('ui.planner.no_places')}
+            </li>
+          ))}
+        </ul>
+        {missing.length > 0 && <p className="warn">{t('ui.planner.missing')} {missing.map((id) => shortName(nameOf(id))).join(', ')}</p>}
+        {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
     </div>
   )
@@ -610,7 +596,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       <header className="topbar">
         <div className="brand">{t('ui.planner.brand', { city: city.name })}</div>
         <div className="totals" aria-label={t('ui.planner.totals')}>
-          <span className="pill">{t('ui.planner.pill', { step: step + 1, name: t(STEP_KEYS[step]) })}{step >= 1 ? t('ui.planner.pill_day', { day: dayIndex + 1, total: itinerary.days.length }) : ''}</span>
+          <span className="pill">{t('ui.planner.pill', { step: step + 1, name: t(STEP_KEYS[step]) })}{step >= STEP_PLACES && step <= STEP_TABLE ? t('ui.planner.pill_day', { day: dayIndex + 1, total: itinerary.days.length }) : ''}</span>
           <span className="total" data-kind="cost" data-state={cost > budget ? 'over' : 'ok'}>{t('ui.planner.total_cost', { cost: formatWon(cost), budget: formatWon(budget) })}</span>
           <span className="total" data-kind="stamina" data-state={sta.end < 0 ? 'over' : 'ok'}>
             {t('ui.planner.total_stamina', { day: dayIndex + 1, start: Math.round(sta.start), end: Math.round(sta.end) })}
@@ -623,44 +609,14 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
 
       <section className="planner-left" aria-label={t('ui.planner.main_label')}>
         {stepBar}
-        {step === 0 && (
-          <div className="day-step stacked">
-            {nightsStep}
-            {lodgingStep}
-            <div className="panel dark map-panel">
-              <h2 className="sub">{t('ui.planner.map_lodging_title', { night: lodgeNight + 1 })}</h2>
-              <PuzzleMap
-                places={places}
-                focusId={null}
-                markers={[]}
-                requiredIds={[]}
-                routes={[]}
-                homes={null}
-                stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
-                onLodgingClick={(id) => pickLodging(lodgeNight, id)}
-              />
-              <p className="map-legend">{t('ui.planner.map_lodging_legend', { night: lodgeNight + 1 })}</p>
-            </div>
-          </div>
-        )}
         {legPanel}
-        {step >= 1 && daysStep}
+        {step === STEP_FLIGHT && flightStep}
+        {step === STEP_LODGING && lodgingStepView}
+        {step === STEP_PLACES && placesStep}
+        {step === STEP_TABLE && tableStep}
+        {step === STEP_REVIEW && reviewStep}
         {stepNav}
       </section>
-
-      {suggest && (
-        <SuggestTooltip
-          key={`${suggest.minute}-${suggest.x}-${suggest.y}`}
-          minute={suggest.minute}
-          x={suggest.x}
-          y={suggest.y}
-          items={suggestions}
-          onPick={(id, mode) => addPlacement(id, suggest.minute, mode)}
-          rental={rental}
-          onFocus={setTipFocus}
-          onClose={closeSuggest}
-        />
-      )}
     </main>
   )
 }

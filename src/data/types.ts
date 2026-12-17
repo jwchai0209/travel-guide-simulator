@@ -117,7 +117,7 @@ export interface Lodging {
   icon: string
 }
 
-export type TicketGrade = 'low' | 'medium' | 'high'
+export type TicketGrade = 'business' | 'economy1' | 'economy2' | 'economy3'
 
 // 비행기 티켓. 첫날 공항 도착 시각과 마지막날 공항 출발 시각은 0시 기준 분 단위이다. 가격은 1인 금액이다.
 export interface Ticket {

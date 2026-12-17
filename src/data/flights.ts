@@ -6,7 +6,7 @@ interface FlightData {
   tickets: { grade: TicketGrade; name: string; arrivalHour: number; departureHour: number; pricePerPerson: number }[]
 }
 
-const GRADES: TicketGrade[] = ['low', 'medium', 'high']
+const GRADES: TicketGrade[] = ['business', 'economy1', 'economy2', 'economy3']
 
 function validate(d: FlightData): FlightData {
   for (const g of GRADES) if (d.tickets.filter((t) => t.grade === g).length !== 1) throw new Error(`flights.json: 등급 ${g} 티켓이 하나가 아님`)

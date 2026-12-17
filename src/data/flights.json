@@ -1,8 +1,9 @@
 {
-  "defaultGrade": "medium",
+  "defaultGrade": "economy2",
   "tickets": [
-    { "grade": "low", "name": "낮은 비용 티켓", "arrivalHour": 19, "departureHour": 11, "pricePerPerson": 60000 },
-    { "grade": "medium", "name": "중간 비용 티켓", "arrivalHour": 9, "departureHour": 13, "pricePerPerson": 120000 },
-    { "grade": "high", "name": "높은 비용 티켓", "arrivalHour": 6, "departureHour": 23, "pricePerPerson": 200000 }
+    { "grade": "business", "name": "비즈니스", "arrivalHour": 6, "departureHour": 23, "pricePerPerson": 220000 },
+    { "grade": "economy1", "name": "이코노미 1", "arrivalHour": 14, "departureHour": 10, "pricePerPerson": 90000 },
+    { "grade": "economy2", "name": "이코노미 2", "arrivalHour": 9, "departureHour": 19, "pricePerPerson": 110000 },
+    { "grade": "economy3", "name": "이코노미 3", "arrivalHour": 19, "departureHour": 19, "pricePerPerson": 70000 }
   ]
 }

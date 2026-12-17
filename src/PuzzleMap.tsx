@@ -24,7 +24,12 @@ export interface MapRoute {
   points: Point[]
   mode: string
   active: boolean
+  // 일정 확인 단계에서 날짜별 색을 붙인다. 일차 번호이다.
+  day?: number
 }
+
+// lodging은 숙소만 보이고, places는 장소를 이름만 보여 주며, route는 동선을 보여 준다.
+export type MapVariant = 'lodging' | 'places' | 'route'
 
 interface Props {
   places: Place[]
@@ -40,6 +45,7 @@ interface Props {
   stayMarks?: { night: number; lodgingId: string; selected: boolean }[]
   onLodgingClick?: (lodgingId: string) => void
   onPlaceClick?: (placeId: string) => void
+  variant?: MapVariant
 }
 
 function Label({ text, x, y, className }: { text: string; x: number; y: number; className: string }) {
@@ -51,7 +57,7 @@ function Label({ text, x, y, className }: { text: string; x: number; y: number; 
   )
 }
 
-export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, onPlaceClick }: Props) {
+export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, onPlaceClick, variant = 'places' }: Props) {
   // 마우스를 올린 곳이나 탭한 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
@@ -63,13 +69,14 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
     onPointerEnter: () => setHover(id),
     onPointerLeave: () => setHover((h) => (h === id ? null : h)),
   })
+  const showPlaces = variant !== 'lodging'
   const homeIds = new Set(homes ? [homes.start.id, homes.end.id] : [])
 
   return (
     <svg className="puzzle-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t('ui.map.aria')}>
       <image href={mapUrl} x={0} y={0} width={width} height={height} preserveAspectRatio="none" />
 
-      {zoneIds.map((zid) => {
+      {showPlaces && zoneIds.map((zid) => {
         const pts = places.filter((p) => p.zoneId === zid).map((p) => centerOf(p.id))
         if (pts.length === 0) return null
         const x = pts.reduce((a, p) => a + p[0], 0) / pts.length
@@ -122,13 +129,13 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
       {routes.map((rt) => {
         if (rt.points.length < 2) return null
         const pts = rt.points.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')
-        return <polyline key={rt.key} points={pts} className={`route ${rt.mode} ${rt.active ? 'active' : ''}`} />
+        return <polyline key={rt.key} points={pts} className={`route ${rt.mode} ${rt.active ? 'active' : ''} ${rt.day ? `day-${rt.day}` : ''}`} />
       })}
 
       {/* 마우스를 올리거나 탭한 장소의 외곽선이다. */}
-      {outlineIds.map((id) => <path key={`outline-${id}`} d={regionPath(id)} className="region-outline" />)}
+      {showPlaces && outlineIds.map((id) => <path key={`outline-${id}`} d={regionPath(id)} className="region-outline" />)}
 
-      {places.map((p) => {
+      {showPlaces && places.map((p) => {
         const [x, y] = centerOf(p.id)
         const mk = order.get(p.id)
         const n = mk?.order
@@ -138,29 +145,29 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
           <g
             key={p.id}
             className={`map-place ${n !== undefined ? 'placed' : ''} ${focus ? 'focus' : ''} ${required ? 'required' : ''}`}
-            onClick={() => { setTapped(p.id); onPlaceClick?.(p.id) }}
+            onClick={onPlaceClick ? () => { setTapped(p.id); onPlaceClick(p.id) } : undefined}
             {...spot(p.id)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTapped(p.id); onPlaceClick?.(p.id) } }}
+            role={onPlaceClick ? 'button' : undefined}
+            tabIndex={onPlaceClick ? 0 : undefined}
+            onKeyDown={onPlaceClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTapped(p.id); onPlaceClick(p.id) } } : undefined}
             aria-label={`${p.name}${n !== undefined ? t('ui.map.place_order', { day: mk?.day ?? 0, order: n }) : ''}${required ? t('ui.map.place_required') : ''}`}
           >
             <title>{`${required ? t('ui.map.required_prefix') : ''}${t('ui.map.place_title', { name: p.name, zone: zoneName(p.zoneId) })}`}</title>
             {/* 색칠된 지역이 장소이다. 임시 이미지는 장소의 이모지이다. */}
             <path d={regionPath(p.id)} className={`region tone-${zoneTone(p.zoneId)}`} />
-            <text x={x} y={y - 5} textAnchor="middle" dominantBaseline="central" className="map-icon">{p.icon}</text>
-            <Label text={p.name} x={x} y={y + 15} className="map-name" />
+            {n !== undefined && variant === 'places' && <path d={regionPath(p.id)} className="region-selected" />}
+            <Label text={p.name} x={x} y={y + 4} className="map-name" />
             {n !== undefined && (
               <g className="map-badge">
                 <rect x={x - 30} y={y - 27} width={30} height={18} rx={9} />
                 <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{n}</text>
               </g>
             )}
-            {required && <text x={x + 18} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">{t('ui.map.required')}</text>}
+            {required && <text x={x + 22} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">{t('ui.map.required')}</text>}
           </g>
         )
       })}
-      {outlineIds.map((id) => {
+      {showPlaces && outlineIds.map((id) => {
         const p = places.find((x) => x.id === id)
         const name = p?.name ?? fixedLodgings.find((l) => l.id === id)?.name
         if (!name) return null

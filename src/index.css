@@ -503,3 +503,55 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .mini-frame { position: absolute; left: 38%; width: 24%; top: 6px; bottom: 6px; border: 3px solid #3a8f4f; border-radius: 8px; }
 .mini-subject { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 2.2rem; }
 .mini-result { font-weight: 800; font-size: 1.1rem; margin: 0; }
+
+/* 세션 49. 일정 설계 단계별 풀화면 */
+.planner-full { display: grid; gap: 10px; min-height: calc(100dvh - 14rem); align-content: start; }
+.step-panel.full { min-height: calc(100dvh - 14rem); align-content: start; }
+.step-nav { position: sticky; bottom: 0; padding: 6px 0; background: var(--sea-900); z-index: 5; }
+.night-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ticket { position: relative; display: block; width: 100%; aspect-ratio: 9 / 4; padding: 0; border: 0; background: transparent; box-shadow: none; text-align: left; color: var(--ink); border-radius: 14px; overflow: hidden; }
+.ticket.business { color: #fdf6e9; }
+.ticket .ticket-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ticket.selected { outline: 4px solid var(--orange); outline-offset: 2px; }
+.ticket-class { position: absolute; left: 6%; top: 7%; font-weight: 800; font-size: 0.95rem; color: #fdf6e9; }
+.ticket.business .ticket-class { color: #1d2f4a; }
+.ticket-body { position: absolute; left: 6%; top: 34%; width: 62%; display: grid; gap: 6px; }
+.ticket-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; }
+.ticket-row em, .ticket-price em { font-style: normal; font-size: 0.78rem; opacity: 0.8; }
+.ticket-row strong { font-size: 1.15rem; }
+.ticket-price { position: absolute; left: 6%; bottom: 8%; display: flex; gap: 8px; align-items: baseline; }
+.ticket-price strong { font-size: 1.05rem; }
+.required-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.required-chip { color: var(--ink); background: var(--cream-2); border: 2px dashed var(--orange-2); font-size: 0.85rem; }
+.required-chip.missing { background: #ffe9c9; border-color: var(--orange); font-weight: 800; }
+.required-chip.placed { border-style: solid; }
+.required-chip em { font-style: normal; opacity: 0.75; }
+.map-place.required .region { stroke: var(--orange); stroke-width: 3; stroke-dasharray: 6 4; }
+.region-selected { fill: rgba(244, 162, 89, 0.28); stroke: var(--orange); stroke-width: 5; stroke-linejoin: round; pointer-events: none; }
+.map-place .map-name { font-size: 13px; }
+.route.day-1 { stroke: #f4a259; }
+.route.day-2 { stroke: #7bd0e8; }
+.route.day-3 { stroke: #9bdc7a; }
+.route.day-4 { stroke: #f28ab1; }
+.route-legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.85rem; }
+.route-legend li { border-left: 6px solid var(--cream); padding-left: 8px; }
+.route-legend li.day-1 { border-color: #f4a259; }
+.route-legend li.day-2 { border-color: #7bd0e8; }
+.route-legend li.day-3 { border-color: #9bdc7a; }
+.route-legend li.day-4 { border-color: #f28ab1; }
+.table-panel { min-width: 0; }
+.day-table-wrap { overflow-x: auto; }
+.day-table-wrap.dragging { user-select: none; touch-action: none; }
+.day-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 0.88rem; }
+.day-table th { text-align: left; font-size: 0.78rem; opacity: 0.8; padding: 0 6px; }
+.day-table td { padding: 8px 6px; background: var(--cream); color: var(--ink); vertical-align: middle; }
+.day-table td:first-child { border-radius: 10px 0 0 10px; text-align: center; font-weight: 800; }
+.day-table td:last-child { border-radius: 0 10px 10px 0; }
+.day-table tr { touch-action: pan-y; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.day-table tr.active td { background: var(--cream-3); }
+.day-table tr.lifted td { background: #ffe9c9; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
+.day-table .fit { color: #2f7a3a; font-size: 0.75rem; }
+.day-table .unfit { color: #b3402f; font-size: 0.75rem; }
+.day-table select { color: var(--ink); background: var(--cream-2); }
+.day-table .slots { margin: 0 6px; }
