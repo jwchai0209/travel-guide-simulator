@@ -10,8 +10,9 @@ import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
+import { t } from './strings'
 
-const BUDGET_LABEL: Record<BudgetLevel, string> = { low: '최소', medium: '중간', high: '최대' }
+const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
 export default function App() {
   const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'guide' | 'summary'>('title')
@@ -24,28 +25,28 @@ export default function App() {
   if (screen === 'guest' && guest) {
     return (
       <main className="places">
-        <h1>오늘의 손님</h1>
+        <h1>{t('ui.guest.title')}</h1>
         <ul>
           <li>
             <h2>{guest.name}</h2>
-            <p>인원: {guest.party}</p>
-            <p>선호 태그: {guest.preferredTags.join(', ')}</p>
-            <p>예산 단계: {BUDGET_LABEL[guest.budgetLevel]}</p>
-            <p>체력: {guest.stamina}</p>
-            <p>{round}회차. {isGenerousRound(round) ? `${GENEROUS_ROUNDS}회차까지는 예산이 넉넉하게 주어집니다.` : '예산 단계는 손님마다 다릅니다.'}</p>
+            <p>{t('ui.guest.party', { party: guest.party })}</p>
+            <p>{t('ui.guest.tags', { tags: guest.preferredTags.join(', ') })}</p>
+            <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
+            <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
+            <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
             <p>
-              손님이 꼭 가고 싶은 장소. {requiredIds(guest).map((id) => `★ ${places.find((p) => p.id === id)?.name ?? id}`).join(', ')}. 날짜는 정해져 있지 않고 어느 날에 넣어도 됩니다.
+              {t('ui.guest.required', { places: requiredIds(guest).map((id) => t('ui.guest.required_item', { name: places.find((p) => p.id === id)?.name ?? id })).join(', ') })}
             </p>
-            <p>비행기 티켓은 일정 설계 화면에서 고릅니다. 티켓 등급에 따라 첫날 도착 시각과 마지막날 출발 시각이 정해지고, 항공권 비용이 예산에 들어갑니다.</p>
+            <p>{t('ui.guest.flight_note')}</p>
           </li>
         </ul>
         <div className="row">
-          <button type="button" onClick={() => setScreen('city')}>도시 선택으로</button>
+          <button type="button" onClick={() => setScreen('city')}>{t('ui.guest.to_city')}</button>
         </div>
-        <p className="dev-note">아래 두 버튼은 개발 확인용 임시 버튼입니다. 실제 게임 흐름에는 없습니다.</p>
+        <p className="dev-note">{t('ui.guest.dev_note')}</p>
         <div className="row">
-          <button type="button" onClick={() => setGuest(pickGuest(undefined, round))}>다시 배정</button>
-          <button type="button" onClick={() => setScreen('title')}>제목으로</button>
+          <button type="button" onClick={() => setGuest(pickGuest(undefined, round))}>{t('ui.guest.reroll')}</button>
+          <button type="button" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
         </div>
       </main>
     )
@@ -54,17 +55,17 @@ export default function App() {
   if (screen === 'city' && guest) {
     return (
       <main className="places">
-        <h1>도시 선택</h1>
+        <h1>{t('ui.city.title')}</h1>
         <ul>
           {cities.map((c) => (
             <li key={c.id}>
               <h2>{c.name}</h2>
               <p>{c.description}</p>
-              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>이 도시로 정한다</button>
+              <button type="button" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>{t('ui.city.pick')}</button>
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => setScreen('guest')}>손님 화면으로</button>
+        <button type="button" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button>
       </main>
     )
   }
@@ -92,9 +93,9 @@ export default function App() {
 
   return (
     <main className="title">
-      <h1>미항 여행 가이드</h1>
-      <p>항구 도시 미항에서 3박 4일 일정을 짜고, 가이드가 되어 손님을 안내하세요.</p>
-      <button type="button" onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>시작하기</button>
+      <h1>{t('ui.app.title')}</h1>
+      <p>{t('ui.app.intro')}</p>
+      <button type="button" onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.app.start')}</button>
     </main>
   )
 }

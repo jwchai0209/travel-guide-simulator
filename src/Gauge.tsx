@@ -1,3 +1,5 @@
+import { t } from './strings'
+
 interface Props {
   label: string
   value: number
@@ -16,7 +18,7 @@ export default function Gauge({ label, value, max, text, note, good = false }: P
     <div className="gauge" data-state={state}>
       <div className="gauge-head">
         <span className="gauge-label">{label}</span>
-        <span className="gauge-value">{text}{state === 'over' ? ' 초과' : ''}</span>
+        <span className="gauge-value">{text}{state === 'over' ? t('ui.gauge.over') : ''}</span>
       </div>
       <div className="gauge-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value, max)} aria-valuetext={text}>
         <div className="gauge-fill" style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%` }} />

@@ -5,6 +5,7 @@ import type { GameEvent } from './data/events'
 import { tierName } from './data/events'
 import { settle } from './game/settlement'
 import type { City, Guest, Place } from './data/types'
+import { t } from './strings'
 
 interface Props {
   guest: Guest
@@ -21,45 +22,45 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
     <main className="places">
-      <h1>정산</h1>
+      <h1>{t('ui.summary.title')}</h1>
       <ul>
         <li>
-          <h2>최종 등급 {result.grade}. 점수 {result.score}</h2>
-          <p>손님 후기. "{result.review}"</p>
-          <p>가이드비 {formatWon(result.fee)}. 기본 {formatWon(result.baseFee)}에 등급 보정을 곱했습니다.</p>
-          {result.overBudget && <p>예산을 넘겨 {result.budgetPenalty}점이 깎였습니다.</p>}
-          {result.staminaPenalty > 0 && <p>체력이 바닥난 날이 있어 {result.staminaPenalty}점이 깎였습니다.</p>}
+          <h2>{t('ui.summary.final', { grade: result.grade, score: result.score })}</h2>
+          <p>{t('ui.summary.review', { review: result.review })}</p>
+          <p>{t('ui.summary.fee', { fee: formatWon(result.fee), base: formatWon(result.baseFee) })}</p>
+          {result.overBudget && <p>{t('ui.summary.over_budget', { points: result.budgetPenalty })}</p>}
+          {result.staminaPenalty > 0 && <p>{t('ui.summary.stamina_out', { points: result.staminaPenalty })}</p>}
         </li>
         {result.days.map((d, i) => (
           <li key={`s${i}`}>
-            <h2>{i + 1}일차 정산. 이벤트 점수 {sign(d.eventScore)}</h2>
-            <p>하루 끝 체력 {d.stamina}, 만족도 {d.satisfaction}, 비용 {formatWon(d.cost)}. 이벤트 비용 {d.eventCost >= 0 ? '+' : '-'}{formatWon(Math.abs(d.eventCost))}</p>
-            {d.events.length === 0 ? <p>발생한 이벤트가 없습니다.</p> : d.events.map((e, k) => <p key={k}>이벤트 ({tierName(e.tier)}). {e.text}. 만족도 {sign(e.satisfaction)}</p>)}
+            <h2>{t('ui.summary.day_settle', { day: i + 1, score: sign(d.eventScore) })}</h2>
+            <p>{t('ui.summary.day_stats', { stamina: d.stamina, satisfaction: d.satisfaction, cost: formatWon(d.cost), eventCost: `${d.eventCost >= 0 ? '+' : '-'}${formatWon(Math.abs(d.eventCost))}` })}</p>
+            {d.events.length === 0 ? <p>{t('ui.summary.no_events')}</p> : d.events.map((e, k) => <p key={k}>{t('ui.summary.event_line', { tier: tierName(e.tier), text: e.text, satisfaction: sign(e.satisfaction) })}</p>)}
           </li>
         ))}
         <li>
-          <h2>{guest.name}, {city.name}</h2>
-          <p>{itinerary.nights}박 {itinerary.nights + 1}일</p>
-          <p>숙소 {itinerary.stays.map((_s, n) => `${n + 1}박째 ${stayLodging(itinerary, n).name}`).join(', ')}. {itinerary.nights}박 {formatWon(lodgingCost(itinerary))}. 얼리 체크인 {formatWon(earlyCheckInCost(itinerary))}</p>
-          <p>렌터카 {rentalDays(itinerary)}일. {formatWon(rentalCost(itinerary))}</p>
-          <p>{ticket.name}. 첫날 도착 {formatMinute(ticket.arrivalMinute)}, 마지막날 출발 {formatMinute(ticket.departureMinute)}. 항공권 {formatWon(flightCost(itinerary, guest))}</p>
+          <h2>{t('ui.summary.trip_title', { guest: guest.name, city: city.name })}</h2>
+          <p>{t('ui.summary.trip_length', { nights: itinerary.nights, days: itinerary.nights + 1 })}</p>
+          <p>{t('ui.summary.lodging', { stays: itinerary.stays.map((_s, n) => t('ui.summary.lodging_night', { night: n + 1, name: stayLodging(itinerary, n).name })).join(', '), nights: itinerary.nights, cost: formatWon(lodgingCost(itinerary)), early: formatWon(earlyCheckInCost(itinerary)) })}</p>
+          <p>{t('ui.summary.rental', { days: rentalDays(itinerary), cost: formatWon(rentalCost(itinerary)) })}</p>
+          <p>{t('ui.summary.flight', { name: ticket.name, arrival: formatMinute(ticket.arrivalMinute), departure: formatMinute(ticket.departureMinute), cost: formatWon(flightCost(itinerary, guest)) })}</p>
         </li>
         {itinerary.days.map((d, i) => {
           const range = dayRange(itinerary, i, places)
           return (
             <li key={i}>
-              <h2>{i + 1}일차{isRentalDay(itinerary, i) ? ' 렌터카' : ''}{range ? `. 집결 ${formatMinute(range.start)}, 해산 ${formatMinute(range.end)}` : ''}</h2>
-              {i === itinerary.days.length - 1 && missingRequired(itinerary, guest).length > 0 && <p>손님 필수 장소가 빠졌습니다. {missingRequired(itinerary, guest).map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ')}</p>}
-              {range === null ? <p>배치한 장소가 없습니다.</p> : sortedPlacements(d).map((pl) => (
+              <h2>{t('ui.summary.day_title', { day: i + 1 })}{isRentalDay(itinerary, i) ? t('ui.summary.day_rental') : ''}{range ? t('ui.summary.day_range', { start: formatMinute(range.start), end: formatMinute(range.end) }) : ''}</h2>
+              {i === itinerary.days.length - 1 && missingRequired(itinerary, guest).length > 0 && <p>{t('ui.summary.missing_required', { places: missingRequired(itinerary, guest).map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ') })}</p>}
+              {range === null ? <p>{t('ui.summary.no_places')}</p> : sortedPlacements(d).map((pl) => (
                 <p key={pl.placeId}>
-                  {formatMinute(pl.startMinute)}부터 {formatMinute(endMinute(pl))}까지. {places.find((p) => p.id === pl.placeId)?.name}
+                  {t('ui.summary.place_line', { start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)), name: places.find((p) => p.id === pl.placeId)?.name ?? pl.placeId })}
                 </p>
               ))}
             </li>
           )
         })}
       </ul>
-      <button type="button" onClick={onRestart}>제목으로</button>
+      <button type="button" onClick={onRestart}>{t('ui.common.to_title')}</button>
     </main>
   )
 }

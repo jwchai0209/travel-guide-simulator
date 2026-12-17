@@ -4,11 +4,12 @@ import { DEFAULT_MODE, pickableModes } from './data/transport'
 import { zoneName, zoneTone } from './data/zones'
 import { formatMinute } from './game/itinerary'
 import type { CostLevel, Place, Tag } from './data/types'
+import { t } from './strings'
 
 const TOP_COUNT = 4
 const MARGIN = 8
 const GAP = 14
-const COST_LABEL: Record<CostLevel, string> = { free: '무료', low: '낮음', medium: '중간', high: '높음' }
+const COST_KEY: Record<CostLevel, string> = { free: 'ui.tooltip.cost_free', low: 'ui.tooltip.cost_low', medium: 'ui.tooltip.cost_medium', high: 'ui.tooltip.cost_high' }
 
 export interface SuggestItem {
   place: Place
@@ -41,24 +42,24 @@ function SuggestCard({ item, selected, onSelect, onPick }: { item: SuggestItem; 
   const { place, inBest, matched, required } = item
   return (
     <div className={`tip-card tone-${zoneTone(place.zoneId)} ${selected ? 'selected' : ''}`}>
-      <button type="button" className="tip-select" aria-pressed={selected} aria-label={`${required ? '손님 필수 장소, ' : ''}${place.name} 선택`} onClick={() => onSelect(place.id)}>
+      <button type="button" className="tip-select" aria-pressed={selected} aria-label={`${required ? t('ui.tooltip.required_prefix') : ''}${t('ui.tooltip.select_aria', { name: place.name })}`} onClick={() => onSelect(place.id)}>
         <span className="tip-art" aria-hidden="true">
           <PlaceArt place={place} playing={selected} />
           <span className="tag zone">{zoneName(place.zoneId)}</span>
         </span>
       <span className="tip-body">
-        <span className="tip-name">{required && <span className="star" title="손님 필수 장소">★ </span>}{place.name}</span>
+        <span className="tip-name">{required && <span className="star" title={t('ui.tooltip.required')}>★ </span>}{place.name}</span>
         <span className="tip-tags">
-          {place.tags.map((t) => <span key={t} className={matched.includes(t) ? 'tag pref' : 'tag'}>{t}{matched.includes(t) ? ' 선호' : ''}</span>)}
+          {place.tags.map((tag) => <span key={tag} className={matched.includes(tag) ? 'tag pref' : 'tag'}>{tag}{matched.includes(tag) ? t('ui.tooltip.preferred') : ''}</span>)}
         </span>
         <span className="tip-meta">
-          <span>체류 {place.stayMinutes}분</span>
-          <span>비용 {COST_LABEL[place.costLevel]}</span>
+          <span>{t('ui.tooltip.stay', { minutes: place.stayMinutes })}</span>
+          <span>{t('ui.tooltip.cost', { level: t(COST_KEY[place.costLevel]) })}</span>
         </span>
-        <span className={inBest ? 'tip-time good' : 'tip-time'}>{inBest ? '적합 시간대' : '적합 시간대 밖'}{required ? '. 손님 필수 장소' : ''}</span>
+        <span className={inBest ? 'tip-time good' : 'tip-time'}>{inBest ? t('ui.tooltip.in_best') : t('ui.tooltip.out_best')}{required ? t('ui.tooltip.required_suffix') : ''}</span>
       </span>
       </button>
-      {selected && <button type="button" className="tip-place" onClick={() => onPick(place.id)}>이 시각에 배치</button>}
+      {selected && <button type="button" className="tip-place" onClick={() => onPick(place.id)}>{t('ui.tooltip.place_here')}</button>}
     </div>
   )
 }
@@ -109,15 +110,15 @@ export default function SuggestTooltip({ minute, x, y, items, onPick, rental, on
   }, [onClose])
 
   return (
-    <div ref={ref} className="suggest-tip" role="dialog" aria-label={`${formatMinute(minute)}에 배치할 장소 추천`}>
+    <div ref={ref} className="suggest-tip" role="dialog" aria-label={t('ui.tooltip.dialog_aria', { time: formatMinute(minute) })}>
       <div className="tip-head">
-        <strong>{formatMinute(minute)}에 배치할 장소</strong>
-        <button type="button" className="ghost tip-close" onClick={onClose}>닫기</button>
+        <strong>{t('ui.tooltip.heading', { time: formatMinute(minute) })}</strong>
+        <button type="button" className="ghost tip-close" onClick={onClose}>{t('ui.common.close')}</button>
       </div>
-      <div className="tip-mode" role="radiogroup" aria-label="이 장소로 올 때 이동 수단">
-        <span className="tip-mode-title">이동 수단</span>
+      <div className="tip-mode" role="radiogroup" aria-label={t('ui.tooltip.mode_aria')}>
+        <span className="tip-mode-title">{t('ui.common.travel_mode')}</span>
         {rental ? (
-          <span className="tip-mode-note">렌터카 대여일이라 렌터카로 이동합니다.</span>
+          <span className="tip-mode-note">{t('ui.tooltip.rental_note')}</span>
         ) : (
           pickableModes.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={m.id === mode} className={m.id === mode ? 'on' : ''} onClick={() => setMode(m.id)}>{m.name}</button>
@@ -125,7 +126,7 @@ export default function SuggestTooltip({ minute, x, y, items, onPick, rental, on
         )}
       </div>
       {items.length === 0 ? (
-        <p className="tip-empty">이 시각에 배치할 수 있는 장소가 없습니다.</p>
+        <p className="tip-empty">{t('ui.tooltip.empty')}</p>
       ) : (
         <ul className="tip-list">
           {shown.map((item) => (
@@ -137,7 +138,7 @@ export default function SuggestTooltip({ minute, x, y, items, onPick, rental, on
       )}
       {items.length > TOP_COUNT && (
         <button type="button" className="ghost tip-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {expanded ? '접기' : `전체보기 ${items.length}곳`}
+          {expanded ? t('ui.tooltip.collapse') : t('ui.tooltip.expand', { count: items.length })}
         </button>
       )}
     </div>

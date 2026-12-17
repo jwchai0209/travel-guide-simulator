@@ -10,6 +10,7 @@ import { modeById } from './data/transport'
 import { dayCost, dayLegs, dayRange, endMinute, formatMinute, formatWon, isRentalDay, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
+import { t } from './strings'
 
 interface Props {
   guest: Guest
@@ -48,20 +49,20 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   for (const pl of sortedPlacements(it.days[dayIndex])) {
     const leg = legs.find((l) => l.to?.placeId === pl.placeId)
     if (leg) {
-      steps.push({ key: `${pl.placeId}-move`, kind: 'move', from: pl.startMinute - leg.minutes, to: pl.startMinute, text: `${leg.fromPlace.name}에서 ${nameOf(pl.placeId)}까지 ${modeById(leg.mode).name}로 이동` })
+      steps.push({ key: `${pl.placeId}-move`, kind: 'move', from: pl.startMinute - leg.minutes, to: pl.startMinute, text: t('ui.guide.step_move', { from: leg.fromPlace.name, to: nameOf(pl.placeId), mode: modeById(leg.mode).name }) })
     }
-    steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: `${nameOf(pl.placeId)} 도착` })
-    steps.push({ key: `${pl.placeId}-stay`, placeId: pl.placeId, kind: 'stay', from: pl.startMinute, to: endMinute(pl), text: `${nameOf(pl.placeId)} 체류` })
+    steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: t('ui.guide.step_arrive', { name: nameOf(pl.placeId) }) })
+    steps.push({ key: `${pl.placeId}-stay`, placeId: pl.placeId, kind: 'stay', from: pl.startMinute, to: endMinute(pl), text: t('ui.guide.step_stay', { name: nameOf(pl.placeId) }) })
   }
   const back = legs.find((l) => l.kind === 'return')
   const last = sortedPlacements(it.days[dayIndex]).at(-1)
   if (back && last) {
-    steps.push({ key: 'return', kind: 'move', from: endMinute(last), to: endMinute(last) + back.minutes, text: `${back.fromPlace.name}에서 숙소(${back.toPlace.name})까지 ${modeById(back.mode).name}로 이동` })
+    steps.push({ key: 'return', kind: 'move', from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: modeById(back.mode).name }) })
   }
   return steps
 }
 
-const KIND_LABEL = { move: '이동', arrive: '도착', stay: '체류' } as const
+const KIND_KEY = { move: 'ui.guide.kind_move', arrive: 'ui.guide.kind_arrive', stay: 'ui.guide.kind_stay' } as const
 
 export default function GuideScreen({ guest, city, places, itinerary, onFinish }: Props) {
   const [day, setDay] = useState(0)
@@ -119,7 +120,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         const ch = choiceOf(c.event, c.eventKey)
         if (!ch || !c.placeId) continue
         const key = eventKey(d, c.placeId)
-        out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: `선택. ${ch.label}`, stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
+        out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: t('ui.guide.choice_event', { label: ch.label }), stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
       }
     })
     // 미니게임 효과도 같은 방식으로 덧붙인다.
@@ -150,14 +151,14 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   return (
     <main className="places guide">
       <div className="guide-head">
-      <h1>가이드 진행. {guest.name}, {city.name}</h1>
-      <p>{day + 1}일차 / {itinerary.days.length}일{isRentalDay(itinerary, day) ? '. 렌터카 대여일' : ''}{range ? `. 집결 ${formatMinute(range.start)}, 해산 ${formatMinute(range.end)}` : ''}</p>
+      <h1>{t('ui.guide.title', { guest: guest.name, city: city.name })}</h1>
+      <p>{t('ui.guide.day_progress', { day: day + 1, total: itinerary.days.length })}{isRentalDay(itinerary, day) ? t('ui.guide.rental_day') : ''}{range ? t('ui.guide.day_range', { start: formatMinute(range.start), end: formatMinute(range.end) }) : ''}</p>
       </div>
-      <section className="guide-art" aria-label="장소 일러스트">
-        {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? '하루 일정이 끝났습니다' : '장소 없음'}</span>}
-        <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={`손님 ${guest.name}`}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
+      <section className="guide-art" aria-label={t('ui.guide.art_label')}>
+        {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
+        <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={t('ui.guide.guest_label', { name: guest.name })}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
         {card && needChoice && (
-          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '미니게임' : '선택지'}>
+          <div className="guide-modal" role="dialog" aria-modal="false" aria-label={card.photoKey ? '미니게임' : t('ui.guide.choices_label')}>
             {card.photoKey ? (
               <>
                 {(() => {
@@ -172,13 +173,13 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
               </>
             ) : card.event ? (
               <>
-                <h2>이벤트 ({tierName(card.event.tier)})</h2>
+                <h2>{t('ui.guide.event_title', { tier: tierName(card.event.tier) })}</h2>
                 <p>{formatMinute(card.step.from)}. {card.event.text}</p>
-                <p>기본 효과. 체력 {delta(card.event.stamina)}, 만족도 {delta(card.event.satisfaction)}, 비용 {card.event.cost >= 0 ? '+' : '-'}{formatWon(Math.abs(card.event.cost))}</p>
-                <div className="guide-choices" role="group" aria-label="선택지">
+                <p>{t('ui.guide.event_effect', { stamina: delta(card.event.stamina), satisfaction: delta(card.event.satisfaction), cost: `${card.event.cost >= 0 ? '+' : '-'}${formatWon(Math.abs(card.event.cost))}` })}</p>
+                <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
                   {card.event.choices.map((c) => (
                     <button key={c.id} type="button" className="ghost" onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
-                      {c.label}. 체력 {delta(c.stamina)}, 만족도 {delta(c.satisfaction)}{c.cost > 0 ? `, 비용 +${formatWon(c.cost)}` : ''}
+                      {t('ui.guide.choice_effect', { label: c.label, stamina: delta(c.stamina), satisfaction: delta(c.satisfaction) })}{c.cost > 0 ? t('ui.guide.choice_cost', { cost: formatWon(c.cost) }) : ''}
                     </button>
                   ))}
                 </div>
@@ -188,31 +189,31 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         )}
       </section>
       <div className="guide-hud">
-      {cards.length === 0 && <p>이 날은 배치한 장소가 없습니다.</p>}
+      {cards.length === 0 && <p>{t('ui.guide.no_places')}</p>}
       {card && (
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
           {card.photoKey ? (
             <p>{!(card.photoKey in photos) ? '미니게임 중입니다.' : photos[card.photoKey] == null ? '미니게임을 건너뛰었습니다.' : `미니게임 ${photos[card.photoKey]}점. 만족도 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction)}, 체력 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina)}, 비용 ${delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000)}천 원`}</p>
           ) : card.event ? (
-            <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? ` 선택. ${choiceOf(card.event, card.eventKey)?.label}` : ' 선택지를 고르세요.'}</p>
+            <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
           ) : (
-            <p><strong>{KIND_LABEL[card.step.kind]}.</strong> {card.step.kind === 'arrive' ? formatMinute(card.step.from) : `${formatMinute(card.step.from)}부터 ${formatMinute(card.step.to)}까지`}. {card.step.text}</p>
+            <p><strong>{t(KIND_KEY[card.step.kind])}.</strong> {card.step.kind === 'arrive' ? formatMinute(card.step.from) : t('ui.guide.time_range', { start: formatMinute(card.step.from), end: formatMinute(card.step.to) })}. {card.step.text}</p>
           )}
         </article>
       )}
       <details className="guide-status-box">
-      <summary>상태 보기</summary>
-      <section className="guide-status" aria-label="상태">
-        <p>이벤트 반영. 체력 {Math.max(0, Math.round(st.end + sumOf('stamina')))}, 평가 점수 {Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction'))))}, 이벤트 비용 {formatWon(sumOf('cost'))}</p>
-        <p>체력. 시작 {Math.round(st.start)}에서 하루 끝 {Math.round(st.end)}까지. 변화 {delta(st.end - st.start)}{st.night > 0 ? `. 밤 회복 ${delta(st.night)}` : ''}</p>
-        <p>만족도. {Math.round(sa.start)}에서 {Math.round(sa.end)}까지. 변화 {delta(sa.end - sa.start)}. 선호 장소 {delta(sa.match)}, 적합 시간대 가점 {delta(sa.bonus)}, 감점 {delta(-sa.penalty)}</p>
-        <p>비용. 오늘 {formatWon(costs[day])}. 누적 {formatWon(costTotal)}</p>
+      <summary>{t('ui.guide.status_toggle')}</summary>
+      <section className="guide-status" aria-label={t('ui.guide.status_label')}>
+        <p>{t('ui.guide.status_event', { stamina: Math.max(0, Math.round(st.end + sumOf('stamina'))), score: Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction')))), cost: formatWon(sumOf('cost')) })}</p>
+        <p>{t('ui.guide.status_stamina', { start: Math.round(st.start), end: Math.round(st.end), change: delta(st.end - st.start) })}{st.night > 0 ? t('ui.guide.status_night', { night: delta(st.night) }) : ''}</p>
+        <p>{t('ui.guide.status_satisfaction', { start: Math.round(sa.start), end: Math.round(sa.end), change: delta(sa.end - sa.start), match: delta(sa.match), bonus: delta(sa.bonus), penalty: delta(-sa.penalty) })}</p>
+        <p>{t('ui.guide.status_cost', { today: formatWon(costs[day]), total: formatWon(costTotal) })}</p>
       </section>
       </details>
       <div className="row">
         <button type="button" className="cta" disabled={needChoice} onClick={next}>
-          {needChoice ? (card?.photoKey ? '미니게임을 마치거나 건너뛰세요' : '선택지를 고르세요') : !done ? '다음 카드 ▶' : lastDay ? '정산 보기 ▶' : `${day + 2}일차로 ▶`}
+          {needChoice ? (card?.photoKey ? '미니게임을 마치거나 건너뛰세요' : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
         </button>
       </div>
       </div>

@@ -5,6 +5,7 @@ import type { Lodging, Place, Point } from './data/types'
 
 import { useState } from 'react'
 import mapUrl from './assets/map/mihang-map-redraw.webp'
+import { t } from './strings'
 // 이름이 길면 공백에서 두 줄로 나눈다.
 function lines(name: string): string[] {
   const words = name.replace(/^미항 /, '').split(' ')
@@ -65,7 +66,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
   const homeIds = new Set(homes ? [homes.start.id, homes.end.id] : [])
 
   return (
-    <svg className="puzzle-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label="미항 전체 지도 일러스트. 색으로 칠해진 곳이 각각의 여행 장소입니다.">
+    <svg className="puzzle-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t('ui.map.aria')}>
       <image href={mapUrl} x={0} y={0} width={width} height={height} preserveAspectRatio="none" />
 
       {zoneIds.map((zid) => {
@@ -80,11 +81,11 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
       {(() => {
         const [x, y] = centerOf(AIRPORT.id)
         return (
-          <g className="map-airport" role="img" aria-label="공항">
-            <title>공항. 지도에 고정된 위치입니다.</title>
+          <g className="map-airport" role="img" aria-label={t('ui.map.airport')}>
+            <title>{t('ui.map.airport_title')}</title>
             <path d={regionPath(AIRPORT.id)} className="region airport" />
             <text x={x} y={y - 4} textAnchor="middle" dominantBaseline="central" className="map-icon">✈️</text>
-            <text x={x} y={y + 16} textAnchor="middle" className="map-name">공항</text>
+            <text x={x} y={y + 16} textAnchor="middle" className="map-name">{t('ui.map.airport')}</text>
           </g>
         )
       })()}
@@ -100,11 +101,11 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             className={`map-lodging ${used ? 'used' : ''} ${marks.length > 0 ? 'chosen' : ''} ${marks.some((m) => m.selected) ? 'selected' : ''}`}
             role={interactive ? 'button' : undefined}
             tabIndex={interactive ? 0 : undefined}
-            aria-label={interactive ? `${l.name} 고르기` : undefined}
+            aria-label={interactive ? t('ui.map.lodging_pick', { name: l.name }) : undefined}
             onClick={interactive ? () => onLodgingClick(l.id) : undefined}
             onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLodgingClick(l.id) } } : undefined}
           >
-            <title>{`${l.name}. ${l.area === 'downtown' ? '도심지' : '외곽'}`}</title>
+            <title>{t('ui.map.lodging_title', { name: l.name, area: t(l.area === 'downtown' ? 'ui.map.area_downtown' : 'ui.map.area_outskirts') })}</title>
             <path d={regionPath(l.id)} className="lodging-hex" />
             <text x={x} y={y - 4} textAnchor="middle" dominantBaseline="central" className="map-icon">{l.icon}</text>
             <Label text={l.name} x={x} y={y + 13} className="map-name" />
@@ -142,9 +143,9 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             role="button"
             tabIndex={0}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTapped(p.id); onPlaceClick?.(p.id) } }}
-            aria-label={`${p.name}${n !== undefined ? `, ${mk?.day}일차 ${n}번째` : ''}${required ? ', 손님 필수 장소' : ''}`}
+            aria-label={`${p.name}${n !== undefined ? t('ui.map.place_order', { day: mk?.day ?? 0, order: n }) : ''}${required ? t('ui.map.place_required') : ''}`}
           >
-            <title>{`${required ? '필수 ' : ''}${p.name}, ${zoneName(p.zoneId)}`}</title>
+            <title>{`${required ? t('ui.map.required_prefix') : ''}${t('ui.map.place_title', { name: p.name, zone: zoneName(p.zoneId) })}`}</title>
             {/* 색칠된 지역이 장소이다. 임시 이미지는 장소의 이모지이다. */}
             <path d={regionPath(p.id)} className={`region tone-${zoneTone(p.zoneId)}`} />
             <text x={x} y={y - 5} textAnchor="middle" dominantBaseline="central" className="map-icon">{p.icon}</text>
@@ -155,7 +156,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
                 <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{n}</text>
               </g>
             )}
-            {required && <text x={x + 18} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">필수</text>}
+            {required && <text x={x + 18} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">{t('ui.map.required')}</text>}
           </g>
         )
       })}

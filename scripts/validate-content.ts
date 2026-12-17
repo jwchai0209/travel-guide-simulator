@@ -63,14 +63,40 @@ const fallbackPlaces: string[] = []
 for (const p of places) if (!existsSync(join(root, placeImageDir, p.image))) fallbackPlaces.push(p.id)
 if (fallbackPlaces.length) warnings.push(`장소 그림 파일이 없어 대체 이미지를 쓴다 ${fallbackPlaces.length}곳: ${fallbackPlaces.join(', ')}`)
 
-// 빠진 스트링 키. 언어 폴더(src/strings/<언어>.json)가 생기면 키가 서로 같은지 검사한다.
+// 스트링 키. 구조는 src/strings/<언어>/<분류>.json 이다. 분류는 ui와 minigame과 dialogue이다.
+// 언어마다 키가 서로 같아야 하고, 화면 코드가 쓰는 UI 스트링 키가 한국어 파일에 있어야 한다.
 const stringsDir = join(root, 'src/strings')
+const CATEGORIES = ['ui', 'minigame', 'dialogue']
+const koKeys = new Set<string>()
 if (existsSync(stringsDir)) {
-  const langs = readdirSync(stringsDir).filter((f) => f.endsWith('.json'))
-  const keySets = langs.map((f) => [f, new Set(Object.keys(JSON.parse(readFileSync(join(stringsDir, f), 'utf8'))))] as const)
-  const all = new Set(keySets.flatMap(([, s]) => [...s]))
-  for (const [f, s] of keySets) for (const k of all) if (!s.has(k)) errors.push(`빠진 스트링 키 ${k} (src/strings/${f})`)
-} else warnings.push('src/strings 폴더가 없어 스트링 키 검사를 건너뛴다. 세션 45에서 만든다')
+  const langs = readdirSync(stringsDir).filter((f) => statSync(join(stringsDir, f)).isDirectory())
+  const byLang: Record<string, Set<string>> = {}
+  for (const lang of langs) {
+    byLang[lang] = new Set()
+    for (const cat of CATEGORIES) {
+      const file = join(stringsDir, lang, `${cat}.json`)
+      if (!existsSync(file)) { errors.push(`스트링 파일이 없다 src/strings/${lang}/${cat}.json`); continue }
+      for (const [k, v] of Object.entries<string>(JSON.parse(readFileSync(file, 'utf8')))) {
+        if (!k.startsWith(`${cat}.`)) errors.push(`스트링 키 접두어 오류 ${k} (src/strings/${lang}/${cat}.json). ${cat}. 로 시작해야 한다`)
+        if (typeof v !== 'string' || v === '') errors.push(`빈 스트링 ${k} (src/strings/${lang}/${cat}.json)`)
+        byLang[lang].add(k)
+      }
+    }
+  }
+  const all = new Set(Object.values(byLang).flatMap((s) => [...s]))
+  for (const [lang, set] of Object.entries(byLang)) for (const k of all) if (!set.has(k)) errors.push(`빠진 스트링 키 ${k} (src/strings/${lang})`)
+  for (const k of byLang.ko ?? []) koKeys.add(k)
+  // 화면 코드가 쓰는 UI 스트링 키 검사. 따옴표 안의 ui.로 시작하는 값을 키로 본다.
+  const srcFiles = readdirSync(join(root, 'src')).filter((f) => /\.tsx?$/.test(f))
+  const used = new Set<string>()
+  for (const f of srcFiles) {
+    for (const m of readFileSync(join(root, 'src', f), 'utf8').matchAll(/['"`](ui\.[a-z0-9_.]+)['"`]/g)) {
+      used.add(m[1])
+      if (!koKeys.has(m[1])) errors.push(`빠진 UI 스트링 키 ${m[1]} (src/${f})`)
+    }
+  }
+  for (const k of koKeys) if (k.startsWith('ui.') && !used.has(k)) warnings.push(`쓰지 않는 UI 스트링 키 ${k}`)
+} else errors.push('src/strings 폴더가 없다')
 
 // 좌표. 지도 구역 좌표는 viewBox 안에 있어야 한다. 0에서 1 사이로 옮기는 일은 지도 세션에서 한다.
 const map = readJson('src/data/mapRegions.json')

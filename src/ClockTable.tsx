@@ -9,6 +9,7 @@ import {
 } from './game/itinerary'
 import type { Itinerary, PlaceCheck, Placement } from './game/itinerary'
 import type { Place } from './data/types'
+import { t } from './strings'
 
 // 끝단 핸들은 둥근 손잡이이다. 시작 손잡이는 안쪽, 종료 손잡이는 바깥쪽 가장자리에 두어 이웃 블록의 손잡이와 겹치지 않게 한다.
 const KNOB_R_START = 84
@@ -154,9 +155,9 @@ export default function ClockTable({
   if (drag?.moved) {
     const pl = shown.find((p) => p.placeId === drag.placeId)!
     const ext = extensionMinutes(pl, places)
-    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, `${formatMinute(pl.startMinute)}부터`, `${formatMinute(endMinute(pl))}까지`, isInBestHours(pl, places) ? `적합 시간대 가점 +${IN_BEST_HOURS_BONUS}점` : `부적합 감점 -${OUT_OF_HOURS_PENALTY}점`, `슬롯 ${slotCount(pl.durationMinutes)}칸`, ...(ext > 0 ? [`연장 ${ext}분`] : [])]
+    info = [`${requiredIds.includes(pl.placeId) ? '★ ' : ''}${places.find((x) => x.id === pl.placeId)?.name ?? ''}`, t('ui.clock.from', { time: formatMinute(pl.startMinute) }), t('ui.clock.to', { time: formatMinute(endMinute(pl)) }), isInBestHours(pl, places) ? t('ui.clock.best_bonus', { points: IN_BEST_HOURS_BONUS }) : t('ui.clock.off_penalty', { points: OUT_OF_HOURS_PENALTY }), t('ui.clock.slots', { count: slotCount(pl.durationMinutes) }), ...(ext > 0 ? [t('ui.clock.extend', { minutes: ext })] : [])]
   } else {
-    info = [dayLabel, range ? `집결 ${formatMinute(range.start)}` : '배치 없음', ...(range ? [`해산 ${formatMinute(range.end)}`] : []), `가점 +${bonus} 감점 -${penalty}`]
+    info = [dayLabel, range ? t('ui.clock.assemble', { time: formatMinute(range.start) }) : t('ui.clock.no_placement'), ...(range ? [t('ui.clock.disperse', { time: formatMinute(range.end) })] : []), t('ui.clock.score', { bonus, penalty })]
   }
 
   // 비행기 블록과 공항 이동 블록은 구분한다. 비행기 블록은 비행기 시간이고 공항 이동 블록은 숙소와 공항 사이를 오가는 시간이다.
@@ -167,14 +168,14 @@ export default function ClockTable({
   const planes: { key: string; kind: 'plane' | 'transfer'; from: number; to: number; label: string }[] = []
   const stamps: { key: string; minute: number; label: string }[] = []
   if (bounds.arrivalEnd !== null) {
-    planes.push({ key: 'arrival', kind: 'plane', from: 0, to: ticket.arrivalMinute, label: `비행기 도착 ${clock(ticket.arrivalMinute)}` })
-    planes.push({ key: 'arrival-transfer', kind: 'transfer', from: ticket.arrivalMinute, to: bounds.arrivalEnd, label: `공항에서 숙소 ${transfer}분` })
-    stamps.push({ key: 'arrival', minute: ticket.arrivalMinute, label: `도착 ${clock(ticket.arrivalMinute)}` })
+    planes.push({ key: 'arrival', kind: 'plane', from: 0, to: ticket.arrivalMinute, label: t('ui.clock.plane_arrival', { time: clock(ticket.arrivalMinute) }) })
+    planes.push({ key: 'arrival-transfer', kind: 'transfer', from: ticket.arrivalMinute, to: bounds.arrivalEnd, label: t('ui.clock.airport_to_lodging', { minutes: transfer }) })
+    stamps.push({ key: 'arrival', minute: ticket.arrivalMinute, label: t('ui.clock.stamp_arrival', { time: clock(ticket.arrivalMinute) }) })
   }
   if (bounds.departureStart !== null) {
-    planes.push({ key: 'departure-transfer', kind: 'transfer', from: bounds.departureStart, to: bounds.departureStart + transfer, label: `숙소에서 공항 ${transfer}분` })
-    planes.push({ key: 'departure', kind: 'plane', from: bounds.departureStart + transfer, to: 1440, label: `비행기 출발 ${clock(ticket.departureMinute)}` })
-    stamps.push({ key: 'departure', minute: ticket.departureMinute, label: `출발 ${clock(ticket.departureMinute)}` })
+    planes.push({ key: 'departure-transfer', kind: 'transfer', from: bounds.departureStart, to: bounds.departureStart + transfer, label: t('ui.clock.lodging_to_airport', { minutes: transfer }) })
+    planes.push({ key: 'departure', kind: 'plane', from: bounds.departureStart + transfer, to: 1440, label: t('ui.clock.plane_departure', { time: clock(ticket.departureMinute) }) })
+    stamps.push({ key: 'departure', minute: ticket.departureMinute, label: t('ui.clock.stamp_departure', { time: clock(ticket.departureMinute) }) })
   }
 
   return (
@@ -183,7 +184,7 @@ export default function ClockTable({
       className="clock"
       viewBox={`0 0 ${C * 2} ${C * 2}`}
       role="img"
-      aria-label="하루 24시간 원형 시간표. 0시가 위쪽이고 12시가 아래쪽이며 시계 방향으로 흐릅니다. 23시부터 6시까지는 어둡게 표시합니다."
+      aria-label={t('ui.clock.aria')}
       onPointerDownCapture={() => { suppressClick.current = false }}
       onPointerMove={handleMove}
       onPointerUp={finishDrag}
@@ -211,7 +212,7 @@ export default function ClockTable({
       })}
       {Array.from({ length: 12 }, (_, i) => i * 2).map((h) => {
         const [x, y] = pt(R_LABEL, toDeg(h * 60))
-        return <text key={h} x={x} y={y} className="clock-hour" textAnchor="middle" dominantBaseline="middle">{h}시</text>
+        return <text key={h} x={x} y={y} className="clock-hour" textAnchor="middle" dominantBaseline="middle">{t('ui.clock.hour', { hour: h })}</text>
       })}
       {(() => {
         const focus = shown.find((pl) => pl.placeId === (drag?.moved ? drag.placeId : activeId))
@@ -220,7 +221,7 @@ export default function ClockTable({
         return <path className={`clock-best ${isInBestHours(focus, places) ? 'fit' : 'unfit'}`} d={arc(R_GUEST, fp.bestStartHour * 60, fp.bestEndHour * 60)} aria-hidden="true" />
       })()}
       {planes.map((p) => (
-        <g key={p.key} className={`clock-plane ${p.kind}`} role="img" aria-label={`${p.label}. 이 시간에는 장소를 배치할 수 없습니다.`}>
+        <g key={p.key} className={`clock-plane ${p.kind}`} role="img" aria-label={t('ui.clock.plane_aria', { label: p.label })}>
           <path className="fill" d={arc(R_BLOCK, p.from, p.to)} />
           {p.kind === 'plane' && <path d={arc(R_BLOCK, p.from, p.to)} fill="url(#hatch-plane)" className="hatch" />}
         </g>
@@ -230,7 +231,7 @@ export default function ClockTable({
           key={seg.key}
           className="clock-travel"
           role="button"
-          aria-label={`${legs[i].fromPlace.name}에서 ${legs[i].toPlace.name}으로 ${modeById(seg.mode).name}로 ${seg.minutes}분 이동. 누르면 이동 수단을 고릅니다.`}
+          aria-label={t('ui.clock.leg_aria', { from: legs[i].fromPlace.name, to: legs[i].toPlace.name, mode: modeById(seg.mode).name, minutes: seg.minutes })}
           onClick={(e) => { e.stopPropagation(); onLegClick(seg.key) }}
         >
           <path className="hit" d={arc(HIT_RADII, seg.from - HIT_PAD_MINUTES, seg.to + HIT_PAD_MINUTES)} />
@@ -255,7 +256,7 @@ export default function ClockTable({
             role="button"
             tabIndex={0}
             aria-pressed={active}
-            aria-label={`${requiredIds.includes(p.id) ? '손님 필수 장소, ' : ''}${p.name}, ${formatMinute(pl.startMinute)}부터 ${formatMinute(end)}까지${ext > 0 ? `, 연장 ${ext}분` : ''}${cls === 'off' ? ', 시간대 감점' : ''}. 누르면 활성화합니다. 활성화하면 끌어서 옮기고 양 끝을 끌어 길이를 조절하며 삭제 버튼으로 지웁니다.`}
+            aria-label={`${requiredIds.includes(p.id) ? t('ui.clock.block_required') : ''}${t('ui.clock.block_aria', { name: p.name, start: formatMinute(pl.startMinute), end: formatMinute(end) })}${ext > 0 ? t('ui.clock.block_extend', { minutes: ext }) : ''}${cls === 'off' ? t('ui.clock.block_off') : ''}${t('ui.clock.block_help')}`}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onActivate(pl.placeId) } }}
             onPointerDown={(e) => startDrag(e, pl.placeId, 'move', { startMinute: origin.startMinute, durationMinutes: origin.durationMinutes })}
           >
@@ -302,7 +303,7 @@ export default function ClockTable({
         const { x, y, rot } = radialLabel(seg.from, seg.to)
         return (
           <text key={`label-${seg.key}`} className="clock-travel-label" onClick={(e) => { e.stopPropagation(); onLegClick(seg.key) }} x={x} y={y} transform={`rotate(${rot} ${x} ${y})`} textAnchor="middle" dominantBaseline="middle">
-            {modeById(seg.mode).name} {seg.minutes}분
+            {t('ui.clock.travel_label', { mode: modeById(seg.mode).name, minutes: seg.minutes })}
           </text>
         )
       })}
