@@ -18,12 +18,10 @@ const checkDuplicates = (label: string, ids: string[]) => {
     seen.add(id)
   }
 }
-// 식별자 형식. 숙소 조합 식별자는 type@zone 형태로 각 부분을 검사한다.
+// 식별자 형식. 소문자와 숫자와 하이픈만 쓴다. 숙소 조합 식별자는 지역-종류 형태이다.
 const checkIdFormat = (label: string, ids: string[], file: string) => {
   for (const id of ids) {
-    if (id.includes('_') && ID_RE.test(id.replaceAll('_', '-'))) warnings.push(`식별자에 밑줄이 있음 ${label} ${id} (${file}). 코드에서 쓰는 값이라 바꾸는 일은 결정 후에 한다`)
-    else if (!id.split('@').every((part) => ID_RE.test(part))) errors.push(`식별자 형식 오류 ${label} ${id} (${file})`)
-    else if (id.includes('@')) warnings.push(`식별자에 @가 있음 ${label} ${id} (${file}). 하이픈 형태로 바꾸는 일은 이후 세션에서 결정한다`)
+    if (!ID_RE.test(id)) errors.push(`식별자 형식 오류 ${label} ${id} (${file})`)
   }
 }
 
@@ -125,7 +123,7 @@ for (const [key, pts] of Object.entries<[number, number][]>(map.regions)) {
   }
 }
 const regionSet = new Set(regionKeys)
-for (const id of [...ids.place, ...readJson('src/data/lodgings.json').lodgings.map((l: any) => `${l.typeId}@${l.zoneId}`)]) {
+for (const id of [...ids.place, ...readJson('src/data/lodgings.json').lodgings.map((l: any) => `${l.zoneId}-${l.typeId}`)]) {
   // 장소와 숙소 중 지도에 없는 것은 목록으로만 알린다.
   if (!regionSet.has(id)) warnings.push(`지도 구역에 없는 식별자 ${id}`)
 }

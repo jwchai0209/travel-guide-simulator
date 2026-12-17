@@ -47,13 +47,13 @@
 ## 숙소
 
 숙소 종류는 hotel, guesthouse, resort, pension이다.
-숙소 한 곳은 `종류@구역` 형태이다. 예는 `hotel@port`이다.
-@ 표기는 규칙의 예외이다. 하이픈 형태로 바꿀지는 결정이 필요하다.
+숙소 한 곳은 `구역-종류` 형태이다. 예는 `port-hotel`이다.
+세션 47에서 @ 표기를 하이픈 형태로 바꿨다.
 
 ## 손님
 
-family, couple, solo_m, solo_f, riddle, fickle이다.
-solo_m과 solo_f는 밑줄이 있어 규칙의 예외이다. 바꿀지는 결정이 필요하다.
+family, couple, solo-m, solo-f, riddle, fickle이다.
+세션 47에서 밑줄을 하이픈으로 바꿨다.
 
 ## 이벤트
 

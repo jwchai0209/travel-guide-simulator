@@ -25,7 +25,7 @@ function validate(d: LodgingData): LodgingData {
     if (!t) throw new Error(`lodgings.json: 알 수 없는 숙소 종류 ${l.typeId}`)
     if (!zones.some((z) => z.id === l.zoneId)) throw new Error(`lodgings.json: 알 수 없는 지역 ${l.zoneId}`)
     if (zoneArea(l.zoneId) !== t.area) throw new Error(`lodgings.json: ${l.typeId}은 ${t.area}에만 둘 수 있음`)
-    const id = `${l.typeId}@${l.zoneId}`
+    const id = `${l.zoneId}-${l.typeId}`
     if (seen.has(id)) throw new Error(`lodgings.json: 중복 숙소 ${id}`)
     seen.add(id)
   }
@@ -45,14 +45,16 @@ export const CHECK_IN_MINUTE = data.checkInMinute
 export const CHECK_IN = data.checkIn
 export const CHECK_OUT = data.checkOut
 export const lodgingTypeById = (id: string) => lodgingTypes.find((l) => l.id === id)!
-const [DEFAULT_TYPE, DEFAULT_ZONE] = data.defaultLodgingId.split('@')
+const DEFAULT_SPLIT = data.defaultLodgingId.lastIndexOf('-')
+const DEFAULT_ZONE = data.defaultLodgingId.slice(0, DEFAULT_SPLIT)
+const DEFAULT_TYPE = data.defaultLodgingId.slice(DEFAULT_SPLIT + 1)
 export const DEFAULT_LODGING_TYPE = DEFAULT_TYPE
 export const DEFAULT_LODGING_ZONE = DEFAULT_ZONE
 
 export const AREA_LABEL: Record<Area, string> = { downtown: '도심지', outskirts: '외곽' }
 
 // 지도에 고정된 숙소 목록. 모든 종류가 모든 지역에 있지는 않다.
-export const lodgingId = (typeId: string, zoneId: string) => `${typeId}@${zoneId}`
+export const lodgingId = (typeId: string, zoneId: string) => `${zoneId}-${typeId}`
 export function makeLodging(typeId: string, zoneId: string): Lodging {
   const t = lodgingTypeById(typeId)
   return { id: lodgingId(t.id, zoneId), typeId: t.id, name: `${zoneName(zoneId)} ${t.name}`, zoneId, area: t.area, nightCost: t.nightCost, earlyCheckInFee: t.earlyCheckInFee, restPerHour: t.restPerHour, icon: t.icon }

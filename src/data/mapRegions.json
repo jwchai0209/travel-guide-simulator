@@ -113,7 +113,7 @@
     174.6
    ]
   ],
-  "hotel@port": [
+  "port-hotel": [
    [
     218.5,
     174.6
@@ -131,7 +131,7 @@
     250.0
    ]
   ],
-  "guesthouse@port": [
+  "port-guesthouse": [
    [
     128.1,
     164.6
@@ -257,7 +257,7 @@
     167.7
    ]
   ],
-  "hotel@oldtown": [
+  "oldtown-hotel": [
    [
     708.9,
     167.7
@@ -275,7 +275,7 @@
     250.0
    ]
   ],
-  "guesthouse@oldtown": [
+  "oldtown-guesthouse": [
    [
     589.3,
     171.3
@@ -383,7 +383,7 @@
     544.9
    ]
   ],
-  "resort@beach": [
+  "beach-resort": [
    [
     235.6,
     529.5
@@ -401,7 +401,7 @@
     610.0
    ]
   ],
-  "pension@beach": [
+  "beach-pension": [
    [
     124.4,
     544.9
@@ -473,7 +473,7 @@
     453.6
    ]
   ],
-  "resort@hill": [
+  "hill-resort": [
    [
     872.0,
     547.2
@@ -491,7 +491,7 @@
     610.0
    ]
   ],
-  "pension@hill": [
+  "hill-pension": [
    [
     774.7,
     544.1

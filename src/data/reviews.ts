@@ -12,4 +12,4 @@ for (const [key, pool] of Object.entries(reviewPools)) {
 }
 
 // 손님 id를 전용 풀 키로 바꾼다. 혼자 여행자 남녀는 같은 풀을 쓴다.
-export const poolKeyOf = (guestId: string) => (guestId === 'solo_m' || guestId === 'solo_f' ? 'solo' : guestId)
+export const poolKeyOf = (guestId: string) => (guestId === 'solo-m' || guestId === 'solo-f' ? 'solo' : guestId)

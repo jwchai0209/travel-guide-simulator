@@ -54,7 +54,7 @@
     "spawnWeight": 32
   },
   {
-    "id": "solo_m",
+    "id": "solo-m",
     "name": "혼자 여행자 (남)",
     "party": "혼자",
     "partySize": 1,
@@ -80,7 +80,7 @@
     "spawnWeight": 16.5
   },
   {
-    "id": "solo_f",
+    "id": "solo-f",
     "name": "혼자 여행자 (여)",
     "party": "혼자",
     "partySize": 1,

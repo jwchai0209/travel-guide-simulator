@@ -1,5 +1,5 @@
 {
-  "defaultLodgingId": "guesthouse@oldtown",
+  "defaultLodgingId": "oldtown-guesthouse",
   "departureLeadMinutes": 60,
   "checkInMinute": 900,
   "checkIn": { "min": 360, "max": 1350, "default": 900 },

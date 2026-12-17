@@ -6,8 +6,8 @@ const byName = new Map(Object.entries(files).map(([path, url]) => [path.slice(pa
 const MEMBERS: Record<string, string[]> = {
   family: ['dad', 'mom', 'kid'],
   couple: ['couple-man', 'couple-woman'],
-  solo_m: ['solo-man'],
-  solo_f: ['solo-traveler'],
+  'solo-m': ['solo-man'],
+  'solo-f': ['solo-traveler'],
 }
 
 const LOOKS = ['normal', 'stylish', 'fashion-terrorist']

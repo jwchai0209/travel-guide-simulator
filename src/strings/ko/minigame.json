@@ -53,10 +53,5 @@
   "minigame.guide.playing": "미니게임 중입니다.",
   "minigame.guide.skipped": "미니게임을 건너뛰었습니다.",
   "minigame.guide.result": "미니게임 {score}점. 만족도 {satisfaction}, 체력 {stamina}, 비용 {cost}천 원",
-  "minigame.guide.need_finish": "미니게임을 마치거나 건너뛰세요",
-  "minigame.photo.rule": "게이지가 가운데 구간에 올 때 탭하세요. 세 번 찍습니다.",
-  "minigame.photo.progress": "{count} / {total}장. {detail}",
-  "minigame.photo.scores": "점수 {scores}",
-  "minigame.photo.none": "아직 찍지 않았습니다.",
-  "minigame.photo.average": "평균 {avg}점. 걸린 시간 {seconds}초"
+  "minigame.guide.need_finish": "미니게임을 마치거나 건너뛰세요"
 }

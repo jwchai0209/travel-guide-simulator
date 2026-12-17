@@ -108,9 +108,9 @@ function playRun(o: RunOpts): RunOut {
 
 const rows: RunOut[] = []
 const order: [string, string, 'play' | 'skip'][] = [
-  ['family', 'auto', 'play'], ['couple', 'auto', 'play'], ['solo_m', 'auto', 'skip'],
-  ['family', 'manual', 'play'], ['couple', 'manual', 'play'], ['solo_f', 'manual', 'play'],
-  ['couple', 'auto', 'play'], ['solo_m', 'manual', 'skip'], ['family', 'auto', 'play'], ['solo_f', 'auto', 'play'],
+  ['family', 'auto', 'play'], ['couple', 'auto', 'play'], ['solo-m', 'auto', 'skip'],
+  ['family', 'manual', 'play'], ['couple', 'manual', 'play'], ['solo-f', 'manual', 'play'],
+  ['couple', 'auto', 'play'], ['solo-m', 'manual', 'skip'], ['family', 'auto', 'play'], ['solo-f', 'auto', 'play'],
 ]
 order.forEach(([gid, mode, photo], i) => {
   let guest = mkGuest(gid)
@@ -181,16 +181,16 @@ ex('예산 초과(최소 예산 가족, 고가 장소 위주)', fam, full(fam, h
 const hard = [...places].sort((a, b) => b.staminaCost - a.staminaCost).map((p) => p.id)
 ex('체력 바닥(체력 낮은 가족, 소모 큰 장소 하루 6곳)', { ...mkGuest('family'), stamina: 50 }, full(mkGuest('family'), hard, 6, 360))
 ex('필수 장소 누락(아무 장소 없음)', mkGuest('couple'), createItinerary())
-const noMust = (() => { const g = mkGuest('solo_m'); const rest = places.filter((p) => !requiredIds(g).includes(p.id)).map((p) => p.id); return { g, it: full(g, rest, 2, 600) } })()
+const noMust = (() => { const g = mkGuest('solo-m'); const rest = places.filter((p) => !requiredIds(g).includes(p.id)).map((p) => p.id); return { g, it: full(g, rest, 2, 600) } })()
 ex('필수 장소 누락(필수만 뺀 일정)', noMust.g, noMust.it)
 const night = places.filter((p) => p.bestStartHour >= 18).map((p) => p.id)
 ex('밤 장소만', mkGuest('family'), full(mkGuest('family'), night, 2, 19 * 60))
-ex('같은 장소 반복 시도(수산시장 매일 3회)', mkGuest('solo_m'), full(mkGuest('solo_m'), ['fish-market'], 3, 540))
+ex('같은 장소 반복 시도(수산시장 매일 3회)', mkGuest('solo-m'), full(mkGuest('solo-m'), ['fish-market'], 3, 540))
 const photoIds = places.filter((p) => p.tags.includes('사진')).map((p) => p.id)
 ex(`사진 장소 ${photoIds.length}곳 전부`, mkGuest('couple'), full(mkGuest('couple'), photoIds, 3, 600))
 // 같은 장소 반복을 규칙 우회 없이 직접 밀어 넣는다. 규칙 검사가 없는 경로에서도 크래시가 없는지 본다.
 {
-  const g = mkGuest('solo_m')
+  const g = mkGuest('solo-m')
   let it = createItinerary()
   for (const [d, s] of [[1, 540], [1, 660], [1, 780], [2, 540]] as const) it = withPlace(it, d, 'history-museum', s)
   ex('같은 장소 강제 중복 배치(검사 우회)', g, it)
@@ -199,7 +199,7 @@ ex(`사진 장소 ${photoIds.length}곳 전부`, mkGuest('couple'), full(mkGuest
 console.log('\n## 자동 완성 재현율 300판')
 const stat = { midnight: 0, dup: 0, missing: 0, anyBad: 0, over: 0 }
 for (let i = 0; i < 300; i++) {
-  const g = mkGuest(['family', 'couple', 'solo_m', 'solo_f'][i % 4])
+  const g = mkGuest(['family', 'couple', 'solo-m', 'solo-f'][i % 4])
   const it = autoFill(createItinerary(), g, places)
   const mid = it.days.some((_d, k) => { const r = dayRange(it, k, places); return r && r.start === 0 })
   const ids = it.days.flatMap((d) => d.placements.map((p) => p.placeId))
@@ -220,7 +220,7 @@ void formatMinute; void kindOf; void dayLegs
 {
   let nonFoodDup = 0
   for (let n = 0; n < 300; n++) {
-    const x = autoFill(createItinerary(), mkGuest(['family', 'couple', 'solo_m', 'solo_f'][n % 4]), places)
+    const x = autoFill(createItinerary(), mkGuest(['family', 'couple', 'solo-m', 'solo-f'][n % 4]), places)
     const ids = x.days.flatMap((d) => d.placements.map((p) => p.placeId))
     const seen = new Set<string>()
     for (const id of ids) { if (seen.has(id) && !places.find((p) => p.id === id)!.tags.includes('맛집')) nonFoodDup++; seen.add(id) }
