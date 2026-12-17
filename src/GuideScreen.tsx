@@ -24,6 +24,8 @@ interface Step {
   key: string
   placeId?: string
   kind: 'move' | 'arrive' | 'stay'
+  // 이동 단계의 교통수단 id이다.
+  mode?: string
   from: number
   to: number
   text: string
@@ -37,6 +39,8 @@ interface Card {
   eventKey?: string
   // 이벤트와 미니게임이 속한 장소이다.
   placeId?: string
+  // 이벤트 직전에 대상 NPC와 나누는 대화 카드이다. 값은 대화 스트링 번호이다.
+  talk?: { kind: string; line: number }
   // 사진 타이밍 미니게임 카드이다.
   photoKey?: string
 }
@@ -49,7 +53,7 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   for (const pl of sortedPlacements(it.days[dayIndex])) {
     const leg = legs.find((l) => l.to?.placeId === pl.placeId)
     if (leg) {
-      steps.push({ key: `${pl.placeId}-move`, kind: 'move', from: pl.startMinute - leg.minutes, to: pl.startMinute, text: t('ui.guide.step_move', { from: leg.fromPlace.name, to: nameOf(pl.placeId), mode: modeById(leg.mode).name }) })
+      steps.push({ key: `${pl.placeId}-move`, kind: 'move', mode: leg.mode, from: pl.startMinute - leg.minutes, to: pl.startMinute, text: t('ui.guide.step_move', { from: leg.fromPlace.name, to: nameOf(pl.placeId), mode: modeById(leg.mode).name }) })
     }
     steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: t('ui.guide.step_arrive', { name: nameOf(pl.placeId) }) })
     steps.push({ key: `${pl.placeId}-stay`, placeId: pl.placeId, kind: 'stay', from: pl.startMinute, to: endMinute(pl), text: t('ui.guide.step_stay', { name: nameOf(pl.placeId) }) })
@@ -57,11 +61,16 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   const back = legs.find((l) => l.kind === 'return')
   const last = sortedPlacements(it.days[dayIndex]).at(-1)
   if (back && last) {
-    steps.push({ key: 'return', kind: 'move', from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: modeById(back.mode).name }) })
+    steps.push({ key: 'return', kind: 'move', mode: back.mode, from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: modeById(back.mode).name }) })
   }
   return steps
 }
 
+// 이벤트 id로 대화 문구를 정한다. 같은 이벤트는 늘 같은 대사이다.
+const LINE_COUNT = 3
+const lineOf = (id: string) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % LINE_COUNT
+
+const VEHICLE_KEY: Record<string, string> = { walk: 'ui.guide.vehicle_walk', transit: 'ui.guide.vehicle_transit', taxi: 'ui.guide.vehicle_taxi', rental: 'ui.guide.vehicle_rental' }
 const KIND_KEY = { move: 'ui.guide.kind_move', arrive: 'ui.guide.kind_arrive', stay: 'ui.guide.kind_stay' } as const
 
 export default function GuideScreen({ guest, city, places, itinerary, onFinish }: Props) {
@@ -84,7 +93,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
         const pid = idOf(step)
         const evs = carrier(step) ? rolled[eventKey(d, pid)] ?? [] : []
         const pk = `${d}-${step.key}`
-        return [{ key: step.key, step }, ...evs.map((e, i) => ({ key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` })), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : [])]
+        return [{ key: step.key, step }, ...evs.flatMap((e, i) => [{ key: `${d}-${step.key}-${e.id}-${i}-talk`, step, placeId: pid, talk: { kind: kindOf(e.tier), line: lineOf(e.id) } }, { key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }]), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : [])]
       })
     })()
   const cards = cardsOf(day)
@@ -146,7 +155,8 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
   // 일러스트 배경은 현재 카드의 장소이다. 이동 카드는 도착지 그림을 쓴다.
   const artPlace = card?.step.placeId ?? card?.step.key.replace(/-(move|arrive|stay)$/, '')
   const place = places.find((p) => p.id === artPlace) ?? null
-  const moving = card?.step.kind === 'move' && !card.event
+  const moving = card?.step.kind === 'move' && !card.event && !card.talk
+  const vehicle = moving && card?.step.mode ? card.step.mode : null
 
   return (
     <main className="places guide">
@@ -157,6 +167,7 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       <section className="guide-art" aria-label={t('ui.guide.art_label')}>
         {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={t('ui.guide.guest_label', { name: guest.name })}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
+        {vehicle && <span key={`v-${day}-${cursor}`} className="guide-vehicle walking" role="img" aria-label={t('ui.guide.vehicle_label', { mode: modeById(vehicle).name })}>{t(VEHICLE_KEY[vehicle] ?? 'ui.guide.vehicle_transit')}</span>}
         {card && needChoice && (
           <div className={`guide-modal ${card.photoKey ? '' : 'event'}`} role="dialog" aria-modal="false" aria-label={card.photoKey ? t('minigame.guide.dialog_label') : t('ui.guide.choices_label')}>
             {card.photoKey ? (
@@ -191,9 +202,11 @@ export default function GuideScreen({ guest, city, places, itinerary, onFinish }
       <div className="guide-hud">
       {cards.length === 0 && <p>{t('ui.guide.no_places')}</p>}
       {card && (
-        <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.step.kind}`} aria-live="polite">
+        <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.talk ? card.talk.kind : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
-          {card.photoKey ? (
+          {card.talk ? (
+            <p><strong>{t('ui.guide.kind_talk')}.</strong> {t('dialogue.npc.talk', { name: t(`dialogue.npc.${card.talk.kind}.name`), line: t(`dialogue.npc.${card.talk.kind}.line_${card.talk.line}`) })}</p>
+          ) : card.photoKey ? (
             <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>

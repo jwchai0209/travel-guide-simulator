@@ -97,7 +97,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         )
       })()}
 
-      {fixedLodgings.map((l) => {
+      {variant !== 'places' && fixedLodgings.map((l) => {
         const [x, y] = centerOf(l.id)
         const used = homeIds.has(l.id)
         const marks = (stayMarks ?? []).filter((m) => m.lodgingId === l.id)

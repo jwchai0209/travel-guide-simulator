@@ -1,1 +1,19 @@
-{}
+{
+  "dialogue.npc.positive.name": "친절한 현지 주민",
+  "dialogue.npc.positive.line_0": "안녕하세요, 가이드님. 오늘 손님께 드릴 좋은 소식이 있어요.",
+  "dialogue.npc.positive.line_1": "마침 잘 오셨어요. 잠깐 이야기 좀 나눌 수 있을까요.",
+  "dialogue.npc.positive.line_2": "이 근처는 제가 잘 알아요. 도와드릴 일이 생겼네요.",
+  "dialogue.npc.neutral.name": "지나가던 행인",
+  "dialogue.npc.neutral.line_0": "저기요, 가이드님이시죠. 잠깐만 시간 괜찮으세요.",
+  "dialogue.npc.neutral.line_1": "이쪽에서 무슨 일이 있는 것 같아요. 같이 보실래요.",
+  "dialogue.npc.neutral.line_2": "혹시 이 일행분들 맞으시죠. 드릴 말씀이 있어요.",
+  "dialogue.npc.negative.name": "당황한 상인",
+  "dialogue.npc.negative.line_0": "아이고, 가이드님. 큰일 났어요. 잠깐만 와 보세요.",
+  "dialogue.npc.negative.line_1": "저기요, 이거 어떡하죠. 좀 도와주실 수 있나요.",
+  "dialogue.npc.negative.line_2": "잠깐만요. 곤란한 일이 생겼어요. 먼저 들어 보세요.",
+  "dialogue.npc.special.name": "수상한 낯선 사람",
+  "dialogue.npc.special.line_0": "……잠깐. 이쪽을 좀 봐요.",
+  "dialogue.npc.special.line_1": "당신이 가이드군요. 이야기를 들어 보는 게 좋을 겁니다.",
+  "dialogue.npc.special.line_2": "흔치 않은 일이 벌어졌어요. 서둘러 말씀드릴게요.",
+  "dialogue.npc.talk": "{name}. \"{line}\""
+}

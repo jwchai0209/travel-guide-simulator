@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { endMinute, formatMinute, isInBestHours, slotCount, sortedPlacements, SNAP_MINUTES, SLOT_MINUTES } from './game/itinerary'
+import { endMinute, formatMinute, isInBestHours, sortedPlacements, SNAP_MINUTES, SLOT_MINUTES } from './game/itinerary'
 import type { DayBounds, Leg, Placement } from './game/itinerary'
 import type { Place } from './data/types'
 import { t } from './strings'
@@ -19,14 +19,22 @@ interface Props {
   requiredIds: string[]
   activeId: string | null
   modeButton: (leg: Leg) => React.ReactNode
+  // 이동 수단 드롭다운 항목과 선택 처리이다. modeFixed이면 렌터카처럼 바꿀 수 없어 modeButton의 표시를 쓴다.
+  modeOptions: { id: string; name: string }[]
+  modeFixed: boolean
+  onMode: (legKey: string, modeId: string) => void
+  // 새 숙소에 들어가는 날 맨 위에 보이는 체크인 행이다.
+  checkIn: { name: string; time: number; early: boolean } | null
   onSelect: (placeId: string | null) => void
   onSpan: (placeId: string, span: { startMinute: number; durationMinutes: number }) => void
   onReorder: (orderIds: string[]) => void
 }
 
-export default function DayTable({ placements, places, legs, bounds, requiredIds, activeId, modeButton, onSelect, onSpan, onReorder }: Props) {
+export default function DayTable({ placements, places, legs, bounds, requiredIds, activeId, modeButton, modeOptions, modeFixed, onMode, checkIn, onSelect, onSpan, onReorder }: Props) {
   const sorted = sortedPlacements({ placements })
   const sortedIds = sorted.map((pl) => pl.placeId)
+  // 이동 아이콘을 눌러 순서를 바꾸는 중인 장소이다.
+  const [moveId, setMoveId] = useState<string | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
   const [order, setOrder] = useState<string[]>(sortedIds)
   const timer = useRef<number | null>(null)
@@ -99,6 +107,17 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
     setOrder(next)
   }
 
+  // 위나 아래로 한 칸 옮긴다.
+  const shift = (id: string, by: -1 | 1) => {
+    const at = sortedIds.indexOf(id)
+    const to = at + by
+    if (to < 0 || to >= sortedIds.length) return
+    const next = [...sortedIds]
+    next.splice(at, 1)
+    next.splice(to, 0, id)
+    onReorder(next)
+  }
+
   const startOptions = (pl: Placement) => {
     const out: number[] = []
     const from = Math.ceil(bounds.from / SNAP_MINUTES) * SNAP_MINUTES
@@ -115,6 +134,7 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
         <thead>
           <tr>
             <th>{t('ui.planner.table_no')}</th>
+            <th className="move-col">{t('ui.planner.table_reorder')}</th>
             <th>{t('ui.planner.table_place')}</th>
             <th>{t('ui.planner.table_start')}</th>
             <th>{t('ui.planner.table_stay')}</th>
@@ -122,6 +142,14 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
           </tr>
         </thead>
         <tbody>
+          {checkIn && (
+            <tr className="checkin-row">
+              <td className="no">1</td>
+              <td />
+              <td className="name">{t('ui.planner.checkin_row', { name: checkIn.name })}</td>
+              <td colSpan={3}>{formatMinute(checkIn.time)}{checkIn.early ? t('ui.planner.checkin_row_early') : ''}</td>
+            </tr>
+          )}
           {shown.map((id, i) => {
             const pl = byId.get(id)
             const p = places.find((x) => x.id === id)
@@ -142,10 +170,20 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
                 onContextMenu={(e) => e.preventDefault()}
                 onClick={() => { if (dragged.current) { dragged.current = false; return } onSelect(id === activeId ? null : id) }}
               >
-                <td className="no">{i + 1}</td>
+                <td className="no">{i + (checkIn ? 2 : 1)}</td>
+                <td className="move-col">
+                  <button type="button" className={`ghost small move-btn ${moveId === id ? 'on' : ''}`} aria-pressed={moveId === id} aria-label={t('ui.planner.table_reorder_aria', { name: p.name })} onClick={() => setMoveId(moveId === id ? null : id)}>↕</button>
+                  {moveId === id && (
+                    <span className="move-arrows">
+                      <button type="button" className="ghost small" aria-label={t('ui.planner.table_up', { name: p.name })} disabled={i === 0} onClick={() => shift(id, -1)}>▲</button>
+                      <button type="button" className="ghost small" aria-label={t('ui.planner.table_down', { name: p.name })} disabled={i === shown.length - 1} onClick={() => shift(id, 1)}>▼</button>
+                    </span>
+                  )}
+                </td>
                 <td className="name">
                   {requiredIds.includes(id) && <span className="star">★ </span>}{shortName(p.name)}
                   <span className={fit ? 'fit' : 'unfit'}>{fit ? t('ui.planner.table_fit') : t('ui.planner.table_unfit')}</span>
+                  <span className="best-hours">{t('ui.planner.table_best_hours', { from: p.bestStartHour, to: p.bestEndHour })}</span>
                 </td>
                 <td>
                   <select aria-label={t('ui.planner.table_start_aria', { name: p.name })} value={pl.startMinute} onChange={(e) => onSpan(id, { startMinute: Number(e.target.value), durationMinutes: pl.durationMinutes })}>
@@ -155,10 +193,17 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
                 </td>
                 <td>
                   <button type="button" className="ghost small" aria-label={t('ui.planner.table_shorter', { name: p.name })} disabled={pl.durationMinutes - SLOT_MINUTES < min} onClick={() => onSpan(id, { startMinute: pl.startMinute, durationMinutes: pl.durationMinutes - SLOT_MINUTES })}>-</button>
-                  <span className="slots">{t('ui.planner.table_slots', { slots: slotCount(pl.durationMinutes) })}</span>
+                  <span className="slots">{t('ui.planner.table_minutes', { minutes: pl.durationMinutes })}</span>
                   <button type="button" className="ghost small" aria-label={t('ui.planner.table_longer', { name: p.name })} disabled={pl.durationMinutes + SLOT_MINUTES > max} onClick={() => onSpan(id, { startMinute: pl.startMinute, durationMinutes: pl.durationMinutes + SLOT_MINUTES })}>+</button>
                 </td>
-                <td>{leg ? modeButton(leg) : null}</td>
+                <td>
+                  {leg && (modeFixed ? modeButton(leg) : (
+                    <select aria-label={t('ui.planner.table_mode_aria', { name: p.name })} value={leg.mode} onChange={(e) => onMode(leg.key, e.target.value)}>
+                      {modeOptions.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                    </select>
+                  ))}
+                  {leg && !modeFixed && <span className="to"> {t('ui.planner.table_leg_minutes', { minutes: leg.minutes })}</span>}
+                </td>
               </tr>
             )
           })}

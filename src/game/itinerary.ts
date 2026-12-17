@@ -481,8 +481,18 @@ export const missingRequired = (it: Itinerary, guest: Guest): string[] =>
 export const requiredPenalty = (it: Itinerary, guest: Guest) =>
   missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY
 
+// 짐 감점. 그날 새 숙소에 체크인하는 날, 체크인 시각 전에 시작하는 장소마다 감점이다. 짐을 들고 다니기 때문이다.
+export const LUGGAGE_PENALTY = 2
+export const EARLY_CHECK_IN_ADVANCE = 120
+export function luggagePenalty(it: Itinerary, dayIndex: number): number {
+  const at = checkInMinuteOf(it, dayIndex)
+  if (at === null) return 0
+  return it.days[dayIndex].placements.filter((pl) => pl.startMinute < at).length * LUGGAGE_PENALTY
+}
+export const totalLuggagePenalty = (it: Itinerary) => it.days.reduce((sum, _d, i) => sum + luggagePenalty(it, i), 0)
+
 export const totalPenalty = (it: Itinerary, places: Place[], guest?: Guest) =>
-  it.days.reduce((sum, d) => sum + dayPenalty(d, places), 0) + (guest ? requiredPenalty(it, guest) : 0)
+  it.days.reduce((sum, d) => sum + dayPenalty(d, places), 0) + totalLuggagePenalty(it) + (guest ? requiredPenalty(it, guest) : 0)
 
 export function formatMinute(m: number): string {
   const h = Math.floor(m / 60)
@@ -699,7 +709,7 @@ export function satisfactionTimeline(it: Itinerary, guest: Guest, places: Place[
   let value = SATISFACTION_START
   for (let d = 0; d < it.days.length; d++) {
     const match = it.days[d].placements.filter((pl) => { const p = placeOf(places, pl.placeId); return p && matchedTags(p, guest).length > 0 }).length * SATISFACTION_PER_MATCH
-    const penalty = dayPenalty(it.days[d], places) + (d === it.days.length - 1 ? missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY : 0)
+    const penalty = dayPenalty(it.days[d], places) + luggagePenalty(it, d) + (d === it.days.length - 1 ? missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY : 0)
     const bonus = dayBonus(it.days[d], places)
     const end = Math.min(100, Math.max(0, value + match + bonus - penalty))
     out.push({ start: value, match, bonus, penalty, end })

@@ -5,13 +5,13 @@ import PuzzleMap from './PuzzleMap'
 import type { MapRoute } from './PuzzleMap'
 import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
-import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
+import { AREA_LABEL, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount, routePoints } from './data/puzzleMap'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
   autoFill, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
-  endMinute, findSlot, pushSpan, reorderDay, dayBonus, totalBonus, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  endMinute, findSlot, luggagePenalty, EARLY_CHECK_IN_ADVANCE, pushSpan, reorderDay, dayBonus, totalBonus, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
@@ -227,7 +227,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const guestPanel = (
       <section className="panel cream guest-panel" aria-label={t('ui.planner.guest_label')}>
         <div className="guest-head">
-          <div className="guest-icon" aria-hidden="true">{guest.portraits[0] ? <img src={guest.portraits[0]} alt="" /> : guest.icon}</div>
+          <div className="guest-icon" aria-hidden="true">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</div>
           <div>
             <div className="guest-title">{t('ui.planner.guest_title', { name: guest.name, size: guest.partySize })}</div>
             <div className="guest-sub">{t('ui.planner.guest_sub', { tags: guest.preferredTags.join(', '), level: t(BUDGET_KEY[guest.budgetLevel]), stamina: guest.stamina })}</div>
@@ -315,6 +315,9 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const morningLodging = dayIndex > 0 ? stayLodging(itinerary, dayIndex - 1) : null
   const earlyAt = checkInMinuteOf(itinerary, dayIndex)
   const earlyFee = earlyCheckInFee(itinerary, dayIndex)
+  // 새 숙소에 들어가는 날에는 표 맨 위에 체크인 행이 있다. 첫날은 항상 있다.
+  const checkInRow = nightLodging && earlyAt !== null ? { name: nightLodging.name, time: earlyAt, early: earlyAt < CHECK_IN_MINUTE } : null
+  const modeOptions = pickableModes.map((m) => ({ id: m.id, name: m.name }))
   const lodgingPanel = (
     <section className="panel cream step-panel" aria-label={t('ui.planner.lodging_select')}>
       <h2 className="sub">{t('ui.planner.day_lodging', { day: dayIndex + 1 })}</h2>
@@ -345,11 +348,15 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
               ))}
             </select>
           </label>
-          <label>
-            {t('ui.planner.checkin')}{' '}
-            <select aria-label={t('ui.planner.day_checkin_time', { day: dayIndex + 1 })} value={nightStay.checkIn} disabled={earlyAt === null} onChange={(e) => setStay(dayIndex, { checkIn: Number(e.target.value) })}>
-              {timeOptions(CHECK_IN.min, CHECK_IN.max).map((m) => <option key={m} value={m}>{clock(m)}</option>)}
-            </select>
+          <label className="early-check">
+            <input
+              type="checkbox"
+              aria-label={t('ui.planner.day_checkin_time', { day: dayIndex + 1 })}
+              checked={nightStay.checkIn < CHECK_IN_MINUTE}
+              disabled={earlyAt === null}
+              onChange={(e) => setStay(dayIndex, { checkIn: e.target.checked ? CHECK_IN_MINUTE - EARLY_CHECK_IN_ADVANCE : CHECK_IN_MINUTE })}
+            />{' '}
+            {t('ui.planner.early_checkin', { time: clock(CHECK_IN_MINUTE - EARLY_CHECK_IN_ADVANCE) })}
           </label>
           <span className="field-note">
             {t('ui.planner.checkin_open', { time: clock(CHECK_IN_MINUTE) })} {earlyAt === null ? t('ui.planner.checkin_none') : t('ui.planner.checkin_at', { time: clock(earlyAt) })}
@@ -360,6 +367,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
       ) : (
         <p className="field-note">{t('ui.planner.last_day_note', { lead: DEPARTURE_LEAD_MINUTES })}</p>
       )}
+      <p className="field-note">{t('ui.planner.luggage_note')}</p>
       <p className="field-note">{t('ui.planner.lodging_total_note', { nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)), early: formatWon(costParts.earlyCheckIn) })}</p>
     </section>
   )
@@ -401,12 +409,22 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     </nav>
   )
 
+  // 장소 선택 단계에서는 다음 버튼이 다음 날로 넘어간다. 마지막 날에서 누르면 일자별 장소 배치로 간다.
+  const lastPlaceDay = dayIndex >= itinerary.days.length - 1
+  const goNext = () => {
+    if (step === STEP_PLACES && !lastPlaceDay) return goDay(dayIndex + 1)
+    goStep(step + 1)
+  }
+  const goPrev = () => {
+    if (step === STEP_PLACES && dayIndex > 0) return goDay(dayIndex - 1)
+    goStep(step - 1)
+  }
   // 단계마다 아래 버튼으로 앞뒤로 움직인다. 마지막 단계에서만 일정 설계를 마친다.
   const stepNav = (
     <div className="step-nav">
       {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
-      {step > 0 && <button type="button" className="ghost" onClick={() => goStep(step - 1)}>{t('ui.planner.prev_step')}</button>}
-      {step < STEP_REVIEW && <button type="button" className="cta" onClick={() => goStep(step + 1)}>{t('ui.planner.next_step')}</button>}
+      {step > 0 && <button type="button" className="ghost" onClick={goPrev}>{t('ui.planner.prev_step')}</button>}
+      {step < STEP_REVIEW && <button type="button" className="cta" onClick={goNext}>{t(step === STEP_PLACES && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')}</button>}
       {step === STEP_REVIEW && <button type="button" className="cta" onClick={onConfirm}>{t('ui.planner.confirm')}</button>}
     </div>
   )
@@ -506,8 +524,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           markers={mapMarkers}
           requiredIds={must}
           routes={[]}
-          homes={{ start, end }}
-          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex }))}
+          homes={null}
           onPlaceClick={pickOnMap}
         />
         <p className="map-legend">{t('ui.planner.map_legend')} {focusId ? t('ui.planner.map_focus', { name: nameOf(focusId) }) : t('ui.planner.map_focus_none')}</p>
@@ -533,6 +550,10 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
           requiredIds={must}
           activeId={active}
           modeButton={modeButton}
+          modeOptions={modeOptions}
+          modeFixed={rental}
+          onMode={chooseMode}
+          checkIn={checkInRow}
           onSelect={(id) => { setActive(id); if (id) { setLegPick(null); setNotice('') } }}
           onSpan={update}
           onReorder={reorder}
@@ -546,7 +567,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             ? t('ui.planner.day_line', { day: dayIndex + 1, start: formatMinute(range.start), end: formatMinute(range.end), stay: stayMinutes(day), travel: travelMinutes(itinerary, dayIndex, places) })
             : t('ui.planner.day_line_empty', { day: dayIndex + 1 })}
           {' '}{t('ui.planner.day_lodgings', { morning: start.name, night: end.name })}{rental ? t('ui.planner.day_rental') : ''}
-          {day.placements.length > 0 && ` ${t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) })}`}
+          {day.placements.length > 0 && ` ${t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) + luggagePenalty(itinerary, dayIndex) })}`}
         </p>
         {missing.length > 0 && (
           <div className="warn" role="status">
