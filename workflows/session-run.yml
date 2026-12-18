@@ -1,0 +1,44 @@
+name: Session Run
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.session_guide/session*.md'
+
+jobs:
+  run-session:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: '*'
+          prompt: |
+            CLAUDE.md와 .shared/updates.md를 읽어줘.
+            .session_guide 폴더에서 가장 최근에 추가된 session 가이드 파일을 찾아 그 세션을 진행해줘.
+            작업이 끝나면 코드와 보고서를 커밋하고 main에 푸시해줘.
+            배포는 다음 단계에서 자동으로 하니 직접 배포하지 마.
+          claude_args: '--allowedTools Bash,Read,Write,Edit,Glob,Grep'
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          git pull --ff-only || true
+          npm install -g vercel
+          vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+          vercel build --prod --token=$VERCEL_TOKEN
+          vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
