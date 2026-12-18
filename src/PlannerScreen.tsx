@@ -17,10 +17,16 @@ import {
 } from './game/itinerary'
 import { legCost, legFatigue, legMinutes } from './game/travel'
 import type { Itinerary, PlaceCheck, RentalPlan, Stay } from './game/itinerary'
-import type { BudgetLevel, City, Guest, Place, TicketGrade } from './data/types'
+import type { BudgetLevel, Guest, Place, TicketGrade } from './data/types'
 import { t } from './strings'
+import Cta from './ui/Cta'
+import Hud from './ui/Hud'
+import Pin from './ui/Pin'
+import { stamps, stickerOfTag, stickers } from './ui/resources'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
+const STEP_STAMP = [stamps.flight, stamps.port, stamps.hills, stamps.sea, stamps.tour] as const
+const STEP_DESC = ['ui.planner.desc_flight', 'ui.planner.desc_lodging', 'ui.planner.desc_places', 'ui.planner.desc_table', 'ui.planner.desc_review'] as const
 const STEP_KEYS = ['ui.planner.step_flight', 'ui.planner.step_lodging', 'ui.planner.step_places', 'ui.planner.step_table', 'ui.planner.step_review'] as const
 const STEP_FLIGHT = 0
 const STEP_LODGING = 1
@@ -46,14 +52,13 @@ const shortName = (name: string) => name.replace(/^미항 /, '')
 
 interface Props {
   guest: Guest
-  city: City
   places: Place[]
   itinerary: Itinerary
   onChange: (it: Itinerary) => void
   onConfirm: () => void
 }
 
-export default function PlannerScreen({ guest, city, places, itinerary, onChange, onConfirm }: Props) {
+export default function PlannerScreen({ guest, places, itinerary, onChange, onConfirm }: Props) {
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
@@ -233,12 +238,15 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             <div className="guest-sub">{t('ui.planner.guest_sub', { tags: guest.preferredTags.join(', '), level: t(BUDGET_KEY[guest.budgetLevel]), stamina: guest.stamina })}</div>
           </div>
         </div>
+        <ul className="tag-stickers" aria-label={t('ui.planner.gauge_tags')}>
+          {guest.preferredTags.map((tag) => <li key={tag}><img src={stickerOfTag(tag)} alt="" /><span>{tag}</span></li>)}
+        </ul>
         <ul className="must-list" aria-label={t('ui.planner.required_list')}>
           {must.map((id) => {
             const at = itinerary.days.findIndex((d) => d.placements.some((pl) => pl.placeId === id))
             return (
               <li key={id} className={at < 0 ? 'missing' : ''}>
-                <span className="must-place"><span className="star">★</span> {shortName(nameOf(id))}</span>
+                <span className="must-place"><Pin state={at < 0 ? 'required' : 'done'} /> {shortName(nameOf(id))}</span>
                 <span className="must-day">{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</span>
               </li>
             )
@@ -402,8 +410,8 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   const stepBar = (
     <nav className="stepbar" aria-label={t('ui.planner.stepbar_label')}>
       {STEP_KEYS.map((key, i) => (
-        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} onClick={() => goStep(i)}>
-          <span className="step-no">{i + 1}</span> {t(key)}
+        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} aria-label={t(key)} onClick={() => goStep(i)}>
+          <span className="step-no">{i < step ? '✔' : i + 1}</span>
         </button>
       ))}
     </nav>
@@ -419,15 +427,9 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
     if (step === STEP_PLACES && dayIndex > 0) return goDay(dayIndex - 1)
     goStep(step - 1)
   }
-  // 단계마다 아래 버튼으로 앞뒤로 움직인다. 마지막 단계에서만 일정 설계를 마친다.
-  const stepNav = (
-    <div className="step-nav">
-      {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
-      {step > 0 && <button type="button" className="ghost" onClick={goPrev}>{t('ui.planner.prev_step')}</button>}
-      {step < STEP_REVIEW && <button type="button" className="cta" onClick={goNext}>{t(step === STEP_PLACES && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')}</button>}
-      {step === STEP_REVIEW && <button type="button" className="cta" onClick={onConfirm}>{t('ui.planner.confirm')}</button>}
-    </div>
-  )
+  // 주요 버튼은 화면 아래에 하나만 둔다. 마지막 단계에서만 일정 설계를 마친다. 이전 단계는 위쪽 작은 버튼이다.
+  const ctaLabel = step === STEP_REVIEW ? t('ui.planner.confirm') : t(step === STEP_PLACES && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')
+  const ctaAction = step === STEP_REVIEW ? onConfirm : goNext
 
   const dayTabs = (withAll: boolean) => (
     <div className="substep" aria-label={t('ui.planner.day_tabs')}>
@@ -450,9 +452,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
 
   // 1단계. 비행기 티켓. 티켓이 첫날 도착 시각과 마지막날 출발 시각을 정한다.
   const flightStep = (
-    <section className="panel cream step-panel full" aria-label={t('ui.planner.step_flight')}>
-      <h2 className="sub">{t('ui.planner.flight_title')}</h2>
-      <p className="field-note">{t('ui.planner.flight_note')}</p>
+    <section className="panel cream step-panel" aria-label={t('ui.planner.step_flight')}>
       <div className="ticket-list">
         {tickets.map((tk) => (
           <TicketCard key={tk.grade} ticket={tk} size={guest.partySize} selected={tk.grade === itinerary.ticket} onPick={() => changeTicket(tk.grade)} />
@@ -508,7 +508,7 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
             const at = itinerary.days.findIndex((d) => d.placements.some((pl) => pl.placeId === id))
             return (
               <button key={id} type="button" className={`required-chip ${at < 0 ? 'missing' : 'placed'}`} onClick={() => pickOnMap(id)}>
-                <span className="star">★</span> {shortName(nameOf(id))} <em>{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
+                <Pin state={at < 0 ? 'required' : 'done'} /> {shortName(nameOf(id))} <em>{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
               </button>
             )
           })}
@@ -586,6 +586,10 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   // 5단계. 날짜별 이동 동선을 지도에서 확인한다.
   const reviewStep = (
     <div className="planner-full">
+      <div className="confirm-stamp" data-ready={missing.length === 0 && !isOverBudget(itinerary, guest, places) ? 'true' : 'false'}>
+        <img src={stamps.tour} alt="" />
+        <p>{missing.length === 0 && !isOverBudget(itinerary, guest, places) ? t('ui.planner.confirm_ready') : t('ui.planner.confirm_warn')}</p>
+      </div>
       {dayTabs(true)}
       <div className="panel dark map-panel">
         <h2 className="sub">{routeDay === null ? t('ui.planner.review_all') : t('ui.planner.map_route_title', { day: routeDay + 1 })}</h2>
@@ -613,31 +617,37 @@ export default function PlannerScreen({ guest, city, places, itinerary, onChange
   )
 
   return (
-    <main className="planner">
-      <header className="topbar">
-        <div className="brand">{t('ui.planner.brand', { city: city.name })}</div>
-        <div className="totals" aria-label={t('ui.planner.totals')}>
-          <span className="pill">{t('ui.planner.pill', { step: step + 1, name: t(STEP_KEYS[step]) })}{step >= STEP_PLACES && step <= STEP_TABLE ? t('ui.planner.pill_day', { day: dayIndex + 1, total: itinerary.days.length }) : ''}</span>
-          <span className="total" data-kind="cost" data-state={cost > budget ? 'over' : 'ok'}>{t('ui.planner.total_cost', { cost: formatWon(cost), budget: formatWon(budget) })}</span>
-          <span className="total" data-kind="stamina" data-state={sta.end < 0 ? 'over' : 'ok'}>
-            {t('ui.planner.total_stamina', { day: dayIndex + 1, start: Math.round(sta.start), end: Math.round(sta.end) })}
-          </span>
-          <span className="total" data-kind="penalty" data-state={penaltyTotal > 0 ? 'warn' : 'ok'}>{t('ui.planner.total_penalty', { bonus: totalBonus(itinerary, places), penalty: penaltyTotal })}{requiredPenalty(itinerary, guest) > 0 ? t('ui.planner.total_penalty_required') : ''}</span>
+    <main className="desk-screen planner-desk">
+      <Hud
+        dayLabel={t('ui.hud.day_value', { day: dayIndex + 1, total: itinerary.days.length })}
+        budget={budget - cost}
+        budgetLimit={budget}
+        stamina={sta.end}
+      />
+      <div className="planner-head">
+        <img className="step-stamp" src={STEP_STAMP[step]} alt="" />
+        <div className="step-title">
+          <h1>{t(STEP_KEYS[step])}</h1>
+          <p>{t(STEP_DESC[step])}</p>
         </div>
-      </header>
-
-      {guestPanel}
-
-      <section className="planner-left" aria-label={t('ui.planner.main_label')}>
-        {stepBar}
+        {step > 0 && <button type="button" className="ghost small" onClick={goPrev}>{t('ui.planner.prev_step')}</button>}
+      </div>
+      {stepBar}
+      <div className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
+        <details className="guest-fold">
+          <summary><img src={stickers.bag} alt="" /> {t('ui.planner.guest_fold')}</summary>
+          {guestPanel}
+          <p className="field-note">{t('ui.planner.total_penalty', { bonus: totalBonus(itinerary, places), penalty: penaltyTotal })}{requiredPenalty(itinerary, guest) > 0 ? t('ui.planner.total_penalty_required') : ''}</p>
+        </details>
         {legPanel}
         {step === STEP_FLIGHT && flightStep}
         {step === STEP_LODGING && lodgingStepView}
         {step === STEP_PLACES && placesStep}
         {step === STEP_TABLE && tableStep}
         {step === STEP_REVIEW && reviewStep}
-        {stepNav}
-      </section>
+        {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
+      </div>
+      <Cta onClick={ctaAction}>{ctaLabel}</Cta>
     </main>
   )
 }

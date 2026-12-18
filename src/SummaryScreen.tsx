@@ -8,6 +8,7 @@ import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
 import Cta from './ui/Cta'
 import { ReceiptLine, ReceiptPanel } from './ui/Panels'
+import { gradeBadge } from './ui/resources'
 
 interface Props {
   guest: Guest
@@ -27,7 +28,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
       <div className="desk-scroll">
         <ReceiptPanel title={t('ui.summary.receipt_title')}>
           <div className="grade-stamp" data-grade={result.grade} role="img" aria-label={t('ui.summary.final', { grade: result.grade, score: result.score })}>
-            <span className="grade-label">{t('ui.summary.grade_label')}</span>
+            <img src={gradeBadge[result.grade]} alt="" />
             <span className="grade-letter">{result.grade}</span>
           </div>
           <ReceiptLine label={t('ui.summary.score_label')} value={String(result.score)} />

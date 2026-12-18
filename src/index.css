@@ -107,7 +107,7 @@ select { font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px 
 
 /* 패널 */
 .panel { border-radius: var(--radius); padding: 12px; }
-.panel.cream { background: var(--cream); color: var(--ink); }
+.panel.cream { background: var(--cream) url('./assets/ui/RES-UI-05-paper.webp'); background-size: 128px; color: var(--ink); }
 .panel.dark { background: var(--glass); border: 1px solid var(--glass-line); }
 
 /* 제목 화면과 단순 화면 */
@@ -379,7 +379,6 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .map-place[role='button'], .map-lodging[role='button'] { cursor: pointer; }
 .map-badge rect { fill: var(--orange); stroke: var(--sea-900); stroke-width: 1.5; }
 .map-badge text { font-size: 11px; font-weight: 800; fill: var(--orange-ink); pointer-events: none; }
-.map-star { font-size: 11px; font-weight: 800; fill: var(--orange); stroke: var(--sea-900); stroke-width: 2px; paint-order: stroke; pointer-events: none; }
 .lodging-hex { fill: var(--sea-900); opacity: 0.55; stroke: var(--cream); stroke-width: 1.2; stroke-dasharray: 2 2; }
 .map-lodging.chosen .lodging-hex { opacity: 0.8; stroke-dasharray: none; }
 .map-lodging.used .lodging-hex, .map-lodging.selected .lodging-hex { fill: var(--orange-2); opacity: 0.85; stroke: var(--orange); stroke-width: 2.4; stroke-dasharray: none; }
@@ -510,20 +509,6 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .step-panel.full { min-height: calc(100dvh - 14rem); align-content: start; }
 .step-nav { position: sticky; bottom: 0; padding: 6px 0; background: var(--sea-900); z-index: 5; }
 .night-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.ticket-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.ticket { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; width: 100%; min-height: 9.5rem; padding: 0.7rem 1rem; border: 0; background: transparent; box-shadow: none; text-align: left; color: var(--ink); border-radius: 14px; overflow: hidden; }
-.ticket.business { color: #fdf6e9; }
-.ticket .ticket-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-.ticket > :not(.ticket-bg) { position: relative; z-index: 1; }
-.ticket.selected { outline: 4px solid var(--orange); outline-offset: 2px; }
-.ticket-class { font-weight: 800; font-size: 0.95rem; color: #fdf6e9; }
-.ticket.business .ticket-class { color: #1d2f4a; }
-.ticket-body { display: grid; gap: 4px; width: 62%; }
-.ticket-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; }
-.ticket-row em, .ticket-price em { font-style: normal; font-size: 0.78rem; opacity: 0.8; }
-.ticket-row strong { font-size: 1.1rem; }
-.ticket-price { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.ticket-price strong { font-size: 1.05rem; }
 .required-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .required-chip { color: var(--ink); background: var(--cream-2); border: 2px dashed var(--orange-2); font-size: 0.85rem; }
 .required-chip.missing { background: #ffe9c9; border-color: var(--orange); font-weight: 800; }
@@ -564,7 +549,6 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 .required-chip { border-color: #d62f2f; background: #ffe3e0; color: #7a1010; }
 .required-chip.missing { background: #ffc9c4; border-color: #d62f2f; }
 .map-place.required .region { stroke: #e0201f; stroke-width: 3.5; stroke-dasharray: 6 4; }
-.map-star { fill: #ff3b30; stroke: #fff; stroke-width: 2.4px; font-size: 13px; }
 .map-place.required .map-name { fill: #ffe3e0; }
 .substep { position: sticky; top: 58px; z-index: 12; padding: 6px 0; background: var(--sea-900); }
 .day-table thead th { position: sticky; top: 108px; z-index: 6; background: var(--sea-900); padding: 4px 6px; }
@@ -582,13 +566,13 @@ button.danger { color: var(--cream); background: var(--red); box-shadow: 0 3px 0
 /* 가이드 데스크 공통 틀. 게임 중에는 페이지 스크롤이 없고 안쪽 영역만 필요할 때 스크롤한다. */
 html, body { height: 100%; overflow: hidden; }
 #root, .game-shell { height: 100dvh; }
-.game-shell { overflow: hidden; position: relative; background: var(--sea-desk); }
+.game-shell { overflow: hidden; position: relative; background: var(--sea-desk) url('./assets/ui/RES-UI-05-navy.webp'); background-size: 128px; }
 .stage { height: 100%; animation: scene-in var(--scene-ms) ease-out backwards; }
 @keyframes scene-in { from { opacity: 0; transform: scale(1.05) translateY(10px); } to { opacity: 1; transform: none; } }
 .desk-screen { height: 100%; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
 .desk-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space); display: grid; gap: var(--space); align-content: start; }
-.desk-scroll.planner-wrap { display: block; max-width: none; padding: 0; }
-.desk-screen:has(.planner-wrap) { max-width: none; }
+
+
 .game-shell > .stage > .desk-scroll { height: 100%; }
 .desk-title { font-size: 1.4rem; }
 .desk-help { color: var(--sea-300); font-size: 0.9rem; }
@@ -596,7 +580,7 @@ html, body { height: 100%; overflow: hidden; }
 .desk-pick { width: 100%; min-height: 48px; margin-top: 8px; }
 
 /* 종이 패널 */
-.paper { position: relative; padding: 14px 16px; color: var(--ink-deep); background: var(--paper); border: 2px solid var(--paper-line); border-radius: 6px; box-shadow: var(--paper-shadow); }
+.paper { position: relative; padding: 14px 16px; color: var(--ink-deep); background: var(--paper) url('./assets/ui/RES-UI-05-paper.webp'); background-size: 128px; border: 2px solid var(--paper-line); border-radius: 6px; box-shadow: var(--paper-shadow); }
 .paper p { margin: 3px 0; font-size: 0.95rem; }
 .paper-title { font-size: 1.15rem; margin-bottom: 6px; border-bottom: 2px dashed var(--paper-line); padding-bottom: 4px; }
 .request-name { font-size: 1.3rem; margin: 4px 0; }
@@ -604,8 +588,8 @@ html, body { height: 100%; overflow: hidden; }
 .pin-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
 .pin-list li { display: flex; gap: 6px; align-items: center; font-weight: 700; overflow-wrap: anywhere; }
 .stamp { position: absolute; top: 10px; right: 12px; padding: 2px 10px; color: var(--stamp); border: 3px solid var(--stamp); border-radius: 6px; font-weight: 900; transform: rotate(-8deg); letter-spacing: 0.1em; }
-.ticket-panel { border-left: 14px dotted var(--paper-line); }
-.receipt-panel { background: #fffdf5; border-radius: 2px; font-variant-numeric: tabular-nums; }
+.ticket-panel { border-left: 14px dotted var(--paper-line); background-image: url('./assets/ui/RES-UI-05-linen.webp'); }
+.receipt-panel { background: url('./assets/ui/RES-UI-10-receipt.png') center / 100% 100% no-repeat; border: 0; border-radius: 0; padding: 12% 12% 14%; font-variant-numeric: tabular-nums; box-shadow: none; }
 .receipt-line { display: flex; align-items: baseline; gap: 6px; }
 .receipt-dots { flex: 1; border-bottom: 2px dotted var(--paper-line); transform: translateY(-3px); }
 .receipt-val { font-weight: 800; }
@@ -614,17 +598,20 @@ html, body { height: 100%; overflow: hidden; }
 .receipt-cut { margin: 10px 0 4px; text-align: center; color: var(--ink-soft); font-size: 0.8rem; border-top: 2px dashed var(--paper-line); padding-top: 6px; }
 .receipt-detail summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
 .receipt-detail h3 { margin: 8px 0 2px; font-size: 1rem; }
-.grade-stamp { display: grid; justify-items: center; margin: 4px auto 10px; width: 8rem; padding: 6px; border: 4px solid var(--stamp); border-radius: 12px; color: var(--stamp); transform: rotate(-6deg); animation: stamp-down 420ms cubic-bezier(.2, 1.4, .4, 1) backwards; }
-.grade-label { font-size: 0.85rem; font-weight: 800; }
-.grade-letter { font-size: 4rem; line-height: 1; font-weight: 900; }
 @keyframes stamp-down { from { opacity: 0; transform: scale(2.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
 
 /* 제목 장면 */
 .title-screen { text-align: center; }
-.title-scene { flex: 1; display: grid; place-content: center; gap: 12px; padding: 24px; background: linear-gradient(180deg, var(--sea-desk) 0%, var(--sea-desk-2) 70%, var(--orange) 100%); }
+.title-scene { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto; align-content: start; gap: 12px; padding: 24px 16px 12px; background: linear-gradient(180deg, rgba(13, 59, 76, 0.55), rgba(13, 59, 76, 0.85)), url('./assets/map/mihang-map-redraw.webp') center / cover; }
+.title-sign { padding: 14px 16px 18px; color: var(--ink-deep); background: url('./assets/ui/RES-UI-05-linen.webp'); background-size: 128px; border: 4px solid var(--ink-deep); border-radius: 8px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4); }
+.title-scene .title-sign h1 { color: var(--ink-deep); text-shadow: none; }
+.title-sign .title-agency { color: var(--stamp); }
+.title-sign p { font-size: 0.95rem; }
+.title-guests { display: flex; justify-content: center; align-items: flex-end; gap: 4px; min-height: 0; overflow: hidden; }
+.title-guests img { height: min(34dvh, 260px); width: auto; max-width: 25%; object-fit: contain; object-position: bottom;  border: 3px solid var(--ink-deep); border-radius: 6px; background: var(--paper); }
 .title-scene h1 { font-size: clamp(2rem, 9vw, 3.2rem); text-shadow: 0 3px 0 var(--sea-900); }
 .title-agency { color: var(--led); font-weight: 900; letter-spacing: 0.2em; }
-.title-tag { color: var(--sea-300); }
+.title-tag { color: var(--led); font-weight: 800; }
 
 /* CMP-HUD-01. 숫자는 전광판처럼 크게 보인다. */
 .hud { position: relative; z-index: 4; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; min-height: var(--hud-h); padding: 6px 10px; background: var(--led-bg); border-bottom: 2px solid var(--glass-line); }
@@ -639,21 +626,17 @@ html, body { height: 100%; overflow: hidden; }
 
 /* CMP-CTA-01. 화면 아래에 하나만 둔다. */
 .cta-bar { flex: none; padding: 8px var(--space) calc(8px + env(safe-area-inset-bottom)); background: var(--led-bg); }
-.cta-main { width: 100%; min-height: var(--cta-h); font-size: 1.15rem; border-radius: 10px; }
-.cta-main[data-done='true'] { background: var(--ok); color: #fff; }
+.cta-main { width: 100%; min-height: var(--cta-h); padding: 0 8px; font-size: 1.15rem; font-weight: 900; color: var(--ink-deep); background: none; box-shadow: none; border: 16px solid transparent; border-image: url('./assets/ui/RES-UI-06-active.png') 32 fill / 16px stretch; border-radius: 0; }
+.cta-main:active:not(:disabled) { transform: translateY(2px); }
+.cta-main:disabled { color: #5d6a66; border-image-source: url('./assets/ui/RES-UI-06-disabled.png'); }
+.cta-main[data-done='true'] { border-image-source: url('./assets/ui/RES-UI-06-complete.png'); }
 .guide .cta-bar { background: transparent; padding: 0; }
 .guide .cta-main { min-height: 52px; }
 
 /* CMP-PIN-01. 지도 핀과 동선 표시가 같은 모양이다. */
-.pin { display: inline-grid; place-items: center; flex: none; }
-.pin-head { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--sea-600); border: 2px solid #fff; color: #fff; font-size: 0.75rem; font-weight: 900; }
-.pin-head::first-line { line-height: 1; }
-.pin[data-state='selected'] .pin-head { background: var(--orange); color: var(--orange-ink); }
-.pin[data-state='required'] .pin-head { background: var(--stamp); }
-.pin[data-state='done'] .pin-head { background: var(--ok); }
 
 /* CMP-DIALOG-01과 CMP-CHOICE-01 */
-.dialog { padding: 10px 12px; background: var(--paper); color: var(--ink-deep); border: 2px solid var(--paper-line); border-radius: 8px; }
+.dialog { padding: 10px 12px; background: var(--paper) url('./assets/ui/RES-UI-05-paper.webp'); background-size: 128px; color: var(--ink-deep); border: 2px solid var(--paper-line); border-radius: 6px; }
 .dialog[data-speaker='npc'] { border-left: 6px solid var(--sea-600); }
 .dialog[data-speaker='guest'] { border-left: 6px solid var(--orange); }
 .dialog-name { font-weight: 900; font-size: 0.85rem; }
@@ -668,3 +651,61 @@ html, body { height: 100%; overflow: hidden; }
   .stage, .grade-stamp { animation: none; }
   .guide-guest.walking { animation: none; }
 }
+
+/* 지도 핀. RES-UI-11 이미지를 쓴다. 순서 번호는 핀 중심에 따로 그린다. */
+.map-pin { pointer-events: none; }
+.map-pin text { font-size: 13px; font-weight: 900; fill: var(--ink-deep); paint-order: stroke; stroke: #ffd166; stroke-width: 0; }
+
+/* CMP-TICKET-01. 항공권 배경은 960 대 272 비율이다. 본문은 x 40에서 700, y 68에서 220 안에 둔다. */
+.ticket-list { display: grid; gap: 10px; }
+.ticket { position: relative; display: block; width: 100%; aspect-ratio: 960 / 272; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink-deep); text-align: left; container-type: inline-size; overflow: visible; }
+.ticket-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ticket > :not(.ticket-bg) { position: absolute; }
+.ticket-class { left: 4.2%; top: 26%; font-weight: 900; font-size: 5.4cqw; line-height: 1.1; }
+.ticket-times { left: 4.2%; top: 48%; width: 40%; display: grid; gap: 1cqw; }
+.ticket-time { display: flex; justify-content: space-between; align-items: baseline; }
+.ticket-time em, .ticket-price em { font-style: normal; font-size: 3.4cqw; font-weight: 700; color: #4a5a60; }
+.ticket-time strong { font-size: 5cqw; font-variant-numeric: tabular-nums; }
+.ticket-price { left: 48%; top: 48%; width: 24%; display: grid; justify-items: end; gap: 1cqw; text-align: right; }
+.ticket-price strong { font-size: 5cqw; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ticket-price em { white-space: nowrap; }
+.ticket-check { right: 4%; top: 6%; width: 22%; transform: rotate(-12deg); }
+.ticket[data-selected='true'] { outline: 4px solid var(--stamp); outline-offset: 3px; border-radius: 10px; }
+
+/* 핀 이미지 */
+.pin { position: relative; display: inline-grid; place-items: center; flex: none; width: 1.4rem; height: 1.75rem; }
+.pin img { width: 100%; height: 100%; }
+.pin-no { position: absolute; top: 18%; left: 0; right: 0; text-align: center; font-size: 0.7rem; font-weight: 900; color: var(--ink-deep); }
+
+/* 등급 배지. 글자는 배지 중심 128 대 110 자리에 따로 그린다. */
+.grade-stamp { position: relative; width: 9rem; margin: 4px auto 10px; animation: stamp-down 420ms cubic-bezier(.2, 1.4, .4, 1) backwards; transform: rotate(-4deg); }
+.grade-stamp img { display: block; width: 100%; }
+.grade-letter { position: absolute; left: 0; right: 0; top: 43%; transform: translateY(-50%); text-align: center; font-size: 3.6rem; line-height: 1; font-weight: 900; color: var(--ink-deep); }
+
+/* 일정 설계 화면. 위에 HUD와 단계 머리, 가운데 안쪽 스크롤, 아래에 주요 버튼 하나이다. */
+.planner-desk { max-width: 720px; }
+.planner-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px var(--space) 0; }
+.step-stamp { flex: none; width: 48px; height: 48px; }
+.step-title { flex: 1; min-width: 0; }
+.step-title h1 { font-size: 1.3rem; line-height: 1.15; }
+.step-title p { margin: 2px 0 0; font-size: 0.82rem; color: var(--sea-300); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.planner-head .ghost { flex: none; min-height: 40px; }
+.planner-desk .stepbar { flex: none; flex-wrap: nowrap; justify-content: center; gap: 8px; padding: 8px var(--space) 0; }
+.planner-desk .stepbar .step { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; justify-content: center; }
+.planner-desk .stepbar .step-no { width: 100%; height: 100%; background: none; font-size: 0.95rem; font-weight: 900; }
+.planner-desk .stepbar .step.current .step-no { color: var(--orange-ink); }
+.planner-body { gap: 10px; }
+.planner-body .planner-full, .planner-body .step-panel { min-height: 0; }
+.planner-body .puzzle-map { max-height: 48dvh; }
+.guest-fold { background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 4px 10px; }
+.guest-fold summary { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 800; cursor: pointer; }
+.guest-fold summary img { width: 28px; height: 28px; }
+.tag-stickers { list-style: none; display: flex; gap: 8px; margin: 6px 0; padding: 0; flex-wrap: wrap; }
+.tag-stickers li { display: grid; justify-items: center; font-size: 0.75rem; font-weight: 800; }
+.tag-stickers img { width: 40px; height: 40px; }
+.confirm-stamp { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--paper); color: var(--ink-deep); border: 2px solid var(--paper-line); border-radius: 6px; }
+.confirm-stamp img { width: 72px; height: 72px; transform: rotate(-10deg); }
+.confirm-stamp[data-ready='false'] img { opacity: 0.35; filter: grayscale(1); }
+.confirm-stamp p { font-weight: 800; font-size: 0.95rem; }
+.must-place, .required-chip { overflow-wrap: anywhere; }
+.night-buttons button, .required-chip { max-width: 100%; overflow-wrap: anywhere; }

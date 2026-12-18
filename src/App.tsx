@@ -16,6 +16,10 @@ import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
 import Pin from './ui/Pin'
 import Stage from './ui/Stage'
+import dadUrl from './assets/characters/dad-winter-normal.webp'
+import momUrl from './assets/characters/mom-winter-normal.webp'
+import kidUrl from './assets/characters/kid-winter-normal.webp'
+import soloUrl from './assets/characters/solo-traveler-winter-normal.webp'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
@@ -72,16 +76,13 @@ export default function App() {
     )
   } else if (screen === 'plan' && guest && city && itinerary) {
     body = (
-      <div className="desk-scroll planner-wrap">
-        <PlannerScreen
+      <PlannerScreen
           guest={guest}
-          city={city}
           places={places.filter((p) => p.cityId === city.id)}
           itinerary={itinerary}
           onChange={setItinerary}
           onConfirm={() => setScreen('guide')}
         />
-      </div>
     )
   } else if (screen === 'guide' && guest && city && itinerary) {
     body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
@@ -91,9 +92,14 @@ export default function App() {
     body = (
       <main className="desk-screen title-screen">
         <div className="title-scene">
-          <p className="title-agency">{t('ui.start.agency')}</p>
-          <h1>{t('ui.app.title')}</h1>
-          <p>{t('ui.app.intro')}</p>
+          <div className="title-sign">
+            <p className="title-agency">{t('ui.start.agency')}</p>
+            <h1>{t('ui.app.title')}</h1>
+            <p>{t('ui.app.intro')}</p>
+          </div>
+          <div className="title-guests" aria-hidden="true">
+            {[dadUrl, momUrl, kidUrl, soloUrl].map((u) => <img key={u} src={u} alt="" />)}
+          </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
         </div>
         <Cta onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>

@@ -6,6 +6,7 @@ import type { Lodging, Place, Point } from './data/types'
 import { useState } from 'react'
 import mapUrl from './assets/map/mihang-map-redraw.webp'
 import { t } from './strings'
+import { pinSkin } from './ui/resources'
 // 이름이 길면 공백에서 두 줄로 나눈다.
 function lines(name: string): string[] {
   const words = name.replace(/^미항 /, '').split(' ')
@@ -157,13 +158,12 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             <path d={regionPath(p.id)} className={`region tone-${zoneTone(p.zoneId)}`} />
             {n !== undefined && variant === 'places' && <path d={regionPath(p.id)} className="region-selected" />}
             <Label text={p.name} x={x} y={y + 4} className="map-name" />
-            {n !== undefined && (
-              <g className="map-badge">
-                <rect x={x - 30} y={y - 27} width={30} height={18} rx={9} />
-                <text x={x - 15} y={y - 18} textAnchor="middle" dominantBaseline="central">{n}</text>
+            {(n !== undefined || required) && (
+              <g className="map-pin" aria-hidden="true">
+                <image href={pinSkin[n !== undefined ? (required ? 'done' : 'selected') : 'required']} x={x - 14} y={y - 46} width={28} height={35} />
+                {n !== undefined && !required && <text x={x} y={y - 33} textAnchor="middle" dominantBaseline="central">{n}</text>}
               </g>
             )}
-            {required && <text x={x + 22} y={y - 18} textAnchor="middle" dominantBaseline="central" className="map-star">{t('ui.map.required')}</text>}
           </g>
         )
       })}
