@@ -30,28 +30,25 @@ export default function GuideMapWalk({ fromId, toId, party, vehicle, passerby }:
   const vx = (ax + bx) / 2 - vw / 2
   const vy = (ay + by) / 2 - vh / 2
   const size = vehicle ? 110 : WALK_W * Math.max(1, party.length) * 0.8
-  const anim = (x1: number, y1: number, x2: number, y2: number) => (
-    <>
-      <animate attributeName="x" from={x1 - size / 2} to={x2 - size / 2} dur={`${SECONDS}s`} fill="freeze" />
-      <animate attributeName="y" from={y1 - WALK_H} to={y2 - WALK_H} dur={`${SECONDS}s`} fill="freeze" />
-    </>
-  )
   return (
     <svg className="guide-map-walk" viewBox={`${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('ui.guide.map_walk_label')}>
       <image href={mapUrl} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />
       <line x1={ax} y1={ay} x2={bx} y2={by} className="walk-route" />
-      <foreignObject x={ax - size / 2} y={ay - WALK_H} width={size} height={WALK_H + 8}>
-        <div className="walker-box">
-          {vehicle ? <Sprite sheet={vehicle} anim="move" flip={flip} /> : <Party sheets={party} anim="walk" flip={flip} />}
-        </div>
-        {anim(ax, ay, bx, by)}
-      </foreignObject>
-      {passerby && !vehicle && (
-        <foreignObject x={bx - 30} y={by - WALK_H} width={60} height={WALK_H + 8}>
-          <div className="walker-box"><Sprite sheet={passerby} anim="walk" flip={!flip} /></div>
-          <animate attributeName="x" from={bx - 30} to={ax - 30} dur={`${SECONDS}s`} fill="freeze" />
-          <animate attributeName="y" from={by - WALK_H} to={ay - WALK_H} dur={`${SECONDS}s`} fill="freeze" />
+      <g>
+        <foreignObject x={ax - size / 2} y={ay - WALK_H} width={size} height={WALK_H + 8}>
+          <div className="walker-box">
+            {vehicle ? <Sprite sheet={vehicle} anim="move" flip={flip} /> : <Party sheets={party} anim="walk" flip={flip} />}
+          </div>
         </foreignObject>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to={`${bx - ax} ${by - ay}`} dur={`${SECONDS}s`} fill="freeze" />
+      </g>
+      {passerby && !vehicle && (
+        <g>
+          <foreignObject x={bx - 30} y={by - WALK_H} width={60} height={WALK_H + 8}>
+            <div className="walker-box"><Sprite sheet={passerby} anim="walk" flip={!flip} /></div>
+          </foreignObject>
+          <animateTransform attributeName="transform" type="translate" from="0 0" to={`${ax - bx} ${ay - by}`} dur={`${SECONDS}s`} fill="freeze" />
+        </g>
       )}
     </svg>
   )
