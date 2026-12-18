@@ -35,6 +35,8 @@ export interface Guest {
   icon: string
   // 인게임 캐릭터 그림 주소이다. 그림이 없는 손님은 빈 배열이고 이모지를 쓴다.
   portraits: string[]
+  // 스프라이트 시트 이름이다. 가족과 커플은 구성원 수만큼 있다. 손님을 배정할 때 정한다.
+  sprites: string[]
   // 날짜마다 손님이 꼭 가고 싶은 장소 id이다. 손님을 배정할 때 정하고, 인덱스는 일차이다.
   mustVisit: string[][]
 }

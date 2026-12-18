@@ -208,11 +208,6 @@
   "ui.planner.checkin_row_early": " 얼리체크인",
   "ui.planner.luggage_note": "체크인 전에 이동하면 짐 때문에 장소마다 감점이 붙습니다.",
   "ui.guide.kind_talk": "대화",
-  "ui.guide.vehicle_walk": "🚶",
-  "ui.guide.vehicle_transit": "🚌",
-  "ui.guide.vehicle_taxi": "🚕",
-  "ui.guide.vehicle_rental": "🚗",
-  "ui.guide.vehicle_label": "이동 수단 {mode}",
   "ui.hud.label": "상태 표시",
   "ui.hud.day": "날짜",
   "ui.hud.budget": "예산",
@@ -291,5 +286,10 @@
   "ui.guide.airport_notice": "이제 첫 장소로 이동하겠습니다.",
   "ui.guide.airport_label": "공항 일러스트",
   "ui.guide.proposal_bonus_event": "최종 제안서에 만족한 손님이 힘과 여유를 보탰습니다.",
+  "ui.guide.map_walk_label": "지도 위를 이동하는 모습",
+  "ui.guide.passerby_meet": "걷던 길에서 행인과 마주쳐 가볍게 인사를 나눴습니다.",
+  "ui.guide.taxi_driver_name": "택시기사",
+  "ui.guide.taxi_driver_line": "어서 오세요. 안전하게 모시겠습니다.",
+  "ui.planner.plane_label": "이륙하는 비행기",
   "ui.guest.photo_label": "손님 {name} 사진"
 }

@@ -19,12 +19,9 @@ import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
 import Pin from './ui/Pin'
 import Stage from './ui/Stage'
-import dadUrl from './assets/characters/dad-winter-normal.webp'
-import momUrl from './assets/characters/mom-winter-normal.webp'
-import kidUrl from './assets/characters/kid-winter-normal.webp'
-import soloUrl from './assets/characters/solo-traveler-winter-normal.webp'
+import Sprite, { Party } from './ui/Sprite'
+import { TITLE_SHEETS } from './data/sprites'
 
-const TITLE_GUESTS = [dadUrl, momUrl, kidUrl, soloUrl]
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
 export default function App() {
@@ -57,7 +54,7 @@ export default function App() {
             </ul>
             </div>
             <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
-              <div className="instax-photo">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : <span className="instax-icon">{guest.icon}</span>}</div>
+              <div className="instax-photo">{guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="instax-icon">{guest.icon}</span>}</div>
               <figcaption>{guest.name}</figcaption>
             </figure>
             </div>
@@ -115,7 +112,7 @@ export default function App() {
           </div>
           <div className="title-guests" aria-hidden="true">
             <div className="title-track">
-              {[...TITLE_GUESTS, ...TITLE_GUESTS].map((u, i) => <img key={i} src={u} alt="" />)}
+              {[...TITLE_SHEETS, ...TITLE_SHEETS].map((sheet, i) => <Sprite key={i} sheet={sheet} anim="walk" flip />)}
             </div>
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>

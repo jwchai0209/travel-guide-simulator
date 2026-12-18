@@ -802,3 +802,63 @@ html, body { height: 100%; overflow: hidden; }
 /* 날짜 탭과 시간표 머리는 안쪽 스크롤 영역 맨 위에 붙는다. 왼쪽 외곽선은 없앤다. */
 .substep { top: 0; border-left: 0; border-radius: 0; }
 .day-table thead th { top: 50px; }
+
+/* 세션 54. 스프라이트 */
+.sprite { position: relative; display: block; flex: none; aspect-ratio: 1 / 1; overflow: hidden; image-rendering: pixelated; }
+.sprite img { display: block; height: auto; max-width: none; image-rendering: pixelated; transform: translateX(var(--x-still)); }
+.sprite.flip { transform: scaleX(-1); }
+@keyframes sprite-play { from { transform: translateX(var(--x0)); } to { transform: translateX(var(--x1)); } }
+.party { display: inline-flex; align-items: flex-end; justify-content: center; }
+.party .sprite { flex: 1 1 0; min-width: 0; margin-inline: -6%; }
+@media (prefers-reduced-motion: reduce) { .sprite img { animation: none !important; transform: translateX(var(--x-still)); } }
+
+/* 제목 화면 행렬 */
+.title-track .sprite { width: 96px; height: 96px; }
+.title-guests { height: 100px; }
+
+/* 의뢰서 사진과 제안서 반응 */
+.instax-photo .party { width: 100%; align-self: flex-end; }
+.reaction-guests .party { height: 100%; width: min(100%, 300px); }
+.reaction-guests .party .sprite { max-height: 100%; }
+
+/* 항공권 이륙 */
+.flight-strip { position: relative; height: 88px; margin-bottom: 8px; overflow: hidden; border-radius: 6px; background: linear-gradient(180deg, #8fd0ee, #dff2fb 70%, #9ac98a 70%); border: 2px solid var(--paper-line); }
+.flight-plane { position: absolute; left: 4%; bottom: 0; width: 80px; animation: plane-away 2.4s ease-in forwards; }
+.flight-plane .sprite { width: 80px; }
+@keyframes plane-away { 0% { transform: translate(0, 0); } 40% { transform: translate(60px, 0); } 100% { transform: translate(260px, -54px); } }
+@media (prefers-reduced-motion: reduce) { .flight-plane { animation: none; left: 40%; } }
+
+/* 숙소 지도의 손님 */
+.map-stand .party { width: 100%; }
+
+/* 가이드 진행 */
+.guide-guest { display: flex; width: calc(6rem * var(--party, 1)); margin-left: calc(-3rem * var(--party, 1)); font-size: 2.6rem; }
+.guide-guest .party { width: 100%; }
+.guide-guest.pickup { animation: pickup-walk 2.4s ease-out forwards; }
+@keyframes pickup-walk { from { left: 105%; } to { left: 45%; } }
+.guide-guest.mapwalk { animation: none; }
+.guide-npc { position: absolute; bottom: 10px; left: 10%; width: 4.5rem; animation: npc-pass 1.6s linear forwards; }
+.guide-npc .sprite { width: 100%; }
+@keyframes npc-pass { from { left: 95%; } to { left: 5%; } }
+.guide-vehicle.sprited { margin-left: 0; font-size: 0; width: 7rem; }
+.guide-vehicle.sprited .sprite { width: 100%; }
+.guide-talker { position: absolute; bottom: 10px; left: 8%; width: 5rem; }
+.guide-talker .sprite { width: 100%; }
+.guide-map-walk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.guide-map-walk .walk-route { stroke: rgba(255, 209, 102, 0.9); stroke-width: 4; stroke-dasharray: 10 8; }
+.walker-box { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.walker-box .sprite { height: 100%; width: auto; }
+.walker-box .party { height: 100%; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .guide-guest.pickup, .guide-npc { animation: none; } }
+.guide-art .sprite img, .guide-guest .sprite img, .instax-photo .sprite img, .title-track .sprite img, .reaction-guests .sprite img { position: static; inset: auto; height: auto; object-fit: fill; object-position: 0 0; flex: none; border: 0; border-radius: 0; background: none; max-width: none; }
+.title-guests .title-track .sprite img { max-width: none; }
+.dialog { display: flex; align-items: flex-end; gap: 8px; }
+.dialog-main { flex: 1; min-width: 0; }
+.dialog-avatar { flex: none; width: 56px; }
+.dialog-avatar .sprite { width: 56px; }
+
+/* 하단 안내 패널 위에 서도록 띄운다. */
+.guide .guide-guest, .guide .guide-talker, .guide .guide-npc, .guide .guide-vehicle { bottom: 200px; }
+.reaction-art { min-height: 132px; }
+.reaction-guests { height: 132px; }
+.reaction-guests .party { width: min(100%, calc(116px * var(--party, 1))); height: auto; }

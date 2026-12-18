@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import DayTable from './DayTable'
 import PuzzleMap from './PuzzleMap'
+import Sprite, { Party } from './ui/Sprite'
 import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
@@ -34,6 +35,7 @@ const REACTION_KEYS = {
   soso: { face: 'ui.proposal.face_soso', title: 'ui.proposal.title_soso', line: 'ui.proposal.line_soso' },
   dislike: { face: 'ui.proposal.face_dislike', title: 'ui.proposal.title_dislike', line: 'ui.proposal.line_dislike' },
 } as const
+const REACTION_ANIM = { like: 'joy', soso: 'talk', dislike: 'disappointment' } as const
 const REACTION_STAMP = { like: stamps.heart, soso: stamps.sea, dislike: stamps.port } as const
 const STEP_STAMP = [stamps.flight, stamps.port, stamps.hills, stamps.sea, stamps.tour] as const
 const STEP_DESC = ['ui.planner.desc_flight', 'ui.planner.desc_lodging', 'ui.planner.desc_places', 'ui.planner.desc_table', 'ui.planner.desc_review'] as const
@@ -435,6 +437,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   // 1단계. 비행기 티켓. 티켓이 첫날 도착 시각과 마지막날 출발 시각을 정한다.
   const flightStep = (
     <section className="panel cream step-panel" aria-label={t('ui.planner.step_flight')}>
+      <div className="flight-strip" role="img" aria-label={t('ui.planner.plane_label')}>
+        <span key={itinerary.ticket} className="flight-plane"><Sprite sheet="vehicle-plane" anim="takeoff" once fps={6} /></span>
+      </div>
       <div className="ticket-list">
         {tickets.map((tk) => (
           <TicketCard key={tk.grade} ticket={tk} size={guest.partySize} selected={tk.grade === itinerary.ticket} onPick={() => changeTicket(tk.grade)} />
@@ -476,6 +481,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
           onLodgingClick={(id) => pickLodging(lodgeNight, id)}
           lodgingTips={lodgingTips}
+          standSheets={guest.sprites}
         />
         <p className="map-legend">{t('ui.planner.map_lodging_legend', { night: lodgeNight + 1 })}</p>
       </div>
@@ -588,7 +594,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const reactionPanel = reaction && (
     <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>
       <div className="reaction-art" aria-hidden="true">
-        <span className="reaction-guests">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
+        <span className="reaction-guests">{guest.sprites.length > 0 ? <Party key={reaction.reaction} sheets={guest.sprites} anim={REACTION_ANIM[reaction.reaction]} /> : guest.icon}</span>
         <img className="reaction-stamp" src={REACTION_STAMP[reaction.reaction]} alt="" />
         <span className="reaction-face">{t(REACTION_KEYS[reaction.reaction].face)}</span>
       </div>

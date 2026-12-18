@@ -7,6 +7,7 @@ import { useState } from 'react'
 import mapUrl from './assets/map/mihang-map-redraw.webp'
 import { t } from './strings'
 import { pinSkin } from './ui/resources'
+import { Party } from './ui/Sprite'
 // 이름이 길면 공백에서 두 줄로 나눈다.
 function lines(name: string): string[] {
   const words = name.replace(/^미항 /, '').split(' ')
@@ -48,6 +49,8 @@ interface Props {
   // 숙소를 눌렀을 때 지도 위에 보여 줄 말풍선 줄이다. 키는 숙소 식별자이다.
   lodgingTips?: Record<string, string[]>
   onPlaceClick?: (placeId: string) => void
+  // 숙소 선택 지도에서 고른 숙소 앞에 서는 손님 스프라이트이다.
+  standSheets?: string[]
   variant?: MapVariant
 }
 
@@ -60,7 +63,7 @@ function Label({ text, x, y, className }: { text: string; x: number; y: number; 
   )
 }
 
-export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, lodgingTips, onPlaceClick, variant = 'places' }: Props) {
+export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, lodgingTips, onPlaceClick, standSheets, variant = 'places' }: Props) {
   // 마우스를 올린 곳이나 탭한 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
@@ -131,6 +134,16 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
               </g>
             ))}
           </g>
+        )
+      })}
+
+      {variant === 'lodging' && standSheets && standSheets.length > 0 && (stayMarks ?? []).filter((m) => m.selected).slice(0, 1).map((m) => {
+        const [x, y] = centerOf(m.lodgingId)
+        const w = 40 + standSheets.length * 26
+        return (
+          <foreignObject key="stand" x={x + 18} y={y - 6} width={w} height={w * 0.7} className="map-stand">
+            <Party sheets={standSheets} anim="walk" paused />
+          </foreignObject>
         )
       })}
 
