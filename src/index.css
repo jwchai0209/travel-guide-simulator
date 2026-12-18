@@ -790,3 +790,15 @@ html, body { height: 100%; overflow: hidden; }
 
 /* 가이드 진행. 공항 장면 */
 .guide-airport { position: absolute; top: 16%; right: 10%; z-index: 1; font-size: 3rem; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+/* 단계 본문 안의 줄은 내용 높이만큼 잡는다. 줄이 줄어들어 아래 카드가 지도 뒤로 겹치지 않게 한다. */
+.planner-body, .planner-full { grid-auto-rows: max-content; }
+.hud { grid-template-columns: 0.9fr 1.3fr 1fr; }
+.hud-val { font-size: 1.15rem; white-space: nowrap; }
+.step-panel .night-buttons button { color: var(--ink); background: var(--cream-2); border: 1px solid var(--cream-3); }
+.step-panel .night-buttons button.on { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }
+.map-panel.big { margin: 0 calc(var(--space) * -1); padding: 6px 0; border-radius: 0; border-left: 0; border-right: 0; }
+.map-panel.big > .sub, .map-panel.big > .map-legend { padding: 0 var(--space); }
+.lodging-tip text { font-size: 17px; }
+/* 날짜 탭과 시간표 머리는 안쪽 스크롤 영역 맨 위에 붙는다. 왼쪽 외곽선은 없앤다. */
+.substep { top: 0; border-left: 0; border-radius: 0; }
+.day-table thead th { top: 50px; }

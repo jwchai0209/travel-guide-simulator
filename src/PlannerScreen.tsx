@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DayTable from './DayTable'
 import PuzzleMap from './PuzzleMap'
 import TicketCard from './TicketCard'
@@ -77,6 +77,10 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const [manualNights, setManualNights] = useState<number[]>([])
   // 최종 제안서를 낸 뒤 보이는 손님 반응이다. 일정을 고치면 지운다.
   const [reaction, setReaction] = useState<ProposalResult | null>(null)
+
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // 손님 반응이 뜨면 맨 위로 올려 보여 준다.
+  useEffect(() => { if (reaction) bodyRef.current?.scrollTo({ top: 0 }) }, [reaction])
 
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
   const day = itinerary.days[dayIndex]
@@ -644,7 +648,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           <p>{t(STEP_DESC[step])}</p>
         </div>
       </div>
-      <div className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
+      <div ref={bodyRef} className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
         <details className="guest-fold">
           <summary><img src={stickers.bag} alt="" /> {t('ui.planner.guest_fold')}</summary>
           {guestPanel}

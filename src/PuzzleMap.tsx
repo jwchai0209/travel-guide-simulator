@@ -182,15 +182,15 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         return <text key={`pick-${id}`} x={x} y={y - 30} textAnchor="middle" className="pick-name">{name}</text>
       })}
       {tip && (() => {
-        const w = 200
-        const h = 22 + tip.lines.length * 18
+        const w = 270
+        const h = 22 + tip.lines.length * 24
         const x = Math.min(Math.max(tip.at[0] - w / 2, 6), width - w - 6)
         const above = tip.at[1] - h - 40 > 4
         const y = above ? tip.at[1] - h - 40 : tip.at[1] + 34
         return (
           <g className="lodging-tip" role="status" onClick={() => setTipId(null)}>
             <rect x={x} y={y} width={w} height={h} rx={8} />
-            {tip.lines.map((line, i) => <text key={i} x={x + 10} y={y + 20 + i * 18} className={i === 0 ? 'tip-head' : ''}>{line}</text>)}
+            {tip.lines.map((line, i) => <text key={i} x={x + 10} y={y + 22 + i * 24} className={i === 0 ? 'tip-head' : ''}>{line}</text>)}
           </g>
         )
       })()}
