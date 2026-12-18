@@ -656,20 +656,20 @@ html, body { height: 100%; overflow: hidden; }
 .map-pin { pointer-events: none; }
 .map-pin text { font-size: 13px; font-weight: 900; fill: var(--ink-deep); paint-order: stroke; stroke: #ffd166; stroke-width: 0; }
 
-/* CMP-TICKET-01. 항공권 배경은 960 대 272 비율이다. 본문은 x 40에서 700, y 68에서 220 안에 둔다. */
+/* CMP-TICKET-01. 항공권 배경은 960 대 272 비율이다. 배경을 세로로 1.3배 늘려 본문이 아래 가장자리에 잘리지 않게 한다. 글자 크기는 그대로이다. */
 .ticket-list { display: grid; gap: 10px; }
-.ticket { position: relative; display: block; width: 100%; aspect-ratio: 960 / 272; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink-deep); text-align: left; container-type: inline-size; overflow: visible; }
-.ticket-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ticket { position: relative; display: block; width: 100%; aspect-ratio: 960 / 352; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink-deep); text-align: left; container-type: inline-size; overflow: visible; }
+.ticket-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
 .ticket > :not(.ticket-bg) { position: absolute; }
-.ticket-class { left: 4.2%; top: 26%; font-weight: 900; font-size: 5.4cqw; line-height: 1.1; }
-.ticket-times { left: 4.2%; top: 48%; width: 40%; display: grid; gap: 1cqw; }
+.ticket-class { left: 4.2%; top: 20%; font-weight: 900; font-size: 5.4cqw; line-height: 1.1; }
+.ticket-times { left: 4.2%; top: 37%; width: 40%; display: grid; gap: 1cqw; }
 .ticket-time { display: flex; justify-content: space-between; align-items: baseline; }
 .ticket-time em, .ticket-price em { font-style: normal; font-size: 3.4cqw; font-weight: 700; color: #4a5a60; }
 .ticket-time strong { font-size: 5cqw; font-variant-numeric: tabular-nums; }
-.ticket-price { left: 48%; top: 48%; width: 24%; display: grid; justify-items: end; gap: 1cqw; text-align: right; }
+.ticket-price { left: 48%; top: 37%; width: 24%; display: grid; justify-items: end; gap: 1cqw; text-align: right; }
 .ticket-price strong { font-size: 5cqw; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ticket-price em { white-space: nowrap; }
-.ticket-check { right: 4%; top: 6%; width: 22%; transform: rotate(-12deg); }
+.ticket-check { right: 4%; top: 5%; width: 22%; transform: rotate(-12deg); }
 .ticket[data-selected='true'] { outline: 4px solid var(--stamp); outline-offset: 3px; border-radius: 10px; }
 
 /* 핀 이미지 */
@@ -709,3 +709,84 @@ html, body { height: 100%; overflow: hidden; }
 .confirm-stamp p { font-weight: 800; font-size: 0.95rem; }
 .must-place, .required-chip { overflow-wrap: anywhere; }
 .night-buttons button, .required-chip { max-width: 100%; overflow-wrap: anywhere; }
+
+/* 세션 53. 피드백 반영 */
+/* 제목 화면 캐릭터는 오른쪽에서 왼쪽으로 흐른다. */
+.title-guests { display: block; overflow: hidden; }
+.title-track { display: flex; align-items: flex-end; gap: 8px; width: max-content; padding-right: 8px; animation: title-scroll 28s linear infinite; }
+.title-guests .title-track img { flex: none; max-width: none; }
+@keyframes title-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .title-track { animation: none; } }
+
+/* 의뢰서 오른쪽 손님 사진. 인스탁스 프레임이다. */
+.request-body { display: flex; gap: 12px; align-items: flex-start; }
+.request-text { flex: 1; min-width: 0; }
+.instax { flex: none; width: 42%; max-width: 170px; margin: 4px 2px 0 0; padding: 8px 8px 30px; background: #fffdf8; border: 1px solid var(--paper-line); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); transform: rotate(3deg); }
+.instax-photo { display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 1 / 1; overflow: hidden; background: var(--paper-2); }
+.instax-photo img { flex: 1 1 0; width: 0; height: 100%; object-fit: contain; object-position: bottom; }
+.instax-icon { align-self: center; font-size: 3rem; }
+.instax figcaption { margin-top: 6px; text-align: center; font-size: 0.8rem; font-weight: 800; color: var(--ink-deep); }
+
+/* 도시 고르기 장소 영상 */
+.city-reel { aspect-ratio: 16 / 9; margin: 6px 0; overflow: hidden; border-radius: 6px; background: var(--sea-800); }
+.city-reel video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* HUD. 값 아래 행에 전체 값을 보여 준다. */
+.hud-cell.hud-day { border-left: 0; }
+.hud-sub { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 6px; min-height: 0.9rem; font-size: 0.7rem; color: var(--sea-300); }
+.hud-flag { grid-column: auto; min-height: 0; margin-left: auto; font-weight: 800; color: var(--cream); }
+
+/* 일정 설계 머리. 단계 표시는 제목 행 오른쪽에 붙는다. */
+.planner-head { gap: 8px; padding: 6px var(--space) 0; align-items: flex-start; }
+.step-stamp { width: 40px; height: 40px; }
+.step-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.step-title h1 { font-size: 1.15rem; }
+.step-title p { margin: 0; font-size: 0.82rem; }
+.planner-desk .stepbar { flex: none; padding: 0; gap: 4px; justify-content: flex-end; }
+.planner-desk .stepbar .step { width: 26px; height: 26px; }
+.planner-desk .stepbar .step-no { font-size: 0.82rem; }
+
+/* 필수 장소 줄. 핀과 이름과 상태가 같은 줄에 맞는다. */
+.must-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+.must-name { min-width: 0; overflow-wrap: anywhere; }
+.must-day { font-style: normal; font-weight: 800; text-align: right; white-space: nowrap; }
+.required-chip { display: inline-flex; align-items: center; gap: 6px; }
+
+/* 숙소 선택 */
+.lodging-pick { position: relative; z-index: 1; }
+.map-panel.big { padding: 6px; }
+.planner-body .map-panel.big .puzzle-map { max-height: none; }
+.puzzle-map.lodging .lodging-hex { stroke: var(--led); stroke-width: 2.4; animation: lodging-glow 1.6s ease-in-out infinite alternate; }
+.map-lodging.chosen .lodging-hex { stroke: var(--led); filter: drop-shadow(0 0 5px #ffd166); }
+.map-lodging.selected .lodging-hex { stroke-width: 3.6; filter: drop-shadow(0 0 7px #ffd166) drop-shadow(0 0 14px #ff9a3c); }
+.puzzle-map.places .map-lodging { pointer-events: none; }
+@keyframes lodging-glow { from { filter: drop-shadow(0 0 2px #ffd166); } to { filter: drop-shadow(0 0 8px #ffd166); } }
+@media (prefers-reduced-motion: reduce) { .puzzle-map.lodging .lodging-hex { animation: none; filter: drop-shadow(0 0 5px #ffd166); } }
+.lodging-tip { cursor: pointer; }
+.lodging-tip rect { fill: var(--paper); stroke: var(--ink-deep); stroke-width: 1.5; }
+.lodging-tip text { font-size: 13px; font-weight: 700; fill: var(--ink-deep); }
+.lodging-tip text.tip-head { font-weight: 900; }
+
+/* 일정표 작성 */
+.seg button { flex: 0 0 auto; white-space: nowrap; }
+.field-block { min-width: 0; }
+.day-table .fit, .day-table .unfit { font-size: 1.05rem; margin-left: 4px; }
+.day-table tr.checkin-row select { max-width: 100%; }
+
+/* 최종 제안서 */
+.proposal-sheet { display: grid; gap: 10px; }
+.proposal-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.proposal-table th { width: 9.5em; padding: 4px 6px; text-align: left; font-weight: 800; white-space: nowrap; border-bottom: 1px dashed var(--paper-line); }
+.proposal-table td { padding: 4px 6px; border-bottom: 1px dashed var(--paper-line); }
+.reaction-panel { display: grid; gap: 6px; padding: 12px; text-align: center; color: var(--ink-deep); background: var(--paper) url('./assets/ui/RES-UI-05-paper.webp'); background-size: 128px; border: 2px solid var(--paper-line); border-radius: 6px; }
+.reaction-art { position: relative; min-height: 120px; display: grid; place-items: end center; }
+.reaction-guests { display: flex; justify-content: center; align-items: flex-end; gap: 2px; height: 110px; font-size: 3rem; }
+.reaction-guests img { height: 100%; width: auto; }
+.reaction-panel[data-reaction='dislike'] .reaction-guests img { filter: grayscale(0.8); }
+.reaction-stamp { position: absolute; right: 6%; top: 0; width: 64px; transform: rotate(-12deg); }
+.reaction-face { position: absolute; left: 6%; top: 0; font-size: 2.4rem; }
+.reaction-scores { display: flex; gap: 6px 12px; flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; list-style: none; font-weight: 800; font-size: 0.9rem; }
+.reaction-bonus { font-weight: 900; color: var(--stamp); }
+
+/* 가이드 진행. 공항 장면 */
+.guide-airport { position: absolute; top: 16%; right: 10%; z-index: 1; font-size: 3rem; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }

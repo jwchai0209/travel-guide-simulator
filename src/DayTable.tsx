@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { endMinute, formatMinute, isInBestHours, sortedPlacements, SNAP_MINUTES, SLOT_MINUTES } from './game/itinerary'
 import type { DayBounds, Leg, Placement } from './game/itinerary'
 import type { Place } from './data/types'
+import { bestHoursText } from './data/dayParts'
 import { t } from './strings'
 
 // 이 시간 이상 누르고 있으면 카드를 옮길 수 있다.
@@ -23,14 +24,15 @@ interface Props {
   modeOptions: { id: string; name: string }[]
   modeFixed: boolean
   onMode: (legKey: string, modeId: string) => void
-  // 새 숙소에 들어가는 날 맨 위에 보이는 체크인 행이다.
-  checkIn: { name: string; time: number; early: boolean } | null
+  // 새 숙소에 들어가는 날 시간 순서에 맞게 끼어드는 체크인 항목이다. 시간은 고를 수 있다.
+  checkIn: { name: string; time: number; early: boolean; options: number[] } | null
+  onCheckIn: (minute: number) => void
   onSelect: (placeId: string | null) => void
   onSpan: (placeId: string, span: { startMinute: number; durationMinutes: number }) => void
   onReorder: (orderIds: string[]) => void
 }
 
-export default function DayTable({ placements, places, legs, bounds, requiredIds, activeId, modeButton, modeOptions, modeFixed, onMode, checkIn, onSelect, onSpan, onReorder }: Props) {
+export default function DayTable({ placements, places, legs, bounds, requiredIds, activeId, modeButton, modeOptions, modeFixed, onMode, checkIn, onCheckIn, onSelect, onSpan, onReorder }: Props) {
   const sorted = sortedPlacements({ placements })
   const sortedIds = sorted.map((pl) => pl.placeId)
   // 이동 아이콘을 눌러 순서를 바꾸는 중인 장소이다.
@@ -126,7 +128,23 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
     return out.sort((a, b) => a - b)
   }
 
-  if (sorted.length === 0) return <p className="chip-empty">{t('ui.planner.no_places')}</p>
+  // 체크인 항목이 들어갈 자리이다. 시작 시각이 체크인 시각보다 이른 장소 수만큼 뒤에 둔다.
+  const checkInAt = checkIn ? sortedIds.filter((id) => (byId.get(id)?.startMinute ?? 0) <= checkIn.time).length : 0
+  const checkInRow = (no: number) => checkIn && (
+    <tr key="checkin" className="checkin-row">
+      <td className="no">{no}</td>
+      <td />
+      <td className="name">{t('ui.planner.checkin_row', { name: checkIn.name })}{checkIn.early && <span className="best-hours">{t('ui.planner.checkin_row_early')}</span>}</td>
+      <td colSpan={3}>
+        <select aria-label={t('ui.planner.checkin_time_aria', { name: checkIn.name })} value={checkIn.time} onChange={(e) => onCheckIn(Number(e.target.value))}>
+          {checkIn.options.map((m) => <option key={m} value={m}>{formatMinute(m)}</option>)}
+        </select>
+      </td>
+    </tr>
+  )
+
+
+  if (sorted.length === 0 && !checkIn) return <p className="chip-empty">{t('ui.planner.no_places')}</p>
 
   return (
     <div className={`day-table-wrap ${dragId ? 'dragging' : ''}`}>
@@ -142,23 +160,18 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
           </tr>
         </thead>
         <tbody>
-          {checkIn && (
-            <tr className="checkin-row">
-              <td className="no">1</td>
-              <td />
-              <td className="name">{t('ui.planner.checkin_row', { name: checkIn.name })}</td>
-              <td colSpan={3}>{formatMinute(checkIn.time)}{checkIn.early ? t('ui.planner.checkin_row_early') : ''}</td>
-            </tr>
-          )}
-          {shown.map((id, i) => {
+          {shown.flatMap((id, i) => {
+            const rows: React.ReactNode[] = []
+            if (checkIn && i === checkInAt) rows.push(checkInRow(i + 1))
+            const no = i + 1 + (checkIn && i >= checkInAt ? 1 : 0)
             const pl = byId.get(id)
             const p = places.find((x) => x.id === id)
-            if (!pl || !p) return null
+            if (!pl || !p) return rows
             const leg = legs.find((l) => l.to?.placeId === id)
             const fit = isInBestHours(pl, places)
             const min = p.stayMinutes
             const max = p.maxStayMinutes
-            return (
+            rows.push(
               <tr
                 key={id}
                 data-pid={id}
@@ -170,7 +183,7 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
                 onContextMenu={(e) => e.preventDefault()}
                 onClick={() => { if (dragged.current) { dragged.current = false; return } onSelect(id === activeId ? null : id) }}
               >
-                <td className="no">{i + (checkIn ? 2 : 1)}</td>
+                <td className="no">{no}</td>
                 <td className="move-col">
                   <button type="button" className={`ghost small move-btn ${moveId === id ? 'on' : ''}`} aria-pressed={moveId === id} aria-label={t('ui.planner.table_reorder_aria', { name: p.name })} onClick={() => setMoveId(moveId === id ? null : id)}>↕</button>
                   {moveId === id && (
@@ -182,8 +195,8 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
                 </td>
                 <td className="name">
                   {requiredIds.includes(id) && <span className="star">★ </span>}{shortName(p.name)}
-                  <span className={fit ? 'fit' : 'unfit'}>{fit ? t('ui.planner.table_fit') : t('ui.planner.table_unfit')}</span>
-                  <span className="best-hours">{t('ui.planner.table_best_hours', { from: p.bestStartHour, to: p.bestEndHour })}</span>
+                  <span className={fit ? 'fit' : 'unfit'} role="img" aria-label={fit ? t('ui.planner.table_fit_label') : t('ui.planner.table_unfit_label')}>{fit ? t('ui.planner.table_fit') : t('ui.planner.table_unfit')}</span>
+                  <span className="best-hours">{bestHoursText(p.bestStartHour, p.bestEndHour)}</span>
                 </td>
                 <td>
                   <select aria-label={t('ui.planner.table_start_aria', { name: p.name })} value={pl.startMinute} onChange={(e) => onSpan(id, { startMinute: Number(e.target.value), durationMinutes: pl.durationMinutes })}>
@@ -204,9 +217,12 @@ export default function DayTable({ placements, places, legs, bounds, requiredIds
                   ))}
                   {leg && !modeFixed && <span className="to"> {t('ui.planner.table_leg_minutes', { minutes: leg.minutes })}</span>}
                 </td>
-              </tr>
+              </tr>,
             )
+            if (checkIn && i === shown.length - 1 && checkInAt >= shown.length) rows.push(checkInRow(no + 1))
+            return rows
           })}
+          {shown.length === 0 && checkIn && checkInRow(1)}
         </tbody>
       </table>
     </div>

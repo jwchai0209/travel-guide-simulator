@@ -12,6 +12,9 @@ import GuideScreen from './GuideScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 import { t } from './strings'
+import CityReel from './CityReel'
+import { TEST_TOOLS } from './game/testMode'
+import type { ProposalBonus } from './game/proposal'
 import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
 import Pin from './ui/Pin'
@@ -21,6 +24,7 @@ import momUrl from './assets/characters/mom-winter-normal.webp'
 import kidUrl from './assets/characters/kid-winter-normal.webp'
 import soloUrl from './assets/characters/solo-traveler-winter-normal.webp'
 
+const TITLE_GUESTS = [dadUrl, momUrl, kidUrl, soloUrl]
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
 export default function App() {
@@ -29,6 +33,7 @@ export default function App() {
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
   const [round, setRound] = useState(0)
+  const [bonus, setBonus] = useState<ProposalBonus>({ stamina: 0, budget: 0 })
   const [rolled, setRolled] = useState<Record<string, GameEvent[]>>({})
 
   let body: ReactNode = null
@@ -38,6 +43,8 @@ export default function App() {
       <main className="desk-screen">
         <div className="desk-scroll">
           <RequestPanel title={t('ui.guest.request_title')} stamp={t('ui.guest.request_stamp')}>
+            <div className="request-body">
+            <div className="request-text">
             <h3 className="request-name">{guest.name}</h3>
             <p>{t('ui.guest.party', { party: guest.party })}</p>
             <p>{t('ui.guest.tags', { tags: guest.preferredTags.join(', ') })}</p>
@@ -48,12 +55,20 @@ export default function App() {
             <ul className="pin-list">
               {requiredIds(guest).map((id) => <li key={id}><Pin state="required" /> {places.find((p) => p.id === id)?.name ?? id}</li>)}
             </ul>
+            </div>
+            <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
+              <div className="instax-photo">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : <span className="instax-icon">{guest.icon}</span>}</div>
+              <figcaption>{guest.name}</figcaption>
+            </figure>
+            </div>
           </RequestPanel>
           <p className="desk-help">{t('ui.guest.help')}</p>
-          <div className="dev-row">
-            <button type="button" className="ghost" onClick={() => setGuest(pickGuest(undefined, round))}>{t('ui.guest.reroll')}</button>
-            <button type="button" className="ghost" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
-          </div>
+          {TEST_TOOLS && (
+            <div className="dev-row">
+              <button type="button" className="ghost" onClick={() => setGuest(pickGuest(undefined, round))}>{t('ui.guest.reroll')}</button>
+              <button type="button" className="ghost" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
+            </div>
+          )}
         </div>
         <Cta onClick={() => setScreen('city')}>{t('ui.guest.accept')}</Cta>
       </main>
@@ -65,12 +80,13 @@ export default function App() {
           <h1 className="desk-title">{t('ui.city.desk_title')}</h1>
           {cities.map((c) => (
             <RequestPanel key={c.id} title={c.name}>
+              <CityReel places={places.filter((p) => p.cityId === c.id)} />
               <p>{c.description}</p>
               <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>{t('ui.city.pick')}</button>
             </RequestPanel>
           ))}
           <p className="desk-help">{t('ui.city.help')}</p>
-          <div className="dev-row"><button type="button" className="ghost" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button></div>
+          {TEST_TOOLS && <div className="dev-row"><button type="button" className="ghost" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button></div>}
         </div>
       </main>
     )
@@ -81,11 +97,11 @@ export default function App() {
           places={places.filter((p) => p.cityId === city.id)}
           itinerary={itinerary}
           onChange={setItinerary}
-          onConfirm={() => setScreen('guide')}
+          onConfirm={(b) => { setBonus(b); setScreen('guide') }}
         />
     )
   } else if (screen === 'guide' && guest && city && itinerary) {
-    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
+    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
   } else if (screen === 'summary' && guest && city && itinerary) {
     body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => setScreen('title')} />
   } else {
@@ -98,7 +114,9 @@ export default function App() {
             <p>{t('ui.app.intro')}</p>
           </div>
           <div className="title-guests" aria-hidden="true">
-            {[dadUrl, momUrl, kidUrl, soloUrl].map((u) => <img key={u} src={u} alt="" />)}
+            <div className="title-track">
+              {[...TITLE_GUESTS, ...TITLE_GUESTS].map((u, i) => <img key={i} src={u} alt="" />)}
+            </div>
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
         </div>

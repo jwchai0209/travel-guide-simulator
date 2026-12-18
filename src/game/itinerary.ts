@@ -280,24 +280,63 @@ export function checkSpan(
   return 'ok'
 }
 
+// 앞 배치와 이동 시간이 겹치면 그 배치부터 뒤로 차례로 민다. from은 처음 밀 위치이다.
+// 0번 배치는 숙소에서 나서는 가장 이른 시각과 이동 시간을 지킨다.
+function cascadeFrom(it: Itinerary, dayIndex: number, next: Placement[], from: number, places: Place[]) {
+  const home = homeStart(it, dayIndex)
+  const bounds = dayBounds(it, dayIndex)
+  for (let i = from; i < next.length; i++) {
+    const b = placeOf(places, next[i].placeId)
+    if (!b) continue
+    const mode = effectiveMode(it, dayIndex, next[i].travelMode)
+    let need: number
+    if (i === 0) need = bounds.from + legMinutes(home, b, mode)
+    else {
+      const a = placeOf(places, next[i - 1].placeId)
+      if (!a) continue
+      need = endMinute(next[i - 1]) + legMinutes(a, b, mode)
+    }
+    if (next[i].startMinute < need) next[i].startMinute = Math.ceil(need / SNAP_MINUTES) * SNAP_MINUTES
+  }
+}
+
+function verifyDay(out: Itinerary, dayIndex: number, next: Placement[], places: Place[]): SpanCheck {
+  for (const pl of next) {
+    const reason = checkSpan(out, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
+    if (reason !== 'ok') return reason
+  }
+  return 'ok'
+}
+
 // 슬롯 조절 결과. 한 배치의 시작과 길이를 바꾸고 뒤 일정을 이동 시간까지 포함해 뒤로 민다. 줄일 때는 뒤 일정을 당기지 않는다.
 // 밀린 결과가 비행기 시간이나 하루 경계에 걸리면 reason에 이유를 돌려주고 일정은 그대로 둔다.
 export function pushSpan(it: Itinerary, dayIndex: number, placeId: string, span: { startMinute: number; durationMinutes: number }, places: Place[]): { itinerary: Itinerary; reason: SpanCheck } {
   const next = sortedPlacements(it.days[dayIndex]).map((pl) => (pl.placeId === placeId ? { ...pl, ...span } : { ...pl }))
   const idx = next.findIndex((pl) => pl.placeId === placeId)
-  for (let i = idx + 1; i < next.length; i++) {
-    const a = placeOf(places, next[i - 1].placeId)
-    const b = placeOf(places, next[i].placeId)
-    if (!a || !b) continue
-    const need = endMinute(next[i - 1]) + legMinutes(a, b, effectiveMode(it, dayIndex, next[i].travelMode))
-    if (next[i].startMinute < need) next[i].startMinute = Math.ceil(need / SNAP_MINUTES) * SNAP_MINUTES
-  }
+  cascadeFrom(it, dayIndex, next, idx + 1, places)
   const out: Itinerary = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, placements: next } : d)) }
-  for (const pl of next) {
-    const reason = checkSpan(out, dayIndex, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
-    if (reason !== 'ok') return { itinerary: it, reason }
+  const reason = verifyDay(out, dayIndex, next, places)
+  return reason === 'ok' ? { itinerary: out, reason } : { itinerary: it, reason }
+}
+
+// 이동 수단을 바꾼 결과. 새 이동 시간 때문에 도착 장소가 겹치면 그 장소와 뒤 장소를 도착 시간만큼 뒤로 민다.
+// 마지막 장소에서 숙소로 돌아오는 구간은 뒤에 밀 카드가 없다. 밀린 결과가 일정 끝(비행기 시간이나 하루 경계)을 넘으면 바꾸지 않고 reason을 돌려준다.
+export function pushMode(it: Itinerary, dayIndex: number, legKey: string, mode: string, places: Place[]): { itinerary: Itinerary; reason: SpanCheck } {
+  const sorted = sortedPlacements(it.days[dayIndex])
+  if (isRentalDay(it, dayIndex)) return { itinerary: it, reason: mode === RENTAL_MODE ? 'ok' : 'overlap' }
+  if (mode === RENTAL_MODE) return { itinerary: it, reason: 'overlap' }
+  if (legKey === 'return') {
+    const out: Itinerary = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, returnMode: mode } : d)) }
+    const reason = verifyDay(out, dayIndex, sorted, places)
+    return reason === 'ok' ? { itinerary: out, reason } : { itinerary: it, reason }
   }
-  return { itinerary: out, reason: 'ok' }
+  const idx = legKey === 'depart' ? 0 : sorted.findIndex((pl) => pl.placeId === legKey)
+  if (idx < 0) return { itinerary: it, reason: 'ok' }
+  const next = sorted.map((pl, i) => (i === idx ? { ...pl, travelMode: mode } : { ...pl }))
+  const tmp: Itinerary = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, placements: next } : d)) }
+  cascadeFrom(tmp, dayIndex, next, idx, places)
+  const reason = verifyDay(tmp, dayIndex, next, places)
+  return reason === 'ok' ? { itinerary: tmp, reason } : { itinerary: it, reason }
 }
 
 // 표에서 카드를 끌어 순서를 바꾼 결과. 첫 시작 시각은 그대로 두고 새 순서대로 이동 시간을 더해 시작 시각을 다시 매긴다.
@@ -648,6 +687,12 @@ export const earlyCheckInFee = (it: Itinerary, dayIndex: number): number => {
   const at = checkInMinuteOf(it, dayIndex)
   return at !== null && at < CHECK_IN_MINUTE ? makeLodging(it.stays[dayIndex].typeId, it.stays[dayIndex].zoneId).earlyCheckInFee : 0
 }
+
+// 숙소 한 곳의 1박 회복량 예시이다. 21시에 돌아와 다음 날 9시에 나서는 첫 밤을 기준으로 한다. 임시 기준이다.
+export const TYPICAL_RETURN_MINUTE = 21 * 60
+export const TYPICAL_DEPART_MINUTE = 9 * 60
+export const typicalNightRecovery = (l: Lodging) =>
+  Math.round((weightedRestHours(TYPICAL_RETURN_MINUTE, DAY_MINUTES) + weightedRestHours(0, TYPICAL_DEPART_MINUTE)) * l.restPerHour * AREA_REST_FACTOR[l.area] * dayRestFactor(0))
 
 export const earlyCheckInNights = (it: Itinerary): number[] =>
   it.stays.map((_s, i) => i).filter((i) => earlyCheckInFee(it, i) > 0)

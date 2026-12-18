@@ -10,6 +10,9 @@ interface Props {
   onSkip: () => void
 }
 
+// 판정 뒤 다음 라운드까지 남기는 시간이다.
+const JUDGED_REMAIN_MS = 1000
+
 const ARROW: Record<SwipeDir, string> = { left: '⬅️', up: '⬆️', right: '➡️' }
 
 // 장소 미니게임. 시도 5번을 고정 시간으로 연다. 시도마다 첫 입력만 판정한다.
@@ -23,6 +26,10 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   const startAt = useRef(0)
   const posRef = useRef(0)
   const swipeStart = useRef<[number, number] | null>(null)
+  // 판정이 내려졌는지와 이번 시도가 끝나는 시각(ms)이다. 판정 뒤에는 남은 시간을 1초로 줄인다.
+  const judged = useRef(false)
+  const deadline = useRef(game.secs * 1000)
+  const elapsedRef = useRef(0)
   const finished = attempt >= MINIGAME_ATTEMPTS
   const answered = results.length > attempt
   const round = rounds[Math.min(attempt, MINIGAME_ATTEMPTS - 1)]
@@ -30,13 +37,19 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   useEffect(() => {
     if (finished) return
     startAt.current = performance.now()
+    judged.current = false
+    deadline.current = game.secs * 1000
     let raf = 0
     const tick = () => {
       const el = performance.now() - startAt.current
-      posRef.current = shutterPos(el, round.phase)
-      setPos(posRef.current)
-      setLeft(Math.max(0, game.secs - el / 1000))
-      if (el >= game.secs * 1000) {
+      elapsedRef.current = el
+      // 판정이 내려지면 움직이던 이미지는 그 자리에 멈춘다.
+      if (!judged.current) {
+        posRef.current = shutterPos(el, round.phase)
+        setPos(posRef.current)
+      }
+      setLeft(Math.max(0, (deadline.current - el) / 1000))
+      if (el >= deadline.current) {
         // 시간이 끝나면 입력이 없는 시도는 0점으로 두고 다음 시도를 연다.
         setResults((r) => (r.length > attempt ? r : [...r, false]))
         setAttempt((a) => a + 1)
@@ -50,6 +63,8 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
 
   const judge = (ok: boolean) => {
     if (finished || answered) return
+    judged.current = true
+    deadline.current = Math.min(deadline.current, elapsedRef.current + JUDGED_REMAIN_MS)
     setResults((r) => [...r, ok])
   }
   const onSwipeEnd = (e: PointerEvent) => {

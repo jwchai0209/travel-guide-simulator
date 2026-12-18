@@ -45,6 +45,8 @@ interface Props {
   // 박마다 고른 숙소이다. 박 번호를 숙소 조각에 붙인다.
   stayMarks?: { night: number; lodgingId: string; selected: boolean }[]
   onLodgingClick?: (lodgingId: string) => void
+  // 숙소를 눌렀을 때 지도 위에 보여 줄 말풍선 줄이다. 키는 숙소 식별자이다.
+  lodgingTips?: Record<string, string[]>
   onPlaceClick?: (placeId: string) => void
   variant?: MapVariant
 }
@@ -58,10 +60,11 @@ function Label({ text, x, y, className }: { text: string; x: number; y: number; 
   )
 }
 
-export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, onPlaceClick, variant = 'places' }: Props) {
+export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, lodgingTips, onPlaceClick, variant = 'places' }: Props) {
   // 마우스를 올린 곳이나 탭한 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
+  const [tipId, setTipId] = useState<string | null>(null)
   const [width, height] = MAP_SIZE
   const zoneIds = [...new Set(places.map((p) => p.zoneId))]
   const order = new Map(markers.map((m) => [m.placeId, m]))
@@ -72,9 +75,13 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
   })
   const showPlaces = variant !== 'lodging'
   const homeIds = new Set(homes ? [homes.start.id, homes.end.id] : [])
+  // 장소 선택 단계에서도 고른 숙소는 계속 보인다. 고르지 않은 숙소는 그리지 않는다.
+  const chosenIds = new Set((stayMarks ?? []).map((m) => m.lodgingId))
+  const shownLodgings = variant === 'places' ? fixedLodgings.filter((l) => chosenIds.has(l.id)) : fixedLodgings
+  const tip = tipId && lodgingTips?.[tipId] ? { lines: lodgingTips[tipId], at: centerOf(tipId) } : null
 
   return (
-    <svg className="puzzle-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t('ui.map.aria')}>
+    <svg className={`puzzle-map ${variant}`} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t('ui.map.aria')}>
       <image href={mapUrl} x={0} y={0} width={width} height={height} preserveAspectRatio="none" />
 
       {showPlaces && zoneIds.map((zid) => {
@@ -98,11 +105,11 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         )
       })()}
 
-      {variant !== 'places' && fixedLodgings.map((l) => {
+      {shownLodgings.map((l) => {
         const [x, y] = centerOf(l.id)
         const used = homeIds.has(l.id)
         const marks = (stayMarks ?? []).filter((m) => m.lodgingId === l.id)
-        const interactive = !!onLodgingClick
+        const interactive = !!onLodgingClick && variant === 'lodging'
         return (
           <g
             key={l.id}
@@ -110,8 +117,8 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             role={interactive ? 'button' : undefined}
             tabIndex={interactive ? 0 : undefined}
             aria-label={interactive ? t('ui.map.lodging_pick', { name: l.name }) : undefined}
-            onClick={interactive ? () => onLodgingClick(l.id) : undefined}
-            onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLodgingClick(l.id) } } : undefined}
+            onClick={interactive ? () => { setTipId(l.id); onLodgingClick?.(l.id) } : undefined}
+            onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTipId(l.id); onLodgingClick?.(l.id) } } : undefined}
           >
             <title>{t('ui.map.lodging_title', { name: l.name, area: t(l.area === 'downtown' ? 'ui.map.area_downtown' : 'ui.map.area_outskirts') })}</title>
             <path d={regionPath(l.id)} className="lodging-hex" />
@@ -174,6 +181,19 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         const [x, y] = centerOf(id)
         return <text key={`pick-${id}`} x={x} y={y - 30} textAnchor="middle" className="pick-name">{name}</text>
       })}
+      {tip && (() => {
+        const w = 200
+        const h = 22 + tip.lines.length * 18
+        const x = Math.min(Math.max(tip.at[0] - w / 2, 6), width - w - 6)
+        const above = tip.at[1] - h - 40 > 4
+        const y = above ? tip.at[1] - h - 40 : tip.at[1] + 34
+        return (
+          <g className="lodging-tip" role="status" onClick={() => setTipId(null)}>
+            <rect x={x} y={y} width={w} height={h} rx={8} />
+            {tip.lines.map((line, i) => <text key={i} x={x + 10} y={y + 20 + i * 18} className={i === 0 ? 'tip-head' : ''}>{line}</text>)}
+          </g>
+        )
+      })()}
     </svg>
   )
 }

@@ -1,18 +1,16 @@
 import { useState } from 'react'
 import DayTable from './DayTable'
-import Gauge from './Gauge'
 import PuzzleMap from './PuzzleMap'
-import type { MapRoute } from './PuzzleMap'
 import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
-import { AREA_LABEL, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
-import { pieceCount, routePoints } from './data/puzzleMap'
+import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
+import { pieceCount } from './data/puzzleMap'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, canSetMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
-  endMinute, findSlot, luggagePenalty, EARLY_CHECK_IN_ADVANCE, pushSpan, reorderDay, dayBonus, totalBonus, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
-  rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, tagMatch, ticketOf, totalPenalty,
+  autoFill, checkInMinuteOf, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
+  endMinute, findSlot, luggagePenalty, typicalNightRecovery, pushSpan, reorderDay, dayBonus, totalBonus, nextSlot, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
 import { legCost, legFatigue, legMinutes } from './game/travel'
@@ -22,9 +20,21 @@ import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import Pin from './ui/Pin'
+import { formatMan } from './ui/hudState'
+import { rateProposal } from './game/proposal'
+import type { ProposalBonus, ProposalResult } from './game/proposal'
+import { TEST_TOOLS } from './game/testMode'
+import { makeLodging } from './data/lodgings'
 import { stamps, stickerOfTag, stickers } from './ui/resources'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
+// 반응별 스트링 키이다. 키를 글자로 그대로 적어 두어 검증 스크립트가 쓰는 키를 알아볼 수 있게 한다.
+const REACTION_KEYS = {
+  like: { face: 'ui.proposal.face_like', title: 'ui.proposal.title_like', line: 'ui.proposal.line_like' },
+  soso: { face: 'ui.proposal.face_soso', title: 'ui.proposal.title_soso', line: 'ui.proposal.line_soso' },
+  dislike: { face: 'ui.proposal.face_dislike', title: 'ui.proposal.title_dislike', line: 'ui.proposal.line_dislike' },
+} as const
+const REACTION_STAMP = { like: stamps.heart, soso: stamps.sea, dislike: stamps.port } as const
 const STEP_STAMP = [stamps.flight, stamps.port, stamps.hills, stamps.sea, stamps.tour] as const
 const STEP_DESC = ['ui.planner.desc_flight', 'ui.planner.desc_lodging', 'ui.planner.desc_places', 'ui.planner.desc_table', 'ui.planner.desc_review'] as const
 const STEP_KEYS = ['ui.planner.step_flight', 'ui.planner.step_lodging', 'ui.planner.step_places', 'ui.planner.step_table', 'ui.planner.step_review'] as const
@@ -43,8 +53,6 @@ const NOTICE_KEY: Record<Exclude<PlaceCheck, 'ok' | 'flight'> | 'mode' | 'rental
   mode: 'ui.notice.mode',
   rental: 'ui.notice.rental',
 }
-// 자동 완성은 개발 서버나 주소에 test=1이 있을 때만 보인다.
-const TEST_TOOLS = import.meta.env.DEV || new URLSearchParams(window.location.search).has('test')
 const won = (n: number) => (n === 0 ? t('ui.common.free') : formatWon(n))
 const pad = (n: number) => String(n).padStart(2, '0')
 const clock = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
@@ -55,7 +63,7 @@ interface Props {
   places: Place[]
   itinerary: Itinerary
   onChange: (it: Itinerary) => void
-  onConfirm: () => void
+  onConfirm: (bonus: ProposalBonus) => void
 }
 
 export default function PlannerScreen({ guest, places, itinerary, onChange, onConfirm }: Props) {
@@ -64,10 +72,11 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const [notice, setNotice] = useState('')
   const [legPick, setLegPick] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const [routeDay, setRouteDay] = useState<number | null>(null)
   const [lodgeNight, setLodgeNight] = useState(0)
   // 2박째 이후에 직접 숙소를 바꾼 박이다. 1박째 변경이 이 박들에는 번지지 않는다.
   const [manualNights, setManualNights] = useState<number[]>([])
+  // 최종 제안서를 낸 뒤 보이는 손님 반응이다. 일정을 고치면 지운다.
+  const [reaction, setReaction] = useState<ProposalResult | null>(null)
 
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
   const day = itinerary.days[dayIndex]
@@ -83,7 +92,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const costParts = itineraryCostParts(itinerary, guest, places)
   const cost = costParts.places + costParts.travel + costParts.rental + costParts.lodging + costParts.earlyCheckIn + costParts.flight
   const budget = budgetTotal(guest)
-  const match = tagMatch(itinerary, guest, places)
   const timeline = staminaTimeline(itinerary, guest, places)
   const sta = timeline[dayIndex]
   const penaltyTotal = totalPenalty(itinerary, places, guest)
@@ -140,13 +148,11 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     setLegPick(legKey)
     setNotice('')
   }
-  // 이동 수단을 바꾼다. 새 이동 시간이 다음 블록이나 비행기 시간과 겹치면 바꾸지 않고 안내한다.
+  // 이동 수단을 바꾼다. 새 이동 시간 때문에 카드가 겹치면 다음 카드를 도착 시간만큼 뒤로 민다. 밀린 결과가 일정 끝을 넘으면 바꾸지 않고 안내한다.
   const chooseMode = (legKey: string, modeId: string) => {
-    if (!canSetMode(itinerary, dayIndex, legKey, modeId, places)) return setNotice(t(NOTICE_KEY.mode))
-    const leg = legs.find((l) => l.key === legKey)
-    if (!leg) return
-    if (leg.kind === 'return') setDay({ returnMode: modeId })
-    else setDay({ placements: day.placements.map((pl) => (pl.placeId === leg.to!.placeId ? { ...pl, travelMode: modeId } : pl)) })
+    const res = pushMode(itinerary, dayIndex, legKey, modeId, places)
+    if (res.reason !== 'ok') return setNotice(t(NOTICE_KEY.mode))
+    onChange(res.itinerary)
     setNotice('')
   }
   const goDay = (i: number) => {
@@ -157,6 +163,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   }
   const goStep = (i: number) => {
     setStep(i)
+    setReaction(null)
+    // 일정표 작성은 1일차부터 보여 준다.
+    if (i === STEP_TABLE) setSelected(0)
     setNotice('')
     setLegPick(null)
     setActive(null)
@@ -218,16 +227,18 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     addPlacement(id, slot)
   }
 
-  // 일정 확인 단계의 동선이다. 날짜를 고르면 그날만, 전체를 고르면 모든 날을 날짜별 색으로 그린다.
-  const reviewDays = routeDay === null ? itinerary.days.map((_d, i) => i) : [routeDay]
-  const routes: MapRoute[] = reviewDays.flatMap((i) =>
-    dayLegs(itinerary, i, places).map((l) => ({ key: `${i}-${l.key}`, points: routePoints(l.fromPlace, l.toPlace), mode: l.mode, active: false, day: i + 1 })),
-  )
-  const reviewPlaceIds = new Set(reviewDays.flatMap((i) => itinerary.days[i].placements.map((pl) => pl.placeId)))
-  const reviewMarkers = routeDay === null ? [] : sortedPlacements(itinerary.days[routeDay]).map((pl, i) => ({ placeId: pl.placeId, order: i + 1, day: routeDay + 1 }))
   // 순번은 시간표의 시작 시간 순서이다. 시작 시간을 바꾸면 다시 매긴다. 날짜별로 따로 매긴다.
   const mapMarkers = sortedPlacements(day).map((pl, i) => ({ placeId: pl.placeId, order: i + 1, day: dayIndex + 1 }))
   const rentalCount = rentalDays(itinerary)
+
+  // 필수 장소 한 줄이다. 핀 아이콘과 장소 이름과 상태 글자 순서로 같은 줄에 맞춘다.
+  const mustItem = (id: string, at: number) => (
+    <>
+      <Pin state={at < 0 ? 'required' : 'done'} />
+      <span className="must-name">{shortName(nameOf(id))}</span>
+      <em className="must-day">{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
+    </>
+  )
 
   const guestPanel = (
       <section className="panel cream guest-panel" aria-label={t('ui.planner.guest_label')}>
@@ -246,29 +257,11 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             const at = itinerary.days.findIndex((d) => d.placements.some((pl) => pl.placeId === id))
             return (
               <li key={id} className={at < 0 ? 'missing' : ''}>
-                <span className="must-place"><Pin state={at < 0 ? 'required' : 'done'} /> {shortName(nameOf(id))}</span>
-                <span className="must-day">{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</span>
+                {mustItem(id, at)}
               </li>
             )
           })}
         </ul>
-        <div className="gauges">
-          <Gauge
-            label={t('ui.planner.gauge_stamina')}
-            value={Math.max(0, Math.round(sta.stay + sta.move + sta.load - sta.outside))}
-            max={Math.max(1, Math.round(sta.start))}
-            text={t('ui.planner.gauge_stamina_text', { day: dayIndex + 1, used: Math.max(0, Math.round(sta.stay + sta.move + sta.load - sta.outside)), start: Math.round(sta.start) })}
-            note={`${t('ui.planner.gauge_stamina_note', { stay: Math.round(sta.stay), move: Math.round(sta.move), load: sta.load, outside: Math.round(sta.outside), end: Math.round(sta.end) })}${dayIndex < itinerary.nights ? t('ui.planner.gauge_stamina_night', { night: Math.round(sta.night), hours: Math.round(sta.restMinutes / 60 * 10) / 10 }) : ''}`}
-          />
-          <Gauge
-            label={t('ui.planner.gauge_budget')}
-            value={cost}
-            max={budget}
-            text={`${formatWon(cost)} / ${formatWon(budget)}`}
-            note={t('ui.planner.gauge_budget_note', { places: formatWon(costParts.places), travel: formatWon(costParts.travel), rental: formatWon(costParts.rental), lodging: formatWon(costParts.lodging), early: formatWon(costParts.earlyCheckIn), flight: formatWon(costParts.flight) })}
-          />
-          <Gauge label={t('ui.planner.gauge_tags')} good value={match.matched} max={match.total} text={`${match.matched} / ${match.total}`} />
-        </div>
       </section>
   )
 
@@ -281,7 +274,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           <ul>
             {pickableModes.map((m) => {
               const minutes = legMinutes(openLeg.fromPlace, openLeg.toPlace, m.id)
-              const fits = canSetMode(itinerary, dayIndex, openLeg.key, m.id, places)
+              const fits = pushMode(itinerary, dayIndex, openLeg.key, m.id, places).reason === 'ok'
               return (
                 <li key={m.id} className={m.id === openLeg.mode ? 'picked' : ''}>
                   <strong>{m.name}{m.id === openLeg.mode ? t('ui.planner.leg_selected') : ''}</strong>
@@ -324,7 +317,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const earlyAt = checkInMinuteOf(itinerary, dayIndex)
   const earlyFee = earlyCheckInFee(itinerary, dayIndex)
   // 새 숙소에 들어가는 날에는 표 맨 위에 체크인 행이 있다. 첫날은 항상 있다.
-  const checkInRow = nightLodging && earlyAt !== null ? { name: nightLodging.name, time: earlyAt, early: earlyAt < CHECK_IN_MINUTE } : null
+  const checkInOptions = timeOptions(CHECK_IN.min, CHECK_IN.max)
+  const checkInRow = nightLodging && earlyAt !== null ? { name: nightLodging.name, time: earlyAt, early: earlyAt < CHECK_IN_MINUTE, options: checkInOptions } : null
   const modeOptions = pickableModes.map((m) => ({ id: m.id, name: m.name }))
   const lodgingPanel = (
     <section className="panel cream step-panel" aria-label={t('ui.planner.lodging_select')}>
@@ -355,16 +349,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
                 </optgroup>
               ))}
             </select>
-          </label>
-          <label className="early-check">
-            <input
-              type="checkbox"
-              aria-label={t('ui.planner.day_checkin_time', { day: dayIndex + 1 })}
-              checked={nightStay.checkIn < CHECK_IN_MINUTE}
-              disabled={earlyAt === null}
-              onChange={(e) => setStay(dayIndex, { checkIn: e.target.checked ? CHECK_IN_MINUTE - EARLY_CHECK_IN_ADVANCE : CHECK_IN_MINUTE })}
-            />{' '}
-            {t('ui.planner.early_checkin', { time: clock(CHECK_IN_MINUTE - EARLY_CHECK_IN_ADVANCE) })}
           </label>
           <span className="field-note">
             {t('ui.planner.checkin_open', { time: clock(CHECK_IN_MINUTE) })} {earlyAt === null ? t('ui.planner.checkin_none') : t('ui.planner.checkin_at', { time: clock(earlyAt) })}
@@ -411,7 +395,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     <nav className="stepbar" aria-label={t('ui.planner.stepbar_label')}>
       {STEP_KEYS.map((key, i) => (
         <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} aria-label={t(key)} onClick={() => goStep(i)}>
-          <span className="step-no">{i < step ? '✔' : i + 1}</span>
+          <span className="step-no">{i + 1}</span>
         </button>
       ))}
     </nav>
@@ -423,25 +407,19 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     if (step === STEP_PLACES && !lastPlaceDay) return goDay(dayIndex + 1)
     goStep(step + 1)
   }
-  const goPrev = () => {
-    if (step === STEP_PLACES && dayIndex > 0) return goDay(dayIndex - 1)
-    goStep(step - 1)
-  }
   // 주요 버튼은 화면 아래에 하나만 둔다. 마지막 단계에서만 일정 설계를 마친다. 이전 단계는 위쪽 작은 버튼이다.
-  const ctaLabel = step === STEP_REVIEW ? t('ui.planner.confirm') : t(step === STEP_PLACES && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')
-  const ctaAction = step === STEP_REVIEW ? onConfirm : goNext
+  // 마지막 단계에서는 최종 제안서를 먼저 내고 손님 반응을 본다. 한 번 더 누르면 출발한다.
+  const ctaLabel = step === STEP_REVIEW ? t(reaction ? 'ui.planner.depart' : 'ui.planner.confirm') : t(step === STEP_PLACES && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')
+  const ctaAction = step === STEP_REVIEW ? (reaction ? () => onConfirm(reaction.bonus) : () => setReaction(rateProposal(itinerary, guest, places))) : goNext
 
-  const dayTabs = (withAll: boolean) => (
+  const dayTabs = (
     <div className="substep" aria-label={t('ui.planner.day_tabs')}>
       <div className="tabs">
-        {withAll && (
-          <button type="button" className={routeDay === null ? 'active' : ''} aria-pressed={routeDay === null} onClick={() => setRouteDay(null)}>{t('ui.planner.route_all')}</button>
-        )}
         {itinerary.days.map((_d, i) => {
           const warn = dayWarnings(itinerary, i, guest, places).length > 0
-          const on = withAll ? routeDay === i : i === dayIndex
+          const on = i === dayIndex
           return (
-            <button key={i} type="button" className={`${on ? 'active' : ''} ${warn ? 'warn' : ''}`} aria-pressed={on} onClick={() => { if (withAll) setRouteDay(i); else goDay(i) }}>
+            <button key={i} type="button" className={`${on ? 'active' : ''} ${warn ? 'warn' : ''}`} aria-pressed={on} onClick={() => goDay(i)}>
               {t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}{warn ? t('ui.planner.tab_warn') : ''}
             </button>
           )
@@ -462,12 +440,15 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     </section>
   )
 
+  // 숙소를 누르면 지도 위에 1박 가격과 총 가격과 1박 체력 회복량을 보여 준다.
+  const lodgingTips = Object.fromEntries(
+    fixedLodgings.map((l) => [l.id, [l.name, t('ui.planner.tip_night', { cost: formatWon(nightCost(l)) }), t('ui.planner.tip_total', { nights: itinerary.nights, total: formatWon(nightCost(l) * itinerary.nights) }), t('ui.planner.tip_rest', { rest: typicalNightRecovery(makeLodging(l.typeId, l.zoneId)) })]]),
+  )
+
   // 2단계. 숙소만 지도에 보인다. 박마다 버튼으로 고른다.
   const lodgingStepView = (
     <div className="planner-full">
-      <section className="panel cream step-panel" aria-label={t('ui.planner.lodging_select')}>
-        <h2 className="sub">{t('ui.planner.lodging_select')}</h2>
-        <p className="field-note">{t('ui.planner.lodging_fixed_note')}</p>
+      <section className="panel cream step-panel lodging-pick" aria-label={t('ui.planner.lodging_select')}>
         <div className="night-buttons" role="group" aria-label={t('ui.planner.lodging_select')}>
           {itinerary.stays.map((_s, n) => (
             <button key={n} type="button" className={`ghost small ${n === lodgeNight ? 'on' : ''}`} aria-pressed={n === lodgeNight} onClick={() => setLodgeNight(n)}>
@@ -478,8 +459,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         {itinerary.stays.map((_s, n) => (n === lodgeNight ? <div key={n} className="stay-row picked">{lodgeSelect(n)}</div> : null))}
         <p className="field-note">{t('ui.planner.lodging_step_note', { night: lodgeNight + 1, nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)) })}</p>
       </section>
-      <div className="panel dark map-panel">
-        <h2 className="sub">{t('ui.planner.map_lodging_title', { night: lodgeNight + 1 })}</h2>
+      <div className="panel dark map-panel big">
+        <h2 className="sub">{t('ui.planner.map_lodging_title')}</h2>
         <PuzzleMap
           variant="lodging"
           places={places}
@@ -490,6 +471,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           homes={null}
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
           onLodgingClick={(id) => pickLodging(lodgeNight, id)}
+          lodgingTips={lodgingTips}
         />
         <p className="map-legend">{t('ui.planner.map_lodging_legend', { night: lodgeNight + 1 })}</p>
       </div>
@@ -499,7 +481,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   // 3단계. 날짜별로 장소를 고른다. 숙소는 앞 단계에서 고른 그대로 고정이다.
   const placesStep = (
     <div className="planner-full">
-      {dayTabs(false)}
+      {dayTabs}
       <section className="panel cream step-panel" aria-label={t('ui.planner.required_list')}>
         <h2 className="sub">{t('ui.planner.places_title', { day: dayIndex + 1 })}</h2>
         <p className="map-hint">{t('ui.planner.map_hint')}</p>
@@ -508,7 +490,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             const at = itinerary.days.findIndex((d) => d.placements.some((pl) => pl.placeId === id))
             return (
               <button key={id} type="button" className={`required-chip ${at < 0 ? 'missing' : 'placed'}`} onClick={() => pickOnMap(id)}>
-                <Pin state={at < 0 ? 'required' : 'done'} /> {shortName(nameOf(id))} <em>{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
+                {mustItem(id, at)}
               </button>
             )
           })}
@@ -526,6 +508,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           routes={[]}
           homes={null}
           onPlaceClick={pickOnMap}
+          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex || n === dayIndex - 1 }))}
         />
         <p className="map-legend">{t('ui.planner.map_legend')} {focusId ? t('ui.planner.map_focus', { name: nameOf(focusId) }) : t('ui.planner.map_focus_none')}</p>
       </div>
@@ -535,7 +518,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   // 4단계. 날짜별 표이다. 카드를 0.5초 이상 누르면 옮길 수 있다.
   const tableStep = (
     <div className="planner-full">
-      {dayTabs(false)}
+      {dayTabs}
       {rentalPanel}
       {lodgingPanel}
       <div className="panel dark table-panel">
@@ -554,6 +537,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           modeFixed={rental}
           onMode={chooseMode}
           checkIn={checkInRow}
+          onCheckIn={(minute) => setStay(dayIndex, { checkIn: minute })}
           onSelect={(id) => { setActive(id); if (id) { setLegPick(null); setNotice('') } }}
           onSpan={update}
           onReorder={reorder}
@@ -583,56 +567,83 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     </div>
   )
 
-  // 5단계. 날짜별 이동 동선을 지도에서 확인한다.
+  // 5단계. 최종 제안서이다. 날짜별 시간표로 보여 주고 고치려면 일정표 작성 단계로 돌아간다.
+  const proposalRows = (i: number) => {
+    const rows: { minute: number; time: string; text: string }[] = sortedPlacements(itinerary.days[i]).map((pl) => ({
+      minute: pl.startMinute,
+      time: `${clock(pl.startMinute)} ~ ${clock(endMinute(pl))}`,
+      text: shortName(nameOf(pl.placeId)),
+    }))
+    const inAt = checkInMinuteOf(itinerary, i)
+    if (inAt !== null) rows.push({ minute: inAt, time: clock(inAt), text: t('ui.planner.checkin_row', { name: stayLodging(itinerary, i).name }) })
+    if (i === 0) rows.push({ minute: ticket.arrivalMinute, time: clock(ticket.arrivalMinute), text: t('ui.proposal.row_arrival') })
+    if (i === itinerary.days.length - 1) rows.push({ minute: ticket.departureMinute, time: clock(ticket.departureMinute), text: t('ui.proposal.row_departure') })
+    return rows.sort((x, y) => x.minute - y.minute)
+  }
+  const proposalReady = missing.length === 0 && !isOverBudget(itinerary, guest, places)
+  const reactionPanel = reaction && (
+    <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>
+      <div className="reaction-art" aria-hidden="true">
+        <span className="reaction-guests">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
+        <img className="reaction-stamp" src={REACTION_STAMP[reaction.reaction]} alt="" />
+        <span className="reaction-face">{t(REACTION_KEYS[reaction.reaction].face)}</span>
+      </div>
+      <h2>{t(REACTION_KEYS[reaction.reaction].title)}</h2>
+      <p className="reaction-line">{t(REACTION_KEYS[reaction.reaction].line)}</p>
+      <ul className="reaction-scores">
+        <li>{t('ui.proposal.score_stamina', { score: reaction.stamina })}</li>
+        <li>{t('ui.proposal.score_budget', { score: reaction.budget })}</li>
+        <li>{t('ui.proposal.score_preference', { score: reaction.preference })}</li>
+      </ul>
+      <p className="reaction-bonus">{t('ui.proposal.bonus', { stamina: reaction.bonus.stamina, budget: formatMan(reaction.bonus.budget) })}</p>
+    </section>
+  )
   const reviewStep = (
     <div className="planner-full">
-      <div className="confirm-stamp" data-ready={missing.length === 0 && !isOverBudget(itinerary, guest, places) ? 'true' : 'false'}>
+      <div className="confirm-stamp" data-ready={proposalReady ? 'true' : 'false'}>
         <img src={stamps.tour} alt="" />
-        <p>{missing.length === 0 && !isOverBudget(itinerary, guest, places) ? t('ui.planner.confirm_ready') : t('ui.planner.confirm_warn')}</p>
+        <p>{proposalReady ? t('ui.planner.confirm_ready') : t('ui.planner.confirm_warn')}</p>
       </div>
-      {dayTabs(true)}
-      <div className="panel dark map-panel">
-        <h2 className="sub">{routeDay === null ? t('ui.planner.review_all') : t('ui.planner.map_route_title', { day: routeDay + 1 })}</h2>
-        <PuzzleMap
-          variant="route"
-          places={places.filter((p) => reviewPlaceIds.has(p.id))}
-          focusId={null}
-          markers={reviewMarkers}
-          requiredIds={must}
-          routes={routes}
-          homes={routeDay === null ? null : { start: homeStart(itinerary, routeDay), end: homeEnd(itinerary, routeDay) }}
-          stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: routeDay !== null && n === routeDay }))}
-        />
-        <ul className="route-legend" aria-label={t('ui.planner.review_all')}>
-          {itinerary.days.map((d, i) => (
-            <li key={i} className={`day-${i + 1}`}>
-              <strong>{t('ui.common.day_n', { day: i + 1 })}</strong> {sortedPlacements(d).map((pl) => shortName(nameOf(pl.placeId))).join(' > ') || t('ui.planner.no_places')}
-            </li>
-          ))}
-        </ul>
+      {reactionPanel}
+      <div className="panel cream proposal-sheet">
+        {itinerary.days.map((_d, i) => (
+          <section key={i} aria-label={t('ui.common.day_n', { day: i + 1 })}>
+            <h2 className="sub">{t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}</h2>
+            <table className="proposal-table">
+              <tbody>
+                {proposalRows(i).map((r, k) => <tr key={k}><th scope="row">{r.time}</th><td>{r.text}</td></tr>)}
+                {proposalRows(i).length === 0 && <tr><td colSpan={2}>{t('ui.planner.no_places')}</td></tr>}
+              </tbody>
+            </table>
+          </section>
+        ))}
         {missing.length > 0 && <p className="warn">{t('ui.planner.missing')} {missing.map((id) => shortName(nameOf(id))).join(', ')}</p>}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
+      <button type="button" className="ghost" onClick={() => goStep(STEP_TABLE)}>{t('ui.proposal.edit')}</button>
     </div>
   )
 
   return (
     <main className="desk-screen planner-desk">
       <Hud
-        dayLabel={t('ui.hud.day_value', { day: dayIndex + 1, total: itinerary.days.length })}
+        dayLabel={t('ui.hud.day_value', { day: step === STEP_FLIGHT ? 0 : dayIndex + 1 })}
+        totalDays={itinerary.days.length}
         budget={budget - cost}
         budgetLimit={budget}
         stamina={sta.end}
+        staminaMax={guest.stamina}
       />
       <div className="planner-head">
         <img className="step-stamp" src={STEP_STAMP[step]} alt="" />
         <div className="step-title">
-          <h1>{t(STEP_KEYS[step])}</h1>
+          <div className="step-title-row">
+            <h1>{t(STEP_KEYS[step])}</h1>
+            {stepBar}
+          </div>
           <p>{t(STEP_DESC[step])}</p>
         </div>
-        {step > 0 && <button type="button" className="ghost small" onClick={goPrev}>{t('ui.planner.prev_step')}</button>}
       </div>
-      {stepBar}
       <div className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
         <details className="guest-fold">
           <summary><img src={stickers.bag} alt="" /> {t('ui.planner.guest_fold')}</summary>

@@ -13,20 +13,24 @@ import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
-import { Choice } from './ui/Dialog'
+import { Choice, Dialog } from './ui/Dialog'
+import type { ProposalBonus } from './game/proposal'
+import airportUrl from './assets/map/mihang-map-redraw.webp'
 
 interface Props {
   guest: Guest
   city: City
   places: Place[]
   itinerary: Itinerary
+  // 최종 제안서 반응으로 받은 체력과 예산 보너스이다.
+  bonus: ProposalBonus
   onFinish: (rolled: Record<string, GameEvent[]>) => void
 }
 
 interface Step {
   key: string
   placeId?: string
-  kind: 'move' | 'arrive' | 'stay'
+  kind: 'move' | 'arrive' | 'stay' | 'airport'
   // 이동 단계의 교통수단 id이다.
   mode?: string
   from: number
@@ -53,6 +57,11 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   const legs = dayLegs(it, dayIndex, places)
   const nameOf = (id: string) => places.find((p) => p.id === id)?.name ?? id
   const steps: Step[] = []
+  // 첫날은 공항에서 손님을 만나는 장면으로 시작한다.
+  if (dayIndex === 0) {
+    steps.push({ key: 'airport-pickup', kind: 'airport', from: 0, to: 0, text: t('ui.guide.airport_pickup_guide') })
+    steps.push({ key: 'airport-notice', kind: 'airport', from: 0, to: 0, text: t('ui.guide.airport_notice') })
+  }
   for (const pl of sortedPlacements(it.days[dayIndex])) {
     const leg = legs.find((l) => l.to?.placeId === pl.placeId)
     if (leg) {
@@ -74,9 +83,9 @@ const LINE_COUNT = 3
 const lineOf = (id: string) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % LINE_COUNT
 
 const VEHICLE_KEY: Record<string, string> = { walk: 'ui.guide.vehicle_walk', transit: 'ui.guide.vehicle_transit', taxi: 'ui.guide.vehicle_taxi', rental: 'ui.guide.vehicle_rental' }
-const KIND_KEY = { move: 'ui.guide.kind_move', arrive: 'ui.guide.kind_arrive', stay: 'ui.guide.kind_stay' } as const
+const KIND_KEY = { move: 'ui.guide.kind_move', arrive: 'ui.guide.kind_arrive', stay: 'ui.guide.kind_stay', airport: 'ui.guide.kind_airport' } as const
 
-export default function GuideScreen({ guest, places, itinerary, onFinish }: Props) {
+export default function GuideScreen({ guest, places, itinerary, bonus, onFinish }: Props) {
   const [day, setDay] = useState(0)
   const [cursor, setCursor] = useState(0)
   const [rolled] = useState(() => rollItinerary(itinerary, guest, places))
@@ -143,6 +152,15 @@ export default function GuideScreen({ guest, places, itinerary, onFinish }: Prop
       const key = eventKey(Number(d), placeId)
       out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: t('minigame.guide.event_text', { score }), ...fx, choices: [] }]
     }
+    // 최종 제안서 보너스도 같은 방식으로 덧붙인다. 정산은 장소 배치에 붙은 이벤트만 읽으므로 가장 이른 배치에 붙인다.
+    if (bonus.stamina !== 0 || bonus.budget !== 0) {
+      const d = itinerary.days.findIndex((x) => x.placements.length > 0)
+      const first = d >= 0 ? sortedPlacements(itinerary.days[d])[0] : undefined
+      if (first) {
+        const key = eventKey(d, first.placeId)
+        out[key] = [...(out[key] ?? []), { id: 'proposal-bonus', tier: 'positive1', text: t('ui.guide.proposal_bonus_event'), stamina: bonus.stamina, satisfaction: 0, cost: -bonus.budget, choices: [] }]
+      }
+    }
     onFinish(out)
   }
 
@@ -157,14 +175,15 @@ export default function GuideScreen({ guest, places, itinerary, onFinish }: Prop
   // 일러스트 배경은 현재 카드의 장소이다. 이동 카드는 도착지 그림을 쓴다.
   const artPlace = card?.step.placeId ?? card?.step.key.replace(/-(move|arrive|stay)$/, '')
   const place = places.find((p) => p.id === artPlace) ?? null
+  const atAirport = card?.step.kind === 'airport'
   const moving = card?.step.kind === 'move' && !card.event && !card.talk
   const vehicle = moving && card?.step.mode ? card.step.mode : null
 
   return (
     <main className="places guide">
-      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1, total: itinerary.days.length })} budget={budgetTotal(guest) - costTotal - sumOf('cost')} budgetLimit={budgetTotal(guest)} stamina={st.end + sumOf('stamina')} />
+      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1 })} totalDays={itinerary.days.length} budget={budgetTotal(guest) - costTotal - sumOf('cost') + bonus.budget} budgetLimit={budgetTotal(guest)} stamina={st.end + sumOf('stamina') + bonus.stamina} staminaMax={guest.stamina} />
       <section className="guide-art" aria-label={t('ui.guide.art_label')}>
-        {place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
+        {atAirport ? <><img src={airportUrl} alt="" /><span className="guide-airport" role="img" aria-label={t('ui.guide.airport_label')}>✈️</span></> : place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
         <span key={`${day}-${cursor}`} className={`guide-guest ${moving ? 'walking' : ''}`} role="img" aria-label={t('ui.guide.guest_label', { name: guest.name })}>{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</span>
         {vehicle && <span key={`v-${day}-${cursor}`} className="guide-vehicle walking" role="img" aria-label={t('ui.guide.vehicle_label', { mode: modeById(vehicle).name })}>{t(VEHICLE_KEY[vehicle] ?? 'ui.guide.vehicle_transit')}</span>}
         {card && needChoice && (
@@ -209,6 +228,15 @@ export default function GuideScreen({ guest, places, itinerary, onFinish }: Prop
             <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
+          ) : card.step.kind === 'airport' ? (
+            card.step.key === 'airport-pickup' ? (
+              <>
+                <Dialog speaker="guest" name={guest.name}>{t('ui.guide.airport_pickup_guest')}</Dialog>
+                <Dialog speaker="system">{card.step.text}</Dialog>
+              </>
+            ) : (
+              <Dialog speaker="npc">{card.step.text}</Dialog>
+            )
           ) : (
             <p><strong>{t(KIND_KEY[card.step.kind])}.</strong> {card.step.kind === 'arrive' ? formatMinute(card.step.from) : t('ui.guide.time_range', { start: formatMinute(card.step.from), end: formatMinute(card.step.to) })}. {card.step.text}</p>
           )}
