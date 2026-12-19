@@ -918,7 +918,7 @@ html, body { height: 100%; overflow: hidden; }
 
 /* 숙소 일러스트와 장소 루핑 */
 .lodging-art { margin: 0 0 8px; }
-.lodging-art img { display: block; width: 100%; max-width: 320px; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--paper-line); border-radius: 6px; }
+.lodging-art img { display: block; width: 100%; max-width: 200px; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--paper-line); border-radius: 6px; }
 .lodging-art figcaption { margin-top: 2px; font-size: 0.8rem; font-weight: 800; }
 .guide-art img.place-loop { image-rendering: auto; }
 

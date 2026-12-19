@@ -22,7 +22,7 @@ export const placeVideoUrl = (p: Place): string | null => videoByName.get(`${ste
 const loopFiles = import.meta.glob('../../assets/mihang/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const loopByName = new Map(Object.entries(loopFiles).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1).replace(/\.webp$/, ''), url]))
 
-// 고정 루핑은 카메라가 움직이지 않는다. 이동 루핑은 장소로 가는 길의 모습이다. 파일이 없으면 null이다.
+// 고정 루핑은 카메라가 움직이지 않는다. 이동 루핑은 같은 장소에서 화면이 좌우로 조금 흔들리는 판이다. 파일이 없으면 null이다.
 export type LoopKind = 'fixed' | 'moving'
 export const placeLoopUrl = (placeId: string, kind: LoopKind): string | null => loopByName.get(`${placeId}-${kind}`) ?? null
 
