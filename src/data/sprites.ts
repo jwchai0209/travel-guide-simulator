@@ -53,7 +53,7 @@ export function spriteScale(sheet: string): number {
 // 반복 걷기 한 바퀴(5칸)가 땅에 닿은 발을 미는 거리는 칸 한 변의 0.47배이다. 시트 발끝 폭을 재서 얻은 값이다.
 // 행렬은 한 속도로 흐르므로 작은 인물은 걸음을 빨리 하고 큰 인물은 천천히 한다. 그래야 발이 미끄러지지 않는다.
 export const titleSpeed = () => TITLE_WALK.strideCell * SPRITE_UNIT * (TITLE_WALK.fps / (loopRange('walk')[1] - loopRange('walk')[0] + 1))
-export const titleFps = (sheet: string) => Math.min(12, Math.max(3, TITLE_WALK.fps / spriteScale(sheet)))
+export const titleFps = (sheet: string) => Math.min(16, Math.max(3, TITLE_WALK.fps / spriteScale(sheet)))
 // 행렬 한 벌을 지나가는 시간이다. 이 시간 동안 걷는 거리가 행렬 길이와 같다.
 export const titleScrollSeconds = (sheets: string[]) => sheets.reduce((a, s) => a + SPRITE_UNIT * spriteScale(s) + TITLE_WALK.gap, 0) / titleSpeed()
 // 걷기 시트의 마지막 걸음 때 발바닥 줄이다. 128칸 기준 아래에서 몇 번째 줄인지이다. 바닥선에 발을 맞출 때 쓴다.

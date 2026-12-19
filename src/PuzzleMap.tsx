@@ -257,11 +257,10 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         )}
       </svg>
       {tip && zoomed && (() => {
-        // 말풍선은 지도 위 한 칸 아래쪽에 띄운다. 아이콘이 아래쪽 절반이면 위쪽에 띄워 아이콘을 가리지 않는다. 위쪽은 확대 막대 아래이다.
-        const low = tip.at[1] > vy + vh * 0.55
+        // 말풍선은 지도 아래 일반 흐름에 놓는다. 지도 위 아이콘이나 확대 막대를 가리지 않는다. 지도 바탕을 누르면 닫힌다.
         const chosen = (stayMarks ?? []).some((m) => m.selected && m.lodgingId === activeTip)
         return (
-          <div className={`map-tip-card ${low ? 'top' : 'bottom'}`} role="status" onClick={(e) => e.stopPropagation()}>
+          <div className="map-tip-card" role="status" onClick={(e) => e.stopPropagation()}>
             {tip.image && <img className="tip-art" src={tip.image} alt="" />}
             <div className="tip-body">
               {tip.lines.map((line, i) => <p key={i} className={i === 0 ? 'tip-head' : ''}>{line}</p>)}
