@@ -21,3 +21,12 @@ export function bestHoursText(fromHour: number, toHour: number): string {
   const b = dayPartName(Math.max(fromHour, toHour - 0.01))
   return a === b ? t('ui.planner.table_best_one', { part: a }) : t('ui.planner.table_best_hours', { from: a, to: b })
 }
+
+// 시간표에 크게 나눠 보여 주는 시간대이다. 시작 시와 끝 시는 0시 기준이다.
+export const DAY_BANDS: { from: number; to: number; key: string }[] = [
+  { from: 6, to: 11, key: 'ui.daypart.morning' },
+  { from: 11, to: 14, key: 'ui.daypart.noon' },
+  { from: 14, to: 18, key: 'ui.daypart.afternoon' },
+  { from: 18, to: 21, key: 'ui.daypart.evening' },
+  { from: 21, to: 23, key: 'ui.daypart.night' },
+]

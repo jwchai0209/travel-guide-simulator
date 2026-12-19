@@ -1,5 +1,5 @@
 {
-  "defaultMode": "transit",
+  "defaultMode": "walk",
   "modes": [
     {
       "id": "walk",

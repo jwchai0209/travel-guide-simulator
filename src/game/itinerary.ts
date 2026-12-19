@@ -16,8 +16,10 @@ export interface Placement {
 
 // 집결과 해산은 저장하지 않는다. 숙소 출발과 도착 시각으로 계산한다. returnMode는 마지막 장소에서 숙소로 돌아가는 수단이다.
 // rental은 당일 대여를 골랐을 때 그날 렌터카를 빌리는지이다.
+// picks는 장소 선택 단계에서 고른 장소 id이다. 시간표에 놓기 전의 후보를 포함한다. 없으면 배치만 있는 것으로 본다.
 export interface DayPlan {
   placements: Placement[]
+  picks?: string[]
   returnMode?: string
   rental?: boolean
 }
@@ -154,6 +156,9 @@ export const extensionMinutes = (pl: Placement, places: Place[]) =>
 
 export const totalExtension = (it: Itinerary, places: Place[]) =>
   it.days.flatMap((d) => d.placements).reduce((sum, pl) => sum + extensionMinutes(pl, places), 0)
+
+// 그날 고른 장소 전체이다. 고른 순서 뒤에 picks에 없는 배치를 붙인다.
+export const pickedIds = (day: DayPlan): string[] => [...new Set([...(day.picks ?? []), ...day.placements.map((pl) => pl.placeId)])]
 
 export const sortedPlacements = (day: DayPlan) => [...day.placements].sort((a, b) => a.startMinute - b.startMinute)
 
@@ -372,7 +377,7 @@ export const isRepeatable = (place: Place) => place.tags.includes('맛집')
 export function isUsedElsewhere(it: Itinerary, dayIndex: number, placeId: string, places: Place[]): boolean {
   const p = placeOf(places, placeId)
   if (!p || isRepeatable(p)) return false
-  return it.days.some((d, i) => i !== dayIndex && d.placements.some((pl) => pl.placeId === placeId))
+  return it.days.some((d, i) => i !== dayIndex && pickedIds(d).includes(placeId))
 }
 
 // 새 배치 검사. 같은 날 중복과 다른 날 중복(맛집 제외)도 막는다. mode는 이 장소로 올 때 고른 이동 수단이고 없으면 기본 수단이다.
