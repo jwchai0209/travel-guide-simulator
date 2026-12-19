@@ -1,6 +1,6 @@
 import { AIRPORT, zoneName } from './data/zones'
 import { fixedLodgings } from './data/lodgings'
-import { MAP_SIZE, centerOf } from './data/puzzleMap'
+import { MAP_SIZE, displayOf } from './data/puzzleMap'
 import { HALF_H, HALF_W, QUADRANTS, fullMapUrl, mapIconUrl, mapMaskUrl, quadrantMapUrl, quadrantOf, quadrantRect } from './data/mapAssets'
 import type { Quadrant } from './data/mapAssets'
 import type { Lodging, Place, Point } from './data/types'
@@ -98,12 +98,12 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
   const shownLodgings = variant === 'places' ? fixedLodgings.filter((l) => chosenIds.has(l.id)) : fixedLodgings
   // 확대 화면에는 그 구역 안의 아이콘만 그린다. 경계에 걸친 공항은 두 구역에서 모두 보인다.
   const inView = (id: string) => {
-    const [x, y] = centerOf(id)
+    const [x, y] = displayOf(id)
     const m = icon / 2
     return x >= vx - m && x <= vx + vw + m && y >= vy - m && y <= vy + vh + m
   }
-  const activeTip = zoomed ? (hover && tips?.[hover] ? hover : tipId) : null
-  const tip = activeTip && tips?.[activeTip] ? { ...tips[activeTip], at: centerOf(activeTip) } : null
+  const activeTip = zoomed ? tipId : null
+  const tip = activeTip && tips?.[activeTip] ? { ...tips[activeTip], at: displayOf(activeTip) } : null
   const outlineIds = zoomed ? [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))] : []
   const quadZone = (q: Quadrant) => zoneName(places.find((p) => quadrantOf(p.id) === q)?.zoneId ?? '')
   const zoom = (q: Quadrant | null) => { setTipId(null); setHover(null); onQuadrant(q) }
@@ -114,12 +114,13 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
   const activate = (id: string, fn?: () => void) => ({
     role: fn ? 'button' : undefined,
     tabIndex: fn ? 0 : undefined,
-    onClick: fn,
+    onClick: fn ? (e: React.MouseEvent) => { e.stopPropagation(); fn() } : undefined,
     onKeyDown: fn ? (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() } } : undefined,
     ...spot(id),
   })
   const pickPlace = (id: string) => { setTapped(id); setTipId(id); onPlaceClick?.(id) }
-  const pickLodging = (id: string) => { setTipId(id); onLodgingClick?.(id) }
+  // 숙소 아이콘은 말풍선만 연다. 숙소 고르기는 말풍선 아래 버튼이 한다.
+  const pickLodging = (id: string) => { setTipId(id) }
   const mapUrl = quadrant ? quadrantMapUrl(quadrant) : fullMapUrl()
 
   const iconImage = (id: string, x: number, y: number, cls: string) => {
@@ -136,12 +137,12 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
 
   return (
     <div className={`map-wrap ${zoomed ? 'zoomed' : 'full'}`}>
-      <svg className={`puzzle-map ${variant}`} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="group" aria-label={t(zoomed ? 'ui.map.aria_zoom' : 'ui.map.aria', { zone: quadrant ? quadZone(quadrant) : '' })}>
+      <svg className={`puzzle-map ${variant}`} onClick={() => setTipId(null)} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="group" aria-label={t(zoomed ? 'ui.map.aria_zoom' : 'ui.map.aria', { zone: quadrant ? quadZone(quadrant) : '' })}>
         <image href={mapUrl} x={vx} y={vy} width={vw} height={vh} preserveAspectRatio="none" />
 
         {/* 공항은 지도에 고정된 지역이다. */}
         {inView(AIRPORT.id) && (() => {
-          const [x, y] = centerOf(AIRPORT.id)
+          const [x, y] = displayOf(AIRPORT.id)
           return (
             <g className="map-airport" role="img" aria-label={t('ui.map.airport')}>
               <title>{t('ui.map.airport_title')}</title>
@@ -152,7 +153,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         })()}
 
         {shownLodgings.filter((l) => inView(l.id)).map((l) => {
-          const [x, y] = centerOf(l.id)
+          const [x, y] = displayOf(l.id)
           const used = homeIds.has(l.id)
           const marks = (stayMarks ?? []).filter((m) => m.lodgingId === l.id)
           const interactive = !!onLodgingClick && variant === 'lodging' && zoomed
@@ -178,7 +179,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         })}
 
         {variant === 'lodging' && zoomed && standSheets && standSheets.length > 0 && (stayMarks ?? []).filter((m) => m.selected && inView(m.lodgingId)).slice(0, 1).map((m) => {
-          const [x, y] = centerOf(m.lodgingId)
+          const [x, y] = displayOf(m.lodgingId)
           const w = (40 + standSheets.length * 26) * ts
           return (
             <foreignObject key="stand" x={x + icon / 2 - 4} y={y - 6 * ts} width={w} height={w * 0.7} className="map-stand">
@@ -194,7 +195,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         })}
 
         {showPlaces && places.filter((p) => inView(p.id)).map((p) => {
-          const [x, y] = centerOf(p.id)
+          const [x, y] = displayOf(p.id)
           const mk = order.get(p.id)
           const n = mk?.order
           const required = requiredIds.includes(p.id)
@@ -223,23 +224,6 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             </g>
           )
         })}
-
-        {tip && (() => {
-          const w = 230 * ts
-          const imgH = tip.image ? w * 0.52 : 0
-          const row = 24 * ts
-          const h = 14 * ts + imgH + tip.lines.length * row
-          const x = Math.min(Math.max(tip.at[0] - w / 2, vx + 4), vx + vw - w - 4)
-          const above = tip.at[1] - icon / 2 - h - 8 > vy + 4
-          const y = above ? tip.at[1] - icon / 2 - h - 8 : Math.min(tip.at[1] + icon / 2 + 24 * ts, vy + vh - h - 4)
-          return (
-            <g className="map-tip" role="status" onClick={() => setTipId(null)}>
-              <rect x={x} y={y} width={w} height={h} rx={8 * ts} style={{ strokeWidth: 1.5 * ts }} />
-              {tip.image && <image href={tip.image} x={x + 6 * ts} y={y + 6 * ts} width={w - 12 * ts} height={imgH - 4 * ts} preserveAspectRatio="xMidYMid slice" className="tip-art" />}
-              {tip.lines.map((line, i) => <text key={i} x={x + 10 * ts} y={y + 6 * ts + imgH + (i + 0.75) * row} className={i === 0 ? 'tip-head' : ''} style={{ fontSize: 17 * ts }}>{line}</text>)}
-            </g>
-          )
-        })()}
 
         {/* 전체 지도에서는 네 구역을 누를 수 있다. 눌러서 구역을 확대한다. */}
         {!zoomed && QUADRANTS.map((q) => {
@@ -272,6 +256,22 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
           </g>
         )}
       </svg>
+      {tip && zoomed && (() => {
+        // 말풍선은 지도 위 한 칸 아래쪽에 띄운다. 아이콘이 아래쪽 절반이면 위쪽에 띄워 아이콘을 가리지 않는다. 위쪽은 확대 막대 아래이다.
+        const low = tip.at[1] > vy + vh * 0.55
+        const chosen = (stayMarks ?? []).some((m) => m.selected && m.lodgingId === activeTip)
+        return (
+          <div className={`map-tip-card ${low ? 'top' : 'bottom'}`} role="status" onClick={(e) => e.stopPropagation()}>
+            {tip.image && <img className="tip-art" src={tip.image} alt="" />}
+            <div className="tip-body">
+              {tip.lines.map((line, i) => <p key={i} className={i === 0 ? 'tip-head' : ''}>{line}</p>)}
+              {variant === 'lodging' && onLodgingClick && activeTip && (
+                <button type="button" className="tip-pick" disabled={chosen} onClick={() => onLodgingClick(activeTip)}>{t(chosen ? 'ui.map.lodging_chosen' : 'ui.map.lodging_select')}</button>
+              )}
+            </div>
+          </div>
+        )
+      })()}
       {zoomed && quadrant && (
         <div className="map-zoom-bar">
           <button type="button" className="ghost small" onClick={() => zoom(null)}>{t('ui.map.zoom_out')}</button>

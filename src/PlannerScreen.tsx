@@ -25,7 +25,8 @@ import type { BudgetLevel, Guest, Place, TicketGrade } from './data/types'
 import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
-import Pin from './ui/Pin'
+import Face from './ui/Face'
+import PlaceIcon from './ui/PlaceIcon'
 import { formatMan } from './ui/hudState'
 import { rateProposal } from './game/proposal'
 import type { ProposalBonus, ProposalResult } from './game/proposal'
@@ -36,9 +37,9 @@ import { stamps, stickerOfTag, stickers } from './ui/resources'
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 // 반응별 스트링 키이다. 키를 글자로 그대로 적어 두어 검증 스크립트가 쓰는 키를 알아볼 수 있게 한다.
 const REACTION_KEYS = {
-  like: { face: 'ui.proposal.face_like', title: 'ui.proposal.title_like', line: 'ui.proposal.line_like' },
-  soso: { face: 'ui.proposal.face_soso', title: 'ui.proposal.title_soso', line: 'ui.proposal.line_soso' },
-  dislike: { face: 'ui.proposal.face_dislike', title: 'ui.proposal.title_dislike', line: 'ui.proposal.line_dislike' },
+  like: { title: 'ui.proposal.title_like', line: 'ui.proposal.line_like' },
+  soso: { title: 'ui.proposal.title_soso', line: 'ui.proposal.line_soso' },
+  dislike: { title: 'ui.proposal.title_dislike', line: 'ui.proposal.line_dislike' },
 } as const
 const REACTION_ANIM = { like: 'joy', soso: 'talk', dislike: 'disappointment' } as const
 const REACTION_STAMP = { like: stamps.heart, soso: stamps.sea, dislike: stamps.port } as const
@@ -272,7 +273,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   // 필수 장소 한 줄이다. 핀 아이콘과 장소 이름과 상태 글자 순서로 같은 줄에 맞춘다.
   const mustItem = (id: string, at: number) => (
     <>
-      <Pin state={at < 0 ? 'required' : 'done'} />
+      <PlaceIcon id={id} done={at >= 0} />
       <span className="must-name">{shortName(nameOf(id))}</span>
       <em className="must-day">{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
     </>
@@ -475,7 +476,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const flightStep = (
     <section className="panel cream step-panel" aria-label={t('ui.planner.step_flight')}>
       <div className="flight-strip" role="img" aria-label={t('ui.planner.plane_label')}>
-        <span key={itinerary.ticket} className="flight-plane"><Sprite sheet="vehicle-plane" anim="takeoff" once fps={6} /></span>
+        <span key={itinerary.ticket} className="flight-plane"><Sprite sheet="vehicle-plane" anim="takeoff" once fps={2} /></span>
       </div>
       <div className="ticket-list">
         {tickets.map((tk) => (
@@ -551,7 +552,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         <p className="field-note">{pickedIds(day).map((id) => shortName(nameOf(id))).join(' > ') || t('ui.planner.no_places')}</p>
         {notice && <p className="warn notice" role="alert">{notice}</p>}
       </section>
-      <div className="panel dark map-panel">
+      <div className="panel dark map-panel big">
         <PuzzleMap
           variant="places"
           places={places}
@@ -642,9 +643,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const reactionPanel = reaction && (
     <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>
       <div className="reaction-art" aria-hidden="true">
-        <span className="reaction-guests">{guest.sprites.length > 0 ? <Party key={reaction.reaction} sheets={guest.sprites} anim={REACTION_ANIM[reaction.reaction]} /> : guest.icon}</span>
-        <img className="reaction-stamp" src={REACTION_STAMP[reaction.reaction]} alt="" />
-        <span className="reaction-face">{t(REACTION_KEYS[reaction.reaction].face)}</span>
+        <span className="reaction-guests"><span className="instax-photo">{guest.sprites.length > 0 ? <Party key={reaction.reaction} sheets={guest.sprites} anim={REACTION_ANIM[reaction.reaction]} /> : guest.icon}</span></span>
+        <img className="reaction-stamp" src={REACTION_STAMP[reaction.reaction]} alt="" title={t('ui.proposal.stamp_hint')} />
+        <Face className="reaction-face" kind={reaction.reaction} />
       </div>
       <h2>{t(REACTION_KEYS[reaction.reaction].title)}</h2>
       <p className="reaction-line">{t(REACTION_KEYS[reaction.reaction].line)}</p>

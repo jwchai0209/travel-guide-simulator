@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { frameCount, loopRange, spriteUrl } from '../data/sprites'
+import { frameCount, loopRange, spriteScale, spriteUrl } from '../data/sprites'
 import type { SpriteAnim } from '../data/sprites'
 
 interface SpriteProps {
@@ -28,6 +28,7 @@ export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, onEnd
     '--x0': at(from),
     '--x1': at(to),
     '--x-still': at(paused ? 0 : from),
+    '--s': spriteScale(sheet),
   } as CSSProperties
   const imgStyle: CSSProperties = { width: `${n * 100}%` }
   if (!paused) {
@@ -43,7 +44,7 @@ export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, onEnd
 // 같은 동작을 여러 명이 나란히 한다. 가족과 커플은 구성원을 나란히 세운다.
 export function Party({ sheets, anim, flip, once, paused, onEnd, className }: { sheets: string[]; anim: SpriteAnim; flip?: boolean; once?: boolean; paused?: boolean; onEnd?: () => void; className?: string }) {
   return (
-    <span className={`party ${className ?? ''}`} style={{ '--party': sheets.length } as CSSProperties}>
+    <span className={`party ${className ?? ''}`} style={{ '--party': sheets.length, '--sum': sheets.reduce((a, s) => a + spriteScale(s), 0) } as CSSProperties}>
       {sheets.map((s, i) => <Sprite key={s} sheet={s} anim={anim} flip={flip} once={once} paused={paused} onEnd={i === 0 ? onEnd : undefined} />)}
     </span>
   )

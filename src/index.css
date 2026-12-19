@@ -933,3 +933,95 @@ html, body { height: 100%; overflow: hidden; }
 
 /* 지도 이동 화면은 지도 밖이 보이면 흐린 지도로 채운다. */
 .guide-map-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(8px) brightness(0.7); transform: scale(1.1); }
+
+/* 세션 57. 전역 인물 크기. 가족 아빠 칸 288px가 기준이고 시트마다 --s 배율이 붙는다. */
+:root { --sprite-unit: 288px; }
+.sprite { width: calc(var(--u, var(--sprite-unit)) * var(--s, 1)); height: auto; }
+.party { --u: min(var(--sprite-unit), calc(var(--party-fit, 92vw) * 1.2 / var(--sum, 1))); align-items: flex-end; }
+.party .sprite { flex: none; min-width: 0; margin-inline: -9%; }
+.title-track .sprite { width: calc(var(--sprite-unit) * var(--s, 1)); height: auto; }
+.title-guests { height: calc(var(--sprite-unit) * 1.2 + 8px); }
+.guide-guest { width: auto; margin-left: 0; translate: -50% 0; }
+.guide-guest .party { width: auto; }
+.guide-npc { width: auto; }
+.guide-npc .sprite, .guide-talker .sprite { width: calc(var(--sprite-unit) * var(--s, 1)); }
+.guide-talker { width: auto; }
+.dialog-avatar { width: auto; }
+.dialog-avatar .sprite { width: 56px; }
+.reaction-art { min-height: 0; }
+.reaction-guests { height: auto; display: flex; justify-content: center; }
+.reaction-guests .party { --party-fit: 80vw; width: auto; height: auto; }
+.reaction-guests .party .sprite { max-height: none; }
+.map-stand .party { width: 100%; }
+
+/* 의뢰서 사진. 같은 기준 크기로 세우고 상반신만 보이게 프레임 아래를 잘라 낸다. */
+.instax { width: 52%; max-width: 230px; }
+.instax-photo { container-type: inline-size; align-items: flex-start; }
+.instax-photo .party { --u: min(150cqw, calc(190cqw / var(--sum, 1))); height: auto; align-items: flex-start; align-self: flex-start; width: auto; margin-top: 4%; }
+.instax-photo .party .sprite { flex: none; width: calc(var(--u) * var(--s, 1)); height: auto; margin-inline: -9%; }
+/* 최종 제안서 손님 반응은 프레임 없이 같은 사진 크기로 보여 준다. */
+.reaction-art .instax-photo { background: none; width: min(100%, 230px); margin: 0 auto; }
+
+/* 제목 화면 배경 루핑 */
+.title-scene { position: relative; overflow: hidden; }
+.title-scene > * { position: relative; z-index: 1; }
+.title-scene > .title-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; image-rendering: auto; }
+
+/* 업데이트 예정 도시 후보 */
+.city-soon { position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 16 / 9; background: var(--sea-800); }
+.city-soon img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.5) brightness(0.4); }
+.city-soon-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.4rem; font-weight: 900; color: var(--cream); text-shadow: 0 2px 0 #000; }
+
+/* 세션 57. 선택 도장은 이코노미1의 청록과 겹치지 않게 붉은 도장으로 그린다. */
+.ticket-check { display: grid; place-items: center; aspect-ratio: 1 / 1; width: 17%; right: 3%; top: 6%; border: 0.9cqw solid var(--stamp); border-radius: 50%; background: rgba(255, 253, 248, 0.92); color: var(--stamp); font-size: 3.6cqw; font-weight: 900; transform: rotate(-12deg); box-shadow: 0 0 0 0.6cqw rgba(255, 253, 248, 0.92); }
+
+/* 세션 57. 항공권 활주로 장면. 티켓과 같은 비율이다. 활주로 중앙선이 흘러 비행기가 달리는 것처럼 보인다. 이륙하면 비행기는 사라진다. */
+.flight-strip { height: auto; aspect-ratio: 960 / 352; background: linear-gradient(180deg, #8fd0ee 0%, #dff2fb 52%, #9ac98a 52%, #9ac98a 60%, #4a5560 60%); }
+.flight-strip::before { content: ''; position: absolute; left: 0; right: 0; top: 74%; height: 5%; background: repeating-linear-gradient(90deg, #fffdf8 0 9%, transparent 9% 18%); animation: runway-run 0.9s linear infinite; }
+@keyframes runway-run { from { background-position-x: 0; } to { background-position-x: -18%; } }
+.flight-plane { left: 6%; width: 22%; animation: plane-away 6s ease-in forwards; }
+.flight-plane .sprite { width: 100%; }
+@keyframes plane-away { 0% { transform: translate(0, 0); opacity: 1; } 45% { transform: translate(120%, 0); opacity: 1; } 99% { transform: translate(380%, -90%); opacity: 1; } 100% { transform: translate(380%, -90%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .flight-strip::before { animation: none; } .flight-plane { animation: none; left: 40%; } }
+
+/* 꼭 가고 싶은 곳 아이콘 */
+.place-icon { flex: none; width: 2rem; height: 2rem; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+.place-icon.done { filter: grayscale(0.6) opacity(0.7); }
+.pin-list .place-icon { width: 2.4rem; height: 2.4rem; }
+
+/* 지도 이동 장면은 지도 좌표 안에서 인물을 그리므로 상자 높이에 배율을 곱한다. */
+.walker-box .sprite { height: calc(100% * var(--s, 1)); width: auto; flex: none; }
+
+/* 세션 57. 지도 말풍선은 지도 위 HTML 카드이다. 확대 막대와 겹치지 않는다. 지도 바탕을 누르면 닫힌다. */
+.map-tip-card { position: absolute; left: 8px; right: 8px; max-width: 360px; display: flex; gap: 10px; padding: 8px; border: 2px solid var(--ink-deep); border-radius: 10px; background: var(--paper); color: var(--ink-deep); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); z-index: 3; }
+.map-tip-card.bottom { bottom: 8px; }
+.map-tip-card.top { top: 52px; }
+.map-tip-card .tip-art { flex: none; width: 38%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--paper-line); border-radius: 6px; align-self: flex-start; }
+.map-tip-card .tip-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.map-tip-card p { margin: 0; font-size: 0.85rem; font-weight: 700; }
+.map-tip-card p.tip-head { font-size: 1rem; font-weight: 900; }
+.map-tip-card .tip-pick { margin-top: 4px; justify-self: stretch; padding: 6px 10px; font-weight: 900; }
+.map-tip-card .tip-pick:disabled { opacity: 0.6; }
+
+/* 세션 57. 배치 후보는 위에 고정하고 카드 오른쪽에 다음 이동을 보인다. */
+.tl-tray { position: sticky; top: 52px; z-index: 6; max-height: 30dvh; overflow-y: auto; background: var(--sea-desk-2, #14607a); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35); }
+.tl-card { position: relative; flex-direction: row; align-items: center; gap: 10px; }
+.tl-card-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tl-next { display: grid; justify-items: center; gap: 2px; flex: none; padding-left: 8px; border-left: 2px dashed var(--paper-line); font-size: 0.78rem; font-weight: 800; }
+.tl-next img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.tl-card-x { position: absolute; top: -10px; right: -8px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink-deep); background: var(--stamp); color: #fff; font-size: 1.1rem; font-weight: 900; line-height: 1; }
+.timeline.dragging .tl-tray[data-tray] { outline: 2px dashed var(--orange); }
+
+/* 사진 틀은 상반신만 보인다. 인물마다 자기 키의 일부만큼 아래로 내려 프레임이 하반신을 자른다. */
+.instax-photo .party { --u: min(130cqw, calc(250cqw / var(--sum, 1))); height: 100%; align-items: flex-end; align-self: stretch; margin-top: 0; }
+.instax-photo .party .sprite { translate: 0 22%; }
+.reaction-guests { width: 100%; }
+.reaction-art .instax-photo { flex: none; }
+.instax-photo .party { --u: min(130cqw, calc(156cqw / var(--sum, 1))); justify-content: center; }
+.instax-photo .party .sprite { margin-inline: -18%; }
+/* 좁은 화면에서는 사진을 글 아래에 넓게 둔다. 인물이 기준 크기에 가깝게 보인다. */
+@media (max-width: 699px) {
+  .request-body { flex-wrap: wrap; }
+  .request-text { flex: 1 1 100%; }
+  .instax { width: min(86%, 320px); max-width: none; margin: 8px auto 0; }
+}

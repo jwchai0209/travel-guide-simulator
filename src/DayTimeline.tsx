@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { endMinute, formatMinute, isInBestHours, sortedPlacements, SLOT_MINUTES } from './game/itinerary'
 import type { DayBounds, Leg, Placement } from './game/itinerary'
 import type { Place } from './data/types'
@@ -9,6 +9,10 @@ import { t } from './strings'
 
 // 이 거리 이상 움직이면 탭이 아니라 끌기로 본다.
 const DRAG_TOLERANCE = 8
+
+// 끌고 있는 카드가 스크롤 영역 위아래 끝에서 이 거리 안에 들어오면 화면이 스크롤된다.
+const EDGE_ZONE = 72
+const EDGE_SPEED = 14
 
 const shortName = (name: string) => name.replace(/^미항 /, '')
 
@@ -37,6 +41,26 @@ interface Props {
 export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace }: Props) {
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null)
   const origin = useRef<{ x: number; y: number; id: string; moved: boolean } | null>(null)
+  const pointer = useRef({ x: 0, y: 0 })
+  // 카드를 끄는 동안 화면 위아래 끝에 닿으면 스크롤 영역을 움직인다. 가까울수록 빠르다.
+  const dragging = drag !== null
+  useEffect(() => {
+    if (!dragging) return
+    const scroller = document.querySelector<HTMLElement>('.planner-body')
+    if (!scroller) return
+    let raf = 0
+    const step = () => {
+      const r = scroller.getBoundingClientRect()
+      const y = pointer.current.y
+      const top = Math.max(r.top, 0)
+      const bottom = Math.min(r.bottom, window.innerHeight)
+      if (y < top + EDGE_ZONE) scroller.scrollTop -= EDGE_SPEED * Math.min(1, (top + EDGE_ZONE - y) / EDGE_ZONE)
+      else if (y > bottom - EDGE_ZONE) scroller.scrollTop += EDGE_SPEED * Math.min(1, (y - (bottom - EDGE_ZONE)) / EDGE_ZONE)
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [dragging])
   const placed = sortedPlacements({ placements })
   const placeOf = (id: string) => places.find((p) => p.id === id)
   const activePlaced = placements.find((pl) => pl.placeId === activeId) ?? null
@@ -59,6 +83,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
     const o = origin.current
     if (!o) return
     if (!o.moved && Math.hypot(e.clientX - o.x, e.clientY - o.y) > DRAG_TOLERANCE) o.moved = true
+    pointer.current = { x: e.clientX, y: e.clientY }
     if (o.moved) setDrag({ id: o.id, x: e.clientX, y: e.clientY })
   }
   const onUp = (e: React.PointerEvent<HTMLElement>) => {
@@ -67,6 +92,8 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
     setDrag(null)
     if (!o) return
     if (!o.moved) return onSelect(o.id === activeId ? null : o.id)
+    // 배치 후보 칸에 놓으면 시간표에서 빼 후보로 돌려보낸다.
+    if (placements.some((pl) => pl.placeId === o.id) && document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-tray]')) return onUnplace(o.id)
     const band = bandAt(e.clientX, e.clientY)
     if (band) onDrop(o.id, band)
   }
@@ -75,6 +102,9 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
     const p = placeOf(id)
     if (!p) return null
     const fit = pl ? isInBestHours(pl, places) : null
+    // 다음 장소까지의 이동이다. 마지막 장소는 숙소로 돌아가는 이동이다.
+    const next = pl ? legs.find((l) => l.from?.placeId === id) : undefined
+    const nextMode = next ? modeById(rental ? RENTAL_MODE : next.mode) : null
     return (
       <div
         key={id}
@@ -91,6 +121,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id === activeId ? null : id) } }}
         onContextMenu={(e) => e.preventDefault()}
       >
+        <div className="tl-card-main">
         <strong>{requiredIds.includes(id) && <span className="star">★ </span>}{shortName(p.name)}</strong>
         {pl ? (
           <span className="tl-time">
@@ -99,6 +130,16 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
           </span>
         ) : (
           <span className="tl-time">{bestHoursText(p.bestStartHour, p.bestEndHour)}</span>
+        )}
+        </div>
+        {next && nextMode && (
+          <div className="tl-next" aria-label={t('ui.planner.tl_next_aria', { minutes: next.minutes, mode: nextMode.name })}>
+            <span className="tl-next-min">{t('ui.planner.tl_next_minutes', { minutes: next.minutes })}</span>
+            <img src={modeIcons[nextMode.id]} alt="" title={nextMode.name} />
+          </div>
+        )}
+        {pl && id === activeId && (
+          <button type="button" className="tl-card-x" aria-label={t('ui.planner.tl_unplace_aria', { name: p.name })} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onUnplace(id) }}>×</button>
         )}
       </div>
     )
@@ -140,7 +181,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
 
   return (
     <div className={`timeline ${drag ? 'dragging' : ''}`}>
-      <section className="tl-tray" aria-label={t('ui.planner.tl_tray')}>
+      <section className="tl-tray" data-tray="true" aria-label={t('ui.planner.tl_tray')}>
         <h3>{t('ui.planner.tl_tray')}</h3>
         <div className="tl-tray-cards">
           {candidates.length === 0 ? <p className="chip-empty">{t('ui.planner.tl_tray_empty')}</p> : candidates.map((id) => card(id))}

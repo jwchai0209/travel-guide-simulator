@@ -34,11 +34,28 @@ export const TITLE_SHEETS = ['existing-dad', 'existing-mom', 'existing-kid', 'ex
 
 // 제목 화면 행렬의 걷기 설정이다. 칸 크기와 간격은 index.css의 .title-track 값과 같다.
 // 걸음 한 바퀴는 반복 구간 5칸이고 이동 거리는 보폭이다. 보폭은 캐릭터 키(약 84px)의 0.65배로 잡은 추정값이다.
-export const TITLE_WALK = { sprite: 96, gap: 8, fps: 6, stride: 54 }
-// 걷는 속도(px/s)이다. 한 바퀴 거리를 한 바퀴 시간으로 나눈다.
-const titleSpeed = () => (TITLE_WALK.stride * TITLE_WALK.fps) / (loopRange('walk')[1] - loopRange('walk')[0] + 1)
-// 행렬 반 바퀴(시트 한 벌)를 지나가는 시간이다. 이 시간 동안 걷는 거리가 행렬 길이와 같다.
-export const titleScrollSeconds = (count: number) => (count * (TITLE_WALK.sprite + TITLE_WALK.gap)) / titleSpeed()
+export const TITLE_WALK = { gap: 8, fps: 6, strideCell: 0.47 }
+
+// 전역 인물 크기 기준이다. 가족 아빠의 칸 한 변이 기준 크기이고 지난 크기 96px의 3배이다.
+// 인물 키는 칸 안에서 모든 시트가 비슷해서(약 110/128) 칸 크기에 배율을 곱하면 그대로 키 비율이 된다.
+export const SPRITE_UNIT = 288
+
+// 시트 이름으로 정하는 배율이다. 여성 0.8, 남성 1.0에서 1.2, 어린이 0.4이다.
+// 같은 남성 안에서는 가족 아빠 1.0, 커플 남성 1.1, 혼자 남성 1.2이다. 성별이 없는 시트(수수께끼, 변덕, 행인류 NPC)는 1.0이다.
+export function spriteScale(sheet: string): number {
+  if (/kid/.test(sheet)) return 0.4
+  if (/(mom|-f$|-f-|couple-f|solo-f)/.test(sheet)) return 0.8
+  if (/solo-m/.test(sheet)) return 1.2
+  if (/couple-m/.test(sheet)) return 1.1
+  return 1
+}
+
+// 반복 걷기 한 바퀴(5칸)가 땅에 닿은 발을 미는 거리는 칸 한 변의 0.47배이다. 시트 발끝 폭을 재서 얻은 값이다.
+// 행렬은 한 속도로 흐르므로 작은 인물은 걸음을 빨리 하고 큰 인물은 천천히 한다. 그래야 발이 미끄러지지 않는다.
+export const titleSpeed = () => TITLE_WALK.strideCell * SPRITE_UNIT * (TITLE_WALK.fps / (loopRange('walk')[1] - loopRange('walk')[0] + 1))
+export const titleFps = (sheet: string) => Math.min(12, Math.max(3, TITLE_WALK.fps / spriteScale(sheet)))
+// 행렬 한 벌을 지나가는 시간이다. 이 시간 동안 걷는 거리가 행렬 길이와 같다.
+export const titleScrollSeconds = (sheets: string[]) => sheets.reduce((a, s) => a + SPRITE_UNIT * spriteScale(s) + TITLE_WALK.gap, 0) / titleSpeed()
 // 걷기 시트의 마지막 걸음 때 발바닥 줄이다. 128칸 기준 아래에서 몇 번째 줄인지이다. 바닥선에 발을 맞출 때 쓴다.
 export const FEET_ROW: Record<string, number> = { 'existing-dad': 119.8, 'existing-mom': 120.6, 'existing-kid': 120, 'existing-solo-f': 121.4, 'existing-couple-m': 118.8, 'existing-couple-f': 121.6, 'existing-solo-m': 120 }
 // 발이 바닥선에 닿도록 아래로 내리는 픽셀이다.

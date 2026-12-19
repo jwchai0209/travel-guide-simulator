@@ -30,3 +30,12 @@ export const placeLoopUrl = (placeId: string, kind: LoopKind): string | null => 
 export type LodgingLight = 'morning' | 'noon' | 'evening'
 export const lodgingLightAt = (minute: number): LodgingLight => (minute < 11 * 60 ? 'morning' : minute < 17 * 60 ? 'noon' : 'evening')
 export const lodgingArtUrl = (lodgingId: string, light: LodgingLight): string | null => loopByName.get(`${lodgingId}-${light}`) ?? null
+
+// 제목 화면 배경이다. 장소 고정 루핑 중 하나를 무작위로 고른다.
+export const randomPlaceLoop = (): string | null => {
+  const names = [...loopByName.keys()].filter((k) => k.endsWith('-fixed'))
+  return names.length === 0 ? null : (loopByName.get(names[Math.floor(Math.random() * names.length)]) ?? null)
+}
+
+// 파일 이름(확장자 제외)으로 찾는 루핑 그림이다. 업데이트 예정 도시 후보 카드가 쓴다.
+export const loopByStem = (stem: string): string | null => loopByName.get(stem) ?? null

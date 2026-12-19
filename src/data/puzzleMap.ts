@@ -1,4 +1,5 @@
 import raw from './mapRegions.json'
+import iconPoints from './mapIcons.json'
 import { places } from './places'
 import { fixedLodgings } from './lodgings'
 import { AIRPORT } from './zones'
@@ -20,6 +21,13 @@ for (const id of [...places.map((p) => p.id), ...fixedLodgings.map((l) => l.id),
 export const MAP_SIZE = data.viewBox
 export const regionOf = (id: string): Point[] => data.regions[id] as Point[]
 export const regionPath = (id: string) => `M ${regionOf(id).map(([x, y]) => `${x} ${y}`).join(' L ')} Z`
+
+// 지도 그림 위에 아이콘을 그리는 자리이다. 그림 속 건물 위치에 맞춰 눈으로 확인해 정했다.
+// 이동 거리와 균형 계산은 아래 centerOf(지역 중심)를 그대로 쓰고, 화면에 그리는 일만 이 자리를 쓴다.
+export const displayOf = (id: string): Point => {
+  const p = (iconPoints as Record<string, number[]>)[id]
+  return p ? [p[0], p[1]] : centerOf(id)
+}
 
 export const centerOf = (id: string): Point => {
   const pts = regionOf(id)

@@ -1,6 +1,7 @@
-import { MAP_SIZE, centerOf } from './data/puzzleMap'
+import { MAP_SIZE, displayOf } from './data/puzzleMap'
 import { fullMapUrl } from './data/mapAssets'
 import Sprite, { Party } from './ui/Sprite'
+import { spriteScale } from './data/sprites'
 import { t } from './strings'
 
 interface Props {
@@ -14,16 +15,16 @@ interface Props {
 }
 
 const SECONDS = 2.6
-const WALK_W = 64
-const WALK_H = 64
+// 걷는 인물의 기준 키(아빠 1.0 기준)이다. 지도 좌표 기준이고 건물 크기에 맞춘다. 인물 배율은 전역 표를 따른다.
+const WALK_H = 84
 // 탈것 크기이다. 지도 좌표 기준이고 지도의 길과 건물 크기에 맞춘다. 활주로 길이가 약 480이고 길 폭이 약 6이다.
 const VEHICLE_SIZE: Record<string, number> = { 'vehicle-taxi': 34, 'vehicle-bus': 44, 'vehicle-train': 64, 'vehicle-boat': 56, 'vehicle-plane': 88 }
 
 // 지도 위를 손님이나 탈것이 걸어간다. 지도는 화면을 꽉 채우고 좌표는 지도 그림 기준이다.
 export default function GuideMapWalk({ fromId, toId, party, vehicle, passerby }: Props) {
   const [w, h] = MAP_SIZE
-  const [ax, ay] = centerOf(fromId)
-  const [bx, by] = centerOf(toId)
+  const [ax, ay] = displayOf(fromId)
+  const [bx, by] = displayOf(toId)
   const flip = bx < ax
   // 출발지와 도착지가 다 들어오도록 확대한다. 상자는 화면 비율에 맞추고 지도 밖은 배경색이 보인다.
   const aspect = typeof window === 'undefined' || window.innerHeight === 0 ? 0.5 : window.innerWidth / window.innerHeight
@@ -33,7 +34,7 @@ export default function GuideMapWalk({ fromId, toId, party, vehicle, passerby }:
   const fit = (center: number, size: number, max: number) => (size >= max ? (max - size) / 2 : Math.min(Math.max(center - size / 2, 0), max - size))
   const vx = fit((ax + bx) / 2, vw, w)
   const vy = fit((ay + by) / 2, vh, h)
-  const size = vehicle ? (VEHICLE_SIZE[vehicle] ?? 48) : WALK_W * Math.max(1, party.length) * 0.8
+  const size = vehicle ? (VEHICLE_SIZE[vehicle] ?? 48) : WALK_H * Math.max(1, party.reduce((a, sheet) => a + spriteScale(sheet), 0)) * 0.85
   const boxH = vehicle ? size : WALK_H
   return (
     <>
@@ -68,7 +69,7 @@ const RUNWAY_TO = 700
 const RUNWAY_Y = 118
 
 export function GuideAirportMap() {
-  const [ax] = centerOf('airport')
+  const [ax] = displayOf('airport')
   const [w, h] = MAP_SIZE
   const aspect = typeof window === 'undefined' || window.innerHeight === 0 ? 0.5 : window.innerWidth / window.innerHeight
   // 지도 세로 전체를 화면에 채운다. 가로는 화면 비율대로 공항 중심에서 자르고 지도 밖으로 나가지 않게 한다.

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { GameEvent } from './data/events'
 import { cities } from './data/cities'
@@ -17,10 +17,12 @@ import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
 import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
-import Pin from './ui/Pin'
+import PlaceIcon from './ui/PlaceIcon'
 import Stage from './ui/Stage'
 import Sprite, { Party } from './ui/Sprite'
-import { TITLE_SHEETS, TITLE_WALK, feetDrop, titleScrollSeconds } from './data/sprites'
+import candidates from './data/cityCandidates.json'
+import { loopByStem, randomPlaceLoop } from './data/placeImages'
+import { SPRITE_UNIT, TITLE_SHEETS, feetDrop, spriteScale, titleFps, titleScrollSeconds } from './data/sprites'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
@@ -32,6 +34,9 @@ export default function App() {
   const [round, setRound] = useState(0)
   const [bonus, setBonus] = useState<ProposalBonus>({ stamina: 0, budget: 0 })
   const [rolled, setRolled] = useState<Record<string, GameEvent[]>>({})
+
+  // 제목 화면을 열 때마다 장소 루핑 하나를 무작위로 고른다.
+  const titleLoop = useMemo(() => (screen === 'title' ? randomPlaceLoop() : null), [screen])
 
   let body: ReactNode = null
 
@@ -50,7 +55,7 @@ export default function App() {
             <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
             <p className="request-required">{t('ui.guest.required_label')}</p>
             <ul className="pin-list">
-              {requiredIds(guest).map((id) => <li key={id}><Pin state="required" /> {places.find((p) => p.id === id)?.name ?? id}</li>)}
+              {requiredIds(guest).map((id) => <li key={id}><PlaceIcon id={id} /> {places.find((p) => p.id === id)?.name ?? id}</li>)}
             </ul>
             </div>
             <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
@@ -82,6 +87,15 @@ export default function App() {
               <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>{t('ui.city.pick')}</button>
             </RequestPanel>
           ))}
+          {candidates.map((c) => (
+            <RequestPanel key={c.id} title={c.name}>
+              <div className="city-soon" aria-label={t('ui.city.soon_label', { name: c.name })}>
+                {loopByStem(c.art) && <img src={loopByStem(c.art) ?? undefined} alt="" />}
+                <span className="city-soon-text">{t('ui.city.soon')}</span>
+              </div>
+              <p>{c.description}</p>
+            </RequestPanel>
+          ))}
           <p className="desk-help">{t('ui.city.help')}</p>
           {TEST_TOOLS && <div className="dev-row"><button type="button" className="ghost" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button></div>}
         </div>
@@ -105,14 +119,15 @@ export default function App() {
     body = (
       <main className="desk-screen title-screen">
         <div className="title-scene">
+          {titleLoop && <img className="title-bg" src={titleLoop} alt="" />}
           <div className="title-sign">
             <p className="title-agency">{t('ui.start.agency')}</p>
             <h1>{t('ui.app.title')}</h1>
             <p>{t('ui.app.intro')}</p>
           </div>
           <div className="title-guests" aria-hidden="true">
-            <div className="title-track" style={{ animationDuration: `${titleScrollSeconds(TITLE_SHEETS.length).toFixed(1)}s` }}>
-              {[...TITLE_SHEETS, ...TITLE_SHEETS].map((sheet, i) => <span key={i} className="title-walker" style={{ marginBottom: -feetDrop(sheet, TITLE_WALK.sprite) }}><Sprite sheet={sheet} anim="walk" flip fps={TITLE_WALK.fps} /></span>)}
+            <div className="title-track" style={{ animationDuration: `${titleScrollSeconds(TITLE_SHEETS).toFixed(1)}s` }}>
+              {[...TITLE_SHEETS, ...TITLE_SHEETS].map((sheet, i) => <span key={i} className="title-walker" style={{ marginBottom: -feetDrop(sheet, SPRITE_UNIT * spriteScale(sheet)) }}><Sprite sheet={sheet} anim="walk" flip fps={titleFps(sheet)} /></span>)}
             </div>
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>

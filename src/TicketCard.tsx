@@ -1,7 +1,7 @@
 import type { Ticket } from './data/types'
 import { formatMinute, formatWon } from './game/itinerary'
 import { t } from './strings'
-import { stamps, ticketBg } from './ui/resources'
+import { ticketBg } from './ui/resources'
 
 interface Props {
   ticket: Ticket
@@ -24,7 +24,7 @@ export default function TicketCard({ ticket, size, selected, onPick }: Props) {
         <strong>{formatWon(ticket.pricePerPerson)}</strong>
         <em>{t('ui.planner.ticket_total', { size, total: formatWon(ticket.pricePerPerson * size) })}</em>
       </span>
-      {selected && <img className="ticket-check" src={stamps.flight} alt="" />}
+      {selected && <span className="ticket-check" aria-hidden="true">{t('ui.planner.ticket_selected')}</span>}
     </button>
   )
 }

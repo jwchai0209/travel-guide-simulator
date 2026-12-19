@@ -21,11 +21,13 @@ const STATE_KEY: Record<HudState, string> = { normal: 'ui.hud.state_normal', low
 export default function Hud({ dayLabel, totalDays, budget, stamina, budgetLimit, staminaMax }: Props) {
   const bs = budgetState(budget, budgetLimit)
   const ss = staminaState(stamina)
+  // 큰 숫자는 쓴 예산이다. 단계 판정은 남은 예산 기준을 그대로 쓴다.
+  const used = budgetLimit === undefined ? budget : budgetLimit - budget
   return (
     <header className="hud" aria-label={t('ui.hud.label')}>
       <div className="hud-cell hud-day"><span className="hud-key">{t('ui.hud.day')}</span><span className="hud-val">{dayLabel}</span><span className="hud-sub">{t('ui.hud.day_total', { total: totalDays })}</span></div>
       <div className="hud-cell" data-state={bs}>
-        <span className="hud-key">{t('ui.hud.budget')}</span><span className="hud-val">{t('ui.hud.budget_value', { value: formatMan(budget) })}</span>
+        <span className="hud-key">{t('ui.hud.budget')}</span><span className="hud-val">{t('ui.hud.budget_value', { value: formatMan(used) })}</span>
         <span className="hud-sub">{budgetLimit !== undefined ? t('ui.hud.budget_total', { value: formatMan(budgetLimit) }) : ''}<b className="hud-flag">{bs === 'normal' ? '' : t(STATE_KEY[bs])}</b></span>
       </div>
       <div className="hud-cell" data-state={ss}>

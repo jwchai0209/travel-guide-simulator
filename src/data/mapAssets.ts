@@ -1,6 +1,6 @@
 // 미항 지도 그림 모음이다. 파일은 assets/map/mihang-v2 안에 있고 전체 지도와 4분할 조각과 아이콘이 있다.
 // 좌표계는 mapRegions.json의 1000 곱하기 750이다. 전체 그림은 이 좌표에 그대로 겹치고 조각은 네 사분면에 겹친다.
-import { regionOf } from './puzzleMap'
+import { displayOf } from './puzzleMap'
 import type { Point } from './types'
 
 const files = import.meta.glob('../../assets/map/mihang-v2/**/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
@@ -24,7 +24,4 @@ export const mapIconUrl = (id: string): string | null => urls.get(`icons/${id}`)
 
 // 중심점이 있는 사분면이다. 경계 위의 공항은 서쪽에 속한다.
 export const quadrantOfPoint = ([x, y]: Point): Quadrant => `${y < HALF_H ? 'n' : 's'}${x < HALF_W ? 'w' : 'e'}` as Quadrant
-export const quadrantOf = (id: string): Quadrant => {
-  const pts = regionOf(id)
-  return quadrantOfPoint([pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length])
-}
+export const quadrantOf = (id: string): Quadrant => quadrantOfPoint(displayOf(id))
