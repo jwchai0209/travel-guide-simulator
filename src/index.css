@@ -889,3 +889,47 @@ html, body { height: 100%; overflow: hidden; }
 .mode-icon img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
 .mode-icon.on { border-color: var(--orange); background: var(--cream-3); }
 .mode-icon:disabled { opacity: 0.4; }
+
+/* 세션 56. 지도 확대와 아이콘 */
+.map-wrap { position: relative; }
+.map-zoom-bar { position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 8px; }
+.map-zoom-bar .ghost { background: rgba(8, 40, 56, 0.85); color: var(--cream); border: 1px solid var(--cream); }
+.map-zone-title { padding: 2px 10px; border-radius: 12px; background: rgba(8, 40, 56, 0.85); color: var(--cream); font-weight: 800; font-size: 0.85rem; }
+.puzzle-map .hit-box { fill: transparent; }
+.map-icon-img { pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55)); }
+.map-place[role='button'], .map-lodging[role='button'] { cursor: pointer; }
+.map-place.outlined .map-icon-img, .map-place.focus .map-icon-img { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffd166); }
+.map-place .map-icon-img.picked { filter: drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 8px #ff9a3c); }
+.map-place.required .map-icon-img { filter: drop-shadow(0 0 3px #ffe3e0) drop-shadow(0 0 7px #e0201f); }
+.map-lodging.chosen .map-icon-img { filter: drop-shadow(0 0 3px #ffd166) drop-shadow(0 0 7px #ff9a3c); }
+.map-lodging.selected .map-icon-img { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #ff9a3c); }
+.puzzle-map.lodging .map-lodging .map-icon-img { animation: lodging-glow 1.6s ease-in-out infinite alternate; }
+.map-tip { cursor: pointer; }
+.map-tip rect { fill: var(--paper); stroke: var(--ink-deep); }
+.map-tip text { font-weight: 700; fill: var(--ink-deep); }
+.map-tip text.tip-head { font-weight: 900; }
+.quad-hit { cursor: pointer; outline: none; }
+.quad-hit > rect { fill: rgba(255, 255, 255, 0); stroke: rgba(255, 255, 255, 0); stroke-width: 3; stroke-dasharray: 10 7; }
+.quad-hit:hover > rect, .quad-hit:focus-visible > rect { fill: rgba(255, 255, 255, 0.14); stroke: var(--cream); }
+.quad-label rect { fill: rgba(8, 40, 56, 0.85); stroke: var(--cream); stroke-width: 2; }
+.quad-label text { font-size: 19px; font-weight: 800; fill: var(--cream); pointer-events: none; }
+.quad-grid line { stroke: var(--cream); stroke-width: 2; stroke-dasharray: 8 8; opacity: 0.7; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .puzzle-map.lodging .map-lodging .map-icon-img { animation: none; } }
+
+/* 숙소 일러스트와 장소 루핑 */
+.lodging-art { margin: 0 0 8px; }
+.lodging-art img { display: block; width: 100%; max-width: 320px; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--paper-line); border-radius: 6px; }
+.lodging-art figcaption { margin-top: 2px; font-size: 0.8rem; font-weight: 800; }
+.guide-art img.place-loop { image-rendering: auto; }
+
+/* 제목 화면 행렬은 바닥선 위를 걷는다. 발은 바닥선에 닿는다. */
+.title-guests { position: relative; display: flex; align-items: flex-end; height: 104px; border-bottom: 4px solid var(--ink-deep); }
+.title-track { align-items: flex-end; }
+.title-walker { display: block; flex: none; }
+
+/* 의뢰서 사진. 여러 명이면 한 명 크기를 줄여 머리가 잘리지 않게 한다. */
+.instax-photo .party { height: 100%; align-items: flex-end; }
+.instax-photo .party .sprite { flex: none; width: min(100%, calc(104% / var(--party, 1))); height: auto; margin-inline: -2%; }
+
+/* 지도 이동 화면은 지도 밖이 보이면 흐린 지도로 채운다. */
+.guide-map-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(8px) brightness(0.7); transform: scale(1.1); }

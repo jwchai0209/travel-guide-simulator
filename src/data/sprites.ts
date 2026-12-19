@@ -32,6 +32,18 @@ export function guestSprites(guestId: string): string[] {
 // 기존 인게임 인물과 같은 시트이다. 제목 화면 행렬에 쓴다.
 export const TITLE_SHEETS = ['existing-dad', 'existing-mom', 'existing-kid', 'existing-solo-f', 'existing-couple-m', 'existing-couple-f', 'existing-solo-m']
 
+// 제목 화면 행렬의 걷기 설정이다. 칸 크기와 간격은 index.css의 .title-track 값과 같다.
+// 걸음 한 바퀴는 반복 구간 5칸이고 이동 거리는 보폭이다. 보폭은 캐릭터 키(약 84px)의 0.65배로 잡은 추정값이다.
+export const TITLE_WALK = { sprite: 96, gap: 8, fps: 6, stride: 54 }
+// 걷는 속도(px/s)이다. 한 바퀴 거리를 한 바퀴 시간으로 나눈다.
+const titleSpeed = () => (TITLE_WALK.stride * TITLE_WALK.fps) / (loopRange('walk')[1] - loopRange('walk')[0] + 1)
+// 행렬 반 바퀴(시트 한 벌)를 지나가는 시간이다. 이 시간 동안 걷는 거리가 행렬 길이와 같다.
+export const titleScrollSeconds = (count: number) => (count * (TITLE_WALK.sprite + TITLE_WALK.gap)) / titleSpeed()
+// 걷기 시트의 마지막 걸음 때 발바닥 줄이다. 128칸 기준 아래에서 몇 번째 줄인지이다. 바닥선에 발을 맞출 때 쓴다.
+export const FEET_ROW: Record<string, number> = { 'existing-dad': 119.8, 'existing-mom': 120.6, 'existing-kid': 120, 'existing-solo-f': 121.4, 'existing-couple-m': 118.8, 'existing-couple-f': 121.6, 'existing-solo-m': 120 }
+// 발이 바닥선에 닿도록 아래로 내리는 픽셀이다.
+export const feetDrop = (sheet: string, px: number): number => ((128 - (FEET_ROW[sheet] ?? 120.5)) / 128) * px
+
 // 행인과 상인과 택시기사 시트이다. 번호는 1부터 3까지이다.
 export type NpcRole = 'passerby' | 'adult' | 'elderly' | 'job' | 'merchant' | 'taxi'
 export const npcSheet = (role: NpcRole, seed: string): string => {

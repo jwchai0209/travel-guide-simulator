@@ -17,3 +17,16 @@ const videoByName = new Map(Object.entries(videoFiles).map(([path, url]) => [pat
 const stem = (file: string) => file.replace(/\.[^.]+$/, '')
 
 export const placeVideoUrl = (p: Place): string | null => videoByName.get(`${stem(p.image)}.mp4`) ?? videoByName.get(`${stem(p.image)}.webm`) ?? null
+
+// 세션 56. 미항 장소 루핑과 숙소 시간대 일러스트이다. 파일은 assets/mihang 안에 있고 움직이는 webp이다. 이미지 태그로 그대로 재생된다.
+const loopFiles = import.meta.glob('../../assets/mihang/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const loopByName = new Map(Object.entries(loopFiles).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1).replace(/\.webp$/, ''), url]))
+
+// 고정 루핑은 카메라가 움직이지 않는다. 이동 루핑은 장소로 가는 길의 모습이다. 파일이 없으면 null이다.
+export type LoopKind = 'fixed' | 'moving'
+export const placeLoopUrl = (placeId: string, kind: LoopKind): string | null => loopByName.get(`${placeId}-${kind}`) ?? null
+
+// 숙소 일러스트는 구도가 같고 빛만 다르다. 시각에 따라 아침과 정오와 저녁을 고른다.
+export type LodgingLight = 'morning' | 'noon' | 'evening'
+export const lodgingLightAt = (minute: number): LodgingLight => (minute < 11 * 60 ? 'morning' : minute < 17 * 60 ? 'noon' : 'evening')
+export const lodgingArtUrl = (lodgingId: string, light: LodgingLight): string | null => loopByName.get(`${lodgingId}-${light}`) ?? null

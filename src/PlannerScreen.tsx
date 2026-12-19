@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import DayTimeline from './DayTimeline'
 import PuzzleMap from './PuzzleMap'
+import type { MapTip } from './PuzzleMap'
 import Sprite, { Party } from './ui/Sprite'
 import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount } from './data/puzzleMap'
+import { quadrantOf } from './data/mapAssets'
+import type { Quadrant } from './data/mapAssets'
+import { lodgingArtUrl, lodgingLightAt } from './data/placeImages'
+import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
@@ -81,6 +86,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const [reaction, setReaction] = useState<ProposalResult | null>(null)
   // 시간표에서 렌터카 대여기간 선택을 연 상태이다.
   const [rentalOpen, setRentalOpen] = useState(false)
+  // 지도에서 확대한 구역이다. 숙소 단계와 장소 단계가 따로 기억한다. null이면 전체 지도이다.
+  const [lodgeQuad, setLodgeQuad] = useState<Quadrant | null>(null)
+  const [placeQuad, setPlaceQuad] = useState<Quadrant | null>(null)
 
   const bodyRef = useRef<HTMLDivElement>(null)
   // 손님 반응이 뜨면 맨 위로 올려 보여 준다.
@@ -364,6 +372,12 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           <span className="field-note">{t('ui.planner.checkout_note')}</span>
         </div>
       )}
+      {nightLodging && (
+        <figure className="lodging-art">
+          <img src={lodgingArtUrl(nightLodging.id, lodgingLightAt(earlyAt ?? CHECK_IN_MINUTE)) ?? undefined} alt={t('ui.planner.lodging_art_alt', { name: nightLodging.name })} />
+          <figcaption>{nightLodging.name}</figcaption>
+        </figure>
+      )}
       {nightStay && nightLodging ? (
         <div className="stay-row">
           <label>
@@ -472,9 +486,13 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     </section>
   )
 
-  // 숙소를 누르면 지도 위에 1박 가격과 총 가격과 1박 체력 회복량을 보여 준다.
-  const lodgingTips = Object.fromEntries(
-    fixedLodgings.map((l) => [l.id, [l.name, t('ui.planner.tip_night', { cost: formatWon(nightCost(l)) }), t('ui.planner.tip_total', { nights: itinerary.nights, total: formatWon(nightCost(l) * itinerary.nights) }), t('ui.planner.tip_rest', { rest: typicalNightRecovery(makeLodging(l.typeId, l.zoneId)) })]]),
+  // 숙소를 누르면 지도 위에 1박 가격과 총 가격과 1박 체력 회복량을 보여 준다. 일러스트는 체크인 기준 시각의 빛이다.
+  const lodgingTips: Record<string, MapTip> = Object.fromEntries(
+    fixedLodgings.map((l) => [l.id, { image: lodgingArtUrl(l.id, lodgingLightAt(CHECK_IN_MINUTE)), lines: [l.name, t('ui.planner.tip_night', { cost: formatWon(nightCost(l)) }), t('ui.planner.tip_total', { nights: itinerary.nights, total: formatWon(nightCost(l) * itinerary.nights) }), t('ui.planner.tip_rest', { rest: typicalNightRecovery(makeLodging(l.typeId, l.zoneId)) })] }]),
+  )
+  // 장소를 누르면 이름과 적합 시간대와 구경시간을 보여 준다.
+  const placeTips: Record<string, MapTip> = Object.fromEntries(
+    places.map((p) => [p.id, { lines: [shortName(p.name), bestHoursText(p.bestStartHour, p.bestEndHour), p.stayMinutes === p.maxStayMinutes ? t('ui.planner.tip_place_stay_fixed', { min: p.stayMinutes }) : t('ui.planner.tip_place_stay', { min: p.stayMinutes, max: p.maxStayMinutes })] }]),
   )
 
   // 2단계. 숙소만 지도에 보인다. 박마다 버튼으로 고른다.
@@ -503,7 +521,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           homes={null}
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
           onLodgingClick={(id) => pickLodging(lodgeNight, id)}
-          lodgingTips={lodgingTips}
+          tips={lodgingTips}
+          quadrant={lodgeQuad}
+          onQuadrant={setLodgeQuad}
           standSheets={guest.sprites}
         />
         <p className="map-legend">{t('ui.planner.map_lodging_legend', { night: lodgeNight + 1 })}</p>
@@ -522,7 +542,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           {must.map((id) => {
             const at = itinerary.days.findIndex((d) => pickedIds(d).includes(id))
             return (
-              <button key={id} type="button" className={`required-chip ${at < 0 ? 'missing' : 'placed'}`} onClick={() => pickOnMap(id)}>
+              <button key={id} type="button" className={`required-chip ${at < 0 ? 'missing' : 'placed'}`} onClick={() => { setPlaceQuad(quadrantOf(id)); pickOnMap(id) }}>
                 {mustItem(id, at)}
               </button>
             )
@@ -541,6 +561,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           routes={[]}
           homes={null}
           onPlaceClick={pickOnMap}
+          tips={placeTips}
+          quadrant={placeQuad}
+          onQuadrant={setPlaceQuad}
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex || n === dayIndex - 1 }))}
         />
         <p className="map-legend">{t('ui.planner.map_legend')} {focusId ? t('ui.planner.map_focus', { name: nameOf(focusId) }) : t('ui.planner.map_focus_none')}</p>

@@ -20,7 +20,7 @@ import { RequestPanel } from './ui/Panels'
 import Pin from './ui/Pin'
 import Stage from './ui/Stage'
 import Sprite, { Party } from './ui/Sprite'
-import { TITLE_SHEETS } from './data/sprites'
+import { TITLE_SHEETS, TITLE_WALK, feetDrop, titleScrollSeconds } from './data/sprites'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
@@ -111,8 +111,8 @@ export default function App() {
             <p>{t('ui.app.intro')}</p>
           </div>
           <div className="title-guests" aria-hidden="true">
-            <div className="title-track">
-              {[...TITLE_SHEETS, ...TITLE_SHEETS].map((sheet, i) => <Sprite key={i} sheet={sheet} anim="walk" flip />)}
+            <div className="title-track" style={{ animationDuration: `${titleScrollSeconds(TITLE_SHEETS.length).toFixed(1)}s` }}>
+              {[...TITLE_SHEETS, ...TITLE_SHEETS].map((sheet, i) => <span key={i} className="title-walker" style={{ marginBottom: -feetDrop(sheet, TITLE_WALK.sprite) }}><Sprite sheet={sheet} anim="walk" flip fps={TITLE_WALK.fps} /></span>)}
             </div>
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>

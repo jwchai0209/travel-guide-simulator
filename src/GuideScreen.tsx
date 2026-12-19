@@ -8,7 +8,7 @@ import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
 import { modeById } from './data/transport'
-import { budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
+import { budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
@@ -16,11 +16,11 @@ import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import { Choice, Dialog } from './ui/Dialog'
 import Sprite, { Party } from './ui/Sprite'
-import GuideMapWalk from './GuideMapWalk'
+import GuideMapWalk, { GuideAirportMap } from './GuideMapWalk'
 import { NPC_ROLE_BY_KIND, npcSheet } from './data/sprites'
 import type { SpriteAnim } from './data/sprites'
 import type { ProposalBonus } from './game/proposal'
-import airportUrl from './assets/map/mihang-map-redraw.webp'
+import { lodgingArtUrl } from './data/placeImages'
 
 interface Props {
   guest: Guest
@@ -196,6 +196,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   // 일러스트 배경은 현재 카드의 장소이다. 이동 카드는 도착지 그림을 쓴다.
   const artPlace = card?.step.placeId ?? card?.step.key.replace(/-(move|arrive|stay)$/, '')
   const place = places.find((p) => p.id === artPlace) ?? null
+  // 하루 일정이 끝나면 밤을 보낼 숙소의 저녁 일러스트를 보여 준다. 마지막 날은 공항으로 가므로 보이지 않는다.
+  const dayLodgingArt = lastDay ? null : lodgingArtUrl(homeEnd(itinerary, day).id, 'evening')
   const atAirport = card?.step.kind === 'airport'
   const moving = card?.step.kind === 'move' && !card.event && !card.talk
   const vehicle = moving && card?.step.mode ? card.step.mode : null
@@ -217,7 +219,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
           <GuideMapWalk key={`mw-${day}-${cursor}`} fromId={card.step.fromId ?? ''} toId={card.step.toId ?? ''} party={guest.sprites} vehicle={vehicleSheet} passerby={vehicle === 'walk' ? npcSheet('passerby', card.step.key) : null} />
         ) : (
           <>
-            {atAirport ? <><img src={airportUrl} alt="" /><span className="guide-airport" role="img" aria-label={t('ui.guide.airport_label')}>✈️</span></> : place ? <PlaceArt place={place} playing /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
+            {atAirport ? <GuideAirportMap /> : place ? <PlaceArt place={place} playing kind={card?.step.kind === 'move' ? 'moving' : 'fixed'} /> : done && dayLodgingArt ? <img src={dayLodgingArt} alt="" className="place-loop" /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
             {card?.step.key === 'airport-pickup' && guest.sprites.length > 0 ? (
               <PickupParty key={`pk-${day}`} sheets={guest.sprites} label={guestLabel} />
             ) : (

@@ -1,13 +1,15 @@
-import { AIRPORT, zoneName, zoneTone } from './data/zones'
+import { AIRPORT, zoneName } from './data/zones'
 import { fixedLodgings } from './data/lodgings'
-import { MAP_SIZE, centerOf, regionPath } from './data/puzzleMap'
+import { MAP_SIZE, centerOf } from './data/puzzleMap'
+import { HALF_H, HALF_W, QUADRANTS, fullMapUrl, mapIconUrl, mapMaskUrl, quadrantMapUrl, quadrantOf, quadrantRect } from './data/mapAssets'
+import type { Quadrant } from './data/mapAssets'
 import type { Lodging, Place, Point } from './data/types'
 
 import { useState } from 'react'
-import mapUrl from './assets/map/mihang-map-redraw.webp'
 import { t } from './strings'
 import { pinSkin } from './ui/resources'
 import { Party } from './ui/Sprite'
+
 // 이름이 길면 공백에서 두 줄로 나눈다.
 function lines(name: string): string[] {
   const words = name.replace(/^미항 /, '').split(' ')
@@ -30,7 +32,13 @@ export interface MapRoute {
   day?: number
 }
 
-// lodging은 숙소만 보이고, places는 장소를 이름만 보여 주며, route는 동선을 보여 준다.
+// 아이콘을 눌렀을 때 지도 위에 보여 주는 말풍선이다. 첫 줄은 제목이고 그림이 있으면 제목 위에 얹는다.
+export interface MapTip {
+  lines: string[]
+  image?: string | null
+}
+
+// lodging은 숙소만 보이고, places는 장소와 고른 숙소를 보이며, route는 동선을 보여 준다.
 export type MapVariant = 'lodging' | 'places' | 'route'
 
 interface Props {
@@ -43,170 +51,233 @@ interface Props {
   routes: MapRoute[]
   // 그날 나서는 숙소와 돌아오는 숙소이다. 없으면 숙소 강조가 없다.
   homes: { start: Lodging; end: Lodging } | null
-  // 박마다 고른 숙소이다. 박 번호를 숙소 조각에 붙인다.
+  // 박마다 고른 숙소이다. 박 번호를 숙소 아이콘에 붙인다.
   stayMarks?: { night: number; lodgingId: string; selected: boolean }[]
   onLodgingClick?: (lodgingId: string) => void
-  // 숙소를 눌렀을 때 지도 위에 보여 줄 말풍선 줄이다. 키는 숙소 식별자이다.
-  lodgingTips?: Record<string, string[]>
+  // 아이콘을 눌렀을 때 보여 줄 말풍선이다. 키는 숙소나 장소 식별자이다.
+  tips?: Record<string, MapTip>
   onPlaceClick?: (placeId: string) => void
-  // 숙소 선택 지도에서 고른 숙소 앞에 서는 손님 스프라이트이다.
+  // 숙소 선택 지도에서 고른 숙소 옆에 서는 손님 스프라이트이다.
   standSheets?: string[]
   variant?: MapVariant
+  // 확대한 구역이다. null이면 전체 지도이다. 부모가 들고 있어서 장소 칩으로도 확대할 수 있다.
+  quadrant: Quadrant | null
+  onQuadrant: (q: Quadrant | null) => void
 }
 
-function Label({ text, x, y, className }: { text: string; x: number; y: number; className: string }) {
+// 확대하면 같은 크기의 글자도 화면에서 두 배가 된다. 그래서 확대 화면의 글자와 표식은 이 비율로 줄여 그린다.
+const ZOOM_TEXT = 0.8
+const ICON_FULL = 40
+const ICON_ZOOM = 56
+
+function Label({ text, x, y, ts }: { text: string; x: number; y: number; ts: number }) {
   const rows = lines(text)
+  const size = 13 * ts
   return (
-    <text x={x} y={y - ((rows.length - 1) * 6)} textAnchor="middle" className={className}>
-      {rows.map((row, i) => <tspan key={i} x={x} dy={i === 0 ? 0 : 13}>{row}</tspan>)}
+    <text x={x} y={y} textAnchor="middle" className="map-name" style={{ fontSize: size, strokeWidth: 2.4 * ts }}>
+      {rows.map((row, i) => <tspan key={i} x={x} dy={i === 0 ? 0 : size + 1}>{row}</tspan>)}
     </text>
   )
 }
 
-export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, lodgingTips, onPlaceClick, standSheets, variant = 'places' }: Props) {
-  // 마우스를 올린 곳이나 탭한 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
+export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, tips, onPlaceClick, standSheets, variant = 'places', quadrant, onQuadrant }: Props) {
+  // 마우스를 올린 곳과 마지막으로 누른 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
   const [tipId, setTipId] = useState<string | null>(null)
   const [width, height] = MAP_SIZE
-  const zoneIds = [...new Set(places.map((p) => p.zoneId))]
+  const zoomed = quadrant !== null
+  const ts = zoomed ? ZOOM_TEXT : 1
+  const icon = zoomed ? ICON_ZOOM : ICON_FULL
+  const [vx, vy, vw, vh] = quadrant ? quadrantRect(quadrant) : [0, 0, width, height]
   const order = new Map(markers.map((m) => [m.placeId, m]))
-  const outlineIds = [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))]
-  const spot = (id: string) => ({
-    onPointerEnter: () => setHover(id),
-    onPointerLeave: () => setHover((h) => (h === id ? null : h)),
-  })
   const showPlaces = variant !== 'lodging'
   const homeIds = new Set(homes ? [homes.start.id, homes.end.id] : [])
   // 장소 선택 단계에서도 고른 숙소는 계속 보인다. 고르지 않은 숙소는 그리지 않는다.
   const chosenIds = new Set((stayMarks ?? []).map((m) => m.lodgingId))
   const shownLodgings = variant === 'places' ? fixedLodgings.filter((l) => chosenIds.has(l.id)) : fixedLodgings
-  const tip = tipId && lodgingTips?.[tipId] ? { lines: lodgingTips[tipId], at: centerOf(tipId) } : null
+  // 확대 화면에는 그 구역 안의 아이콘만 그린다. 경계에 걸친 공항은 두 구역에서 모두 보인다.
+  const inView = (id: string) => {
+    const [x, y] = centerOf(id)
+    const m = icon / 2
+    return x >= vx - m && x <= vx + vw + m && y >= vy - m && y <= vy + vh + m
+  }
+  const activeTip = zoomed ? (hover && tips?.[hover] ? hover : tipId) : null
+  const tip = activeTip && tips?.[activeTip] ? { ...tips[activeTip], at: centerOf(activeTip) } : null
+  const outlineIds = zoomed ? [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))] : []
+  const quadZone = (q: Quadrant) => zoneName(places.find((p) => quadrantOf(p.id) === q)?.zoneId ?? '')
+  const zoom = (q: Quadrant | null) => { setTipId(null); setHover(null); onQuadrant(q) }
+  const spot = (id: string) => ({
+    onPointerEnter: () => setHover(id),
+    onPointerLeave: () => setHover((h) => (h === id ? null : h)),
+  })
+  const activate = (id: string, fn?: () => void) => ({
+    role: fn ? 'button' : undefined,
+    tabIndex: fn ? 0 : undefined,
+    onClick: fn,
+    onKeyDown: fn ? (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() } } : undefined,
+    ...spot(id),
+  })
+  const pickPlace = (id: string) => { setTapped(id); setTipId(id); onPlaceClick?.(id) }
+  const pickLodging = (id: string) => { setTipId(id); onLodgingClick?.(id) }
+  const mapUrl = quadrant ? quadrantMapUrl(quadrant) : fullMapUrl()
+
+  const iconImage = (id: string, x: number, y: number, cls: string) => {
+    const url = mapIconUrl(id)
+    const mask = mapMaskUrl(id)
+    const grow = icon * 0.1
+    return url ? (
+      <g className={cls}>
+        {mask && <image href={mask} x={x - icon / 2 - grow / 2} y={y - icon / 2 - grow / 2} width={icon + grow} height={icon + grow} className="map-icon-outline" />}
+        <image href={url} x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} />
+      </g>
+    ) : null
+  }
 
   return (
-    <svg className={`puzzle-map ${variant}`} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t('ui.map.aria')}>
-      <image href={mapUrl} x={0} y={0} width={width} height={height} preserveAspectRatio="none" />
+    <div className={`map-wrap ${zoomed ? 'zoomed' : 'full'}`}>
+      <svg className={`puzzle-map ${variant}`} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="group" aria-label={t(zoomed ? 'ui.map.aria_zoom' : 'ui.map.aria', { zone: quadrant ? quadZone(quadrant) : '' })}>
+        <image href={mapUrl} x={vx} y={vy} width={vw} height={vh} preserveAspectRatio="none" />
 
-      {showPlaces && zoneIds.map((zid) => {
-        const pts = places.filter((p) => p.zoneId === zid).map((p) => centerOf(p.id))
-        if (pts.length === 0) return null
-        const x = pts.reduce((a, p) => a + p[0], 0) / pts.length
-        const y = Math.min(...pts.map((p) => p[1])) - 52
-        return <text key={zid} x={x} y={y} className="zone-name" textAnchor="middle">{zoneName(zid)}</text>
-      })}
+        {/* 공항은 지도에 고정된 지역이다. */}
+        {inView(AIRPORT.id) && (() => {
+          const [x, y] = centerOf(AIRPORT.id)
+          return (
+            <g className="map-airport" role="img" aria-label={t('ui.map.airport')}>
+              <title>{t('ui.map.airport_title')}</title>
+              {iconImage(AIRPORT.id, x, y, 'map-icon-img')}
+              {zoomed && <Label text={t('ui.map.airport')} x={x} y={y + icon / 2 + 6 * ts} ts={ts} />}
+            </g>
+          )
+        })()}
 
-      {/* 공항은 지도에 고정된 지역이다. */}
-      {(() => {
-        const [x, y] = centerOf(AIRPORT.id)
-        return (
-          <g className="map-airport" role="img" aria-label={t('ui.map.airport')}>
-            <title>{t('ui.map.airport_title')}</title>
-            <path d={regionPath(AIRPORT.id)} className="region airport" />
-            <text x={x} y={y - 4} textAnchor="middle" dominantBaseline="central" className="map-icon">✈️</text>
-            <text x={x} y={y + 16} textAnchor="middle" className="map-name">{t('ui.map.airport')}</text>
-          </g>
-        )
-      })()}
+        {shownLodgings.filter((l) => inView(l.id)).map((l) => {
+          const [x, y] = centerOf(l.id)
+          const used = homeIds.has(l.id)
+          const marks = (stayMarks ?? []).filter((m) => m.lodgingId === l.id)
+          const interactive = !!onLodgingClick && variant === 'lodging' && zoomed
+          return (
+            <g
+              key={l.id}
+              className={`map-lodging ${used ? 'used' : ''} ${marks.length > 0 ? 'chosen' : ''} ${marks.some((m) => m.selected) ? 'selected' : ''}`}
+              aria-label={interactive ? t('ui.map.lodging_pick', { name: l.name }) : undefined}
+              {...(zoomed ? activate(l.id, interactive ? () => pickLodging(l.id) : undefined) : {})}
+            >
+              <title>{t('ui.map.lodging_title', { name: l.name, area: t(l.area === 'downtown' ? 'ui.map.area_downtown' : 'ui.map.area_outskirts') })}</title>
+              <rect x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} className="hit-box" />
+              {iconImage(l.id, x, y, 'map-icon-img')}
+              {zoomed && <Label text={l.name} x={x} y={y + icon / 2 + 6 * ts} ts={ts} />}
+              {marks.map((m, i) => (
+                <g key={m.night} className={m.selected ? 'stay-mark selected' : 'stay-mark'}>
+                  <circle cx={x - icon / 2 + (7 + i * 15) * ts} cy={y - icon / 2 - 2} r={7 * ts} style={{ strokeWidth: 1.5 * ts }} />
+                  <text x={x - icon / 2 + (7 + i * 15) * ts} y={y - icon / 2 - 2} textAnchor="middle" dominantBaseline="central" style={{ fontSize: 11 * ts }}>{m.night}</text>
+                </g>
+              ))}
+            </g>
+          )
+        })}
 
-      {shownLodgings.map((l) => {
-        const [x, y] = centerOf(l.id)
-        const used = homeIds.has(l.id)
-        const marks = (stayMarks ?? []).filter((m) => m.lodgingId === l.id)
-        const interactive = !!onLodgingClick && variant === 'lodging'
-        return (
-          <g
-            key={l.id}
-            className={`map-lodging ${used ? 'used' : ''} ${marks.length > 0 ? 'chosen' : ''} ${marks.some((m) => m.selected) ? 'selected' : ''}`}
-            role={interactive ? 'button' : undefined}
-            tabIndex={interactive ? 0 : undefined}
-            aria-label={interactive ? t('ui.map.lodging_pick', { name: l.name }) : undefined}
-            onClick={interactive ? () => { setTipId(l.id); onLodgingClick?.(l.id) } : undefined}
-            onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTipId(l.id); onLodgingClick?.(l.id) } } : undefined}
-          >
-            <title>{t('ui.map.lodging_title', { name: l.name, area: t(l.area === 'downtown' ? 'ui.map.area_downtown' : 'ui.map.area_outskirts') })}</title>
-            <path d={regionPath(l.id)} className="lodging-hex" />
-            <text x={x} y={y - 4} textAnchor="middle" dominantBaseline="central" className="map-icon">{l.icon}</text>
-            <Label text={l.name} x={x} y={y + 13} className="map-name" />
-            {marks.map((m, i) => (
-              <g key={m.night} className={m.selected ? 'stay-mark selected' : 'stay-mark'}>
-                <circle cx={x - 14 + i * 14} cy={y - 20} r={7} />
-                <text x={x - 14 + i * 14} y={y - 20} textAnchor="middle" dominantBaseline="central">{m.night}</text>
+        {variant === 'lodging' && zoomed && standSheets && standSheets.length > 0 && (stayMarks ?? []).filter((m) => m.selected && inView(m.lodgingId)).slice(0, 1).map((m) => {
+          const [x, y] = centerOf(m.lodgingId)
+          const w = (40 + standSheets.length * 26) * ts
+          return (
+            <foreignObject key="stand" x={x + icon / 2 - 4} y={y - 6 * ts} width={w} height={w * 0.7} className="map-stand">
+              <Party sheets={standSheets} anim="walk" paused />
+            </foreignObject>
+          )
+        })}
+
+        {routes.map((rt) => {
+          if (rt.points.length < 2) return null
+          const pts = rt.points.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')
+          return <polyline key={rt.key} points={pts} className={`route ${rt.mode} ${rt.active ? 'active' : ''} ${rt.day ? `day-${rt.day}` : ''}`} />
+        })}
+
+        {showPlaces && places.filter((p) => inView(p.id)).map((p) => {
+          const [x, y] = centerOf(p.id)
+          const mk = order.get(p.id)
+          const n = mk?.order
+          const required = requiredIds.includes(p.id)
+          const focus = p.id === focusId
+          const interactive = !!onPlaceClick && zoomed
+          const out = outlineIds.includes(p.id)
+          const pw = 28 * ts
+          const ph = 35 * ts
+          return (
+            <g
+              key={p.id}
+              className={`map-place ${n !== undefined ? 'placed' : ''} ${focus ? 'focus' : ''} ${required ? 'required' : ''} ${out ? 'outlined' : ''}`}
+              aria-label={`${p.name}${n !== undefined ? t('ui.map.place_order', { day: mk?.day ?? 0, order: n }) : ''}${required ? t('ui.map.place_required') : ''}`}
+              {...(zoomed ? activate(p.id, interactive ? () => pickPlace(p.id) : undefined) : {})}
+            >
+              <title>{`${required ? t('ui.map.required_prefix') : ''}${t('ui.map.place_title', { name: p.name, zone: zoneName(p.zoneId) })}`}</title>
+              <rect x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} className="hit-box" />
+              {iconImage(p.id, x, y, `map-icon-img ${n !== undefined ? 'picked' : ''}`)}
+              {zoomed && <Label text={p.name} x={x} y={y + icon / 2 + 6 * ts} ts={ts} />}
+              {(n !== undefined || required) && (
+                <g className="map-pin" aria-hidden="true">
+                  <image href={pinSkin[n !== undefined ? (required ? 'done' : 'selected') : 'required']} x={x - pw / 2} y={y - icon / 2 - ph + 6 * ts} width={pw} height={ph} />
+                  {n !== undefined && !required && <text x={x} y={y - icon / 2 - ph * 0.55 + 6 * ts} textAnchor="middle" dominantBaseline="central" style={{ fontSize: 13 * ts }}>{n}</text>}
+                </g>
+              )}
+            </g>
+          )
+        })}
+
+        {tip && (() => {
+          const w = 230 * ts
+          const imgH = tip.image ? w * 0.52 : 0
+          const row = 24 * ts
+          const h = 14 * ts + imgH + tip.lines.length * row
+          const x = Math.min(Math.max(tip.at[0] - w / 2, vx + 4), vx + vw - w - 4)
+          const above = tip.at[1] - icon / 2 - h - 8 > vy + 4
+          const y = above ? tip.at[1] - icon / 2 - h - 8 : Math.min(tip.at[1] + icon / 2 + 24 * ts, vy + vh - h - 4)
+          return (
+            <g className="map-tip" role="status" onClick={() => setTipId(null)}>
+              <rect x={x} y={y} width={w} height={h} rx={8 * ts} style={{ strokeWidth: 1.5 * ts }} />
+              {tip.image && <image href={tip.image} x={x + 6 * ts} y={y + 6 * ts} width={w - 12 * ts} height={imgH - 4 * ts} preserveAspectRatio="xMidYMid slice" className="tip-art" />}
+              {tip.lines.map((line, i) => <text key={i} x={x + 10 * ts} y={y + 6 * ts + imgH + (i + 0.75) * row} className={i === 0 ? 'tip-head' : ''} style={{ fontSize: 17 * ts }}>{line}</text>)}
+            </g>
+          )
+        })()}
+
+        {/* 전체 지도에서는 네 구역을 누를 수 있다. 눌러서 구역을 확대한다. */}
+        {!zoomed && QUADRANTS.map((q) => {
+          const [x, y, w, h] = quadrantRect(q)
+          const name = quadZone(q)
+          return (
+            <g
+              key={q}
+              className="quad-hit"
+              role="button"
+              tabIndex={0}
+              aria-label={t('ui.map.zoom_zone', { zone: name })}
+              onClick={() => zoom(q)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(q) } }}
+            >
+              <rect x={x + 3} y={y + 3} width={w - 6} height={h - 6} rx={10} />
+              <g className="quad-label">
+                <rect x={x + w / 2 - 70} y={y + h / 2 - 20} width={140} height={40} rx={20} />
+                <text x={x + w / 2} y={y + h / 2 + 1} textAnchor="middle" dominantBaseline="central">{t('ui.map.zoom_label', { zone: name })}</text>
               </g>
-            ))}
+            </g>
+          )
+        })}
+
+        {/* 가운데 선은 네 구역의 경계를 보여 준다. */}
+        {!zoomed && (
+          <g className="quad-grid" aria-hidden="true">
+            <line x1={HALF_W} y1={0} x2={HALF_W} y2={height} />
+            <line x1={0} y1={HALF_H} x2={width} y2={HALF_H} />
           </g>
-        )
-      })}
-
-      {variant === 'lodging' && standSheets && standSheets.length > 0 && (stayMarks ?? []).filter((m) => m.selected).slice(0, 1).map((m) => {
-        const [x, y] = centerOf(m.lodgingId)
-        const w = 40 + standSheets.length * 26
-        return (
-          <foreignObject key="stand" x={x + 18} y={y - 6} width={w} height={w * 0.7} className="map-stand">
-            <Party sheets={standSheets} anim="walk" paused />
-          </foreignObject>
-        )
-      })}
-
-      {routes.map((rt) => {
-        if (rt.points.length < 2) return null
-        const pts = rt.points.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')
-        return <polyline key={rt.key} points={pts} className={`route ${rt.mode} ${rt.active ? 'active' : ''} ${rt.day ? `day-${rt.day}` : ''}`} />
-      })}
-
-      {/* 마우스를 올리거나 탭한 장소의 외곽선이다. */}
-      {showPlaces && outlineIds.map((id) => <path key={`outline-${id}`} d={regionPath(id)} className="region-outline" />)}
-
-      {showPlaces && places.map((p) => {
-        const [x, y] = centerOf(p.id)
-        const mk = order.get(p.id)
-        const n = mk?.order
-        const required = requiredIds.includes(p.id)
-        const focus = p.id === focusId
-        return (
-          <g
-            key={p.id}
-            className={`map-place ${n !== undefined ? 'placed' : ''} ${focus ? 'focus' : ''} ${required ? 'required' : ''}`}
-            onClick={onPlaceClick ? () => { setTapped(p.id); onPlaceClick(p.id) } : undefined}
-            {...spot(p.id)}
-            role={onPlaceClick ? 'button' : undefined}
-            tabIndex={onPlaceClick ? 0 : undefined}
-            onKeyDown={onPlaceClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTapped(p.id); onPlaceClick(p.id) } } : undefined}
-            aria-label={`${p.name}${n !== undefined ? t('ui.map.place_order', { day: mk?.day ?? 0, order: n }) : ''}${required ? t('ui.map.place_required') : ''}`}
-          >
-            <title>{`${required ? t('ui.map.required_prefix') : ''}${t('ui.map.place_title', { name: p.name, zone: zoneName(p.zoneId) })}`}</title>
-            {/* 색칠된 지역이 장소이다. 임시 이미지는 장소의 이모지이다. */}
-            <path d={regionPath(p.id)} className={`region tone-${zoneTone(p.zoneId)}`} />
-            {n !== undefined && variant === 'places' && <path d={regionPath(p.id)} className="region-selected" />}
-            <Label text={p.name} x={x} y={y + 4} className="map-name" />
-            {(n !== undefined || required) && (
-              <g className="map-pin" aria-hidden="true">
-                <image href={pinSkin[n !== undefined ? (required ? 'done' : 'selected') : 'required']} x={x - 14} y={y - 46} width={28} height={35} />
-                {n !== undefined && !required && <text x={x} y={y - 33} textAnchor="middle" dominantBaseline="central">{n}</text>}
-              </g>
-            )}
-          </g>
-        )
-      })}
-      {showPlaces && outlineIds.map((id) => {
-        const p = places.find((x) => x.id === id)
-        const name = p?.name ?? fixedLodgings.find((l) => l.id === id)?.name
-        if (!name) return null
-        const [x, y] = centerOf(id)
-        return <text key={`pick-${id}`} x={x} y={y - 30} textAnchor="middle" className="pick-name">{name}</text>
-      })}
-      {tip && (() => {
-        const w = 270
-        const h = 22 + tip.lines.length * 24
-        const x = Math.min(Math.max(tip.at[0] - w / 2, 6), width - w - 6)
-        const above = tip.at[1] - h - 40 > 4
-        const y = above ? tip.at[1] - h - 40 : tip.at[1] + 34
-        return (
-          <g className="lodging-tip" role="status" onClick={() => setTipId(null)}>
-            <rect x={x} y={y} width={w} height={h} rx={8} />
-            {tip.lines.map((line, i) => <text key={i} x={x + 10} y={y + 22 + i * 24} className={i === 0 ? 'tip-head' : ''}>{line}</text>)}
-          </g>
-        )
-      })()}
-    </svg>
+        )}
+      </svg>
+      {zoomed && quadrant && (
+        <div className="map-zoom-bar">
+          <button type="button" className="ghost small" onClick={() => zoom(null)}>{t('ui.map.zoom_out')}</button>
+          <span className="map-zone-title">{quadZone(quadrant)}</span>
+        </div>
+      )}
+    </div>
   )
 }
