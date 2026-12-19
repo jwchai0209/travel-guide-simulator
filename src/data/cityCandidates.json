@@ -1,5 +1,14 @@
 [
-  { "id": "jeju", "name": "제주 바람섬", "description": "바람과 돌담과 귤밭이 이어지는 섬 도시이다.", "art": "lighthouse-fixed" },
-  { "id": "gangneung", "name": "강릉 파도길", "description": "커피 향이 나는 동해안 해변 도시이다.", "art": "beach-cafe-fixed" },
-  { "id": "jeonju", "name": "전주 한옥길", "description": "한옥 골목과 시장 먹거리가 있는 고도시이다.", "art": "traditional-market-food-alley-fixed" }
+  {
+    "id": "dawnisle",
+    "art": "lighthouse-fixed"
+  },
+  {
+    "id": "tidepath",
+    "art": "beach-cafe-fixed"
+  },
+  {
+    "id": "tilealley",
+    "art": "traditional-market-food-alley-fixed"
+  }
 ]

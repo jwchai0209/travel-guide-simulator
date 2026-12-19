@@ -977,12 +977,12 @@ html, body { height: 100%; overflow: hidden; }
 
 /* 세션 57. 항공권 활주로 장면. 티켓과 같은 비율이다. 활주로 중앙선이 흘러 비행기가 달리는 것처럼 보인다. 이륙하면 비행기는 사라진다. */
 .flight-strip { height: auto; aspect-ratio: 960 / 352; background: linear-gradient(180deg, #8fd0ee 0%, #dff2fb 52%, #9ac98a 52%, #9ac98a 60%, #4a5560 60%); }
-.flight-strip::before { content: ''; position: absolute; left: 0; right: 0; top: 74%; height: 5%; background: repeating-linear-gradient(90deg, #fffdf8 0 9%, transparent 9% 18%); animation: runway-run 0.9s linear infinite; }
-@keyframes runway-run { from { background-position-x: 0; } to { background-position-x: -18%; } }
+/* 세션 58. 활주로 루핑 이미지를 배경으로 쓴다. 이미지가 움직이므로 가상 요소 애니메이션은 없다. */
+.flight-strip { background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
 .flight-plane { left: 6%; width: 22%; animation: plane-away 6s ease-in forwards; }
 .flight-plane .sprite { width: 100%; }
 @keyframes plane-away { 0% { transform: translate(0, 0); opacity: 1; } 45% { transform: translate(120%, 0); opacity: 1; } 99% { transform: translate(380%, -90%); opacity: 1; } 100% { transform: translate(380%, -90%); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .flight-strip::before { animation: none; } .flight-plane { animation: none; left: 40%; } }
+@media (prefers-reduced-motion: reduce) { .flight-plane { animation: none; left: 40%; } }
 
 /* 꼭 가고 싶은 곳 아이콘 */
 .place-icon { flex: none; width: 2rem; height: 2rem; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }

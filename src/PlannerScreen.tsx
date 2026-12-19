@@ -26,6 +26,7 @@ import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import Face from './ui/Face'
+import runwayLoop from '../assets/mihang/runway-loop.webp?url'
 import PlaceIcon from './ui/PlaceIcon'
 import { formatMan } from './ui/hudState'
 import { rateProposal } from './game/proposal'
@@ -475,7 +476,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   // 1단계. 비행기 티켓. 티켓이 첫날 도착 시각과 마지막날 출발 시각을 정한다.
   const flightStep = (
     <section className="panel cream step-panel" aria-label={t('ui.planner.step_flight')}>
-      <div className="flight-strip" role="img" aria-label={t('ui.planner.plane_label')}>
+      <div className="flight-strip" role="img" aria-label={t('ui.planner.plane_label')} style={{ backgroundImage: `url(${runwayLoop})` }}>
         <span key={itinerary.ticket} className="flight-plane"><Sprite sheet="vehicle-plane" anim="takeoff" once fps={2} /></span>
       </div>
       <div className="ticket-list">

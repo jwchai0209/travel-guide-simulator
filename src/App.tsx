@@ -88,12 +88,12 @@ export default function App() {
             </RequestPanel>
           ))}
           {candidates.map((c) => (
-            <RequestPanel key={c.id} title={c.name}>
-              <div className="city-soon" aria-label={t('ui.city.soon_label', { name: c.name })}>
+            <RequestPanel key={c.id} title={t(`ui.city.candidate_${c.id}_name`)}>
+              <div className="city-soon" aria-label={t('ui.city.soon_label', { name: t(`ui.city.candidate_${c.id}_name`) })}>
                 {loopByStem(c.art) && <img src={loopByStem(c.art) ?? undefined} alt="" />}
                 <span className="city-soon-text">{t('ui.city.soon')}</span>
               </div>
-              <p>{c.description}</p>
+              <p>{t(`ui.city.candidate_${c.id}_desc`)}</p>
             </RequestPanel>
           ))}
           <p className="desk-help">{t('ui.city.help')}</p>

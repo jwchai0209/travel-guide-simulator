@@ -13,12 +13,14 @@ export const loopRange = (anim: SpriteAnim): [number, number] => (anim === 'walk
 export const spriteUrl = (sheet: string, anim: SpriteAnim): string | undefined => urls.get(`${sheet}/${anim}`)
 
 const VARIANTS = ['01', '02', '03', '04']
-const pickVariant = () => VARIANTS[Math.floor(Math.random() * VARIANTS.length)]
+// 변형이 하나뿐인 시트는 번호를 고정한다. 커플은 어깨에 기대는 한 장 시트이다.
+const FIXED_VARIANT: Record<string, string> = { 'couple-lean': '01' }
+const pickVariant = (base: string) => FIXED_VARIANT[base] ?? VARIANTS[Math.floor(Math.random() * VARIANTS.length)]
 
 // 손님 id별 등장 인물이다. 손님을 배정할 때 한 번 정해 판 내내 같은 사람을 쓴다.
 const CAST: Record<string, string[]> = {
   family: ['family-dad', 'family-mom', 'family-kid'],
-  couple: ['couple-m', 'couple-f'],
+  couple: ['couple-lean'],
   'solo-m': ['solo-m'],
   'solo-f': ['solo-f'],
   riddle: ['mystery'],
@@ -26,7 +28,7 @@ const CAST: Record<string, string[]> = {
 }
 
 export function guestSprites(guestId: string): string[] {
-  return (CAST[guestId] ?? []).map((base) => `${base}-${pickVariant()}`).filter((s) => urls.has(`${s}/walk`))
+  return (CAST[guestId] ?? []).map((base) => `${base}-${pickVariant(base)}`).filter((s) => urls.has(`${s}/walk`))
 }
 
 // 기존 인게임 인물과 같은 시트이다. 제목 화면 행렬에 쓴다.
@@ -44,6 +46,7 @@ export const SPRITE_UNIT = 288
 // 같은 남성 안에서는 가족 아빠 1.0, 커플 남성 1.1, 혼자 남성 1.2이다. 성별이 없는 시트(수수께끼, 변덕, 행인류 NPC)는 1.0이다.
 export function spriteScale(sheet: string): number {
   if (/kid/.test(sheet)) return 0.4
+  if (/couple-lean/.test(sheet)) return 1.1
   if (/(mom|-f$|-f-|couple-f|solo-f)/.test(sheet)) return 0.8
   if (/solo-m/.test(sheet)) return 1.2
   if (/couple-m/.test(sheet)) return 1.1
