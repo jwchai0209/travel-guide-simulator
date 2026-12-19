@@ -105,6 +105,10 @@ export const effectiveMode = (it: Itinerary, dayIndex: number, stored?: string):
 // 손님이 꼭 가고 싶은 장소 id 목록이다. 날짜는 정해져 있지 않고 여행 중 어느 날에 넣어도 된다.
 export const requiredIds = (guest: Guest): string[] => [...new Set(guest.mustVisit.flat())]
 
+// 공항 이동에 쓰는 수단이다. 구간 기본값이 도보로 바뀌어도 공항 이동은 대중교통으로 고정한다. 렌터카를 빌린 날은 렌터카이다.
+const AIRPORT_MODE = 'transit'
+const airportMode = (it: Itinerary, dayIndex: number): string => (isRentalDay(it, dayIndex) ? RENTAL_MODE : AIRPORT_MODE)
+
 // 하루에 숙소를 나설 수 있는 가장 이른 시각(from)과 숙소로 돌아와야 하는 가장 늦은 시각(to)이다.
 // 첫날은 도착 시각에 공항 이동을 더한 때부터이고, 마지막날은 비행기 출발 전 수속 여유와 공항 이동을 뺀 때까지이다.
 export interface DayBounds {
@@ -124,7 +128,7 @@ export function dayBounds(it: Itinerary, dayIndex: number): DayBounds {
   const last = dayIndex === it.days.length - 1
   const ticket = ticketOf(it)
   // 공항 이동은 첫날은 첫 숙소로, 마지막날은 전날 밤 숙소에서 한다. 그날 쓰는 수단과 숙소 위치로 시간이 달라진다.
-  const transfer = airportMinutes(first ? homeEnd(it, 0) : homeStart(it, dayIndex), effectiveMode(it, dayIndex))
+  const transfer = airportMinutes(first ? homeEnd(it, 0) : homeStart(it, dayIndex), airportMode(it, dayIndex))
   const from = Math.max(DAY_START, first ? ticket.arrivalMinute + transfer : 0)
   const to = last ? ticket.departureMinute - DEPARTURE_LEAD_MINUTES - transfer : DAY_END
   return {
@@ -449,7 +453,7 @@ export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: 
 // 테스트용 자동 완성. 기존 배치를 지우고 필수 장소와 선호 태그가 겹치는 장소부터 하루 3곳까지 채운다.
 // 게임 흐름에는 쓰지 않고 개발 확인용 버튼에서만 부른다.
 export function autoFill(it: Itinerary, guest: Guest, places: Place[]): Itinerary {
-  let cur: Itinerary = { ...it, days: it.days.map((d) => ({ ...d, placements: [] })) }
+  let cur: Itinerary = { ...it, days: it.days.map((d) => ({ ...d, placements: [], picks: [] })) }
   const must = requiredIds(guest)
   const order = [...places].sort((a, b) => Number(must.includes(b.id)) - Number(must.includes(a.id)) || matchedTags(b, guest).length - matchedTags(a, guest).length)
   for (let d = 0; d < cur.days.length; d++) {
