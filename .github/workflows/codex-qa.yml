@@ -1,6 +1,9 @@
 name: Codex QA
 
 on:
+  workflow_run:
+    workflows: ["Session Run"]
+    types: [completed]
   push:
     branches: [main]
     paths:
@@ -8,20 +11,26 @@ on:
       - '.report/세션*.md'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: codex-main-writes
+  cancel-in-progress: false
+
 jobs:
   run-qa:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install Codex
         run: npm install -g @openai/codex
-
       - name: Restore Codex auth
         env:
           CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
@@ -29,9 +38,18 @@ jobs:
           mkdir -p "$HOME/.codex"
           printf '%s' "$CODEX_AUTH_JSON" > "$HOME/.codex/auth.json"
           chmod 600 "$HOME/.codex/auth.json"
-
       - name: Run Codex QA
+        run: |
+          codex exec --sandbox workspace-write "AGENTS.md와 .shared/updates.md를 읽어줘. .report 폴더에서 가장 최근 세션 보고서를 확인해줘. 그 세션의 QA 보고서가 이미 있으면 아무것도 하지 마. QA 보고서가 없으면 AGENTS.md의 QA 규칙대로 빌드와 린트를 돌리고 플레이테스트를 해줘. 보고서는 .report 폴더에 qa 날짜 파일로 써줘. 코드 수정은 하지 마. 커밋과 푸시는 하지 마. 커밋과 푸시는 워크플로가 한다."
+      - name: Commit and push
         run: |
           git config user.name "codex"
           git config user.email "codex@users.noreply.github.com"
-          codex exec --sandbox workspace-write "AGENTS.md와 .shared/updates.md를 읽어줘. .report 폴더에서 가장 최근 세션 보고서를 확인해줘. 그 세션의 QA 보고서가 이미 있으면 아무것도 하지 마. QA 보고서가 없으면 AGENTS.md의 QA 규칙대로 빌드와 린트를 돌리고 플레이테스트를 해줘. 보고서는 .report 폴더에 qa 날짜 파일로 써줘. 코드 수정은 하지 마. 보고서를 커밋하고 main에 푸시해줘."
+          git add -A .report
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Codex QA result"
+          git pull --rebase origin main
+          git push origin HEAD:main
