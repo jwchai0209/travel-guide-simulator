@@ -22,12 +22,12 @@ export function Dialog({ speaker, name, avatar, children }: DialogProps) {
   )
 }
 
-interface ChoiceProps { children: ReactNode; onClick: () => void; picked?: boolean; result?: boolean }
+interface ChoiceProps { children: ReactNode; track?: string; onClick: () => void; picked?: boolean; result?: boolean }
 
 // CMP-CHOICE-01. 선택 상태는 색과 테두리와 표시로 함께 구분한다.
-export function Choice({ children, onClick, picked }: ChoiceProps) {
+export function Choice({ children, onClick, picked, track }: ChoiceProps) {
   return (
-    <button type="button" className="choice" data-picked={picked ? 'true' : 'false'} onClick={onClick}>
+    <button type="button" className="choice" data-track={track} data-picked={picked ? 'true' : 'false'} onClick={onClick}>
       <span className="choice-mark" aria-hidden="true">{picked ? '✔' : '○'}</span>
       <span className="choice-text">{children}</span>
     </button>

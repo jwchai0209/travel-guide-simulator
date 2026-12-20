@@ -123,6 +123,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
   })
   const activate = (id: string, fn?: () => void) => ({
     role: fn ? 'button' : undefined,
+    'data-track': fn ? `map.${id}` : undefined,
     tabIndex: fn ? 0 : undefined,
     onClick: fn ? (e: React.MouseEvent) => { e.stopPropagation(); fn() } : undefined,
     onKeyDown: fn ? (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() } } : undefined,

@@ -22,6 +22,7 @@ import GuideMapWalk, { GuideAirportMap } from './GuideMapWalk'
 import { NPC_ROLE_BY_KIND, npcSheet } from './data/sprites'
 import type { SpriteAnim } from './data/sprites'
 import type { ProposalBonus } from './game/proposal'
+import * as playLog from './game/playLog'
 import { lodgingArtUrl } from './data/placeImages'
 
 interface Props {
@@ -155,6 +156,11 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0) + photoSum(k)
   const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
 
+  const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null) => {
+    playLog.recordMini({ day, placeId: placeId ?? '', score })
+    setPhotos({ ...photos, [key ?? '']: score })
+  }
+
   const finish = () => {
     // 선택 효과는 정산에 반영하도록 장소 이벤트 목록에 덧붙인다.
     const out: Record<string, GameEvent[]> = Object.fromEntries(Object.entries(rolled).map(([k, v]) => [k, [...v]]))
@@ -240,8 +246,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
                     <>
                       <h2>{t('minigame.guide.title', { name: mg.name })}</h2>
                       {mg.kind === 'find'
-                        ? <SeafoodFind name={mg.name} rule={mg.rule} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
-                        : <MiniGame game={mg} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />}
+                        ? <SeafoodFind name={mg.name} rule={mg.rule} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />
+                        : <MiniGame game={mg} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />}
                     </>
                   ) : null
                 })()}
@@ -253,7 +259,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
                 <p>{t('ui.guide.event_effect', { stamina: delta(card.event.stamina), satisfaction: delta(card.event.satisfaction), cost: `${card.event.cost >= 0 ? '+' : '-'}${formatWon(Math.abs(card.event.cost))}` })}</p>
                 <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
                   {card.event.choices.map((c) => (
-                    <Choice key={c.id} onClick={() => card.eventKey && setChosen({ ...chosen, [card.eventKey]: c.id })}>
+                    <Choice key={c.id} track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey) return; playLog.recordEventPick({ day, eventId: card.event?.id ?? '', choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }) }}>
                       {t('ui.guide.choice_effect', { label: c.label, stamina: delta(c.stamina), satisfaction: delta(c.satisfaction) })}{c.cost > 0 ? t('ui.guide.choice_cost', { cost: formatWon(c.cost) }) : ''}
                     </Choice>
                   ))}

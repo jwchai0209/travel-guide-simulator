@@ -1,3 +1,4 @@
+import * as playLog from './game/playLog'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { MINIGAME_ATTEMPTS, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
@@ -131,7 +132,9 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
           </div>
           <div
             className="mini-pad"
+            data-track="mini.swipe"
             onPointerDown={(e) => {
+              playLog.track('mini.swipe', 'swipe')
               swipeStart.current = [e.clientX, e.clientY]
               padRect.current = e.currentTarget.getBoundingClientRect()
               setTrail([trailAt(e)])

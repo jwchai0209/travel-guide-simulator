@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { cities } from './data/cities'
 import { createGuest, guestDefs } from './data/guests'
 import { places } from './data/places'
@@ -10,6 +10,7 @@ import type { Itinerary } from './game/itinerary'
 import GuideScreen from './GuideScreen'
 import MiniGame from './MiniGame'
 import SeafoodFind from './SeafoodFind'
+import * as playLog from './game/playLog'
 import { t } from './strings'
 
 type Mode = 'menu' | 'minigame' | 'guide'
@@ -23,15 +24,24 @@ export default function TestPage() {
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
   const [playKey, setPlayKey] = useState(0)
   const [score, setScore] = useState<number | null | undefined>(undefined)
+  const recent = playLog.listSessions().slice(-5).reverse()
   const city = cities[0]
   const cityPlaces = useMemo(() => places.filter((p) => p.cityId === city.id), [city.id])
   const game = MINIGAMES.find((m) => m.placeId === placeId)
   const back = () => { setMode('menu'); setScore(undefined) }
+  useEffect(() => { playLog.setScreen(`test.${mode}`) }, [mode])
+  // 미니게임이 끝나거나 건너뛰면 기록하고 테스트 세션을 완료한다.
+  const finishMini = (sc: number | null) => {
+    playLog.recordMini({ day: 0, placeId, score: sc })
+    playLog.complete({ guestId: guest.id })
+    setScore(sc)
+  }
 
   const pickGuest = (id: string) => { setDefId(id); setGuest(createGuest(guestDefs.find((d) => d.id === id)!)) }
-  const startMini = () => { setScore(undefined); setPlayKey((k) => k + 1); setMode('minigame') }
+  const startMini = () => { playLog.begin('test', 'test.mini_start'); setScore(undefined); setPlayKey((k) => k + 1); setMode('minigame') }
   const startPreset = (id: string) => {
     const preset = TEST_PRESETS.find((p) => p.id === id)!
+    playLog.begin('test', `test.preset.${id}`)
     setItinerary(preset.build(guest, cityPlaces))
     setPlayKey((k) => k + 1)
     setMode('guide')
@@ -40,7 +50,7 @@ export default function TestPage() {
   if (mode === 'guide' && itinerary) {
     return (
       <div className="game-shell">
-        <GuideScreen key={playKey} guest={guest} city={city} places={cityPlaces} itinerary={itinerary} bonus={{ stamina: 0, budget: 0 }} onFinish={back} />
+        <GuideScreen key={playKey} guest={guest} city={city} places={cityPlaces} itinerary={itinerary} bonus={{ stamina: 0, budget: 0 }} onFinish={() => { playLog.complete({ guestId: guest.id, cityId: city.id }); back() }} />
         <div className="dev-row"><button type="button" className="ghost" onClick={back}>{t('ui.test.back')}</button></div>
       </div>
     )
@@ -55,13 +65,13 @@ export default function TestPage() {
             <h1 className="desk-title">{game.name}</h1>
             {score === undefined ? (
               game.kind === 'find'
-                ? <SeafoodFind key={playKey} name={game.name} rule={game.rule} onDone={setScore} onSkip={() => setScore(null)} />
-                : <MiniGame key={playKey} game={game} onDone={setScore} onSkip={() => setScore(null)} />
+                ? <SeafoodFind key={playKey} name={game.name} rule={game.rule} onDone={finishMini} onSkip={() => finishMini(null)} />
+                : <MiniGame key={playKey} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
             ) : (
               <p>{fx ? t('ui.test.mini_result', { score: score ?? 0, satisfaction: fx.satisfaction, stamina: fx.stamina, cost: fx.cost }) : t('ui.test.mini_skipped')}</p>
             )}
             <div className="dev-row">
-              <button type="button" className="ghost" onClick={startMini}>{t('ui.test.retry')}</button>
+              <button type="button" className="ghost" data-boundary="true" onClick={startMini}>{t('ui.test.retry')}</button>
               <button type="button" className="ghost" onClick={back}>{t('ui.test.back')}</button>
             </div>
           </div>
@@ -89,12 +99,23 @@ export default function TestPage() {
             <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} aria-label={t('ui.test.mini_heading')}>
               {MINIGAMES.map((m) => <option key={m.placeId} value={m.placeId}>{places.find((p) => p.id === m.placeId)?.name ?? m.placeId}. {m.name}</option>)}
             </select>
-            <button type="button" onClick={startMini}>{t('ui.test.mini_start')}</button>
+            <button type="button" data-boundary="true" onClick={startMini}>{t('ui.test.mini_start')}</button>
           </div>
           <h2>{t('ui.test.preset_heading')}</h2>
           <div className="dev-row">
-            {TEST_PRESETS.map((p) => <button key={p.id} type="button" onClick={() => startPreset(p.id)}>{t(p.labelKey)}</button>)}
+            {TEST_PRESETS.map((p) => <button key={p.id} type="button" data-boundary="true" onClick={() => startPreset(p.id)}>{t(p.labelKey)}</button>)}
           </div>
+          <h2>{t('ui.test.log_heading')}</h2>
+          {recent.length === 0 ? <p>{t('ui.test.log_empty')}</p> : recent.map((s) => (
+            <p key={s.id}>{t('ui.test.log_line', {
+              mode: s.mode === 'normal' ? t('ui.test.log_mode_normal') : t('ui.test.log_mode_test'),
+              status: s.status === 'complete' ? t('ui.test.log_complete') : t('ui.test.log_incomplete'),
+              clicks: s.clicks.length,
+              secs: s.durationMs === null ? t('ui.test.log_none') : Math.round(s.durationMs / 1000),
+              guest: s.result?.guestId ?? t('ui.test.log_none'),
+              grade: s.result?.grade ?? t('ui.test.log_none'),
+            })}</p>
+          ))}
           <a href={window.location.pathname}>{t('ui.test.to_game')}</a>
         </div>
       </main>

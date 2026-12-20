@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, earlyCheckInCost, lodgingCost, missingRequired, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { GameEvent } from './data/events'
 import { tierName } from './data/events'
 import { settle } from './game/settlement'
+import * as playLog from './game/playLog'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
 import Cta from './ui/Cta'
@@ -22,6 +23,19 @@ interface Props {
 export default function SummaryScreen({ guest, city, places, itinerary, rolled, onRestart }: Props) {
   const ticket = ticketOf(itinerary)
   const [result] = useState(() => settle(itinerary, guest, city, places, rolled))
+  // 정산에 도달하면 게임 결과를 저장하고 세션을 완료로 표시한다.
+  useEffect(() => {
+    const placeDays = playLog.summarizeItinerary(itinerary)
+    playLog.complete({
+      guestId: guest.id,
+      cityId: city.id,
+      nights: itinerary.nights,
+      days: result.days.map((d, i) => ({ places: placeDays[i] ?? [], eventScore: d.eventScore, events: d.events.map((e) => ({ id: e.id, tier: e.tier, satisfaction: e.satisfaction })) })),
+      score: result.score,
+      grade: result.grade,
+      fee: result.fee,
+    })
+  }, [city.id, guest.id, itinerary, result])
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
     <main className="desk-screen">
@@ -72,7 +86,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
           </ReceiptPanel>
         </details>
       </div>
-      <Cta onClick={onRestart}>{t('ui.summary.next_guest')}</Cta>
+      <Cta boundary onClick={onRestart}>{t('ui.summary.next_guest')}</Cta>
     </main>
   )
 }

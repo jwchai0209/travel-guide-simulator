@@ -71,7 +71,7 @@ export default function SeafoodFind({ name, rule, onDone, onSkip }: Props) {
       <p className="mini-marks" aria-label={t('minigame.find.progress_label')}>{t('minigame.find.progress', { found: Math.min(index, FIND_COUNT), total: FIND_COUNT })}</p>
       {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / FIND_SECS) * 100}%` }} /></div>}
       {!finished && <p className="mini-target" aria-label={t('minigame.common.target_label')}>{t('minigame.find.target', { name: cur.name, secs: Math.ceil(left) })}</p>}
-      <div className={`find-board ${wrong ? 'wrong' : ''}`} onClick={onTap}>
+      <div data-track="find.board" className={`find-board ${wrong ? 'wrong' : ''}`} onClick={onTap}>
         <img src={displayUrl} alt={t('minigame.find.board_label')} draggable={false} />
         {!finished && flash && <span className="find-hint" style={{ left: `${cur.x * 100}%`, top: `${cur.y * 100}%`, width: `${cur.radius * 200}%`, height: `${cur.radius * 200}%` }} />}
       </div>

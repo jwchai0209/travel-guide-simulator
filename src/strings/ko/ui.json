@@ -344,5 +344,13 @@
   "ui.test.preset_tight": "빡빡한 일정",
   "ui.test.preset_relaxed": "느슨한 일정",
   "ui.test.to_game": "게임으로 돌아가기",
+  "ui.test.log_heading": "최근 플레이 기록",
+  "ui.test.log_empty": "저장된 기록이 없습니다.",
+  "ui.test.log_line": "{mode}. {status}. 클릭 {clicks}회. 플레이 {secs}초. 손님 {guest}. 등급 {grade}.",
+  "ui.test.log_mode_normal": "일반 플레이",
+  "ui.test.log_mode_test": "테스트 플레이",
+  "ui.test.log_complete": "완료",
+  "ui.test.log_incomplete": "미완료",
+  "ui.test.log_none": "없음",
   "ui.test.open": "[테스트] 테스트 페이지"
 }

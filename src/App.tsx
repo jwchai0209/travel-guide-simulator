@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { GameEvent } from './data/events'
 import { cities } from './data/cities'
@@ -14,6 +14,7 @@ import SummaryScreen from './SummaryScreen'
 import { t } from './strings'
 import CompareScreen from './CompareScreen'
 import CityReel from './CityReel'
+import * as playLog from './game/playLog'
 import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
 import Cta from './ui/Cta'
@@ -39,6 +40,9 @@ export default function App() {
 
   // 제목 화면을 열 때마다 장소 루핑 하나를 무작위로 고른다.
   const titleLoop = useMemo(() => (screen === 'title' ? randomPlaceLoop() : null), [screen])
+
+  // 화면 단계가 바뀌면 플레이 기록에 알린다.
+  useEffect(() => { playLog.setScreen(screen) }, [screen])
 
   let body: ReactNode = null
 
@@ -116,7 +120,7 @@ export default function App() {
   } else if (screen === 'guide' && guest && city && itinerary) {
     body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
   } else if (screen === 'summary' && guest && city && itinerary) {
-    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => setScreen('title')} />
+    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); setScreen('title') }} />
   } else if (screen === 'compare') {
     body = <CompareScreen onBack={() => setScreen('title')} />
   } else {
@@ -134,7 +138,7 @@ export default function App() {
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
         </div>
-        <Cta onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
+        <Cta boundary onClick={() => { playLog.begin('normal', 'title.start'); const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
         {TEST_TOOLS && <a className="ghost" href="?page=test">{t('ui.test.open')}</a>}
         <button type="button" className="ghost" onClick={() => setScreen('compare')}>{t('ui.compare.open')}</button>
       </main>
