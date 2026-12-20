@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
-import { facesLeft, frameCount, loopRange, spriteScale, spriteUrl } from '../data/sprites'
+import { needsFlip, frameCount, loopRange, spriteScale, spriteUrl } from '../data/sprites'
 import type { SpriteAnim } from '../data/sprites'
 
 interface SpriteProps {
   sheet: string
   anim: SpriteAnim
-  // 오른쪽을 보는 시트를 왼쪽으로 뒤집는다.
+  // 왼쪽으로 가는 장면이다. 걷기와 이동에서는 방향표의 시트 방향과 비교해 반전 여부를 정한다.
   flip?: boolean
   // 한 번만 재생하고 마지막 칸에서 멈춘다.
   once?: boolean
@@ -20,8 +20,7 @@ interface SpriteProps {
 export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, onEnd, className }: SpriteProps) {
   const url = spriteUrl(sheet, anim)
   if (!url) return null
-  // flip은 왼쪽으로 가는 장면이다. 걷기에서는 시트가 보는 방향을 따져 뒤집는다.
-  if (anim === 'walk' && facesLeft(sheet)) flip = !flip
+  if (anim === 'walk' || anim === 'move') flip = needsFlip(sheet, !!flip)
   const n = frameCount(anim)
   const [from, to] = once ? [0, n - 1] : loopRange(anim)
   const count = to - from + 1

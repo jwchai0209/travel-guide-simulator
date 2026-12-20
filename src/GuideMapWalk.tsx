@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { MAP_SIZE, displayOf } from './data/puzzleMap'
 import { fullMapUrl } from './data/mapAssets'
 import Sprite, { Party } from './ui/Sprite'
@@ -15,6 +16,8 @@ interface Props {
 }
 
 const SECONDS = 2.6
+// 직전에 이동한 좌우 방향이다. 위아래 이동에서 반전 여부를 바꾸지 않는 데 쓴다.
+let lastMovingLeft = false
 // 걷는 인물의 기준 키(아빠 1.0 기준)이다. 지도 좌표 기준이고 건물 크기에 맞춘다. 인물 배율은 전역 표를 따른다.
 const WALK_H = 84
 // 탈것 크기이다. 지도 좌표 기준이고 지도의 길과 건물 크기에 맞춘다. 활주로 길이가 약 480이고 길 폭이 약 6이다.
@@ -25,7 +28,10 @@ export default function GuideMapWalk({ fromId, toId, party, vehicle, passerby }:
   const [w, h] = MAP_SIZE
   const [ax, ay] = displayOf(fromId)
   const [bx, by] = displayOf(toId)
-  const flip = bx < ax
+  // 이동이 주로 위아래이면 직전 좌우 방향을 유지한다.
+  const horizontal = Math.abs(bx - ax) >= Math.abs(by - ay) && bx !== ax
+  const flip = horizontal ? bx < ax : lastMovingLeft
+  useEffect(() => { lastMovingLeft = flip }, [flip])
   // 출발지와 도착지가 다 들어오도록 확대한다. 상자는 화면 비율에 맞추고 지도 밖은 배경색이 보인다.
   const aspect = typeof window === 'undefined' || window.innerHeight === 0 ? 0.5 : window.innerWidth / window.innerHeight
   const vw = Math.max(Math.abs(bx - ax) + 280, (Math.abs(by - ay) + 280) * aspect, 400)

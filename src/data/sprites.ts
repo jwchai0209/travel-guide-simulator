@@ -76,7 +76,46 @@ export const NPC_ROLE_BY_KIND: Record<string, NpcRole> = { positive: 'adult', ne
 
 export type VehicleSheet = 'vehicle-taxi' | 'vehicle-bus' | 'vehicle-train' | 'vehicle-boat' | 'vehicle-plane'
 
-// 스프라이트 방향 규칙이다. 모든 걷기와 이동 시트는 오른쪽을 보고 그려진 것을 기준으로 한다.
-// 왼쪽을 보고 그려진 시트만 아래 목록에 이름 앞부분을 적는다. 걸어가는 방향이 왼쪽이면 기준 시트는 뒤집고 왼쪽 시트는 그대로 둔다.
-const FACES_LEFT = ['npc-passerby']
-export const facesLeft = (sheet: string) => FACES_LEFT.some((p) => sheet.startsWith(p))
+// 스프라이트 방향표이다. 걷기와 이동 시트가 바라보는 방향을 시트 이름별로 적는다. 세션63 방향표 75건이다.
+// e 동, w 서, se 남동, sw 남서, s 남, front 정면이다.
+export type Facing = 'e' | 'w' | 'se' | 'sw' | 's' | 'front'
+const FACING: Record<string, Facing> = {
+  'couple-f-01': 'sw', 'couple-f-02': 'sw', 'couple-f-03': 'sw',
+  'couple-f-04': 'sw', 'couple-lean-01': 'e', 'couple-m-01': 'w',
+  'couple-m-02': 's', 'couple-m-03': 'w', 'couple-m-04': 'sw',
+  'existing-couple-f': 's', 'existing-couple-m': 'e', 'existing-dad': 'sw',
+  'existing-kid': 'sw', 'existing-mom': 'sw', 'existing-solo-f': 'se',
+  'existing-solo-m': 'front', 'family-dad-01': 'w', 'family-dad-02': 'sw',
+  'family-dad-03': 'sw', 'family-dad-04': 'sw', 'family-kid-01': 'e',
+  'family-kid-02': 's', 'family-kid-03': 'w', 'family-kid-04': 'w',
+  'family-mom-01': 'sw', 'family-mom-02': 'sw', 'family-mom-03': 'sw',
+  'family-mom-04': 'sw', 'fickle-01': 'se', 'fickle-02': 'front',
+  'fickle-03': 'w', 'fickle-04': 'w', 'guest-new-01': 'w',
+  'guest-new-02': 'w', 'guest-new-03': 'front', 'guest-new-04': 'sw',
+  'guest-new-05': 'w', 'guest-new-06': 'sw', 'guest-new-07': 'sw',
+  'guest-new-08': 's', 'mystery-01': 'sw', 'mystery-02': 'w',
+  'mystery-03': 'se', 'mystery-04': 'sw', 'npc-adult-01': 'w',
+  'npc-adult-02': 'sw', 'npc-adult-03': 'w', 'npc-elderly-01': 's',
+  'npc-elderly-02': 'sw', 'npc-elderly-03': 'w', 'npc-job-01': 'w',
+  'npc-job-02': 's', 'npc-job-03': 's', 'npc-merchant-01': 'sw',
+  'npc-merchant-02': 'w', 'npc-merchant-03': 'sw', 'npc-passerby-01': 'sw',
+  'npc-passerby-02': 'w', 'npc-passerby-03': 'sw', 'npc-taxi-01': 'w',
+  'npc-taxi-02': 'w', 'npc-taxi-03': 'front', 'solo-f-01': 'sw',
+  'solo-f-02': 'sw', 'solo-f-03': 'sw', 'solo-f-04': 'w',
+  'solo-m-01': 'se', 'solo-m-02': 's', 'solo-m-03': 's',
+  'solo-m-04': 'sw', 'vehicle-plane': 'e', 'vehicle-train': 'e',
+  'vehicle-taxi': 'e', 'vehicle-bus': 'e', 'vehicle-boat': 'e'
+}
+// 시트가 바라보는 좌우 성분이다. 오른쪽이 1이고 왼쪽이 -1이다. 정면과 남은 좌우 성분이 없어 0이다.
+// 방향표에 없는 시트는 오른쪽(1)으로 보고 기존 동작을 유지한다.
+const sideOf = (sheet: string): -1 | 0 | 1 => {
+  const f = FACING[sheet]
+  if (!f) return 1
+  return f === 'e' || f === 'se' ? 1 : f === 'w' || f === 'sw' ? -1 : 0
+}
+// 왼쪽으로 가는지 여부를 받아 좌우 반전이 필요한지 정한다. 시트와 이동의 좌우 성분이 반대일 때만 뒤집는다.
+export const needsFlip = (sheet: string, movingLeft: boolean): boolean => {
+  const side = sideOf(sheet)
+  if (side === 0) return false
+  return movingLeft ? side === 1 : side === -1
+}
