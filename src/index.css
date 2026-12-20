@@ -1043,3 +1043,10 @@ html, body { height: 100%; overflow: hidden; }
 /* 겹침 여백은 퍼센트가 아니라 인물 칸 크기 기준이다. 퍼센트는 부모 폭 기준이라 폭이 정해지지 않은 줄에서 어긋난다. */
 .party .sprite { margin-inline: calc(var(--u) * var(--s, 1) * -0.1); }
 .instax-photo .party .sprite { margin-inline: calc(var(--u) * var(--s, 1) * -0.2); }
+
+.compare-screen { overflow-y: auto; padding: 16px; gap: 12px; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare-item { margin: 0; text-align: center; }
+.compare-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--sea-900); image-rendering: auto; }
+.compare-figure img { aspect-ratio: 1 / 1; background: #e8dfc8; }
+.compare-item figcaption { font-size: 0.8rem; margin-top: 4px; }

@@ -12,6 +12,7 @@ import GuideScreen from './GuideScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 import { t } from './strings'
+import CompareScreen from './CompareScreen'
 import CityReel from './CityReel'
 import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
@@ -27,7 +28,7 @@ import { SPRITE_UNIT, TITLE_SHEETS, feetDrop, spriteScale, titleFps, titleScroll
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
 export default function App() {
-  const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'guide' | 'summary'>('title')
+  const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
   const [guest, setGuest] = useState<Guest | null>(null)
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -115,6 +116,8 @@ export default function App() {
     body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
   } else if (screen === 'summary' && guest && city && itinerary) {
     body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => setScreen('title')} />
+  } else if (screen === 'compare') {
+    body = <CompareScreen onBack={() => setScreen('title')} />
   } else {
     body = (
       <main className="desk-screen title-screen">
@@ -133,6 +136,7 @@ export default function App() {
           <p className="title-tag">{t('ui.start.tagline')}</p>
         </div>
         <Cta onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
+        <button type="button" className="ghost" onClick={() => setScreen('compare')}>{t('ui.compare.open')}</button>
       </main>
     )
   }
