@@ -13,6 +13,12 @@ interface Props {
 // 판정 뒤 다음 라운드까지 남기는 시간이다.
 const JUDGED_REMAIN_MS = 1000
 
+// 정식 리소스가 있는 장소의 프레임 그림이다.
+const frameFiles = import.meta.glob('../assets/minigame-resources/*/frame.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const frameOf = (placeId: string) => Object.entries(frameFiles).find(([path]) => path.includes(`/${placeId}/`))?.[1]
+// 초점이 가장 흐릴 때의 블러 크기(px)이다. 코드 블러로 조절한다.
+const MAX_BLUR = 10
+
 const ARROW: Record<SwipeDir, string> = { left: '⬅️', up: '⬆️', right: '➡️' }
 
 // 장소 미니게임. 시도 5번을 고정 시간으로 연다. 시도마다 첫 입력만 판정한다.
@@ -26,6 +32,9 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   const startAt = useRef(0)
   const posRef = useRef(0)
   const swipeStart = useRef<[number, number] | null>(null)
+  // 스와이프 흔적이다. 패드 안 좌표이다.
+  const [trail, setTrail] = useState<[number, number][]>([])
+  const padRect = useRef<DOMRect | null>(null)
   // 판정이 내려졌는지와 이번 시도가 끝나는 시각(ms)이다. 판정 뒤에는 남은 시간을 1초로 줄인다.
   const judged = useRef(false)
   const deadline = useRef(game.secs * 1000)
@@ -70,9 +79,16 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   const onSwipeEnd = (e: PointerEvent) => {
     const s = swipeStart.current
     swipeStart.current = null
+    // 흔적은 잠깐 남겼다가 지운다.
+    window.setTimeout(() => setTrail([]), 350)
     if (!s) return
     const dir = swipeDir(e.clientX - s[0], e.clientY - s[1])
     if (dir) judge(SWIPE_DIRS.indexOf(dir) === round.answer)
+  }
+
+  const trailAt = (e: PointerEvent): [number, number] => {
+    const r = padRect.current
+    return r ? [e.clientX - r.left, e.clientY - r.top] : [0, 0]
   }
 
   const hits = results.filter(Boolean).length
@@ -99,10 +115,11 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
         </>
       ) : game.kind === 'shutter' ? (
         <>
+          {/* 초점형. 대상이 또렷해졌다 흐려졌다 한다. 또렷할 때 탭한다. */}
           <div className="mini-view" aria-hidden="true">
             <span className="mini-scene">{game.scene}</span>
-            <span className="mini-frame" />
-            <span className="mini-subject" style={{ left: `${pos * 100}%` }}>{game.subject}</span>
+            {frameOf(game.placeId) ? <img className="mini-frame-art" src={frameOf(game.placeId)} alt="" /> : <span className="mini-frame" />}
+            <span className="mini-subject focus" style={{ filter: `blur(${(Math.abs(pos - 0.5) * 2 * MAX_BLUR).toFixed(1)}px)` }}>{game.subject}</span>
           </div>
           <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
         </>
@@ -114,11 +131,19 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
           </div>
           <div
             className="mini-pad"
-            onPointerDown={(e) => { swipeStart.current = [e.clientX, e.clientY] }}
+            onPointerDown={(e) => {
+              swipeStart.current = [e.clientX, e.clientY]
+              padRect.current = e.currentTarget.getBoundingClientRect()
+              setTrail([trailAt(e)])
+            }}
+            onPointerMove={(e) => { if (swipeStart.current) setTrail((tr) => [...tr, trailAt(e)]) }}
             onPointerUp={onSwipeEnd}
-            onPointerCancel={() => { swipeStart.current = null }}
+            onPointerCancel={() => { swipeStart.current = null; setTrail([]) }}
           >
             {t('minigame.common.swipe_pad')}
+            {trail.length > 1 && (
+              <svg className="mini-trail" aria-hidden="true"><polyline points={trail.map((p) => p.join(',')).join(' ')} /></svg>
+            )}
           </div>
         </>
       )}

@@ -875,7 +875,7 @@ html, body { height: 100%; overflow: hidden; }
 .tl-band header { display: flex; justify-content: space-between; font-size: 0.85rem; opacity: 0.9; }
 .tl-band.off { opacity: 0.45; }
 .tl-band.target { outline: 2px dashed var(--orange); cursor: pointer; }
-.tl-card { background: var(--cream); color: var(--ink); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; touch-action: none; cursor: grab; user-select: none; -webkit-touch-callout: none; min-width: 120px; }
+.tl-card { background: var(--cream); color: var(--ink); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-touch-callout: none; min-width: 120px; }
 .tl-card.candidate { box-shadow: 0 2px 0 var(--chip-shade); }
 .tl-card.active { background: var(--cream-3); outline: 2px solid var(--orange); }
 .tl-card.lifted { opacity: 0.4; }
@@ -1050,3 +1050,37 @@ html, body { height: 100%; overflow: hidden; }
 .compare-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--sea-900); image-rendering: auto; }
 .compare-figure img { aspect-ratio: 1 / 1; background: #e8dfc8; }
 .compare-item figcaption { font-size: 0.8rem; margin-top: 4px; }
+
+/* 세션60. 카드는 0.5초 눌러야 끌린다. 이동수단은 카드 안에서 고른다. */
+.tl-card { flex-wrap: wrap; }
+.tl-card.held { outline: 2px dashed var(--orange); touch-action: none; }
+.tl-leg { display: contents; }
+.tl-leg.depart .tl-next { flex-direction: row; width: 100%; justify-content: flex-start; border-left: 0; padding-left: 0; border-bottom: 2px dashed var(--paper-line); padding-bottom: 4px; }
+.tl-next { display: flex; flex-direction: column; align-items: center; background: transparent; color: var(--ink); box-shadow: none; border-radius: 8px; cursor: pointer; }
+.tl-next.open { background: var(--cream-3); }
+.tl-next-label { font-size: 0.72rem; font-weight: 700; }
+.tl-modes { flex-basis: 100%; width: 100%; order: 10; padding-top: 6px; border-top: 2px dashed var(--paper-line); }
+.tl-leg.depart .tl-modes { order: 0; border-top: 0; padding: 0 0 6px; }
+.stay-fold > summary h2 { display: inline; }
+.stay-fold > summary { cursor: pointer; font-weight: 800; list-style: none; }
+.stay-fold > summary::before { content: '▸ '; }
+.stay-fold[open] > summary::before { content: '▾ '; }
+
+/* 세션60. 엔피씨와 손님을 겹치지 않게 좌우 끝에 따로 세운다. 손님은 오른쪽, 엔피씨는 왼쪽이다. */
+.guide-guest.with-npc { left: auto; right: 3%; translate: 0 0; margin-left: 0; }
+.guide-talker { left: 3%; }
+
+/* 세션60. 초점형 사진과 스와이프 흔적이다. */
+.mini-subject.focus { left: 50%; transition: filter 60ms linear; }
+.mini-frame-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; image-rendering: pixelated; }
+.mini-pad { position: relative; }
+.mini-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mini-trail polyline { fill: none; stroke: var(--orange, #e8833a); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+
+/* 세션60. 영수증은 위아래 장식을 따로 붙이고 가운데는 내용만큼 늘린다. 그림을 통째로 늘리면 점선이 본문 안으로 밀려 글이 밖으로 나간다. */
+.receipt-panel { background: #fff6db; padding: 0; border-inline: 3px solid #1d3548; border-radius: 0; }
+.receipt-panel::before, .receipt-panel::after { content: ''; display: block; width: calc(100% + 6px); margin-inline: -3px; background-image: url('./assets/ui/RES-UI-10-receipt.png'); background-size: 100% auto; background-repeat: no-repeat; }
+.receipt-panel::before { aspect-ratio: 768 / 110; background-position: top; }
+.receipt-panel::after { aspect-ratio: 768 / 154; background-position: bottom; }
+.receipt-panel > * { margin-inline: 9%; }
+.receipt-panel > .paper-title { margin-top: 0; }

@@ -360,8 +360,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const checkInOptions = timeOptions(CHECK_IN.min, CHECK_IN.max)
   const checkInRow = nightLodging && earlyAt !== null ? { name: nightLodging.name, time: earlyAt, early: earlyAt < CHECK_IN_MINUTE, options: checkInOptions } : null
     const lodgingPanel = (
-    <section className="panel cream step-panel" aria-label={t('ui.planner.lodging_select')}>
-      <h2 className="sub">{t('ui.planner.day_lodging', { day: dayIndex + 1 })}</h2>
+    <details key={dayIndex} className="panel cream step-panel stay-fold" aria-label={t('ui.planner.lodging_select')}>
+      <summary><h2 className="sub">{t('ui.planner.day_lodging', { day: dayIndex + 1 })}</h2></summary>
       {morningStay && morningLodging && (
         <div className="stay-row">
           <span className="field-title">{t('ui.planner.morning_lodging', { name: morningLodging.name })}</span>
@@ -406,7 +406,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       )}
       <p className="field-note">{t('ui.planner.luggage_note')}</p>
       <p className="field-note">{t('ui.planner.lodging_total_note', { nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)), early: formatWon(costParts.earlyCheckIn) })}</p>
-    </section>
+    </details>
   )
 
   const rentalPanel = (

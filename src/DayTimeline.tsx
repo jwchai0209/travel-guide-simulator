@@ -7,8 +7,10 @@ import { modeIcons } from './ui/transportIcons'
 import { pickableModes, RENTAL_MODE, modeById } from './data/transport'
 import { t } from './strings'
 
-// 이 거리 이상 움직이면 탭이 아니라 끌기로 본다.
+// 이 거리 이상 움직이면 탭이 아니라 이동으로 본다.
 const DRAG_TOLERANCE = 8
+// 카드를 이 시간 이상 누르고 있어야 끌 수 있다. 그 전에 움직이면 스크롤로 본다.
+const HOLD_MS = 500
 
 // 끌고 있는 카드가 스크롤 영역 위아래 끝에서 이 거리 안에 들어오면 화면이 스크롤된다.
 const EDGE_ZONE = 72
@@ -40,7 +42,24 @@ interface Props {
 
 export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace }: Props) {
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null)
-  const origin = useRef<{ x: number; y: number; id: string; moved: boolean } | null>(null)
+  const origin = useRef<{ x: number; y: number; id: string; moved: boolean; held: boolean } | null>(null)
+  const holdTimer = useRef<number | null>(null)
+  // 0.5초 눌러 끌 수 있게 된 카드이다.
+  const [held, setHeld] = useState<string | null>(null)
+  // 이동수단 선택 줄을 펼친 구간의 키이다.
+  const [openLeg, setOpenLeg] = useState<string | null>(null)
+  const clearHold = () => {
+    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current)
+    holdTimer.current = null
+  }
+  useEffect(() => clearHold, [])
+  // 끌 수 있는 상태에서는 손가락 움직임이 화면 스크롤로 넘어가지 않게 막는다.
+  useEffect(() => {
+    if (!held) return
+    const stop = (e: TouchEvent) => { if (e.cancelable) e.preventDefault() }
+    window.addEventListener('touchmove', stop, { passive: false })
+    return () => window.removeEventListener('touchmove', stop)
+  }, [held])
   const pointer = useRef({ x: 0, y: 0 })
   // 카드를 끄는 동안 화면 위아래 끝에 닿으면 스크롤 영역을 움직인다. 가까울수록 빠르다.
   const dragging = drag !== null
@@ -75,27 +94,81 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
     return { from: b.from * 60, to: b.to * 60 }
   }
 
+  const reset = () => {
+    clearHold()
+    origin.current = null
+    setHeld(null)
+    setDrag(null)
+  }
   const onDown = (e: React.PointerEvent<HTMLElement>, id: string) => {
-    origin.current = { x: e.clientX, y: e.clientY, id, moved: false }
-    try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 포인터가 이미 끝난 경우이다 */ }
+    origin.current = { x: e.clientX, y: e.clientY, id, moved: false, held: false }
+    pointer.current = { x: e.clientX, y: e.clientY }
+    clearHold()
+    holdTimer.current = window.setTimeout(() => {
+      holdTimer.current = null
+      if (!origin.current) return
+      origin.current.held = true
+      setHeld(id)
+    }, HOLD_MS)
   }
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
     const o = origin.current
     if (!o) return
-    if (!o.moved && Math.hypot(e.clientX - o.x, e.clientY - o.y) > DRAG_TOLERANCE) o.moved = true
+    const far = Math.hypot(e.clientX - o.x, e.clientY - o.y) > DRAG_TOLERANCE
+    if (!o.held) {
+      // 0.5초 전에 움직이면 끌기가 아니다. 스크롤이 되도록 누름을 취소한다.
+      if (far) reset()
+      return
+    }
+    try { if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId) } catch { /* 포인터가 이미 끝난 경우이다 */ }
+    if (far) o.moved = true
     pointer.current = { x: e.clientX, y: e.clientY }
     if (o.moved) setDrag({ id: o.id, x: e.clientX, y: e.clientY })
   }
   const onUp = (e: React.PointerEvent<HTMLElement>) => {
     const o = origin.current
-    origin.current = null
-    setDrag(null)
+    reset()
     if (!o) return
-    if (!o.moved) return onSelect(o.id === activeId ? null : o.id)
+    if (!o.held) return onSelect(o.id === activeId ? null : o.id)
+    if (!o.moved) return
     // 배치 후보 칸에 놓으면 시간표에서 빼 후보로 돌려보낸다.
     if (placements.some((pl) => pl.placeId === o.id) && document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-tray]')) return onUnplace(o.id)
     const band = bandAt(e.clientX, e.clientY)
     if (band) onDrop(o.id, band)
+  }
+
+  // 구간 하나의 이동수단 줄이다. 누르면 아래에 수단 고르기가 펼쳐진다. 구간은 카드에서 출발하는 이동이다.
+  const legRow = (leg: Leg, label?: string) => {
+    const m = modeById(rental ? RENTAL_MODE : leg.mode)
+    const open = openLeg === leg.key && !rental
+    return (
+      <div className={`tl-leg ${leg.kind}`} key={leg.key}>
+        <button
+          type="button"
+          className={`tl-next ${open ? 'open' : ''}`}
+          aria-expanded={open}
+          aria-label={t('ui.planner.tl_next_aria', { minutes: leg.minutes, mode: m.name })}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); if (!rental) setOpenLeg(open ? null : leg.key) }}
+        >
+          {label && <span className="tl-next-label">{label}</span>}
+          <img src={modeIcons[m.id]} alt="" title={m.name} />
+          <span className="tl-next-min">{t('ui.planner.tl_next_minutes', { minutes: leg.minutes })}</span>
+        </button>
+        {open && (
+          <div className="mode-icons tl-modes" role="radiogroup" aria-label={t('ui.planner.table_mode_aria', { name: leg.toPlace.name })} onPointerDown={(e) => e.stopPropagation()}>
+            {pickableModes.map((pm) => (
+              <button key={pm.id} type="button" role="radio" aria-checked={leg.mode === pm.id} aria-label={pm.name} title={pm.name} className={`mode-icon ${leg.mode === pm.id ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); onMode(leg.key, pm.id) }}>
+                <img src={modeIcons[pm.id]} alt="" /><span>{pm.name}</span>
+              </button>
+            ))}
+            <button type="button" role="radio" aria-checked={false} aria-label={modeById(RENTAL_MODE).name} title={modeById(RENTAL_MODE).name} className="mode-icon" onClick={(e) => { e.stopPropagation(); onRental() }}>
+              <img src={modeIcons[RENTAL_MODE]} alt="" /><span>{modeById(RENTAL_MODE).name}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    )
   }
 
   const card = (id: string, pl?: Placement) => {
@@ -104,23 +177,25 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
     const fit = pl ? isInBestHours(pl, places) : null
     // 다음 장소까지의 이동이다. 마지막 장소는 숙소로 돌아가는 이동이다.
     const next = pl ? legs.find((l) => l.from?.placeId === id) : undefined
-    const nextMode = next ? modeById(rental ? RENTAL_MODE : next.mode) : null
+    // 첫 카드는 숙소에서 오는 이동도 설정한다.
+    const depart = pl ? legs.find((l) => l.kind === 'depart' && l.to?.placeId === id) : undefined
     return (
       <div
         key={id}
         role="button"
         tabIndex={0}
         data-card={id}
-        className={`tl-card ${pl ? 'placed' : 'candidate'} ${id === activeId ? 'active' : ''} ${drag?.id === id ? 'lifted' : ''}`}
+        className={`tl-card ${pl ? 'placed' : 'candidate'} ${id === activeId ? 'active' : ''} ${drag?.id === id ? 'lifted' : ''} ${held === id ? 'held' : ''}`}
         aria-pressed={id === activeId}
         aria-label={pl ? t('ui.planner.tl_card_placed_aria', { name: p.name, start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)) }) : t('ui.planner.tl_card_aria', { name: p.name })}
         onPointerDown={(e) => onDown(e, id)}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={() => { origin.current = null; setDrag(null) }}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id === activeId ? null : id) } }}
+        onPointerCancel={reset}
+        onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelect(id === activeId ? null : id) } }}
         onContextMenu={(e) => e.preventDefault()}
       >
+        {depart && legRow(depart, t('ui.planner.tl_depart'))}
         <div className="tl-card-main">
         <strong>{requiredIds.includes(id) && <span className="star">★ </span>}{shortName(p.name)}</strong>
         {pl ? (
@@ -132,12 +207,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
           <span className="tl-time">{bestHoursText(p.bestStartHour, p.bestEndHour)}</span>
         )}
         </div>
-        {next && nextMode && (
-          <div className="tl-next" aria-label={t('ui.planner.tl_next_aria', { minutes: next.minutes, mode: nextMode.name })}>
-            <span className="tl-next-min">{t('ui.planner.tl_next_minutes', { minutes: next.minutes })}</span>
-            <img src={modeIcons[nextMode.id]} alt="" title={nextMode.name} />
-          </div>
-        )}
+        {next && legRow(next)}
         {pl && id === activeId && (
           <button type="button" className="tl-card-x" aria-label={t('ui.planner.tl_unplace_aria', { name: p.name })} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onUnplace(id) }}>×</button>
         )}
@@ -146,7 +216,6 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
   }
 
   const activePlace = activeId ? placeOf(activeId) : null
-  const activeLeg = activeId ? legs.find((l) => l.to?.placeId === activeId) : undefined
   const armed = !!activeId && !activePlaced
 
   const detail = activePlace && activePlaced && (
@@ -158,22 +227,6 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         <span className="slots">{t('ui.planner.table_minutes', { minutes: activePlaced.durationMinutes })}</span>
         <button type="button" className="ghost small" aria-label={t('ui.planner.table_longer', { name: activePlace.name })} disabled={activePlaced.durationMinutes + SLOT_MINUTES > activePlace.maxStayMinutes} onClick={() => onSpan(activePlace.id, { startMinute: activePlaced.startMinute, durationMinutes: activePlaced.durationMinutes + SLOT_MINUTES })}>+</button>
       </div>
-      {activeLeg && (
-        <div className="tl-row">
-          <span className="field-title">{t('ui.planner.tl_mode')}</span>
-          <div className="mode-icons" role="radiogroup" aria-label={t('ui.planner.table_mode_aria', { name: activePlace.name })}>
-            {pickableModes.map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={!rental && activeLeg.mode === m.id} aria-label={m.name} title={m.name} disabled={rental} className={`mode-icon ${!rental && activeLeg.mode === m.id ? 'on' : ''}`} onClick={() => onMode(activeLeg.key, m.id)}>
-                <img src={modeIcons[m.id]} alt="" /><span>{m.name}</span>
-              </button>
-            ))}
-            <button type="button" role="radio" aria-checked={rental} aria-label={modeById(RENTAL_MODE).name} title={modeById(RENTAL_MODE).name} className={`mode-icon ${rental ? 'on' : ''}`} onClick={onRental}>
-              <img src={modeIcons[RENTAL_MODE]} alt="" /><span>{modeById(RENTAL_MODE).name}</span>
-            </button>
-          </div>
-          <span className="to">{t('ui.planner.table_leg_minutes', { minutes: activeLeg.minutes })}</span>
-        </div>
-      )}
       {rental && <p className="field-note">{t('ui.planner.tl_rental_locked')}</p>}
       <button type="button" className="ghost small" onClick={() => onUnplace(activePlace.id)}>{t('ui.planner.tl_unplace')}</button>
     </section>

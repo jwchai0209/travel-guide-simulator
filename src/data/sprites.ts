@@ -75,3 +75,8 @@ export const npcSheet = (role: NpcRole, seed: string): string => {
 export const NPC_ROLE_BY_KIND: Record<string, NpcRole> = { positive: 'adult', neutral: 'passerby', negative: 'merchant', special: 'job' }
 
 export type VehicleSheet = 'vehicle-taxi' | 'vehicle-bus' | 'vehicle-train' | 'vehicle-boat' | 'vehicle-plane'
+
+// 스프라이트 방향 규칙이다. 모든 걷기와 이동 시트는 오른쪽을 보고 그려진 것을 기준으로 한다.
+// 왼쪽을 보고 그려진 시트만 아래 목록에 이름 앞부분을 적는다. 걸어가는 방향이 왼쪽이면 기준 시트는 뒤집고 왼쪽 시트는 그대로 둔다.
+const FACES_LEFT = ['npc-passerby']
+export const facesLeft = (sheet: string) => FACES_LEFT.some((p) => sheet.startsWith(p))

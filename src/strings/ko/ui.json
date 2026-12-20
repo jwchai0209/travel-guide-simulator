@@ -129,6 +129,7 @@
   "ui.planner.leg_blocked": " 다음 블록이나 비행기 시간과 겹쳐 고를 수 없습니다.",
   "ui.planner.leg_use": "이 수단으로 이동",
   "ui.planner.stepbar_label": "일정 설계 단계",
+  "ui.planner.tl_depart": "숙소에서",
   "ui.planner.tl_next_minutes": "{minutes}분",
   "ui.planner.tl_next_aria": "다음 장소까지 {mode} {minutes}분",
   "ui.planner.tl_unplace_aria": "{name} 카드를 배치 후보로 돌리기",

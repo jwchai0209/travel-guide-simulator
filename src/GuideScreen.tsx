@@ -223,7 +223,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
             {card?.step.key === 'airport-pickup' && guest.sprites.length > 0 ? (
               <PickupParty key={`pk-${day}`} sheets={guest.sprites} label={guestLabel} />
             ) : (
-              <span key={`${day}-${cursor}`} className="guide-guest" style={{ '--party': Math.max(1, guest.sprites.length) } as CSSProperties} role="img" aria-label={guestLabel}>{guestBody}</span>
+              <span key={`${day}-${cursor}`} className={`guide-guest ${npcKind ? 'with-npc' : ''}`} style={{ '--party': Math.max(1, guest.sprites.length) } as CSSProperties} role="img" aria-label={guestLabel}>{guestBody}</span>
             )}
             {npcKind && card && <span key={`npc-${card.key}`} className="guide-talker"><Sprite sheet={npcSheet(NPC_ROLE_BY_KIND[npcKind] ?? 'passerby', `${card.placeId ?? ''}${npcKind}`)} anim="talk" /></span>}
           </>
