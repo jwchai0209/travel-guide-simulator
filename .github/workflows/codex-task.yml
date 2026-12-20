@@ -53,6 +53,7 @@ jobs:
         run: |
           git config user.name "codex"
           git config user.email "codex@users.noreply.github.com"
+          node scripts/build-dashboard.mjs
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to commit."

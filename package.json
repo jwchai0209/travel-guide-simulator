@@ -8,7 +8,8 @@
     "validate": "node scripts/validate-content.ts",
     "build": "node scripts/validate-content.ts && tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dashboard": "node scripts/build-dashboard.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

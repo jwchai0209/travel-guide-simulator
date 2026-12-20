@@ -40,3 +40,11 @@ Muse는 대시보드를 손으로 갱신하지 않고 생성된 결과를 확인
 루핑 이미지 금지 규칙은 없어졌다. Codex가 PixelLab으로 루핑 이미지도 다시 만든다. 품질을 확인해 보고서에 적는다.
 루트 workflows 폴더의 사본을 삭제했다. 워크플로 파일은 .github/workflows 에만 둔다.
 .codex_task 의 중복 작업서 minigame-images.md 를 삭제했다.
+
+## 2026-12-21
+
+대시보드를 만들었다. 개발 현황을 보는 내부 대시보드이고 배포하지 않는다.
+위치는 .dashboard 이고 스크립트는 scripts/build-dashboard.mjs 이다. npm run dashboard 로 실행한다.
+세션 보고서와 작업 보고서만 보여준다. QA 보고서는 넣지 않는다.
+대시보드 전용 워크플로는 만들지 않았다. 보고서를 쓰는 쪽이 같은 커밋에서 대시보드를 다시 만든다.
+Claude Code 는 CLAUDE.md 의 규칙대로 커밋 전에 실행한다. Codex 작업은 워크플로의 커밋 단계가 실행한다.
