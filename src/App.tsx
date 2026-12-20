@@ -20,10 +20,11 @@ import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
 import PlaceIcon from './ui/PlaceIcon'
 import Stage from './ui/Stage'
-import Sprite, { Party } from './ui/Sprite'
+import { Party } from './ui/Sprite'
+import MotionImg from './ui/MotionImg'
 import candidates from './data/cityCandidates.json'
 import { loopByStem, randomPlaceLoop } from './data/placeImages'
-import { SPRITE_UNIT, TITLE_SHEETS, feetDrop, spriteScale, titleFps, titleScrollSeconds } from './data/sprites'
+import { TITLE_SHEETS } from './data/sprites'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 
@@ -56,7 +57,7 @@ export default function App() {
             <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
             <p className="request-required">{t('ui.guest.required_label')}</p>
             <ul className="pin-list">
-              {requiredIds(guest).map((id) => <li key={id}><PlaceIcon id={id} /> {places.find((p) => p.id === id)?.name ?? id}</li>)}
+              {requiredIds(guest).map((id) => { const name = places.find((p) => p.id === id)?.name ?? id; return <li key={id} className={name.length > 7 ? 'long' : ''}><PlaceIcon id={id} /> {name}</li> })}
             </ul>
             </div>
             <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
@@ -91,7 +92,7 @@ export default function App() {
           {candidates.map((c) => (
             <RequestPanel key={c.id} title={t(`ui.city.candidate_${c.id}_name`)}>
               <div className="city-soon" aria-label={t('ui.city.soon_label', { name: t(`ui.city.candidate_${c.id}_name`) })}>
-                {loopByStem(c.art) && <img src={loopByStem(c.art) ?? undefined} alt="" />}
+                {loopByStem(c.art) && <MotionImg src={loopByStem(c.art) ?? ""} />}
                 <span className="city-soon-text">{t('ui.city.soon')}</span>
               </div>
               <p>{t(`ui.city.candidate_${c.id}_desc`)}</p>
@@ -122,16 +123,14 @@ export default function App() {
     body = (
       <main className="desk-screen title-screen">
         <div className="title-scene">
-          {titleLoop && <img className="title-bg" src={titleLoop} alt="" />}
+          {titleLoop && <MotionImg className="title-bg" src={titleLoop} />}
           <div className="title-sign">
             <p className="title-agency">{t('ui.start.agency')}</p>
             <h1>{t('ui.app.title')}</h1>
             <p>{t('ui.app.intro')}</p>
           </div>
           <div className="title-guests" aria-hidden="true">
-            <div className="title-track" style={{ animationDuration: `${titleScrollSeconds(TITLE_SHEETS).toFixed(1)}s` }}>
-              {[...TITLE_SHEETS, ...TITLE_SHEETS].map((sheet, i) => <span key={i} className="title-walker" style={{ marginBottom: -feetDrop(sheet, SPRITE_UNIT * spriteScale(sheet)) }}><Sprite sheet={sheet} anim="walk" flip fps={titleFps(sheet)} /></span>)}
-            </div>
+            <Party className="title-party" sheets={TITLE_SHEETS} anim="joy" />
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
         </div>

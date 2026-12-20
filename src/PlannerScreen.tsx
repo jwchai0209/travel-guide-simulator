@@ -3,6 +3,7 @@ import DayTimeline from './DayTimeline'
 import PuzzleMap from './PuzzleMap'
 import type { MapTip } from './PuzzleMap'
 import Sprite, { Party } from './ui/Sprite'
+import MotionImg from './ui/MotionImg'
 import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
@@ -198,6 +199,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     setNotice('')
   }
   const goDay = (i: number) => {
+    // 날짜를 바꾸면 전체 지도로 돌아간다.
+    setPlaceQuad(null)
     setSelected(i)
     setNotice('')
     setLegPick(null)
@@ -376,7 +379,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       )}
       {nightLodging && (
         <figure className="lodging-art">
-          <img src={lodgingArtUrl(nightLodging.id, lodgingLightAt(earlyAt ?? CHECK_IN_MINUTE)) ?? undefined} alt={t('ui.planner.lodging_art_alt', { name: nightLodging.name })} />
+          <MotionImg src={lodgingArtUrl(nightLodging.id, lodgingLightAt(earlyAt ?? CHECK_IN_MINUTE)) ?? ''} alt={t('ui.planner.lodging_art_alt', { name: nightLodging.name })} />
           <figcaption>{nightLodging.name}</figcaption>
         </figure>
       )}
@@ -559,6 +562,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           places={places}
           focusId={focusId}
           markers={mapMarkers}
+          otherDays={Object.fromEntries(must.map((id) => [id, itinerary.days.findIndex((d) => pickedIds(d).includes(id))]).filter(([id, at]) => (at as number) >= 0 && at !== dayIndex && !pickedIds(day).includes(id as string)).map(([id, at]) => [id, (at as number) + 1]))}
           requiredIds={must}
           routes={[]}
           homes={null}

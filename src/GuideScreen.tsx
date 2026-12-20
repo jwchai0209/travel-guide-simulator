@@ -16,6 +16,7 @@ import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import { Choice, Dialog } from './ui/Dialog'
 import Sprite, { Party } from './ui/Sprite'
+import MotionImg from './ui/MotionImg'
 import GuideMapWalk, { GuideAirportMap } from './GuideMapWalk'
 import { NPC_ROLE_BY_KIND, npcSheet } from './data/sprites'
 import type { SpriteAnim } from './data/sprites'
@@ -219,7 +220,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
           <GuideMapWalk key={`mw-${day}-${cursor}`} fromId={card.step.fromId ?? ''} toId={card.step.toId ?? ''} party={guest.sprites} vehicle={vehicleSheet} passerby={vehicle === 'walk' ? npcSheet('passerby', card.step.key) : null} />
         ) : (
           <>
-            {atAirport ? <GuideAirportMap /> : place ? <PlaceArt place={place} playing kind={card?.step.kind === 'move' ? 'moving' : 'fixed'} /> : done && dayLodgingArt ? <img src={dayLodgingArt} alt="" className="place-loop" /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
+            {atAirport ? <GuideAirportMap /> : place ? <PlaceArt place={place} playing kind={card?.step.kind === 'move' ? 'moving' : 'fixed'} /> : done && dayLodgingArt ? <MotionImg src={dayLodgingArt} className="place-loop" /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
             {card?.step.key === 'airport-pickup' && guest.sprites.length > 0 ? (
               <PickupParty key={`pk-${day}`} sheets={guest.sprites} label={guestLabel} />
             ) : (

@@ -1,6 +1,7 @@
 import { placeImageUrl, placeLoopUrl, placeVideoUrl } from './data/placeImages'
 import type { LoopKind } from './data/placeImages'
 import type { Place } from './data/types'
+import MotionImg from './ui/MotionImg'
 
 interface Props {
   place: Place
@@ -15,7 +16,7 @@ interface Props {
 export default function PlaceArt({ place, playing, kind = 'fixed' }: Props) {
   // 새 루핑은 움직이는 webp라 이미지 태그가 그대로 재생한다. 없으면 이동 루핑 대신 고정 루핑을 쓴다.
   const loop = placeLoopUrl(place.id, kind) ?? placeLoopUrl(place.id, 'fixed')
-  if (loop) return <img src={loop} alt="" className="place-loop" />
+  if (loop) return <MotionImg src={loop} className="place-loop" />
   const image = placeImageUrl(place)
   const video = placeVideoUrl(place)
   return (

@@ -1,5 +1,5 @@
 import { AIRPORT, zoneName } from './data/zones'
-import { fixedLodgings } from './data/lodgings'
+import { fixedLodgings, nightCost } from './data/lodgings'
 import { MAP_SIZE, displayOf } from './data/puzzleMap'
 import { HALF_H, HALF_W, QUADRANTS, fullMapUrl, mapIconUrl, mapMaskUrl, quadrantMapUrl, quadrantOf, quadrantRect } from './data/mapAssets'
 import type { Quadrant } from './data/mapAssets'
@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { t } from './strings'
 import { pinSkin } from './ui/resources'
 import { Party } from './ui/Sprite'
+import MotionImg from './ui/MotionImg'
 
 // 이름이 길면 공백에서 두 줄로 나눈다.
 function lines(name: string): string[] {
@@ -48,6 +49,8 @@ interface Props {
   // 그날 배치한 장소와 시간순 번호이다.
   markers: { placeId: string; order: number; day: number }[]
   requiredIds: string[]
+  // 다른 날짜에 이미 고른 필수 방문장소이다. 값은 일차 번호이다.
+  otherDays?: Record<string, number>
   routes: MapRoute[]
   // 그날 나서는 숙소와 돌아오는 숙소이다. 없으면 숙소 강조가 없다.
   homes: { start: Lodging; end: Lodging } | null
@@ -80,7 +83,7 @@ function Label({ text, x, y, ts }: { text: string; x: number; y: number; ts: num
   )
 }
 
-export default function PuzzleMap({ places, focusId, markers, requiredIds, routes, homes, stayMarks, onLodgingClick, tips, onPlaceClick, standSheets, variant = 'places', quadrant, onQuadrant }: Props) {
+export default function PuzzleMap({ places, focusId, markers, requiredIds, otherDays, routes, homes, stayMarks, onLodgingClick, tips, onPlaceClick, standSheets, variant = 'places', quadrant, onQuadrant }: Props) {
   // 마우스를 올린 곳과 마지막으로 누른 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
@@ -95,6 +98,13 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
   const homeIds = new Set(homes ? [homes.start.id, homes.end.id] : [])
   // 장소 선택 단계에서도 고른 숙소는 계속 보인다. 고르지 않은 숙소는 그리지 않는다.
   const chosenIds = new Set((stayMarks ?? []).map((m) => m.lodgingId))
+  // 비싼 숙소일수록 순위가 앞이다. 전체 지도 외곽선 농도에 쓴다.
+  const priceRank = new Map([...fixedLodgings].sort((a, b) => nightCost(b) - nightCost(a)).map((l, i) => [l.id, i]))
+  const rankColor = (id: string) => {
+    const k = (priceRank.get(id) ?? 0) / Math.max(1, fixedLodgings.length - 1)
+    // 가장 비싼 숙소는 진한 빨강이고 싼 숙소는 옅은 빨강이다.
+    return `rgb(${Math.round(120 + 110 * k)}, ${Math.round(10 + 120 * k)}, ${Math.round(10 + 120 * k)})`
+  }
   const shownLodgings = variant === 'places' ? fixedLodgings.filter((l) => chosenIds.has(l.id)) : fixedLodgings
   // 확대 화면에는 그 구역 안의 아이콘만 그린다. 경계에 걸친 공항은 두 구역에서 모두 보인다.
   const inView = (id: string) => {
@@ -166,9 +176,10 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
             >
               <title>{t('ui.map.lodging_title', { name: l.name, area: t(l.area === 'downtown' ? 'ui.map.area_downtown' : 'ui.map.area_outskirts') })}</title>
               <rect x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} className="hit-box" />
+              {!zoomed && <rect x={x - icon / 2 - 2} y={y - icon / 2 - 2} width={icon + 4} height={icon + 4} rx={8} className="lodging-rank" style={{ stroke: rankColor(l.id), strokeWidth: 3.5 }} />}
               {iconImage(l.id, x, y, 'map-icon-img')}
               {zoomed && <Label text={l.name} x={x} y={y + icon / 2 + 6 * ts} ts={ts} />}
-              {marks.map((m, i) => (
+              {variant !== 'lodging' && marks.map((m, i) => (
                 <g key={m.night} className={m.selected ? 'stay-mark selected' : 'stay-mark'}>
                   <circle cx={x - icon / 2 + (7 + i * 15) * ts} cy={y - icon / 2 - 2} r={7 * ts} style={{ strokeWidth: 1.5 * ts }} />
                   <text x={x - icon / 2 + (7 + i * 15) * ts} y={y - icon / 2 - 2} textAnchor="middle" dominantBaseline="central" style={{ fontSize: 11 * ts }}>{m.night}</text>
@@ -215,7 +226,13 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
               <rect x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} className="hit-box" />
               {iconImage(p.id, x, y, `map-icon-img ${n !== undefined ? 'picked' : ''}`)}
               {zoomed && <Label text={p.name} x={x} y={y + icon / 2 + 6 * ts} ts={ts} />}
-              {(n !== undefined || required) && (
+              {otherDays?.[p.id] !== undefined && n === undefined && (
+                <g className="map-other-day" aria-hidden="true">
+                  <rect x={x - 22 * ts} y={y - icon / 2 - 20 * ts} width={44 * ts} height={18 * ts} rx={9 * ts} />
+                  <text x={x} y={y - icon / 2 - 11 * ts} textAnchor="middle" dominantBaseline="central" style={{ fontSize: 12 * ts }}>{t('ui.map.other_day', { day: otherDays[p.id] })}</text>
+                </g>
+              )}
+              {(n !== undefined || required) && otherDays?.[p.id] === undefined && (
                 <g className="map-pin" aria-hidden="true">
                   <image href={pinSkin[n !== undefined ? (required ? 'done' : 'selected') : 'required']} x={x - pw / 2} y={y - icon / 2 - ph + 6 * ts} width={pw} height={ph} />
                   {n !== undefined && !required && <text x={x} y={y - icon / 2 - ph * 0.55 + 6 * ts} textAnchor="middle" dominantBaseline="central" style={{ fontSize: 13 * ts }}>{n}</text>}
@@ -261,7 +278,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, route
         const chosen = (stayMarks ?? []).some((m) => m.selected && m.lodgingId === activeTip)
         return (
           <div className="map-tip-card" role="status" onClick={(e) => e.stopPropagation()}>
-            {tip.image && <img className="tip-art" src={tip.image} alt="" />}
+            {tip.image && <MotionImg className="tip-art" src={tip.image} />}
             <div className="tip-body">
               {tip.lines.map((line, i) => <p key={i} className={i === 0 ? 'tip-head' : ''}>{line}</p>)}
               {variant === 'lodging' && onLodgingClick && activeTip && (
