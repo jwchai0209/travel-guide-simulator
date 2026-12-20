@@ -135,6 +135,7 @@ export default function App() {
           <p className="title-tag">{t('ui.start.tagline')}</p>
         </div>
         <Cta onClick={() => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
+        {TEST_TOOLS && <a className="ghost" href="?page=test">{t('ui.test.open')}</a>}
         <button type="button" className="ghost" onClick={() => setScreen('compare')}>{t('ui.compare.open')}</button>
       </main>
     )

@@ -452,14 +452,15 @@ export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: 
 
 // 테스트용 자동 완성. 기존 배치를 지우고 필수 장소와 선호 태그가 겹치는 장소부터 하루 3곳까지 채운다.
 // 게임 흐름에는 쓰지 않고 개발 확인용 버튼에서만 부른다.
-export function autoFill(it: Itinerary, guest: Guest, places: Place[]): Itinerary {
+export function autoFill(it: Itinerary, guest: Guest, places: Place[], opts: { order?: Place[]; perDay?: number } = {}): Itinerary {
+  const perDay = opts.perDay ?? 3
   let cur: Itinerary = { ...it, days: it.days.map((d) => ({ ...d, placements: [], picks: [] })) }
   const must = requiredIds(guest)
-  const order = [...places].sort((a, b) => Number(must.includes(b.id)) - Number(must.includes(a.id)) || matchedTags(b, guest).length - matchedTags(a, guest).length)
+  const order = opts.order ?? [...places].sort((a, b) => Number(must.includes(b.id)) - Number(must.includes(a.id)) || matchedTags(b, guest).length - matchedTags(a, guest).length)
   for (let d = 0; d < cur.days.length; d++) {
     let count = 0
     for (const place of order) {
-      if (count >= 3) break
+      if (count >= perDay) break
       const slot = nextSlot(cur, d, place, places)
       if (slot === null) continue
       const next: Itinerary = { ...cur, days: cur.days.map((x, i) => (i === d ? { ...x, placements: [...x.placements, newPlacement(place.id, slot, places)] } : x)) }
