@@ -6,7 +6,7 @@ import { t } from '../strings'
 export const MINIGAME_ATTEMPTS = 5
 export const MINIGAME_POINTS = 20
 
-export type MiniKind = 'pick' | 'shutter' | 'swipe'
+export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find'
 
 export interface MiniGame {
   placeId: string
@@ -39,7 +39,7 @@ export const MINIGAMES: MiniGame[] = [
   g('coastal-bike-path', 'swipe', 3, { pool: ['🌊'] }),
   g('kids-ocean-center', 'pick', 4, { pool: ['🐢', '🐬', '🐙', '🦀', '🐠', '🦭'] }),
   g('night-market', 'pick', 6, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
-  g('seafood-street', 'pick', 5, { pool: ['🦞', '🦀', '🦐', '🍲', '🍤', '🍣'], pair: true }),
+  g('seafood-street', 'find', 20, {}),
   g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
   g('old-town-alley-tour', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),
   g('beach-cafe', 'pick', 4, { pool: ['🍋', '🍓', '🍉', '🥭', '🧊', '🍍'], pair: true }),

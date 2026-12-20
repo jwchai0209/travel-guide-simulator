@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import PlaceArt from './PlaceArt'
 import MiniGame from './MiniGame'
+import SeafoodFind from './SeafoodFind'
 import { PHOTO_MAX_PER_RUN, photoEffect } from './game/photo'
 import { minigameOf } from './game/minigames'
 import { kindOf, tierName } from './data/events'
@@ -238,7 +239,9 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
                   return mg ? (
                     <>
                       <h2>{t('minigame.guide.title', { name: mg.name })}</h2>
-                      <MiniGame game={mg} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
+                      {mg.kind === 'find'
+                        ? <SeafoodFind name={mg.name} rule={mg.rule} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />
+                        : <MiniGame game={mg} onDone={(sc) => setPhotos({ ...photos, [card.photoKey ?? '']: sc })} onSkip={() => setPhotos({ ...photos, [card.photoKey ?? '']: null })} />}
                     </>
                   ) : null
                 })()}
