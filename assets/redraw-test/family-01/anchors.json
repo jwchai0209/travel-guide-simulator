@@ -1,0 +1,866 @@
+{
+  "family-dad-01/walk.png": [
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 65.0,
+      "left": 36,
+      "right": 91,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        69.0,
+        11
+      ],
+      "bodyX": 58.5,
+      "left": 35,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        66.0,
+        11
+      ],
+      "bodyX": 55.5,
+      "left": 32,
+      "right": 78,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        68.0,
+        11
+      ],
+      "bodyX": 57.5,
+      "left": 34,
+      "right": 80,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        70.0,
+        11
+      ],
+      "bodyX": 59.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        70.0,
+        11
+      ],
+      "bodyX": 59.5,
+      "left": 36,
+      "right": 83,
+      "height": 110
+    }
+  ],
+  "family-dad-01/talk.png": [
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 65.0,
+      "left": 36,
+      "right": 91,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        69.0,
+        11
+      ],
+      "bodyX": 65.0,
+      "left": 36,
+      "right": 92,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 64.5,
+      "left": 36,
+      "right": 91,
+      "height": 110
+    }
+  ],
+  "family-dad-01/joy.png": [
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        68.0,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        66.0,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 34,
+      "right": 94,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 60.0,
+      "left": 29,
+      "right": 103,
+      "height": 110
+    }
+  ],
+  "family-dad-01/disappointment.png": [
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        67.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 36,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        68.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 34,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        70.5,
+        11
+      ],
+      "bodyX": 64.5,
+      "left": 34,
+      "right": 93,
+      "height": 110
+    }
+  ],
+  "family-mom-01/walk.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 42,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 42,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        63.0,
+        11
+      ],
+      "bodyX": 65.5,
+      "left": 40,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        63.0,
+        11
+      ],
+      "bodyX": 60.0,
+      "left": 38,
+      "right": 80,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 61.0,
+      "left": 42,
+      "right": 79,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        62.5,
+        11
+      ],
+      "bodyX": 59.5,
+      "left": 41,
+      "right": 81,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 61.0,
+      "left": 38,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        68.0,
+        11
+      ],
+      "bodyX": 65.0,
+      "left": 42,
+      "right": 85,
+      "height": 110
+    }
+  ],
+  "family-mom-01/talk.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 42,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        63.0,
+        11
+      ],
+      "bodyX": 65.5,
+      "left": 40,
+      "right": 90,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        63.0,
+        11
+      ],
+      "bodyX": 67.5,
+      "left": 40,
+      "right": 96,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.5,
+        11
+      ],
+      "bodyX": 59.0,
+      "left": 40,
+      "right": 95,
+      "height": 110
+    }
+  ],
+  "family-mom-01/joy.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 42,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.5,
+        11
+      ],
+      "bodyX": 68.0,
+      "left": 42,
+      "right": 92,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 61.0,
+      "left": 38,
+      "right": 98,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        63.5,
+        11
+      ],
+      "bodyX": 62.0,
+      "left": 33,
+      "right": 97,
+      "height": 110
+    }
+  ],
+  "family-mom-01/disappointment.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 42,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 42,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        63.0,
+        11
+      ],
+      "bodyX": 61.0,
+      "left": 40,
+      "right": 83,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.0,
+        11
+      ],
+      "bodyX": 59.5,
+      "left": 40,
+      "right": 88,
+      "height": 110
+    }
+  ],
+  "family-kid-01/walk.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.5,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 40,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 40,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 40,
+      "right": 86,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        64.5,
+        11
+      ],
+      "bodyX": 55.0,
+      "left": 35,
+      "right": 80,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        66.5,
+        11
+      ],
+      "bodyX": 57.0,
+      "left": 37,
+      "right": 82,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        63.5,
+        11
+      ],
+      "bodyX": 54.0,
+      "left": 34,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        69.0,
+        11
+      ],
+      "bodyX": 57.0,
+      "left": 34,
+      "right": 87,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        64.5,
+        11
+      ],
+      "bodyX": 54.5,
+      "left": 34,
+      "right": 80,
+      "height": 110
+    }
+  ],
+  "family-kid-01/talk.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.5,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 40,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.5,
+        11
+      ],
+      "bodyX": 63.5,
+      "left": 40,
+      "right": 86,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.0,
+        11
+      ],
+      "bodyX": 64.5,
+      "left": 40,
+      "right": 88,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        63.5,
+        11
+      ],
+      "bodyX": 66.0,
+      "left": 39,
+      "right": 96,
+      "height": 110
+    }
+  ],
+  "family-kid-01/joy.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.5,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 40,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.0,
+        11
+      ],
+      "bodyX": 64.5,
+      "left": 36,
+      "right": 92,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        62.0,
+        11
+      ],
+      "bodyX": 60.5,
+      "left": 28,
+      "right": 94,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        63.0,
+        11
+      ],
+      "bodyX": 60.5,
+      "left": 28,
+      "right": 95,
+      "height": 110
+    }
+  ],
+  "family-kid-01/disappointment.png": [
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        65.5,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 40,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.5,
+        120
+      ],
+      "head": [
+        64.0,
+        11
+      ],
+      "bodyX": 63.0,
+      "left": 40,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        64.0,
+        120
+      ],
+      "head": [
+        65.5,
+        11
+      ],
+      "bodyX": 62.5,
+      "left": 39,
+      "right": 85,
+      "height": 110
+    },
+    {
+      "foot": [
+        63.5,
+        120
+      ],
+      "head": [
+        65.5,
+        11
+      ],
+      "bodyX": 61.5,
+      "left": 38,
+      "right": 85,
+      "height": 110
+    }
+  ]
+}
