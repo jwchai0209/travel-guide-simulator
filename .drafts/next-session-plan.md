@@ -152,3 +152,11 @@ E2의 9건은 apply-official-resources, cancel-apply-official-resources, couple-
 앵커 JSON과 반전 확인 이미지는 호출 없이 만든다.
 손님 협동 모션 기획 초안은 .drafts/coop-motion-plan.md 에 있다. 정해야 할 것은 그 문서 끝에 있다.
 장면 엔진 시제품은 새 그림이 필요 없어 시험 세트와 독립이다. 승인 뒤 세션 지시서 초안을 쓴다.
+
+## 결정 반영 (2026-12-21 오후)
+
+가족 시험 세트가 끝났다. 사용자가 캐릭터 전체를 새로 그리고 칸 크기를 256으로 정했다.
+정지 74장 작업서는 폐기하고 전체 계획에 합쳤다. 계획은 .drafts/character-redraw-full-plan.md 이고 규격은 .drafts/character-redraw-spec.md 이다.
+작업서 초안은 사전 시험과 가족과 커플과 혼자 여행자와 변덕 수수께끼 신규 손님과 행인류의 여섯 개이다.
+시험본 비교 화면과 시험본 파일 정리는 새 그림이 게임에 적용될 때 함께 한다.
+장면 엔진 시제품은 배포했다. 주소는 https://travelguidesimulator.vercel.app/?page=scene 이다.
