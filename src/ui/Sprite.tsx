@@ -12,12 +12,14 @@ interface SpriteProps {
   // 멈춘 자세이다. 첫 칸을 보여 준다.
   paused?: boolean
   fps?: number
+  // 동작이 시작하는 위치이다. 0에서 1 사이이다. 여러 명의 박자를 어긋나게 할 때 쓴다.
+  phase?: number
   onEnd?: () => void
   className?: string
 }
 
 // 스프라이트 한 칸을 보여 주는 상자이다. 크기는 부모 CSS가 정한다. 시트는 이미지 하나이고 steps 애니메이션으로 칸을 넘긴다.
-export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, onEnd, className }: SpriteProps) {
+export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, phase = 0, onEnd, className }: SpriteProps) {
   const url = spriteUrl(sheet, anim)
   if (!url) return null
   if (anim === 'walk' || anim === 'move') flip = needsFlip(sheet, !!flip)
@@ -33,7 +35,8 @@ export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, onEnd
   } as CSSProperties
   const imgStyle: CSSProperties = { width: `${n * 100}%` }
   if (!paused) {
-    imgStyle.animation = `sprite-play ${(count / fps).toFixed(3)}s steps(${count}, jump-none) ${once ? '1 forwards' : 'infinite'}`
+    const delay = phase > 0 && !once ? ` ${(-phase * (count / fps)).toFixed(3)}s` : ''
+    imgStyle.animation = `sprite-play ${(count / fps).toFixed(3)}s steps(${count}, jump-none)${delay} ${once ? '1 forwards' : 'infinite'}`
   }
   return (
     <span className={`sprite ${flip ? 'flip' : ''} ${className ?? ''}`} style={style} aria-hidden="true">

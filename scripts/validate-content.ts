@@ -129,8 +129,34 @@ for (const id of [...ids.place, ...readJson('src/data/lodgings.json').lodgings.m
 }
 if (normalized === 0) warnings.push(`지도 좌표가 0에서 1 사이 값이 아니다. 현재 기준은 ${vw}x${vh}이다. 정식 지도 1792x1344 기준 이전은 지도 세션에서 한다`)
 
+// 협동 장면 검증. 장면의 시트와 동작이 assets/sprite 에 있는지 본다.
+const SCENE_ANIMS = new Set(['walk', 'talk', 'joy', 'disappointment'])
+const scenes = readJson('src/data/scenes.json') as any[]
+checkDuplicates('scene', scenes.map((s) => s.id))
+checkIdFormat('scene', scenes.map((s) => s.id), 'src/data/scenes.json')
+for (const s of scenes) {
+  if (!ids.guest.includes(s.guest)) warnings.push(`장면 ${s.id}의 guest ${s.guest}가 손님 목록에 없다`)
+  if (!SCENE_ANIMS.has(s.anim)) errors.push(`장면 ${s.id}의 동작 ${s.anim}이 올바르지 않다`)
+  if (!(s.width > 0 && s.height > 0 && s.fps > 0)) errors.push(`장면 ${s.id}의 width와 height와 fps는 0보다 커야 한다`)
+  if (!s.members?.length) errors.push(`장면 ${s.id}에 구성원이 없다`)
+  const roles = new Set<string>()
+  for (const m of s.members ?? []) {
+    if (roles.has(m.role)) errors.push(`장면 ${s.id}에 역할 ${m.role}이 두 번 있다`)
+    roles.add(m.role)
+    for (const key of ['x', 'y', 'z', 'phase']) {
+      if (typeof m[key] !== 'number' || !Number.isFinite(m[key])) errors.push(`장면 ${s.id} ${m.role}의 ${key}가 숫자가 아니다`)
+    }
+    if (m.phase < 0 || m.phase > 1) errors.push(`장면 ${s.id} ${m.role}의 phase는 0에서 1 사이이다`)
+    if (m.x < 0 || m.x > s.width) errors.push(`장면 ${s.id} ${m.role}의 x가 장면 폭 밖이다`)
+    for (const variant of ['01', '02', '03', '04']) {
+      const sheet = `assets/sprite/${m.base}-${variant}/${s.anim}.png`
+      if (!existsSync(join(root, sheet))) errors.push(`장면 ${s.id} ${m.role}의 시트가 없다 ${sheet}`)
+    }
+  }
+}
+
 // 파일명 한글과 정해진 폴더 밖 이미지
-const skipDirs = new Set(['node_modules', '.git', 'dist', '.vercel'])
+const skipDirs = new Set(['node_modules', '.git', 'dist', '.vercel', '.preview', '.dashboard'])
 const imageHomes = ['src/assets', 'public', 'assets']
 const walk = (dir: string, out: string[] = []) => {
   for (const name of readdirSync(dir)) {
@@ -153,7 +179,7 @@ if (hangulPaths.length) warnings.push(`한글이 든 리소스 경로 ${hangulPa
 if (strayImages.length) warnings.push(`정해진 폴더 밖 이미지 ${strayImages.length}개. 예: ${strayImages.slice(0, 3).join(', ')}`)
 
 const strict = process.argv.includes('--strict')
-console.log(`콘텐츠 검증: 도시 ${ids.city.length}, 구역 ${ids.zone.length}, 장소 ${ids.place.length}, 손님 ${ids.guest.length}, 이벤트 ${ids.event.length}`)
+console.log(`콘텐츠 검증: 도시 ${ids.city.length}, 구역 ${ids.zone.length}, 장소 ${ids.place.length}, 손님 ${ids.guest.length}, 이벤트 ${ids.event.length}, 장면 ${scenes.length}`)
 for (const w of warnings) console.log(`경고 ${w}`)
 for (const e of errors) console.error(`오류 ${e}`)
 if (errors.length || (strict && warnings.length)) {

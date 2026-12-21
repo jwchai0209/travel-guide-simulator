@@ -352,5 +352,18 @@
   "ui.test.log_complete": "완료",
   "ui.test.log_incomplete": "미완료",
   "ui.test.log_none": "없음",
-  "ui.test.open": "[테스트] 테스트 페이지"
+  "ui.test.open": "[테스트] 테스트 페이지",
+  "ui.scene.title": "협동 장면 시제품",
+  "ui.scene.help": "가족과 커플 인물을 좌표로 조합한 장면입니다. 새 그림 없이 지금 시트만 씁니다.",
+  "ui.scene.pick": "장면",
+  "ui.scene.variant": "변형",
+  "ui.scene.random": "무작위",
+  "ui.scene.reroll": "다시 뽑기",
+  "ui.scene.flip": "좌우 반전",
+  "ui.scene.paused": "멈춤",
+  "ui.scene.guides": "바닥선과 기준점",
+  "ui.scene.name.family-walk": "가족 걷기",
+  "ui.scene.name.family-joy": "가족 기쁨",
+  "ui.scene.name.family-disappointment": "가족 실망",
+  "ui.scene.name.couple-walk": "커플 걷기"
 }

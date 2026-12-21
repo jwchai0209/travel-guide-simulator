@@ -68,3 +68,12 @@ scripts/build-preview.mjs 가 페이지를 만든다. 생성물은 커밋하지 
 .preview 가 푸시되거나 Codex Task 가 끝나면 Pages가 갱신된다.
 미리보기가 없는 리소스 작업은 끝난 것으로 보지 않는다.
 공용 규약의 변경은 loa-opinion 과 staff-schedule 에는 아직 적용하지 않았다.
+
+## 2026-12-21 협동 모션
+
+손님 협동 모션 기획을 승인했다. 기획은 .drafts/coop-motion-plan.md 에 있다.
+범위는 가족과 커플이다. 가이드 접촉 모션은 뺀다. P0를 먼저 한다.
+장면 엔진 시제품을 만들었다. 장면 데이터는 src/data/scenes.json 이고 컴포넌트는 src/ui/Scene.tsx 이다.
+주소에 page=scene을 붙이면 시제품 페이지가 열린다. 게임 화면에는 아직 연결하지 않았다.
+검증기가 장면의 시트와 동작을 확인한다.
+가족 새로 그리기 시험을 .codex_task/character-redraw-pilot-2026-12-21.md 로 올렸다. 호출 상한은 60회이다.

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "family-walk",
+    "guest": "family",
+    "anim": "walk",
+    "fps": 6,
+    "width": 330,
+    "height": 150,
+    "members": [
+      { "role": "mom", "base": "family-mom", "x": 105, "y": 0, "z": 1, "phase": 0.15 },
+      { "role": "kid", "base": "family-kid", "x": 175, "y": 0, "z": 1, "phase": 0.4 },
+      { "role": "dad", "base": "family-dad", "x": 245, "y": 0, "z": 1, "phase": 0 }
+    ]
+  },
+  {
+    "id": "family-joy",
+    "guest": "family",
+    "anim": "joy",
+    "fps": 5,
+    "width": 330,
+    "height": 150,
+    "members": [
+      { "role": "mom", "base": "family-mom", "x": 100, "y": 0, "z": 1, "phase": 0.25 },
+      { "role": "kid", "base": "family-kid", "x": 170, "y": 0, "z": 1, "phase": 0.5 },
+      { "role": "dad", "base": "family-dad", "x": 240, "y": 0, "z": 1, "phase": 0 }
+    ]
+  },
+  {
+    "id": "family-disappointment",
+    "guest": "family",
+    "anim": "disappointment",
+    "fps": 3,
+    "width": 330,
+    "height": 150,
+    "members": [
+      { "role": "mom", "base": "family-mom", "x": 100, "y": 0, "z": 1, "phase": 0.2 },
+      { "role": "kid", "base": "family-kid", "x": 170, "y": 0, "z": 1, "phase": 0 },
+      { "role": "dad", "base": "family-dad", "x": 240, "y": 0, "z": 1, "phase": 0.6 }
+    ]
+  },
+  {
+    "id": "couple-walk",
+    "guest": "couple",
+    "anim": "walk",
+    "fps": 6,
+    "width": 330,
+    "height": 150,
+    "members": [
+      { "role": "woman", "base": "couple-f", "x": 130, "y": 0, "z": 1, "phase": 0.5 },
+      { "role": "man", "base": "couple-m", "x": 210, "y": 0, "z": 1, "phase": 0 }
+    ]
+  }
+]

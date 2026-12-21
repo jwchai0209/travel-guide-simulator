@@ -1115,3 +1115,14 @@ html, body { height: 100%; overflow: hidden; }
 .find-hint { position: absolute; transform: translate(-50%, -50%); border: 4px solid #ffd23f; border-radius: 50%; pointer-events: none; animation: find-blink 0.4s ease-in-out 3; }
 @keyframes find-blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .find-hint { animation: none; } }
+
+/* 협동 장면 */
+.scene { position: relative; width: 100%; }
+.scene-member { position: absolute; display: block; }
+.scene-member .sprite { width: 100%; height: auto; }
+.scene-ground { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed currentColor; opacity: 0.5; z-index: 99999; }
+.scene-pivot { position: absolute; left: 50%; bottom: calc(100% * 7.5 / 128); width: 7px; height: 7px; margin: 0 0 -3px -3px; border-radius: 50%; background: #e0452b; z-index: 99999; }
+.scene-page .scene-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 8px 0; }
+.scene-page { padding: 12px; box-sizing: border-box; width: 100%; min-width: 0; }
+.scene-page .scene-stage { box-sizing: border-box; width: min(100%, 560px); align-self: center; margin: 8px auto; border: 1px solid currentColor; border-radius: 8px; padding: 8px; }
+.scene-page .scene-cast { font-size: 0.85rem; opacity: 0.8; padding-left: 1.2em; }
