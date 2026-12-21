@@ -1,0 +1,132 @@
+import { cities } from '../data/cities'
+import type { GameEvent } from '../data/events'
+import { guestDefs } from '../data/guests'
+import { places } from '../data/places'
+import type { Guest } from '../data/types'
+import type { Itinerary } from './itinerary'
+import type { ProposalBonus } from './proposal'
+
+// 진행 중인 판을 이 브라우저에 저장한다. 새로 고쳐도 같은 자리에서 이어 한다.
+// 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
+export const SAVE_KEY = 'travel-guide-simulator.save'
+export const SAVE_VERSION = 1
+export const SAVE_SCREENS = ['guest', 'city', 'plan', 'guide', 'summary'] as const
+export type SaveScreen = (typeof SAVE_SCREENS)[number]
+
+export interface SavedGame {
+  v: number
+  savedAt: string
+  screen: SaveScreen
+  round: number
+  // 그림 주소(portraits)는 저장하지 않는다.
+  guest: Omit<Guest, 'portraits'>
+  cityId: string | null
+  itinerary: Itinerary | null
+  bonus: ProposalBonus
+  rolled: Record<string, GameEvent[]>
+}
+
+export interface SaveInput {
+  screen: string
+  round: number
+  guest: Guest | null
+  cityId: string | null
+  itinerary: Itinerary | null
+  bonus: ProposalBonus
+  rolled: Record<string, GameEvent[]>
+}
+
+export interface SaveContext {
+  guestIds: Set<string>
+  cityIds: Set<string>
+  placeIds: Set<string>
+}
+
+const defaultContext = (): SaveContext => ({
+  guestIds: new Set(guestDefs.map((d) => d.id)),
+  cityIds: new Set(cities.map((c) => c.id)),
+  placeIds: new Set(places.map((p) => p.id)),
+})
+
+const isScreen = (s: unknown): s is SaveScreen => (SAVE_SCREENS as readonly string[]).includes(s as string)
+const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n)
+const isStr = (s: unknown): s is string => typeof s === 'string'
+const isStrArray = (a: unknown): a is string[] => Array.isArray(a) && a.every(isStr)
+
+// 저장할 수 있는 판이면 저장용 값으로 바꾼다. 제목 화면과 비교 화면은 저장하지 않는다.
+export function buildSave(input: SaveInput, now = new Date()): SavedGame | null {
+  if (!isScreen(input.screen) || !input.guest) return null
+  const { portraits: _portraits, ...guest } = input.guest
+  void _portraits
+  return {
+    v: SAVE_VERSION,
+    savedAt: now.toISOString(),
+    screen: input.screen,
+    round: input.round,
+    guest,
+    cityId: input.cityId,
+    itinerary: input.itinerary,
+    bonus: input.bonus,
+    rolled: input.rolled,
+  }
+}
+
+function itineraryOk(it: unknown, ctx: SaveContext): it is Itinerary {
+  if (!it || typeof it !== 'object') return false
+  const x = it as Itinerary
+  if (!isNum(x.nights) || !Array.isArray(x.days) || x.days.length !== x.nights + 1) return false
+  if (!Array.isArray(x.stays) || x.stays.length !== x.nights) return false
+  for (const day of x.days) {
+    if (!day || !Array.isArray(day.placements)) return false
+    for (const pl of day.placements) {
+      if (!isStr(pl.placeId) || !ctx.placeIds.has(pl.placeId) || !isNum(pl.startMinute) || !isNum(pl.durationMinutes)) return false
+    }
+    if (day.picks !== undefined && !(isStrArray(day.picks) && day.picks.every((id) => ctx.placeIds.has(id)))) return false
+  }
+  return true
+}
+
+// 저장된 글자를 읽어 검사한다. 모양이 다르거나 지금 데이터에 없는 장소와 손님이 있으면 쓰지 않는다.
+export function parseSave(raw: string | null, ctx: SaveContext = defaultContext()): SavedGame | null {
+  if (!raw) return null
+  let s: SavedGame
+  try {
+    s = JSON.parse(raw) as SavedGame
+  } catch {
+    return null
+  }
+  if (!s || typeof s !== 'object' || s.v !== SAVE_VERSION || !isScreen(s.screen) || !isNum(s.round)) return null
+  const g = s.guest
+  if (!g || !isStr(g.id) || !ctx.guestIds.has(g.id) || !isStr(g.name) || !isNum(g.stamina) || !Array.isArray(g.preferredTags)) return null
+  if (!isStrArray(g.sprites) || !Array.isArray(g.mustVisit)) return null
+  for (const day of g.mustVisit) if (!isStrArray(day) || !day.every((id) => ctx.placeIds.has(id))) return null
+  const needsPlan = s.screen === 'plan' || s.screen === 'guide' || s.screen === 'summary'
+  if (needsPlan && (!s.cityId || !ctx.cityIds.has(s.cityId) || !itineraryOk(s.itinerary, ctx))) return null
+  if (!s.bonus || !isNum(s.bonus.stamina) || !isNum(s.bonus.budget)) return null
+  if (!s.rolled || typeof s.rolled !== 'object') return null
+  return s
+}
+
+export function loadSave(ctx?: SaveContext): SavedGame | null {
+  try {
+    return parseSave(localStorage.getItem(SAVE_KEY), ctx)
+  } catch {
+    return null
+  }
+}
+
+export function writeSave(s: SavedGame): void {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(s))
+  } catch {
+    // 저장 실패는 무시한다. 게임 진행을 막지 않는다.
+  }
+}
+
+export function clearSave(): void {
+  try {
+    localStorage.removeItem(SAVE_KEY)
+  } catch {
+    // 지우지 못해도 진행을 막지 않는다.
+  }
+}

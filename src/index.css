@@ -1130,3 +1130,7 @@ html, body { height: 100%; overflow: hidden; }
 /* 오류 복구 화면 */
 .error-screen { padding: 24px; box-sizing: border-box; width: 100%; justify-content: center; gap: 12px; }
 .error-screen .error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+/* 이어하기 */
+.resume-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
+.resume-row .resume-info { font-size: 0.85rem; opacity: 0.85; }

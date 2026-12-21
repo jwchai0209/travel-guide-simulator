@@ -6,6 +6,9 @@ import { pickGuest } from './data/guests'
 import { places } from './data/places'
 import type { BudgetLevel, City, Guest } from './data/types'
 import { createItinerary, requiredIds } from './game/itinerary'
+import { guestPortraits } from './data/characters'
+import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
+import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
 import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
@@ -28,6 +31,14 @@ import { loopByStem, randomPlaceLoop } from './data/placeImages'
 import { TITLE_SHEETS } from './data/sprites'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
+// 이어하기 단추에 보여 주는 단계 이름이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
+const SAVE_STEP_KEY: Record<SavedGame['screen'], string> = {
+  guest: 'ui.save.step.guest',
+  city: 'ui.save.step.city',
+  plan: 'ui.save.step.plan',
+  guide: 'ui.save.step.guide',
+  summary: 'ui.save.step.summary',
+}
 
 export default function App() {
   const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
@@ -37,12 +48,33 @@ export default function App() {
   const [round, setRound] = useState(0)
   const [bonus, setBonus] = useState<ProposalBonus>({ stamina: 0, budget: 0 })
   const [rolled, setRolled] = useState<Record<string, GameEvent[]>>({})
+  // 지난 접속에서 저장된 판이다. 제목 화면에서 이어할 수 있다.
+  const [saved, setSaved] = useState<SavedGame | null>(() => loadSave())
 
   // 제목 화면을 열 때마다 장소 루핑 하나를 무작위로 고른다.
   const titleLoop = useMemo(() => (screen === 'title' ? randomPlaceLoop() : null), [screen])
 
   // 화면 단계가 바뀌면 플레이 기록에 알린다.
   useEffect(() => { playLog.setScreen(screen) }, [screen])
+
+  // 판이 바뀔 때마다 저장한다. 제목 화면과 비교 화면은 저장하지 않는다. 저장은 정산 뒤 다시 하기를 누를 때 지운다.
+  useEffect(() => {
+    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled })
+    if (s) writeSave(s)
+  }, [screen, round, guest, city, itinerary, bonus, rolled])
+
+  // 저장된 판을 이어 한다. 가이드 진행 중이던 판은 가이드 진행을 처음부터 다시 한다.
+  const resumeGame = (s: SavedGame) => {
+    playLog.begin('normal', 'title.resume')
+    setRound(s.round)
+    setGuest({ ...s.guest, portraits: guestPortraits(s.guest.id) })
+    setCity(cities.find((c) => c.id === s.cityId) ?? null)
+    setItinerary(s.itinerary)
+    setBonus(s.bonus)
+    setRolled(s.rolled)
+    setScreen(s.screen)
+    setSaved(null)
+  }
 
   let body: ReactNode = null
 
@@ -120,7 +152,7 @@ export default function App() {
   } else if (screen === 'guide' && guest && city && itinerary) {
     body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
   } else if (screen === 'summary' && guest && city && itinerary) {
-    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); setScreen('title') }} />
+    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); clearSave(); setSaved(null); setScreen('title') }} />
   } else if (screen === 'compare') {
     body = <CompareScreen onBack={() => setScreen('title')} />
   } else {
@@ -137,8 +169,15 @@ export default function App() {
             <Party className="title-party" sheets={TITLE_SHEETS} anim="joy" />
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
+          {saved && (
+            <div className="resume-row">
+              <button type="button" className="ghost" onClick={() => resumeGame(saved)}>{t('ui.save.resume')}</button>
+              <span className="resume-info">{t('ui.save.resume_info', { name: saved.guest.name, step: t(SAVE_STEP_KEY[saved.screen]) })}</span>
+              {saved.screen === 'guide' && <span className="resume-info">{t('ui.save.guide_note')}</span>}
+            </div>
+          )}
         </div>
-        <Cta boundary onClick={() => { playLog.begin('normal', 'title.start'); const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
+        <Cta boundary onClick={() => { playLog.begin('normal', 'title.start'); setSaved(null); const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
         {TEST_TOOLS && <a className="ghost" href="?page=test">{t('ui.test.open')}</a>}
         <button type="button" className="ghost" onClick={() => setScreen('compare')}>{t('ui.compare.open')}</button>
       </main>

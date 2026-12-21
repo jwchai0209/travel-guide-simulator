@@ -1,0 +1,123 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cities } from '../data/cities'
+import { createGuest, guestDefs } from '../data/guests'
+import { places as allPlaces } from '../data/places'
+import { seedRandom } from '../test/seed'
+import { autoFill, createItinerary } from './itinerary'
+import { SAVE_KEY, SAVE_VERSION, buildSave, clearSave, loadSave, parseSave, writeSave } from './saveGame'
+import type { SaveInput } from './saveGame'
+
+const places = allPlaces.filter((p) => p.cityId === cities[0].id)
+
+function fakeStorage(): Storage {
+  const map = new Map<string, string>()
+  return {
+    get length() { return map.size },
+    clear: () => map.clear(),
+    getItem: (k) => map.get(k) ?? null,
+    key: (i) => [...map.keys()][i] ?? null,
+    removeItem: (k) => { map.delete(k) },
+    setItem: (k, v) => { map.set(k, String(v)) },
+  }
+}
+
+function sample(screen: string): SaveInput {
+  seedRandom(21)
+  const guest = createGuest(guestDefs[0], 99)
+  const itinerary = autoFill(createItinerary(), guest, places)
+  return { screen, round: 4, guest, cityId: cities[0].id, itinerary, bonus: { stamina: 1, budget: 2 }, rolled: {} }
+}
+
+beforeEach(() => { vi.stubGlobal('localStorage', fakeStorage()) })
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+describe('진행 저장', () => {
+  it('저장하고 읽으면 같은 판이 돌아온다', () => {
+    const input = sample('plan')
+    const save = buildSave(input)!
+    writeSave(save)
+    const back = loadSave()!
+    expect(back.screen).toBe('plan')
+    expect(back.round).toBe(4)
+    expect(back.guest.id).toBe(input.guest!.id)
+    expect(back.itinerary).toEqual(input.itinerary)
+    expect(back.bonus).toEqual({ stamina: 1, budget: 2 })
+  })
+
+  it('그림 주소는 저장하지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    expect('portraits' in save.guest).toBe(false)
+    expect(JSON.stringify(save)).not.toContain('portraits')
+  })
+
+  it('제목 화면과 비교 화면은 저장하지 않는다', () => {
+    expect(buildSave(sample('title'))).toBeNull()
+    expect(buildSave(sample('compare'))).toBeNull()
+  })
+
+  it('손님이 없으면 저장하지 않는다', () => {
+    expect(buildSave({ ...sample('guest'), guest: null })).toBeNull()
+  })
+
+  it('손님 화면은 일정이 없어도 저장된다', () => {
+    const save = buildSave({ ...sample('guest'), cityId: null, itinerary: null })!
+    expect(parseSave(JSON.stringify(save))).not.toBeNull()
+  })
+
+  it('일정이 필요한 화면에서 일정이 없으면 쓰지 않는다', () => {
+    const save = buildSave({ ...sample('plan'), itinerary: null })!
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('깨진 글자는 쓰지 않는다', () => {
+    expect(parseSave('{깨짐')).toBeNull()
+    expect(parseSave(null)).toBeNull()
+    expect(parseSave('')).toBeNull()
+    expect(parseSave('[]')).toBeNull()
+  })
+
+  it('저장 버전이 다르면 쓰지 않는다', () => {
+    const save = { ...buildSave(sample('plan'))!, v: SAVE_VERSION + 1 }
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('지금 데이터에 없는 장소가 일정에 있으면 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    save.itinerary!.days[0].placements.push({ placeId: 'nonexistent-place', startMinute: 600, durationMinutes: 60 })
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('지금 데이터에 없는 손님이면 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    save.guest.id = 'nonexistent-guest'
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('일수와 박수가 어긋난 일정은 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    save.itinerary!.days.pop()
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('지우면 읽을 것이 없다', () => {
+    writeSave(buildSave(sample('plan'))!)
+    clearSave()
+    expect(loadSave()).toBeNull()
+  })
+
+  it('저장소를 쓸 수 없어도 오류를 던지지 않는다', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => { throw new Error('막힘') },
+      setItem: () => { throw new Error('막힘') },
+      removeItem: () => { throw new Error('막힘') },
+    })
+    expect(() => writeSave(buildSave(sample('plan'))!)).not.toThrow()
+    expect(loadSave()).toBeNull()
+    expect(() => clearSave()).not.toThrow()
+  })
+
+  it('저장 키가 정해진 이름이다', () => {
+    writeSave(buildSave(sample('plan'))!)
+    expect(localStorage.getItem(SAVE_KEY)).not.toBeNull()
+  })
+})

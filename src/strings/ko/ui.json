@@ -369,5 +369,13 @@
   "ui.error.title": "문제가 생겼습니다",
   "ui.error.body": "화면을 그리다가 오류가 났습니다. 다시 시도하거나 처음부터 다시 열어 주십시오. 오류 내용은 이 기기에만 기록했습니다.",
   "ui.error.retry": "다시 시도",
-  "ui.error.reload": "처음부터 다시 열기"
+  "ui.error.reload": "처음부터 다시 열기",
+  "ui.save.resume": "이어하기",
+  "ui.save.resume_info": "{name} 손님 ({step})",
+  "ui.save.guide_note": "가이드 진행은 처음부터 다시 시작합니다.",
+  "ui.save.step.guest": "의뢰서 확인",
+  "ui.save.step.city": "도시 고르기",
+  "ui.save.step.plan": "일정 짜기",
+  "ui.save.step.guide": "가이드 진행",
+  "ui.save.step.summary": "정산"
 }
