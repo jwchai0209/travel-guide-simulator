@@ -1126,3 +1126,7 @@ html, body { height: 100%; overflow: hidden; }
 .scene-page { padding: 12px; box-sizing: border-box; width: 100%; min-width: 0; }
 .scene-page .scene-stage { box-sizing: border-box; width: min(100%, 560px); align-self: center; margin: 8px auto; border: 1px solid currentColor; border-radius: 8px; padding: 8px; }
 .scene-page .scene-cast { font-size: 0.85rem; opacity: 0.8; padding-left: 1.2em; }
+
+/* 오류 복구 화면 */
+.error-screen { padding: 24px; box-sizing: border-box; width: 100%; justify-content: center; gap: 12px; }
+.error-screen .error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }

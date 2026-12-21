@@ -365,5 +365,9 @@
   "ui.scene.name.family-walk": "가족 걷기",
   "ui.scene.name.family-joy": "가족 기쁨",
   "ui.scene.name.family-disappointment": "가족 실망",
-  "ui.scene.name.couple-walk": "커플 걷기"
+  "ui.scene.name.couple-walk": "커플 걷기",
+  "ui.error.title": "문제가 생겼습니다",
+  "ui.error.body": "화면을 그리다가 오류가 났습니다. 다시 시도하거나 처음부터 다시 열어 주십시오. 오류 내용은 이 기기에만 기록했습니다.",
+  "ui.error.retry": "다시 시도",
+  "ui.error.reload": "처음부터 다시 열기"
 }

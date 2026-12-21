@@ -127,6 +127,9 @@ export function track(target: string, action = 'click') {
 }
 
 // 화면 단계를 알린다. 활성 세션이 있으면 단계 전환도 기록한다.
+// 지금 화면 이름이다. 오류 기록에 남긴다.
+export const currentScreenName = () => currentScreen
+
 export function setScreen(screen: string) {
   if (screen === currentScreen) return
   currentScreen = screen

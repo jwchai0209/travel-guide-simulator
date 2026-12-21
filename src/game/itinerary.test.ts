@@ -1,0 +1,85 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cities } from '../data/cities'
+import { createGuest, guestDefs } from '../data/guests'
+import { places as allPlaces } from '../data/places'
+import { seedRandom } from '../test/seed'
+import {
+  DAY_END, DAY_START, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
+  missingRequired, newPlacement, requiredIds, slotCount, snap,
+} from './itinerary'
+
+const places = allPlaces.filter((p) => p.cityId === cities[0].id)
+
+afterEach(() => vi.restoreAllMocks())
+
+describe('시간 계산', () => {
+  it('시간은 10분 단위로 맞춘다', () => {
+    expect(SNAP_MINUTES).toBe(10)
+    expect(snap(14)).toBe(10)
+    expect(snap(15)).toBe(20)
+    expect(snap(600)).toBe(600)
+  })
+
+  it('칸 수는 올림으로 센다', () => {
+    expect(slotCount(1)).toBe(1)
+    expect(slotCount(SLOT_MINUTES)).toBe(1)
+    expect(slotCount(SLOT_MINUTES + 1)).toBe(2)
+  })
+
+  it('끝나는 시각은 시작과 길이의 합이다', () => {
+    const pl = newPlacement(places[0].id, 600, places)
+    expect(endMinute(pl)).toBe(pl.startMinute + pl.durationMinutes)
+    expect(pl.durationMinutes).toBeGreaterThan(0)
+  })
+})
+
+describe('일정 뼈대', () => {
+  it('3박 4일이고 날마다 하루 범위가 올바르다', () => {
+    const it = createItinerary()
+    expect(it.nights).toBe(TRIP_NIGHTS)
+    expect(it.days).toHaveLength(TRIP_NIGHTS + 1)
+    for (let d = 0; d < it.days.length; d++) {
+      const b = dayBounds(it, d)
+      expect(b.from).toBeGreaterThanOrEqual(DAY_START)
+      expect(b.to).toBeLessThanOrEqual(DAY_END)
+      expect(b.from).toBeLessThan(b.to)
+    }
+  })
+
+  it('처음에는 장소가 하나도 없다', () => {
+    const it = createItinerary()
+    expect(it.days.every((d) => d.placements.length === 0)).toBe(true)
+  })
+})
+
+describe('손님과 일정', () => {
+  for (const def of guestDefs) {
+    it(`${def.id} 손님은 예산과 필수 장소가 있다`, () => {
+      seedRandom(3)
+      const guest = createGuest(def, 99)
+      expect(budgetTotal(guest)).toBeGreaterThan(0)
+      expect(guest.stamina).toBeGreaterThan(0)
+      const required = requiredIds(guest)
+      expect(required.length).toBeGreaterThan(0)
+      for (const id of required) expect(places.some((p) => p.id === id)).toBe(true)
+    })
+  }
+
+  it('자동 완성은 일정에 장소를 넣고 시간이 겹치지 않는다', () => {
+    seedRandom(11)
+    const guest = createGuest(guestDefs[0], 99)
+    const plan = autoFill(createItinerary(), guest, places)
+    const total = plan.days.reduce((n, d) => n + d.placements.length, 0)
+    expect(total).toBeGreaterThan(0)
+    for (const day of plan.days) {
+      const sorted = [...day.placements].sort((a, b) => a.startMinute - b.startMinute)
+      for (let i = 1; i < sorted.length; i++) expect(endMinute(sorted[i - 1])).toBeLessThanOrEqual(sorted[i].startMinute)
+    }
+  })
+
+  it('빈 일정은 필수 장소를 모두 빠뜨린 것으로 본다', () => {
+    seedRandom(5)
+    const guest = createGuest(guestDefs[0], 99)
+    expect([...missingRequired(createItinerary(), guest)].sort()).toEqual([...requiredIds(guest)].sort())
+  })
+})
