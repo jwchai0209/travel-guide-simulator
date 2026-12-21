@@ -1,6 +1,6 @@
 # 개발 현황 대시보드
 
-보고서 89건. 마지막 보고서 날짜는 2026-12-21이다.
+보고서 90건. 마지막 보고서 날짜는 2026-12-21이다.
 이 파일은 scripts/build-dashboard.mjs 가 생성한다. 손으로 고치지 않는다.
 
 ## 요약
@@ -8,7 +8,7 @@
 - 세션 보고서: 65건
 - 최신 세션: 66 (2026-12-21) 완료
 - 최신 세션의 미해결 항목: 6건
-- 작업 보고서(Codex 등): 24건
+- 작업 보고서(Codex 등): 25건
 
 ## 최근 세션 15건
 
@@ -34,6 +34,7 @@
 
 | 보고서 | 날짜 | 분류 | 결론 |
 | --- | --- | --- | --- |
+| [char-gate-256-2026-12-21](../.report/char-gate-256-2026-12-21.md) | 2026-12-21 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#char-gate-256-2026-12-21) · 워크플로 푸시 후 갱신 |
 | [character-redraw-pilot-2026-12-21](../.report/character-redraw-pilot-2026-12-21.md) | 2026-12-21 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#character-redraw-pilot-2026-12-21) — 워크플로 푸시 후 갱신 |
 | [game-analysis-2026-12-20](../.report/game-analysis-2026-12-20.md) | 2026-12-20 | 미분류 | [전체 보고서](game-analysis-2026-12-20.html) |
 | [loop-upscale-test-2026-12-20](../.report/loop-upscale-test-2026-12-20.md) | 2026-12-20 | 미분류 | Git 추가 이력 fd1e6cc의 .codex_task/loop-upscale-test-2026-12-20.md를 수행했다. 원본과 게임 코드는 유지했다. |
@@ -48,6 +49,5 @@
 | [sprite-animation-retry-2026-12-19](../.report/sprite-animation-retry-2026-12-19.md) | 2026-12-19 | 미분류 | Git 추가 기록 60aca8b의 `.codex_task/sprite-animation-retry-2026-12-19.md`를 따랐다. 날짜는 지시서 기준이다. 자동 승인 요청 실패로 읽기 전용 .git에 필요한 pull을 실행하지 못했고 원격 조회도 DNS 오류가 발생했다. 로컬 HEAD와 origin/main은 일치했다. |
 | [minigame-images-2026-12-18](../.report/minigame-images-2026-12-18.md) | 2026-12-18 | 미분류 | Git 추가 이력에서 가장 최근인 61a9ae6의 작업 문서에 따라 assets/minigame-resources 아래 영문 폴더 20개에 리소스 68개를 만들었다. 기존 한글 경로는 원본 보존을 위해 그대로 두었다. 앱 코드와 기존 장소 WebP는 변경하지 않았다. |
 | [screen-resources-2026-12-18](../.report/screen-resources-2026-12-18.md) | 2026-12-18 | 미분류 | Git 추가 기록상 최신 작업인 `.codex_task/screen-resources-2026-12-18.md`와 화면설계 명세에 따라 `assets/ui/`에 34종을 제작했다. 날짜는 작업서와 한국 시간 기준이다. 로컬 main과 origin/main은 374fa27로 일치했다. .git 쓰기 권한 요청이 거절되고 원격 DNS 조회도 실패해 서버 최신 여부는 확인하지 못했다. 사용자 지시... |
-| [sound-research-2026-12-18](../.report/sound-research-2026-12-18.md) | 2026-12-18 | 미분류 | 작업일은 지시서의 한국 날짜 기준 2026-12-18. 추가 커밋 ea74171의 .codex_task/sound-research-2026-12-18.md를 따랐다. 로컬 HEAD와 저장된 origin/main은 동일했다. Git 쓰기 제한과 권한 요청 거절, DNS 오류로 원격 최신 여부는 확인하지 못했다. 문서 조사만 수행했다. 계정 연결, 유료 생성, 청취, Actions 실행, 게임 ... |
 
 분류는 결론 첫 문장의 단어로 나눈다. 대조표 남은 항목은 결과가 부분, 미적용, 하지 못함 등인 항목 수이다. 정확한 판정은 보고서 본문을 본다.

@@ -1,0 +1,207 @@
+{
+  "name": "family-dad-01",
+  "image": "family-dad-01.webp",
+  "cell": 256,
+  "width": 2048,
+  "height": 768,
+  "anims": {
+    "walk": {
+      "x": 0,
+      "y": 0,
+      "frames": 8,
+      "loop": [
+        3,
+        7
+      ]
+    },
+    "talk": {
+      "x": 0,
+      "y": 256,
+      "frames": 4,
+      "loop": [
+        0,
+        3
+      ]
+    },
+    "joy": {
+      "x": 1024,
+      "y": 256,
+      "frames": 4,
+      "loop": [
+        0,
+        3
+      ]
+    },
+    "disappointment": {
+      "x": 0,
+      "y": 512,
+      "frames": 4,
+      "loop": [
+        0,
+        3
+      ]
+    }
+  },
+  "anchors": {
+    "walk": [
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 77,
+        "right": 178
+      },
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 75,
+        "right": 180
+      },
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 75,
+        "right": 180
+      },
+      {
+        "feet": [
+          130,
+          240
+        ],
+        "headTop": [
+          106,
+          20
+        ],
+        "bodyX": 104,
+        "left": 62,
+        "right": 166
+      },
+      {
+        "feet": [
+          126,
+          240
+        ],
+        "headTop": [
+          109,
+          20
+        ],
+        "bodyX": 106,
+        "left": 64,
+        "right": 175
+      },
+      {
+        "feet": [
+          126,
+          240
+        ],
+        "headTop": [
+          113,
+          20
+        ],
+        "bodyX": 110,
+        "left": 68,
+        "right": 164
+      },
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          110,
+          20
+        ],
+        "bodyX": 107,
+        "left": 64,
+        "right": 156
+      },
+      {
+        "feet": [
+          127,
+          240
+        ],
+        "headTop": [
+          110,
+          20
+        ],
+        "bodyX": 106,
+        "left": 64,
+        "right": 177
+      }
+    ],
+    "talk": [
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 77,
+        "right": 178
+      },
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 75,
+        "right": 180
+      },
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 75,
+        "right": 180
+      },
+      {
+        "feet": [
+          128,
+          240
+        ],
+        "headTop": [
+          128,
+          20
+        ],
+        "bodyX": 127,
+        "left": 78,
+        "right": 177
+      }
+    ]
+  }
+}
