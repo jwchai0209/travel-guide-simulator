@@ -160,3 +160,9 @@ E2의 9건은 apply-official-resources, cancel-apply-official-resources, couple-
 작업서 초안은 사전 시험과 가족과 커플과 혼자 여행자와 변덕 수수께끼 신규 손님과 행인류의 여섯 개이다.
 시험본 비교 화면과 시험본 파일 정리는 새 그림이 게임에 적용될 때 함께 한다.
 장면 엔진 시제품은 배포했다. 주소는 https://travelguidesimulator.vercel.app/?page=scene 이다.
+
+## 범위 추가 (2026-12-21 저녁)
+
+탈것 다섯 개를 새로 그리기 범위에 넣었다. 작업서 초안은 .drafts/codex-char-vehicle-2026-12-21.md 이다.
+이미지는 인물 한 명당 아틀라스 한 장과 좌표표 JSON으로 묶는다. 게임은 그 판의 손님 것만 불러온다.
+특수 모션은 이번 범위에서 뺐다. 별도 기획서를 받아 정리한다.
