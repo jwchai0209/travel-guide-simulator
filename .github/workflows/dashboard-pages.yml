@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.dashboard/**'
+      - '.preview/**'
   workflow_run:
     workflows: ["Session Run", "Codex Task", "Claude Task"]
     types: [completed]
@@ -36,6 +37,8 @@ jobs:
           cp .dashboard/index.html _site/index.html
           sed -i 's#\.\./\.report/#https://github.com/${{ github.repository }}/blob/main/.report/#g' _site/index.html
           sed -i 's#<head>#<head><meta name="robots" content="noindex">#' _site/index.html
+          sed -i 's#</h1>#</h1><p><a href="preview/">리소스 미리보기</a></p>#' _site/index.html
+          node scripts/build-preview.mjs .preview _site/preview
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

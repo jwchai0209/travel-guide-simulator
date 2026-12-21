@@ -56,3 +56,15 @@ Claude Code 는 CLAUDE.md 의 규칙대로 커밋 전에 실행한다. Codex 작
 .dashboard 가 바뀌어 푸시되거나 Session Run 과 Codex Task 와 Claude Task 가 성공하면 갱신한다. 수동 실행도 된다.
 올라가는 페이지의 보고서 링크는 GitHub 저장소의 .report 파일로 연결한다. 검색 엔진 제외 표시를 넣는다.
 주소는 https://jwchai0209.github.io/travel-guide-simulator/ 이다.
+
+## 2026-12-21 리소스 미리보기
+
+리소스를 만들거나 바꾼 작업은 끝에 반드시 사용자에게 보여준다. 사용자는 주로 폰으로 본다.
+규칙은 공용 규약의 리소스 미리보기 항목과 AGENTS.md 와 CLAUDE.md 에 적었다.
+미리보기는 .preview/작업명-날짜 폴더에 올린다. 한 파일은 2MB 이하이고 한 작업은 20MB 이하이다.
+GitHub Pages가 이 폴더를 읽어 미리보기 페이지를 만든다. 대시보드 첫 화면에 링크가 있다.
+주소는 https://jwchai0209.github.io/travel-guide-simulator/preview/ 이다.
+scripts/build-preview.mjs 가 페이지를 만든다. 생성물은 커밋하지 않고 Pages 배포 단계에서 만든다.
+.preview 가 푸시되거나 Codex Task 가 끝나면 Pages가 갱신된다.
+미리보기가 없는 리소스 작업은 끝난 것으로 보지 않는다.
+공용 규약의 변경은 loa-opinion 과 staff-schedule 에는 아직 적용하지 않았다.

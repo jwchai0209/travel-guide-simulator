@@ -138,3 +138,9 @@ E2의 9건은 apply-official-resources, cancel-apply-official-resources, couple-
 시험 세트의 산출물은 24개이다. 정지 3개와 시트 12개와 초상 9개이다.
 시험 세트의 호출 상한은 60회를 추천한다.
 시트를 칸마다 따로 만들어야 하면 호출이 크게 늘어난다. 이 경우 전체 확대는 비용이 매우 클 가능성이 높다.
+
+## 리소스 미리보기 규칙 (2026-12-21 추가)
+
+리소스 작업을 하면 끝에 반드시 사용자에게 보여준다. 사용자는 주로 폰으로 본다.
+규칙은 AGENTS.md 와 CLAUDE.md 와 공용 규약에 넣었다.
+시험 작업서에 미리보기 항목을 넣었다. 주소는 https://jwchai0209.github.io/travel-guide-simulator/preview/#character-redraw-pilot-2026-12-21 이다.
