@@ -144,3 +144,11 @@ E2의 9건은 apply-official-resources, cancel-apply-official-resources, couple-
 리소스 작업을 하면 끝에 반드시 사용자에게 보여준다. 사용자는 주로 폰으로 본다.
 규칙은 AGENTS.md 와 CLAUDE.md 와 공용 규약에 넣었다.
 시험 작업서에 미리보기 항목을 넣었다. 주소는 https://jwchai0209.github.io/travel-guide-simulator/preview/#character-redraw-pilot-2026-12-21 이다.
+
+## 시험 세트 수정과 협동 모션 기획 (2026-12-21 추가)
+
+시험 세트는 옆모습을 오른쪽만 그리고 왼쪽은 코드가 좌우 반전하도록 고쳤다.
+산출물은 24개이고 호출 상한 60회는 그대로이다. 왼쪽까지 그리면 27개와 70회가 된다.
+앵커 JSON과 반전 확인 이미지는 호출 없이 만든다.
+손님 협동 모션 기획 초안은 .drafts/coop-motion-plan.md 에 있다. 정해야 할 것은 그 문서 끝에 있다.
+장면 엔진 시제품은 새 그림이 필요 없어 시험 세트와 독립이다. 승인 뒤 세션 지시서 초안을 쓴다.
