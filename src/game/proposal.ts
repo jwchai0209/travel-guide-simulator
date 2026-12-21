@@ -1,3 +1,4 @@
+import { balance, orFloor } from '../data/balance'
 import type { Guest, Place } from '../data/types'
 import { budgetTotal, itineraryCost, missingRequired, requiredIds, staminaTimeline, tagMatch } from './itinerary'
 import type { Itinerary } from './itinerary'
@@ -7,37 +8,18 @@ import type { Itinerary } from './itinerary'
 export type ScoreRow = { from: number; score: number }
 
 // 체력. 여행 중 하루 끝 체력이 가장 낮은 날의 값을 손님 체력으로 나눈 비율이다.
-export const STAMINA_SCORE_TABLE: ScoreRow[] = [
-  { from: 0.5, score: 100 },
-  { from: 0.3, score: 70 },
-  { from: 0.1, score: 40 },
-  { from: -Infinity, score: 0 },
-]
+export const STAMINA_SCORE_TABLE: ScoreRow[] = balance.proposal.staminaTable.map((r) => ({ from: orFloor(r.from), score: r.score }))
 
 // 예산. 남은 예산을 총예산으로 나눈 비율이다.
-export const BUDGET_SCORE_TABLE: ScoreRow[] = [
-  { from: 0.15, score: 100 },
-  { from: 0.05, score: 70 },
-  { from: 0, score: 40 },
-  { from: -Infinity, score: 0 },
-]
+export const BUDGET_SCORE_TABLE: ScoreRow[] = balance.proposal.budgetTable.map((r) => ({ from: orFloor(r.from), score: r.score }))
 
 // 선호 장소. 선호 태그가 일정에 나온 수와 꼭 가고 싶은 장소를 넣은 수를 합쳐 전체 수로 나눈 비율이다.
-export const PREFERENCE_SCORE_TABLE: ScoreRow[] = [
-  { from: 0.8, score: 100 },
-  { from: 0.6, score: 70 },
-  { from: 0.4, score: 40 },
-  { from: -Infinity, score: 0 },
-]
+export const PREFERENCE_SCORE_TABLE: ScoreRow[] = balance.proposal.preferenceTable.map((r) => ({ from: orFloor(r.from), score: r.score }))
 
 export type Reaction = 'like' | 'soso' | 'dislike'
 
 // 세 점수의 평균이 from 이상이면 그 반응이다.
-export const REACTION_CUTS: { from: number; reaction: Reaction }[] = [
-  { from: 70, reaction: 'like' },
-  { from: 40, reaction: 'soso' },
-  { from: -Infinity, reaction: 'dislike' },
-]
+export const REACTION_CUTS: { from: number; reaction: Reaction }[] = balance.proposal.reactionCuts.map((r) => ({ from: orFloor(r.from), reaction: r.reaction as Reaction }))
 
 export interface ProposalBonus {
   stamina: number
@@ -46,11 +28,7 @@ export interface ProposalBonus {
 }
 
 // 반응별 보너스. 임시값이다.
-export const REACTION_BONUS: Record<Reaction, ProposalBonus> = {
-  like: { stamina: 10, budget: 100000 },
-  soso: { stamina: 5, budget: 30000 },
-  dislike: { stamina: 0, budget: 0 },
-}
+export const REACTION_BONUS: Record<Reaction, ProposalBonus> = balance.proposal.bonus
 
 export interface ProposalResult {
   stamina: number

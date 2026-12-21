@@ -1,0 +1,121 @@
+{
+  "settlement": {
+    "gradeCuts": [["S", 85], ["A", 70], ["B", 55], ["C", 40], ["D", 25]],
+    "gradeFeeRate": { "S": 2, "A": 1.5, "B": 1, "C": 0.5, "D": 0.2, "F": 0.05 },
+    "baseFeePerNight": 100000,
+    "baseFeeBudgetCap": 0.2,
+    "feeCapRatio": 0.5,
+    "feeRoundUnit": 10000,
+    "overBudgetPenalty": 15,
+    "zeroStaminaPenalty": 5
+  },
+  "itinerary": {
+    "tripNights": 3,
+    "snapMinutes": 10,
+    "slotMinutes": 30,
+    "dayStartMinute": 360,
+    "dayEndMinute": 1380,
+    "outOfHoursPenalty": 5,
+    "inBestHoursBonus": 3,
+    "requiredMissingPenalty": 20,
+    "luggagePenalty": 2,
+    "earlyCheckInAdvance": 120,
+    "placeLoadFree": 3,
+    "placeLoadCost": 2,
+    "outsideRestRate": 2,
+    "nightFromMinute": 1320,
+    "nightToMinute": 420,
+    "daytimeRestWeight": 0.5,
+    "areaRestFactor": { "downtown": 1, "outskirts": 1.1 },
+    "dayRestFactorMin": 0.6,
+    "dayRestFactorStep": 0.1,
+    "costPerPerson": { "free": 0, "low": 10000, "medium": 30000, "high": 60000 },
+    "budgetBase": { "low": 600000, "medium": 1000000, "high": 1500000 },
+    "budgetPerPerson": { "low": 50000, "medium": 80000, "high": 120000 },
+    "typicalReturnMinute": 1260,
+    "typicalDepartMinute": 540,
+    "satisfactionStart": 50,
+    "satisfactionPerMatch": 3
+  },
+  "events": {
+    "extensionUnitMinutes": 10,
+    "extensionBaseChance": 0.1,
+    "extensionCoef": 0.5,
+    "specialChance": 0.05,
+    "veryRareShare": 0.25,
+    "hiddenChance": 0.35,
+    "tightPlaceCount": 4,
+    "baseWeight": { "positive": 3, "neutral": 4, "negative": 3 },
+    "tierWeight": [3, 2, 1],
+    "negativeBias": { "lowStaminaRatio": 0.5, "lowStaminaFactor": 1.5, "tightFactor": 1.5 }
+  },
+  "photo": {
+    "placeIds": ["hill-view-cafe", "wave-beach-promenade", "lighthouse"],
+    "maxPerRun": 3,
+    "shots": 3,
+    "periods": [2000, 1700, 1400],
+    "zoneHalf": 0.06,
+    "tagBonus": 1.2,
+    "effect": {
+      "highScore": 80,
+      "lowScore": 30,
+      "staminaGain": 2,
+      "staminaLoss": 2,
+      "satisfactionBase": 50,
+      "satisfactionDivisor": 5,
+      "costSavingScore": 90,
+      "costSaving": 5000,
+      "costPenalty": 5000
+    }
+  },
+  "minigames": {
+    "attempts": 5,
+    "points": 20,
+    "shutterHalf": 0.12,
+    "shutterPeriodMs": 1800,
+    "swipeMinDistance": 30
+  },
+  "seafood": {
+    "count": 3,
+    "secs": 20,
+    "wrongPenalty": 3,
+    "hintAfter": 7
+  },
+  "proposal": {
+    "staminaTable": [
+      { "from": 0.5, "score": 100 },
+      { "from": 0.3, "score": 70 },
+      { "from": 0.1, "score": 40 },
+      { "from": null, "score": 0 }
+    ],
+    "budgetTable": [
+      { "from": 0.15, "score": 100 },
+      { "from": 0.05, "score": 70 },
+      { "from": 0, "score": 40 },
+      { "from": null, "score": 0 }
+    ],
+    "preferenceTable": [
+      { "from": 0.8, "score": 100 },
+      { "from": 0.6, "score": 70 },
+      { "from": 0.4, "score": 40 },
+      { "from": null, "score": 0 }
+    ],
+    "reactionCuts": [
+      { "from": 70, "reaction": "like" },
+      { "from": 40, "reaction": "soso" },
+      { "from": null, "reaction": "dislike" }
+    ],
+    "bonus": {
+      "like": { "stamina": 10, "budget": 100000 },
+      "soso": { "stamina": 5, "budget": 30000 },
+      "dislike": { "stamina": 0, "budget": 0 }
+    }
+  },
+  "rounds": {
+    "generousRounds": 3
+  },
+  "guests": {
+    "mustPerDay": 1,
+    "mustDays": 6
+  }
+}

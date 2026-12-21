@@ -1,3 +1,4 @@
+import { t } from '../strings'
 import raw from './lodgings.json'
 import { zoneArea, zoneName, zones } from './zones'
 import type { Area, Lodging, LodgingType } from './types'
@@ -51,7 +52,7 @@ const DEFAULT_TYPE = data.defaultLodgingId.slice(DEFAULT_SPLIT + 1)
 export const DEFAULT_LODGING_TYPE = DEFAULT_TYPE
 export const DEFAULT_LODGING_ZONE = DEFAULT_ZONE
 
-export const AREA_LABEL: Record<Area, string> = { downtown: '도심지', outskirts: '외곽' }
+export const AREA_LABEL: Record<Area, string> = { downtown: t('ui.area.downtown'), outskirts: t('ui.area.outskirts') }
 
 // 지도에 고정된 숙소 목록. 모든 종류가 모든 지역에 있지는 않다.
 export const lodgingId = (typeId: string, zoneId: string) => `${zoneId}-${typeId}`

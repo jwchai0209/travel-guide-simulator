@@ -1,3 +1,4 @@
+import { balance } from '../data/balance'
 import coords from '../../assets/minigame-resources/seafood-find/coordinates.json'
 
 export interface Seafood {
@@ -8,10 +9,10 @@ export interface Seafood {
 }
 
 export const SEAFOOD: Seafood[] = coords
-export const FIND_COUNT = 3
-export const FIND_SECS = 20
-export const FIND_WRONG_PENALTY = 3
-export const FIND_HINT_AFTER = 7
+export const FIND_COUNT = balance.seafood.count
+export const FIND_SECS = balance.seafood.secs
+export const FIND_WRONG_PENALTY = balance.seafood.wrongPenalty
+export const FIND_HINT_AFTER = balance.seafood.hintAfter
 
 // 12종 가운데 n개를 무작위로 고른다.
 export function pickTargets(rnd: () => number = Math.random, n = FIND_COUNT): Seafood[] {

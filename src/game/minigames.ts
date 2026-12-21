@@ -1,10 +1,11 @@
+import { balance } from '../data/balance'
 import type { Place } from '../data/types'
 import { t } from '../strings'
 
 // 장소별 미니게임 정의이다. 새 그림 없이 이모지로 표현한다. 시간과 점수는 임시값이다.
 // 한 판은 같은 길이의 시도 5번이고 성공당 20점이다. 시도마다 첫 입력만 판정한다.
-export const MINIGAME_ATTEMPTS = 5
-export const MINIGAME_POINTS = 20
+export const MINIGAME_ATTEMPTS = balance.minigames.attempts
+export const MINIGAME_POINTS = balance.minigames.points
 
 export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find'
 
@@ -52,10 +53,10 @@ export const MINIGAMES: MiniGame[] = [
 export const minigameOf = (place: Place | undefined): MiniGame | undefined => (place ? MINIGAMES.find((m) => m.placeId === place.id) : undefined)
 
 // 셔터형에서 대상이 프레임 중심에서 이 거리 안이면 성공이다. 화면 폭을 1로 본다.
-export const SHUTTER_HALF = 0.12
+export const SHUTTER_HALF = balance.minigames.shutterHalf
 export const shutterHit = (pos: number) => Math.abs(pos - 0.5) <= SHUTTER_HALF
 // 대상 위치. 시작 위상에서 삼각파로 좌우를 오간다.
-export function shutterPos(elapsed: number, phase: number, period = 1800): number {
+export function shutterPos(elapsed: number, phase: number, period = balance.minigames.shutterPeriodMs): number {
   const t = (((elapsed / period + phase) % 1) + 1) % 1
   return t < 0.5 ? t * 2 : 2 - t * 2
 }
@@ -63,7 +64,7 @@ export function shutterPos(elapsed: number, phase: number, period = 1800): numbe
 export type SwipeDir = 'left' | 'up' | 'right'
 export const SWIPE_DIRS: SwipeDir[] = ['left', 'up', 'right']
 // 스와이프 방향을 가른다. 짧은 이동은 무효이다.
-export function swipeDir(dx: number, dy: number, min = 30): SwipeDir | null {
+export function swipeDir(dx: number, dy: number, min = balance.minigames.swipeMinDistance): SwipeDir | null {
   if (Math.hypot(dx, dy) < min) return null
   if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? 'left' : 'right'
   return dy < 0 ? 'up' : null

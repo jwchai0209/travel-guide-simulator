@@ -1,3 +1,4 @@
+import { balance } from '../data/balance'
 import { events, kindOf } from '../data/events'
 import type { EventKind, GameEvent } from '../data/events'
 import type { Guest, Place } from '../data/types'
@@ -6,19 +7,19 @@ import type { Itinerary, Placement } from './itinerary'
 
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
 // 연장 체류 10분마다 추가 발생 확률은 EXTENSION_BASE_CHANCE에 EXTENSION_COEF를 곱한 값이다.
-export const EXTENSION_UNIT_MINUTES = 10
-export const EXTENSION_BASE_CHANCE = 0.1
-export const EXTENSION_COEF = 0.5
-export const SPECIAL_CHANCE = 0.05
-export const VERY_RARE_SHARE = 0.25
+export const EXTENSION_UNIT_MINUTES = balance.events.extensionUnitMinutes
+export const EXTENSION_BASE_CHANCE = balance.events.extensionBaseChance
+export const EXTENSION_COEF = balance.events.extensionCoef
+export const SPECIAL_CHANCE = balance.events.specialChance
+export const VERY_RARE_SHARE = balance.events.veryRareShare
 // 히든 손님은 전용 이벤트가 있는 한 이 확률로 전용 이벤트를 먼저 굴린다.
-export const HIDDEN_CHANCE = 0.35
+export const HIDDEN_CHANCE = balance.events.hiddenChance
 
 // 종류별 기본 가중치. 체력이 낮거나 일정이 빡빡하면 부정 가중치가 오른다.
-const BASE_WEIGHT: Record<Exclude<EventKind, 'special'>, number> = { positive: 3, neutral: 4, negative: 3 }
-const TIER_WEIGHT = [3, 2, 1]
+const BASE_WEIGHT: Record<Exclude<EventKind, 'special'>, number> = balance.events.baseWeight
+const TIER_WEIGHT: number[] = balance.events.tierWeight
 
-export const TIGHT_PLACE_COUNT = 4
+export const TIGHT_PLACE_COUNT = balance.events.tightPlaceCount
 
 function pick<T>(list: T[], weight: (t: T) => number): T | null {
   const total = list.reduce((s, t) => s + weight(t), 0)
@@ -39,8 +40,8 @@ function eligible(place: Place, from: number, to: number, guestId: string, used:
 
 // 손님 체력 비율과 그날 장소 수로 부정 이벤트 가중치 배율을 구한다.
 export function negativeBias(staminaRatio: number, placeCount: number): number {
-  const low = staminaRatio < 0.5 ? 1.5 : 1
-  const tight = placeCount >= TIGHT_PLACE_COUNT ? 1.5 : 1
+  const low = staminaRatio < balance.events.negativeBias.lowStaminaRatio ? balance.events.negativeBias.lowStaminaFactor : 1
+  const tight = placeCount >= TIGHT_PLACE_COUNT ? balance.events.negativeBias.tightFactor : 1
   return low * tight
 }
 

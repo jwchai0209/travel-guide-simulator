@@ -1,3 +1,4 @@
+import { balance } from './balance'
 import raw from './guests.json'
 import { isGenerousRound } from '../game/rounds'
 import { places } from './places'
@@ -49,8 +50,8 @@ function pickTags(pool: Tag[], count: number): Tag[] {
 }
 
 // 날마다 손님이 꼭 가고 싶은 장소 수와 후보 조건이다. 후보는 낮 시간에 갈 수 있는 장소이다. 새벽이나 밤 전용 장소는 빼서 비행기 시각과 겹치지 않게 한다.
-export const MUST_PER_DAY = 1
-export const MUST_DAYS = 6
+export const MUST_PER_DAY = balance.guests.mustPerDay
+export const MUST_DAYS = balance.guests.mustDays
 const mustCandidate = (p: Place) => p.bestStartHour <= 11 && p.bestEndHour >= 16
 
 // 날짜마다 서로 다른 장소를 고른다. 손님 선호 태그와 겹치는 장소가 더 잘 뽑힌다.

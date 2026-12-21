@@ -15,7 +15,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, findSlot, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -106,7 +106,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const rental = isRentalDay(itinerary, dayIndex)
   const setDay = (patch: Partial<typeof day>) =>
     onChange({ ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, ...patch } : d)) })
-  const warnings = dayWarnings(itinerary, dayIndex, guest, places)
+  const warnings = dayWarningList(itinerary, dayIndex, guest, places)
   const range = dayRange(itinerary, dayIndex, places)
   const costParts = itineraryCostParts(itinerary, guest, places)
   const cost = costParts.places + costParts.travel + costParts.rental + costParts.lodging + costParts.earlyCheckIn + costParts.flight
@@ -625,7 +625,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             ))}
           </div>
         )}
-        {warnings.filter((w) => !w.includes('꼭 가고 싶은')).map((w) => <p key={w} className="warn">{w}</p>)}
+        {warnings.filter((w) => w.kind !== 'required').map((w) => <p key={w.text} className="warn">{w.text}</p>)}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
     </div>

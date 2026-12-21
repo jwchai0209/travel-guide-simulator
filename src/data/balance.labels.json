@@ -1,0 +1,102 @@
+{
+  "settlement": {
+    "gradeCuts": "등급을 나누는 점수 경계. 위에서부터 읽고 처음 맞는 등급이다. F는 그 아래 전부이다",
+    "gradeFeeRate": "등급별 가이드비 배율",
+    "baseFeePerNight": "기본 가이드비의 1박 기준 금액(원)",
+    "baseFeeBudgetCap": "기본 가이드비가 손님 총예산에서 차지하는 최대 비율",
+    "feeCapRatio": "최종 가이드비가 손님 총예산에서 차지하는 최대 비율",
+    "feeRoundUnit": "가이드비를 반올림하는 단위(원)",
+    "overBudgetPenalty": "예산을 넘었을 때 점수에서 빼는 값",
+    "zeroStaminaPenalty": "체력이 바닥난 날마다 점수에서 빼는 값"
+  },
+  "itinerary": {
+    "tripNights": "여행 박 수",
+    "snapMinutes": "시간을 맞추는 단위(분)",
+    "slotMinutes": "체류 시간을 늘리고 줄이는 칸 하나의 길이(분)",
+    "dayStartMinute": "하루 일정이 시작하는 시각(0시부터 분)",
+    "dayEndMinute": "하루 일정이 끝나는 시각(0시부터 분)",
+    "outOfHoursPenalty": "적합 시간대 밖 장소마다 만족도에서 빼는 값",
+    "inBestHoursBonus": "적합 시간대 안 장소마다 만족도에 더하는 값",
+    "requiredMissingPenalty": "빠진 필수 장소마다 만족도에서 빼는 값",
+    "luggagePenalty": "새 숙소 체크인 전에 시작한 장소마다 만족도에서 빼는 값",
+    "earlyCheckInAdvance": "얼리 체크인으로 보는 기준 시간(분)",
+    "placeLoadFree": "부담 없이 하루에 갈 수 있는 장소 수",
+    "placeLoadCost": "그 수를 넘는 장소마다 늘어나는 체력 소모",
+    "outsideRestRate": "숙소 밖 빈 시간 한 시간당 회복하는 체력",
+    "nightFromMinute": "숙소 휴식 시간이 1배로 계산되기 시작하는 시각",
+    "nightToMinute": "숙소 휴식 시간이 1배로 계산되는 끝 시각",
+    "daytimeRestWeight": "낮 시간 숙소 휴식의 가중치",
+    "areaRestFactor": "숙소 위치별 회복 계수",
+    "dayRestFactorMin": "날짜가 지나며 줄어드는 회복 계수의 하한",
+    "dayRestFactorStep": "밤마다 줄어드는 회복 계수",
+    "costPerPerson": "장소 비용 등급별 1인 금액(원)",
+    "budgetBase": "예산 단계별 기본 예산(원)",
+    "budgetPerPerson": "예산 단계별 1인 추가 예산(원)",
+    "typicalReturnMinute": "숙소 회복량 예시에서 쓰는 귀환 시각",
+    "typicalDepartMinute": "숙소 회복량 예시에서 쓰는 출발 시각",
+    "satisfactionStart": "만족도의 시작 값",
+    "satisfactionPerMatch": "선호 태그와 겹치는 장소마다 더하는 만족도"
+  },
+  "events": {
+    "extensionUnitMinutes": "연장 체류에서 이벤트를 한 번 더 굴리는 단위(분)",
+    "extensionBaseChance": "연장 체류 이벤트의 기본 확률",
+    "extensionCoef": "연장 체류 이벤트 확률에 곱하는 계수",
+    "specialChance": "특별 이벤트가 나올 확률",
+    "veryRareShare": "특별 이벤트 중 매우 희소가 나올 비율",
+    "hiddenChance": "히든 손님 전용 이벤트를 먼저 굴리는 확률",
+    "tightPlaceCount": "부정 이벤트가 늘어나는 하루 장소 수",
+    "baseWeight": "이벤트 종류별 기본 가중치",
+    "tierWeight": "1단계부터 3단계까지의 가중치",
+    "negativeBias": {
+      "lowStaminaRatio": "체력 비율이 이 값 미만이면 부정 가중치를 키운다",
+      "lowStaminaFactor": "체력이 낮을 때 부정 가중치 배율",
+      "tightFactor": "하루 장소가 많을 때 부정 가중치 배율"
+    }
+  },
+  "photo": {
+    "placeIds": "사진 장소 식별자",
+    "maxPerRun": "한 판에 미니게임이 발동하는 최대 횟수",
+    "shots": "사진 게이지의 촬영 횟수",
+    "periods": "촬영마다 게이지가 한 번 왕복하는 시간(ms)",
+    "zoneHalf": "가장 좋은 구간의 반폭",
+    "tagBonus": "사진 태그 손님의 만족도 증가 배율",
+    "effect": {
+      "highScore": "이 점수 이상이면 체력이 오른다",
+      "lowScore": "이 점수 미만이면 체력이 내리고 비용이 는다",
+      "staminaGain": "높은 점수의 체력 증가",
+      "staminaLoss": "낮은 점수의 체력 감소",
+      "satisfactionBase": "만족도 변화가 0이 되는 점수",
+      "satisfactionDivisor": "점수 차이를 만족도로 바꾸는 나눗수",
+      "costSavingScore": "이 점수 이상이면 비용이 준다",
+      "costSaving": "비용 절감액(원)",
+      "costPenalty": "비용 증가액(원)"
+    }
+  },
+  "minigames": {
+    "attempts": "미니게임 한 판의 시도 횟수",
+    "points": "성공 한 번의 점수",
+    "shutterHalf": "셔터형 성공 범위의 반폭. 화면 폭을 1로 본다",
+    "shutterPeriodMs": "셔터형 대상이 한 번 왕복하는 시간(ms)",
+    "swipeMinDistance": "스와이프로 인정하는 최소 이동 거리(픽셀)"
+  },
+  "seafood": {
+    "count": "찾아야 하는 해산물 수",
+    "secs": "제한 시간(초)",
+    "wrongPenalty": "틀렸을 때 깎이는 시간(초)",
+    "hintAfter": "힌트가 나오기까지 걸리는 시간(초)"
+  },
+  "proposal": {
+    "staminaTable": "체력 점수 표. 비율이 from 이상인 첫 줄의 점수를 쓴다. null은 하한 없음이다",
+    "budgetTable": "예산 점수 표. 비율이 from 이상인 첫 줄의 점수를 쓴다",
+    "preferenceTable": "선호 점수 표. 비율이 from 이상인 첫 줄의 점수를 쓴다",
+    "reactionCuts": "세 점수의 평균으로 손님 반응을 정하는 경계",
+    "bonus": "반응별 체력 보너스와 예산 보너스(원)"
+  },
+  "rounds": {
+    "generousRounds": "손님 예산이 넉넉하게 나오는 회차 수"
+  },
+  "guests": {
+    "mustPerDay": "날마다 뽑는 필수 장소 수",
+    "mustDays": "필수 장소를 뽑는 날 수"
+  }
+}

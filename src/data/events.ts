@@ -1,3 +1,4 @@
+import { t } from '../strings'
 import raw from './events.json'
 import type { Tag } from './types'
 
@@ -32,8 +33,14 @@ export interface GameEvent {
 
 export const TIERS: EventTier[] = ['positive1', 'positive2', 'positive3', 'neutral1', 'neutral2', 'neutral3', 'negative1', 'negative2', 'negative3', 'rare', 'veryRare']
 export const kindOf = (tier: EventTier): EventKind => (tier === 'rare' || tier === 'veryRare' ? 'special' : (tier.replace(/\d$/, '') as EventKind))
-export const KIND_NAME: Record<EventKind, string> = { positive: '긍정', neutral: '중립', negative: '부정', special: '특별' }
-export const tierName = (tier: EventTier) => (tier === 'rare' ? '희소' : tier === 'veryRare' ? '매우 희소' : `${KIND_NAME[kindOf(tier)]} ${tier.slice(-1)}단계`)
+export const KIND_NAME: Record<EventKind, string> = {
+  positive: t('ui.event.kind.positive'),
+  neutral: t('ui.event.kind.neutral'),
+  negative: t('ui.event.kind.negative'),
+  special: t('ui.event.kind.special'),
+}
+export const tierName = (tier: EventTier) =>
+  tier === 'rare' ? t('ui.event.tier.rare') : tier === 'veryRare' ? t('ui.event.tier.very_rare') : t('ui.event.tier.stage', { kind: KIND_NAME[kindOf(tier)], n: tier.slice(-1) })
 
 function validate(list: GameEvent[]): GameEvent[] {
   const ids = new Set<string>()

@@ -1,3 +1,4 @@
+import { balance } from '../data/balance'
 import { CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEFAULT_LODGING_TYPE, DEFAULT_LODGING_ZONE, DEPARTURE_LEAD_MINUTES, makeLodging, nightCost } from '../data/lodgings'
 import { DEFAULT_TICKET, ticketByGrade } from '../data/flights'
 import { DEFAULT_MODE, RENTAL_DAY_COST, RENTAL_MODE } from '../data/transport'
@@ -48,13 +49,13 @@ export interface Itinerary {
   rentalPlan: RentalPlan
 }
 
-export const SNAP_MINUTES = 10
-export const OUT_OF_HOURS_PENALTY = 5
+export const SNAP_MINUTES = balance.itinerary.snapMinutes
+export const OUT_OF_HOURS_PENALTY = balance.itinerary.outOfHoursPenalty
 // 적합 시간대 안에 완전히 들어가면 가점이다. 부적합 감점보다 작게 두었다. 임시 수치이다.
-export const IN_BEST_HOURS_BONUS = 3
+export const IN_BEST_HOURS_BONUS = balance.itinerary.inBestHoursBonus
 // 슬롯 하나는 10분이다. 체류 시간은 슬롯 개수로 센다.
 // 슬롯 한 칸의 크기는 고정이다. 체류 시간은 최소 체류 시간에서 슬롯 단위로만 늘리고 줄인다.
-export const SLOT_MINUTES = 30
+export const SLOT_MINUTES = balance.itinerary.slotMinutes
 export const slotCount = (minutes: number) => Math.ceil(minutes / SLOT_MINUTES)
 // 최소 체류 시간에서 슬롯 단위로 맞춘 길이이다. 최소와 최대 사이로 제한한다.
 export const slotDuration = (place: { stayMinutes: number; maxStayMinutes: number }, wanted: number) => {
@@ -62,11 +63,11 @@ export const slotDuration = (place: { stayMinutes: number; maxStayMinutes: numbe
   return place.stayMinutes + steps * SLOT_MINUTES
 }
 // 모든 여행은 3박 4일이다.
-export const TRIP_NIGHTS = 3
+export const TRIP_NIGHTS = balance.itinerary.tripNights
 const DAY_MINUTES = 24 * 60
 // 일정은 6시부터 순차로 짠다. 23시부터 6시까지는 숙소 휴식 시간이다.
-export const DAY_START = 6 * 60
-export const DAY_END = 23 * 60
+export const DAY_START = balance.itinerary.dayStartMinute
+export const DAY_END = balance.itinerary.dayEndMinute
 
 const DEFAULT_STAY: Stay = { typeId: DEFAULT_LODGING_TYPE, zoneId: DEFAULT_LODGING_ZONE, checkIn: CHECK_IN.default, checkOut: CHECK_OUT.default }
 
@@ -520,7 +521,7 @@ export const dayBonus = (day: DayPlan, places: Place[]) =>
 export const totalBonus = (it: Itinerary, places: Place[]) => it.days.reduce((sum, d) => sum + dayBonus(d, places), 0)
 
 // 손님 필수 장소를 빼면 큰 감점이다. 시간대 감점보다 훨씬 크다.
-export const REQUIRED_MISSING_PENALTY = 20
+export const REQUIRED_MISSING_PENALTY = balance.itinerary.requiredMissingPenalty
 
 // 그날 배치에서 빠진 필수 장소 id 목록이다.
 // 여행 전체에서 어느 날에도 배치하지 않은 필수 장소 id 목록이다.
@@ -531,8 +532,8 @@ export const requiredPenalty = (it: Itinerary, guest: Guest) =>
   missingRequired(it, guest).length * REQUIRED_MISSING_PENALTY
 
 // 짐 감점. 그날 새 숙소에 체크인하는 날, 체크인 시각 전에 시작하는 장소마다 감점이다. 짐을 들고 다니기 때문이다.
-export const LUGGAGE_PENALTY = 2
-export const EARLY_CHECK_IN_ADVANCE = 120
+export const LUGGAGE_PENALTY = balance.itinerary.luggagePenalty
+export const EARLY_CHECK_IN_ADVANCE = balance.itinerary.earlyCheckInAdvance
 export function luggagePenalty(it: Itinerary, dayIndex: number): number {
   const at = checkInMinuteOf(it, dayIndex)
   if (at === null) return 0
@@ -557,14 +558,14 @@ export function formatMinute(m: number): string {
 // 머문 시간은 숙소에 돌아온 때부터 체크아웃까지 숙소에 실제로 있는 시간이다. 밤 22시부터 7시까지는 1배, 나머지는 0.5배로 센다.
 // 위치 계수는 도심지 1.0, 외곽 1.1이다. 날짜 계수는 첫 밤 1.0에서 밤마다 0.1씩 줄어 0.6에서 멈춘다.
 // 다음 날 시작 체력 = min(상한, max(0, 그날 끝 체력) + 밤 회복).
-export const PLACE_LOAD_FREE = 3
-export const PLACE_LOAD_COST = 2
-export const OUTSIDE_REST_RATE = 2
-export const NIGHT_FROM = 22 * 60
-export const NIGHT_TO = 7 * 60
-export const DAYTIME_REST_WEIGHT = 0.5
-export const AREA_REST_FACTOR: Record<Area, number> = { downtown: 1, outskirts: 1.1 }
-export const dayRestFactor = (night: number) => Math.max(0.6, 1 - 0.1 * night)
+export const PLACE_LOAD_FREE = balance.itinerary.placeLoadFree
+export const PLACE_LOAD_COST = balance.itinerary.placeLoadCost
+export const OUTSIDE_REST_RATE = balance.itinerary.outsideRestRate
+export const NIGHT_FROM = balance.itinerary.nightFromMinute
+export const NIGHT_TO = balance.itinerary.nightToMinute
+export const DAYTIME_REST_WEIGHT = balance.itinerary.daytimeRestWeight
+export const AREA_REST_FACTOR: Record<Area, number> = balance.itinerary.areaRestFactor
+export const dayRestFactor = (night: number) => Math.max(balance.itinerary.dayRestFactorMin, 1 - balance.itinerary.dayRestFactorStep * night)
 
 const overlap = (a: number, b: number, c: number, d: number) => Math.max(0, Math.min(b, d) - Math.max(a, c))
 
@@ -654,15 +655,23 @@ function conflictWarnings(it: Itinerary, dayIndex: number, places: Place[]): str
 }
 
 // 하루 경고. 체력이 바닥나는 경우와, 일정이 바뀌어 비행기 시간이나 이동 시간과 겹치게 된 경우이다.
-export function dayWarnings(it: Itinerary, dayIndex: number, guest: Guest, places: Place[]): string[] {
-  const warnings: string[] = []
-  const s = staminaTimeline(it, guest, places)[dayIndex]
-  if (s.end < 0) warnings.push(t('ui.warn.stamina_out', { start: Math.round(s.start), loss: Math.round(-s.end) }))
-  if (dayIndex === it.days.length - 1) for (const id of missingRequired(it, guest)) {
-    warnings.push(t('ui.warn.must_missing', { place: placeOf(places, id)?.name ?? id }))
-  }
-  return [...warnings, ...conflictWarnings(it, dayIndex, places)]
+export interface DayWarning {
+  kind: 'stamina' | 'required' | 'conflict'
+  text: string
 }
+
+export function dayWarningList(it: Itinerary, dayIndex: number, guest: Guest, places: Place[]): DayWarning[] {
+  const warnings: DayWarning[] = []
+  const s = staminaTimeline(it, guest, places)[dayIndex]
+  if (s.end < 0) warnings.push({ kind: 'stamina', text: t('ui.warn.stamina_out', { start: Math.round(s.start), loss: Math.round(-s.end) }) })
+  if (dayIndex === it.days.length - 1) for (const id of missingRequired(it, guest)) {
+    warnings.push({ kind: 'required', text: t('ui.warn.must_missing', { place: placeOf(places, id)?.name ?? id }) })
+  }
+  return [...warnings, ...conflictWarnings(it, dayIndex, places).map((text): DayWarning => ({ kind: 'conflict', text }))]
+}
+
+export const dayWarnings = (it: Itinerary, dayIndex: number, guest: Guest, places: Place[]): string[] =>
+  dayWarningList(it, dayIndex, guest, places).map((w) => w.text)
 
 // 이동 비용. 숙소 출발과 복귀도 포함한다. 렌터카 대여비는 여기에 넣지 않고 대여 일수로 따로 더한다.
 export function dayTravelCost(it: Itinerary, dayIndex: number, partySize: number, places: Place[]): number {
@@ -673,10 +682,10 @@ export function dayTravelCost(it: Itinerary, dayIndex: number, partySize: number
 export const rentalCost = (it: Itinerary) => rentalDays(it) * RENTAL_DAY_COST
 
 // 비용 등급의 1인 금액과 예산 단계별 기본 예산이다. 예산은 장소와 이동과 렌터카와 숙소와 항공권을 모두 포함한다. 모두 임시값이다. 연장해도 장소 비용은 늘지 않는다.
-export const COST_PER_PERSON: Record<CostLevel, number> = { free: 0, low: 10000, medium: 30000, high: 60000 }
-export const BUDGET_BASE: Record<BudgetLevel, number> = { low: 600000, medium: 1000000, high: 1500000 }
+export const COST_PER_PERSON: Record<CostLevel, number> = balance.itinerary.costPerPerson
+export const BUDGET_BASE: Record<BudgetLevel, number> = balance.itinerary.budgetBase
 // 인원수만큼 더하는 1인 추가 예산이다. 단계가 높을수록 조금 더 얹는다.
-export const BUDGET_PER_PERSON: Record<BudgetLevel, number> = { low: 50000, medium: 80000, high: 120000 }
+export const BUDGET_PER_PERSON: Record<BudgetLevel, number> = balance.itinerary.budgetPerPerson
 
 export const budgetTotal = (guest: Guest) => BUDGET_BASE[guest.budgetLevel] + BUDGET_PER_PERSON[guest.budgetLevel] * guest.partySize
 
@@ -699,8 +708,8 @@ export const earlyCheckInFee = (it: Itinerary, dayIndex: number): number => {
 }
 
 // 숙소 한 곳의 1박 회복량 예시이다. 21시에 돌아와 다음 날 9시에 나서는 첫 밤을 기준으로 한다. 임시 기준이다.
-export const TYPICAL_RETURN_MINUTE = 21 * 60
-export const TYPICAL_DEPART_MINUTE = 9 * 60
+export const TYPICAL_RETURN_MINUTE = balance.itinerary.typicalReturnMinute
+export const TYPICAL_DEPART_MINUTE = balance.itinerary.typicalDepartMinute
 export const typicalNightRecovery = (l: Lodging) =>
   Math.round((weightedRestHours(TYPICAL_RETURN_MINUTE, DAY_MINUTES) + weightedRestHours(0, TYPICAL_DEPART_MINUTE)) * l.restPerHour * AREA_REST_FACTOR[l.area] * dayRestFactor(0))
 
@@ -749,8 +758,8 @@ export function dayCost(it: Itinerary, dayIndex: number, guest: Guest, places: P
 }
 
 // 만족도는 임시 규칙이다. 밸런스 수치가 아니라 표시용이다. 시작 50에서 날마다 변한다.
-export const SATISFACTION_START = 50
-export const SATISFACTION_PER_MATCH = 3
+export const SATISFACTION_START = balance.itinerary.satisfactionStart
+export const SATISFACTION_PER_MATCH = balance.itinerary.satisfactionPerMatch
 export interface DaySatisfaction {
   start: number
   match: number

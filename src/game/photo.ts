@@ -1,17 +1,18 @@
+import { balance } from '../data/balance'
 import type { Guest, Place } from '../data/types'
 
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
 // 사진 타이밍 미니게임이 발동하는 장소이다. 전망대(언덕 전망 카페), 해변 산책로, 등대이다.
-export const PHOTO_PLACE_IDS = ['hill-view-cafe', 'wave-beach-promenade', 'lighthouse']
+export const PHOTO_PLACE_IDS: string[] = balance.photo.placeIds
 // 한 판에 발동하는 최대 횟수이다.
-export const PHOTO_MAX_PER_RUN = 3
-export const PHOTO_SHOTS = 3
+export const PHOTO_MAX_PER_RUN = balance.photo.maxPerRun
+export const PHOTO_SHOTS = balance.photo.shots
 // 게이지가 한 번 왕복하는 시간(ms)이다. 촬영이 진행될수록 빨라진다.
-export const PHOTO_PERIODS = [2000, 1700, 1400]
+export const PHOTO_PERIODS: number[] = balance.photo.periods
 // 가장 좋은 구간의 반폭이다. 게이지 전체를 1로 본다.
-export const PHOTO_ZONE_HALF = 0.06
+export const PHOTO_ZONE_HALF = balance.photo.zoneHalf
 // 사진 태그 손님 보너스 비율이다.
-export const PHOTO_TAG_BONUS = 1.2
+export const PHOTO_TAG_BONUS = balance.photo.tagBonus
 
 export interface PhotoEffect {
   stamina: number
@@ -35,11 +36,12 @@ export const averageScore = (shots: number[]) => (shots.length === 0 ? 0 : Math.
 // 점수를 수치 변화로 바꾼다. 건너뛰면 변화가 없다.
 export function photoEffect(score: number, guest: Guest): PhotoEffect {
   const tagged = guest.preferredTags.includes('사진')
-  const sat = (score - 50) / 5
+  const fx = balance.photo.effect
+  const sat = (score - fx.satisfactionBase) / fx.satisfactionDivisor
   return {
-    stamina: score >= 80 ? 2 : score < 30 ? -2 : 0,
+    stamina: score >= fx.highScore ? fx.staminaGain : score < fx.lowScore ? -fx.staminaLoss : 0,
     satisfaction: Math.round((sat > 0 && tagged ? sat * PHOTO_TAG_BONUS : sat) * 10) / 10,
-    cost: score >= 90 ? -5000 : score < 30 ? 5000 : 0,
+    cost: score >= fx.costSavingScore ? -fx.costSaving : score < fx.lowScore ? fx.costPenalty : 0,
   }
 }
 

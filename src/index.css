@@ -1134,3 +1134,7 @@ html, body { height: 100%; overflow: hidden; }
 /* 이어하기 */
 .resume-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 10px; }
 .resume-row .resume-info { font-size: 0.85rem; opacity: 0.85; }
+
+/* 바깥 틀이 밀려도 늘어나는 당김 동작이 없게 한다. 진단 표시는 viewport=1 일 때만 나온다. */
+html, body { overscroll-behavior: none; }
+.viewport-probe { position: fixed; left: 4px; top: 4px; z-index: 99999; margin: 0; padding: 6px 8px; font: 11px/1.35 monospace; color: #6dff8a; background: rgba(0, 0, 0, 0.78); border-radius: 6px; pointer-events: none; max-width: 94vw; white-space: pre-wrap; }

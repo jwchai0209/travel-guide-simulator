@@ -1,3 +1,4 @@
+import { balance } from '../data/balance'
 import type { GameEvent } from '../data/events'
 import type { City, Guest, Place } from '../data/types'
 import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaTimeline, totalBonus, totalPenalty } from './itinerary'
@@ -7,13 +8,13 @@ import { poolKeyOf, reviewPools } from '../data/reviews'
 
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F'
-export const GRADE_CUTS: [Grade, number][] = [['S', 85], ['A', 70], ['B', 55], ['C', 40], ['D', 25], ['F', -Infinity]]
-export const GRADE_FEE_RATE: Record<Grade, number> = { S: 2, A: 1.5, B: 1, C: 0.5, D: 0.2, F: 0.05 }
-export const BASE_FEE_PER_NIGHT = 100000
+export const GRADE_CUTS: [Grade, number][] = [...(balance.settlement.gradeCuts as [Grade, number][]), ['F', -Infinity]]
+export const GRADE_FEE_RATE: Record<Grade, number> = balance.settlement.gradeFeeRate
+export const BASE_FEE_PER_NIGHT = balance.settlement.baseFeePerNight
 // 기본 가이드비는 손님 예산의 이 비율을 넘지 않는다. 최고 등급 가이드비도 예산의 절반을 넘지 않게 한다.
-export const BASE_FEE_BUDGET_CAP = 0.2
-export const OVER_BUDGET_PENALTY = 15
-export const ZERO_STAMINA_PENALTY = 5
+export const BASE_FEE_BUDGET_CAP = balance.settlement.baseFeeBudgetCap
+export const OVER_BUDGET_PENALTY = balance.settlement.overBudgetPenalty
+export const ZERO_STAMINA_PENALTY = balance.settlement.zeroStaminaPenalty
 
 export interface DaySettlement {
   events: GameEvent[]
@@ -88,7 +89,8 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   const grade = gradeOf(score)
   const baseFee = Math.min(BASE_FEE_PER_NIGHT * it.nights, Math.round(budgetTotal(guest) * BASE_FEE_BUDGET_CAP))
   // 궁합 계수는 정산에만 쓰고 화면에 공개하지 않는다.
-  const rawFee = Math.round((baseFee * GRADE_FEE_RATE[grade] * (city.guestAffinity[guest.id] ?? 1)) / 10000) * 10000
-  const fee = Math.min(rawFee, Math.floor(budgetTotal(guest) / 2 / 10000) * 10000)
+  const unit = balance.settlement.feeRoundUnit
+  const rawFee = Math.round((baseFee * GRADE_FEE_RATE[grade] * (city.guestAffinity[guest.id] ?? 1)) / unit) * unit
+  const fee = Math.min(rawFee, Math.floor((budgetTotal(guest) * balance.settlement.feeCapRatio) / unit) * unit)
   return { days, score, grade, overBudget, planPenalty, planBonus, budgetPenalty, staminaPenalty, baseFee, fee, review: pickReview(guest, grade) }
 }

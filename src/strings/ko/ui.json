@@ -377,5 +377,14 @@
   "ui.save.step.city": "도시 고르기",
   "ui.save.step.plan": "일정 짜기",
   "ui.save.step.guide": "가이드 진행",
-  "ui.save.step.summary": "정산"
+  "ui.save.step.summary": "정산",
+  "ui.event.kind.positive": "긍정",
+  "ui.event.kind.neutral": "중립",
+  "ui.event.kind.negative": "부정",
+  "ui.event.kind.special": "특별",
+  "ui.event.tier.rare": "희소",
+  "ui.event.tier.very_rare": "매우 희소",
+  "ui.event.tier.stage": "{kind} {n}단계",
+  "ui.area.downtown": "도심지",
+  "ui.area.outskirts": "외곽"
 }

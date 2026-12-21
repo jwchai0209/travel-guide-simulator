@@ -7,6 +7,8 @@ import ScenePage from './ScenePage.tsx'
 import CrashProbe from './ui/CrashProbe.tsx'
 import ErrorBoundary from './ui/ErrorBoundary.tsx'
 import { installErrorLog } from './game/errorLog'
+import { installScrollGuard } from './game/scrollGuard'
+import ViewportProbe from './ui/ViewportProbe.tsx'
 import { TEST_TOOLS } from './game/testMode'
 import { currentScreenName, installClickRecorder } from './game/playLog'
 
@@ -16,14 +18,18 @@ const page = params.get('page')
 
 // 테스트 도구가 켜져 있고 crash=1 일 때만 일부러 오류를 내서 복구 화면을 확인한다.
 const crash = TEST_TOOLS && params.get('crash') === '1'
+// 테스트 도구가 켜져 있고 viewport=1 일 때 화면 크기와 스크롤 상태를 겹쳐 보여 준다.
+const probe = TEST_TOOLS && params.get('viewport') === '1'
 
 installClickRecorder()
 installErrorLog(currentScreenName)
+installScrollGuard()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary getScreen={currentScreenName}>
       {crash ? <CrashProbe /> : page === 'test' ? <TestPage /> : page === 'scene' ? <ScenePage /> : <App />}
     </ErrorBoundary>
+    {probe && <ViewportProbe />}
   </StrictMode>,
 )

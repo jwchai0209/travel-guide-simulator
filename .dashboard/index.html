@@ -12,14 +12,15 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .b{padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.b.완료{color:var(--ok)}.b.부분{color:var(--part)}.b.미완료{color:var(--bad)}
 </style></head><body><main>
 <h1>개발 현황 대시보드</h1>
-<div class="mute">보고서 93건. 마지막 보고서 날짜 2026-12-21. 생성 스크립트 scripts/build-dashboard.mjs</div>
+<div class="mute">보고서 94건. 마지막 보고서 날짜 2026-12-21. 생성 스크립트 scripts/build-dashboard.mjs</div>
 <div class="cards">
-<div class="card">세션 보고서<b>67</b></div>
-<div class="card">최신 세션<b>69</b>완료</div>
-<div class="card">최신 세션 미해결<b>3</b></div>
+<div class="card">세션 보고서<b>68</b></div>
+<div class="card">최신 세션<b>70</b>미분류</div>
+<div class="card">최신 세션 미해결<b>4</b></div>
 <div class="card">작업 보고서<b>26</b></div>
 </div>
 <h2>최근 세션 15건</h2><div class="scroll"><table><tr><th>세션</th><th>날짜</th><th>분류</th><th>대조표 남은 항목</th><th>미해결</th><th>결론</th></tr>
+<tr><td><a href="../.report/%EC%84%B8%EC%85%9870_2026-12-21.md">70</a></td><td>2026-12-21</td><td><span class="b 미분류">미분류</span></td><td>2/8</td><td>4</td><td>요청 항목은 모두 처리했다. 폴드 기기 화면 문제는 원인을 확인하지 못했다. 방어 장치와 진단 표시를 넣었고 폴드 기기에서의 확인은 사용자가 해야 한다. 나머지는 완료이다. 타입 검사와 린트와 검증과 단위 테스트 74개와 빌드가 통과했다. 이어하기와 화면 렌더링은 실제 브라우저 자동 조작으로 다시 확인했다. 배포는 이 보고서의 푸시 뒤에 한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9869_2026-12-21.md">69</a></td><td>2026-12-21</td><td><span class="b 완료">완료</span></td><td>1/5</td><td>3</td><td>M3.4 진행 저장은 완료이다. 새로 고침이나 접속 종료 뒤에도 같은 판을 제목 화면의 이어하기로 이어 할 수 있다. 타입 검사와 린트와 검증과 단위 테스트 55개와 빌드가 통과했다. 실제 브라우저 자동 조작으로 이어하기 흐름을 확인했다. 한계는 아래에 적었다. 배포는 하지 않았다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9868_2026-12-21.md">68</a></td><td>2026-12-21</td><td><span class="b 부분">부분</span></td><td>1/5</td><td>4</td><td>M3.3 품질 토대 중 서버가 필요 없는 부분은 완료이다. 단위 테스트와 푸시 검증과 오류 경계와 복구 화면과 로컬 오류 기록을 만들었다. 타입 검사와 린트와 검증과 단위 테스트와 빌드는 통과했다. 복구 화면은 헤드리스 크롬 캡처로 확인했다. 서버 오류 수집은 서비스를 정하지 않아 하지 않았다. 푸시 검증 워크플로는 이 커밋이 올라간 뒤 첫 실행 결과로 확인한다. 아직 확인하지 못했다. 배포...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9866_2026-12-21.md">66</a></td><td>2026-12-21</td><td><span class="b 완료">완료</span></td><td>0/12</td><td>6</td><td>시제품은 완료이다. 새 그림 없이 지금 시트를 좌표로 조합하는 장면 엔진을 만들었다. P0 모션 네 가지가 동작한다. 타입 검사와 린트와 검증과 빌드는 통과했다. 화면은 헤드리스 크롬으로 캡처해서 확인했다. 정지 화면이라 움직임은 확인하지 못했다. 실기기와 배포 주소에서는 확인하지 못했다. 게임 화면에는 연결하지 않았다. 배포는 하지 않았다.</td></tr>
@@ -34,7 +35,6 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9857_2026-12-19.md">57</a></td><td>2026-12-19</td><td><span class="b 부분">부분</span></td><td>2/24</td><td>11</td><td>대부분 완료이다. 코드로 처리할 수 있는 항목은 모두 구현했다. 그림을 새로 만들어야 하는 항목은 임시 대체를 넣고 요청서를 남겼다. 빌드와 린트는 통과했다. 헤드리스 크롬으로 폭 430과 폭 1280 화면을 직접 조작해 확인했다. 배포는 하지 않았다. 다음 단계에서 자동으로 배포된다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9856_2026-12-19.md">56</a></td><td>2026-12-19</td><td><span class="b 완료">완료</span></td><td>0/17</td><td>9</td><td>완료이다. 4분할 지도 확대 선택과 새 이미지 적용을 구현했다. 빌드와 린트는 통과했다. 헤드리스 크롬에 puppeteer-core를 붙여 폭 430과 폭 1280 화면에서 직접 조작해 확인했다. 어드바이저는 설계 전과 커밋 후에 각각 한 번 호출했다. 커밋 후 검토로 이동 루핑 설명 오류를 고쳤고 시간표 단계와 하루 종료 장면의 숙소 일러스트를 화면에서 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9855_2026-12-19.md">55</a></td><td>2026-12-19</td><td><span class="b 완료">완료</span></td><td>0/14</td><td>7</td><td>완료이다. 일정표 작성 단계를 시간축 드래그 방식으로 바꿨다. 빌드와 린트는 통과했다. 헤드리스 크롬에 puppeteer-core를 붙여 폭 430 화면에서 직접 조작해 확인했다. 어드바이저는 설계 전과 커밋 후에 각각 한 번 호출했다.</td></tr>
-<tr><td><a href="../.report/%EC%84%B8%EC%85%9854_2026-12-18.md">54</a></td><td>2026-12-18</td><td><span class="b 부분">부분</span></td><td>1/14</td><td>13</td><td>대부분 완료이다. assets/sprite의 시트를 게임 화면에 적용했다. 새 이미지는 만들지 않았다. 빌드와 린트는 통과했다. 헤드리스 크롬으로 제목, 의뢰서, 항공권, 숙소 지도, 최종 제안서 반응, 공항 픽업, 지도 이동, NPC 대화 카드 화면을 확인했다. 지도 이동은 두 시점의 위치가 달라지는 것까지 확인했다. 도보 행인과 이벤트 결과 표정은 코드만 짰고 화면에서 확인하지 못했다. ...</td></tr>
 </table></div>
 <h2>작업 보고서 최근 15건</h2><div class="scroll"><table><tr><th>보고서</th><th>날짜</th><th>분류</th><th>결론</th></tr>
 <tr><td><a href="../.report/char-family-2026-12-21.md">char-family-2026-12-21</a></td><td>2026-12-21</td><td><span class="b 미완료">미완료</span></td><td>**생성 전 중단** — 생성물이 없어 미리보기와 검수 이미지가 없다.</td></tr>
