@@ -7,7 +7,8 @@
     "feeCapRatio": 0.5,
     "feeRoundUnit": 10000,
     "overBudgetPenalty": 15,
-    "zeroStaminaPenalty": 5
+    "zeroStaminaPenalty": 5,
+    "minScore": 0
   },
   "itinerary": {
     "tripNights": 3,
@@ -71,6 +72,7 @@
   "minigames": {
     "attempts": 5,
     "points": 20,
+    "minStaminaRatio": 0.3,
     "shutterHalf": 0.12,
     "shutterPeriodMs": 1800,
     "swipeMinDistance": 30

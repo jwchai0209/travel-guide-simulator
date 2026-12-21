@@ -7,7 +7,7 @@
   "satisfaction": 2,
   "cost": 0,
   "tags": [
-   "맛집"
+   "food"
   ],
   "choices": [
    {
@@ -74,8 +74,8 @@
   "satisfaction": 1,
   "cost": 0,
   "tags": [
-   "자연",
-   "휴식"
+   "nature",
+   "rest"
   ],
   "choices": [
    {
@@ -171,8 +171,8 @@
   "satisfaction": 5,
   "cost": 0,
   "tags": [
-   "사진",
-   "자연"
+   "photo",
+   "nature"
   ],
   "choices": [
    {
@@ -239,8 +239,8 @@
   "satisfaction": 3,
   "cost": -8000,
   "tags": [
-   "쇼핑",
-   "맛집"
+   "shopping",
+   "food"
   ],
   "choices": [
    {
@@ -307,8 +307,8 @@
   "satisfaction": 6,
   "cost": -10000,
   "tags": [
-   "맛집",
-   "쇼핑"
+   "food",
+   "shopping"
   ],
   "choices": [
    {
@@ -472,7 +472,7 @@
   "satisfaction": 0,
   "cost": 0,
   "tags": [
-   "역사"
+   "history"
   ],
   "choices": [
    {
@@ -537,8 +537,8 @@
   "satisfaction": 1,
   "cost": 10000,
   "tags": [
-   "쇼핑",
-   "체험"
+   "shopping",
+   "experience"
   ],
   "choices": [
    {
@@ -698,7 +698,7 @@
   "satisfaction": 1,
   "cost": 0,
   "tags": [
-   "사진"
+   "photo"
   ],
   "choices": [
    {
@@ -827,8 +827,8 @@
   "satisfaction": -2,
   "cost": 0,
   "tags": [
-   "자연",
-   "사진"
+   "nature",
+   "photo"
   ],
   "choices": [
    {
@@ -955,8 +955,8 @@
   "satisfaction": -4,
   "cost": 20000,
   "tags": [
-   "맛집",
-   "쇼핑"
+   "food",
+   "shopping"
   ],
   "choices": [
    {
@@ -1052,7 +1052,7 @@
   "satisfaction": -8,
   "cost": 15000,
   "tags": [
-   "맛집"
+   "food"
   ],
   "choices": [
    {
@@ -1117,8 +1117,8 @@
   "satisfaction": -7,
   "cost": 10000,
   "tags": [
-   "자연",
-   "체험"
+   "nature",
+   "experience"
   ],
   "choices": [
    {
@@ -1152,8 +1152,8 @@
   "satisfaction": -8,
   "cost": 10000,
   "tags": [
-   "맛집",
-   "체험"
+   "food",
+   "experience"
   ],
   "choices": [
    {
@@ -1348,8 +1348,8 @@
   "satisfaction": -12,
   "cost": 20000,
   "tags": [
-   "역사",
-   "쇼핑"
+   "history",
+   "shopping"
   ],
   "choices": [
    {
@@ -1555,7 +1555,7 @@
    "fickle"
   ],
   "tags": [
-   "맛집"
+   "food"
   ],
   "choices": [
    {

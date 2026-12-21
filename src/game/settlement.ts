@@ -85,7 +85,8 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   const planPenalty = totalPenalty(it, places, guest)
   const planBonus = totalBonus(it, places)
   const base = days.at(-1)?.satisfaction ?? 0
-  const score = Math.round(base - budgetPenalty - staminaPenalty)
+  // 점수는 최저점 아래로 내려가지 않는다.
+  const score = Math.max(balance.settlement.minScore, Math.round(base - budgetPenalty - staminaPenalty))
   const grade = gradeOf(score)
   const baseFee = Math.min(BASE_FEE_PER_NIGHT * it.nights, Math.round(budgetTotal(guest) * BASE_FEE_BUDGET_CAP))
   // 궁합 계수는 정산에만 쓰고 화면에 공개하지 않는다.

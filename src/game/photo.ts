@@ -35,7 +35,7 @@ export const averageScore = (shots: number[]) => (shots.length === 0 ? 0 : Math.
 
 // 점수를 수치 변화로 바꾼다. 건너뛰면 변화가 없다.
 export function photoEffect(score: number, guest: Guest): PhotoEffect {
-  const tagged = guest.preferredTags.includes('사진')
+  const tagged = guest.preferredTags.includes('photo')
   const fx = balance.photo.effect
   const sat = (score - fx.satisfactionBase) / fx.satisfactionDivisor
   return {

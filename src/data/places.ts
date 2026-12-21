@@ -3,7 +3,7 @@ import { cities } from './cities'
 import { zones } from './zones'
 import type { CostLevel, Place, Tag } from './types'
 
-const TAGS: Tag[] = ['맛집', '쇼핑', '사진', '자연', '휴식', '역사', '가족', '체험']
+const TAGS: Tag[] = ['food', 'shopping', 'photo', 'nature', 'rest', 'history', 'family', 'experience']
 const COSTS: CostLevel[] = ['free', 'low', 'medium', 'high']
 
 function validate(list: Place[]): Place[] {

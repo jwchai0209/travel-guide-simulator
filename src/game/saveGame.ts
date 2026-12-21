@@ -9,7 +9,7 @@ import type { ProposalBonus } from './proposal'
 // 진행 중인 판을 이 브라우저에 저장한다. 새로 고쳐도 같은 자리에서 이어 한다.
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
 export const SAVE_KEY = 'travel-guide-simulator.save'
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 export const SAVE_SCREENS = ['guest', 'city', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 

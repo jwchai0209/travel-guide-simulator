@@ -1,0 +1,51 @@
+{
+  "sprite": {
+    "unit": 288,
+    "titleWalk": {
+      "gap": 8,
+      "fps": 6,
+      "strideCell": 0.47
+    },
+    "titleSheets": [
+      "existing-dad",
+      "existing-mom",
+      "existing-kid",
+      "existing-solo-f",
+      "existing-couple-m",
+      "existing-couple-f",
+      "existing-solo-m"
+    ],
+    "defaultScale": 1,
+    "scaleRules": [
+      {
+        "pattern": "kid",
+        "scale": 0.4
+      },
+      {
+        "pattern": "couple-lean",
+        "scale": 1.1
+      },
+      {
+        "pattern": "(mom|-f$|-f-|couple-f|solo-f)",
+        "scale": 0.8
+      },
+      {
+        "pattern": "solo-m",
+        "scale": 1.2
+      },
+      {
+        "pattern": "couple-m",
+        "scale": 1.1
+      }
+    ],
+    "feetRow": {
+      "existing-dad": 119.8,
+      "existing-mom": 120.6,
+      "existing-kid": 120,
+      "existing-solo-f": 121.4,
+      "existing-couple-m": 118.8,
+      "existing-couple-f": 121.6,
+      "existing-solo-m": 120
+    }
+  }
+}

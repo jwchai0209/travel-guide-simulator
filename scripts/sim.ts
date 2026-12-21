@@ -186,7 +186,7 @@ ex('필수 장소 누락(필수만 뺀 일정)', noMust.g, noMust.it)
 const night = places.filter((p) => p.bestStartHour >= 18).map((p) => p.id)
 ex('밤 장소만', mkGuest('family'), full(mkGuest('family'), night, 2, 19 * 60))
 ex('같은 장소 반복 시도(수산시장 매일 3회)', mkGuest('solo-m'), full(mkGuest('solo-m'), ['fish-market'], 3, 540))
-const photoIds = places.filter((p) => p.tags.includes('사진')).map((p) => p.id)
+const photoIds = places.filter((p) => p.tags.includes('photo')).map((p) => p.id)
 ex(`사진 장소 ${photoIds.length}곳 전부`, mkGuest('couple'), full(mkGuest('couple'), photoIds, 3, 600))
 // 같은 장소 반복을 규칙 우회 없이 직접 밀어 넣는다. 규칙 검사가 없는 경로에서도 크래시가 없는지 본다.
 {
@@ -223,7 +223,7 @@ void formatMinute; void kindOf; void dayLegs
     const x = autoFill(createItinerary(), mkGuest(['family', 'couple', 'solo-m', 'solo-f'][n % 4]), places)
     const ids = x.days.flatMap((d) => d.placements.map((p) => p.placeId))
     const seen = new Set<string>()
-    for (const id of ids) { if (seen.has(id) && !places.find((p) => p.id === id)!.tags.includes('맛집')) nonFoodDup++; seen.add(id) }
+    for (const id of ids) { if (seen.has(id) && !places.find((p) => p.id === id)!.tags.includes('food')) nonFoodDup++; seen.add(id) }
   }
   console.log('맛집 아닌 장소 중복 건수', nonFoodDup)
 }

@@ -1,3 +1,4 @@
+import { tagLabel } from './data/tags'
 import { useEffect, useRef, useState } from 'react'
 import DayTimeline from './DayTimeline'
 import PuzzleMap from './PuzzleMap'
@@ -289,11 +290,11 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           <div className="guest-icon" aria-hidden="true">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</div>
           <div>
             <div className="guest-title">{t('ui.planner.guest_title', { name: guest.name, size: guest.partySize })}</div>
-            <div className="guest-sub">{t('ui.planner.guest_sub', { tags: guest.preferredTags.join(', '), level: t(BUDGET_KEY[guest.budgetLevel]), stamina: guest.stamina })}</div>
+            <div className="guest-sub">{t('ui.planner.guest_sub', { tags: guest.preferredTags.map(tagLabel).join(', '), level: t(BUDGET_KEY[guest.budgetLevel]), stamina: guest.stamina })}</div>
           </div>
         </div>
         <ul className="tag-stickers" aria-label={t('ui.planner.gauge_tags')}>
-          {guest.preferredTags.map((tag) => <li key={tag}><img src={stickerOfTag(tag)} alt="" /><span>{tag}</span></li>)}
+          {guest.preferredTags.map((tag) => <li key={tag}><img src={stickerOfTag(tag)} alt="" /><span>{tagLabel(tag)}</span></li>)}
         </ul>
         <ul className="must-list" aria-label={t('ui.planner.required_list')}>
           {must.map((id) => {

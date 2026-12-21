@@ -17,6 +17,7 @@
 | settlement.feeRoundUnit | 10000 | 가이드비를 반올림하는 단위(원) |
 | settlement.overBudgetPenalty | 15 | 예산을 넘었을 때 점수에서 빼는 값 |
 | settlement.zeroStaminaPenalty | 5 | 체력이 바닥난 날마다 점수에서 빼는 값 |
+| settlement.minScore | 0 | 점수의 최저점. 이보다 낮게 내려가지 않는다 |
 
 ## 일정과 체력과 예산
 
@@ -92,6 +93,7 @@
 |---|---|---|
 | minigames.attempts | 5 | 미니게임 한 판의 시도 횟수 |
 | minigames.points | 20 | 성공 한 번의 점수 |
+| minigames.minStaminaRatio | 0.3 | 미니게임이 발동하는 최소 체력. 손님 체력에 대한 현재 체력의 비율이다 |
 | minigames.shutterHalf | 0.12 | 셔터형 성공 범위의 반폭. 화면 폭을 1로 본다 |
 | minigames.shutterPeriodMs | 1800 | 셔터형 대상이 한 번 왕복하는 시간(ms) |
 | minigames.swipeMinDistance | 30 | 스와이프로 인정하는 최소 이동 거리(픽셀) |

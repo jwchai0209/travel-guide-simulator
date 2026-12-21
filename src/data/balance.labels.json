@@ -7,7 +7,8 @@
     "feeCapRatio": "최종 가이드비가 손님 총예산에서 차지하는 최대 비율",
     "feeRoundUnit": "가이드비를 반올림하는 단위(원)",
     "overBudgetPenalty": "예산을 넘었을 때 점수에서 빼는 값",
-    "zeroStaminaPenalty": "체력이 바닥난 날마다 점수에서 빼는 값"
+    "zeroStaminaPenalty": "체력이 바닥난 날마다 점수에서 빼는 값",
+    "minScore": "점수의 최저점. 이보다 낮게 내려가지 않는다"
   },
   "itinerary": {
     "tripNights": "여행 박 수",
@@ -75,6 +76,7 @@
   "minigames": {
     "attempts": "미니게임 한 판의 시도 횟수",
     "points": "성공 한 번의 점수",
+    "minStaminaRatio": "미니게임이 발동하는 최소 체력. 손님 체력에 대한 현재 체력의 비율이다",
     "shutterHalf": "셔터형 성공 범위의 반폭. 화면 폭을 1로 본다",
     "shutterPeriodMs": "셔터형 대상이 한 번 왕복하는 시간(ms)",
     "swipeMinDistance": "스와이프로 인정하는 최소 이동 거리(픽셀)"

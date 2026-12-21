@@ -1,4 +1,5 @@
-export type Tag = '맛집' | '쇼핑' | '사진' | '자연' | '휴식' | '역사' | '가족' | '체험'
+// 태그 식별자는 영문이다. 표시 이름은 문구 표(ui.tag.*)에서 가져온다.
+export type Tag = 'food' | 'shopping' | 'photo' | 'nature' | 'rest' | 'history' | 'family' | 'experience'
 export type CostLevel = 'free' | 'low' | 'medium' | 'high'
 
 export interface Place {

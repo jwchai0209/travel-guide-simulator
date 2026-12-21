@@ -1,4 +1,5 @@
 import { balance } from '../data/balance'
+import { PHOTO_MAX_PER_RUN } from './photo'
 import type { Place } from '../data/types'
 import { t } from '../strings'
 
@@ -49,6 +50,10 @@ export const MINIGAMES: MiniGame[] = [
   g('salt-warehouse-gallery', 'pick', 4, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
   g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙' }),
 ]
+
+// 미니게임을 지금 시작할 수 있는지이다. 손님 체력이 최소 비율 이상이고 이미 한 횟수가 상한 미만이어야 한다.
+export const minigameCanStart = (stamina: number, maxStamina: number, played: number): boolean =>
+  played < PHOTO_MAX_PER_RUN && stamina >= maxStamina * balance.minigames.minStaminaRatio
 
 export const minigameOf = (place: Place | undefined): MiniGame | undefined => (place ? MINIGAMES.find((m) => m.placeId === place.id) : undefined)
 

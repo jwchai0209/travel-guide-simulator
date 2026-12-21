@@ -6,7 +6,7 @@ import { guestPortraits } from './characters'
 import { guestSprites } from './sprites'
 import type { BudgetLevel, Guest, GuestDef, Place, Tag } from './types'
 
-const TAGS: Tag[] = ['맛집', '쇼핑', '사진', '자연', '휴식', '역사', '가족', '체험']
+const TAGS: Tag[] = ['food', 'shopping', 'photo', 'nature', 'rest', 'history', 'family', 'experience']
 const BUDGETS: BudgetLevel[] = ['low', 'medium', 'high']
 
 const sum = (ws: number[]) => ws.reduce((a, b) => a + b, 0)

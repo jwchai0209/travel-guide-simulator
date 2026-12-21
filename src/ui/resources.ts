@@ -33,5 +33,5 @@ export const gradeBadge = { S: badgeS, A: badgeA, B: badgeB, C: badgeC, D: badge
 export const pinSkin = { default: pinDefault, selected: pinSelected, required: pinRequired, done: pinComplete } as const
 
 // 취향 태그에 맞는 스티커이다. 없는 태그는 별 스티커를 쓴다.
-const tagSticker: Record<string, keyof typeof stickers> = { 사진: 'camera', 맛집: 'fish', 휴식: 'cafe', 자연: 'sail', 가족: 'bag' }
+const tagSticker: Record<string, keyof typeof stickers> = { photo: 'camera', food: 'fish', rest: 'cafe', nature: 'sail', family: 'bag' }
 export const stickerOfTag = (tag: string) => stickers[tagSticker[tag] ?? 'star']

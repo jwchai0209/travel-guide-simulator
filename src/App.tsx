@@ -7,6 +7,7 @@ import { places } from './data/places'
 import type { BudgetLevel, City, Guest } from './data/types'
 import { createItinerary, requiredIds } from './game/itinerary'
 import { guestPortraits } from './data/characters'
+import { tagLabel } from './data/tags'
 import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
 import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
@@ -87,7 +88,7 @@ export default function App() {
             <div className="request-text">
             <h3 className="request-name">{guest.name}</h3>
             <p>{t('ui.guest.party', { party: guest.party })}</p>
-            <p>{t('ui.guest.tags', { tags: guest.preferredTags.join(', ') })}</p>
+            <p>{t('ui.guest.tags', { tags: guest.preferredTags.map(tagLabel).join(', ') })}</p>
             <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
             <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
             <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>

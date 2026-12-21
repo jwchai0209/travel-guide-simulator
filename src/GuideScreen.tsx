@@ -3,8 +3,8 @@ import type { CSSProperties } from 'react'
 import PlaceArt from './PlaceArt'
 import MiniGame from './MiniGame'
 import SeafoodFind from './SeafoodFind'
-import { PHOTO_MAX_PER_RUN, photoEffect } from './game/photo'
-import { minigameOf } from './game/minigames'
+import { photoEffect } from './game/photo'
+import { minigameCanStart, minigameOf } from './game/minigames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
@@ -117,8 +117,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   const [chosen, setChosen] = useState<Record<string, string>>({})
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
   const [photos, setPhotos] = useState<Record<string, number | null>>({})
-  // 사진 장소 체류 중 앞에서부터 상한 횟수만큼만 미니게임이 발동한다.
-  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!minigameOf(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`)).slice(0, PHOTO_MAX_PER_RUN)
+  // 미니게임이 있는 장소 체류이다. 실제로 발동하는지는 그 순간 손님 체력과 지금까지 한 횟수로 정한다.
+  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!minigameOf(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`))
   const cardsOf = (d: number): Card[] =>
     (() => {
       const steps = buildSteps(itinerary, d, places)
@@ -154,7 +154,12 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   // 지금까지 끝낸 미니게임 효과이다. 점수가 있는 것만 반영한다.
   const photoSum = (k: 'stamina' | 'satisfaction' | 'cost') => photoKeys.reduce((a, pk) => (photos[pk] == null ? a : a + photoEffect(photos[pk], guest)[k]), 0)
   const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0) + photoSum(k)
-  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
+  // 미니게임은 손님 체력이 최소 비율 이상이고 상한 횟수를 넘지 않을 때만 발동한다. 이미 끝낸 것은 결과를 계속 보여 준다.
+  const nowStamina = st.end + sumOf('stamina') + bonus.stamina
+  const playedCount = Object.keys(photos).length
+  const photoOpen = !!card?.photoKey && (card.photoKey in photos || minigameCanStart(nowStamina, guest.stamina, playedCount))
+  const photoBlocked = !!card?.photoKey && !photoOpen
+  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (photoOpen && !!card?.photoKey && !(card.photoKey in photos))
 
   const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null) => {
     playLog.recordMini({ day, placeId: placeId ?? '', score })
@@ -279,7 +284,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
               <strong>{t('ui.guide.kind_talk')}.</strong> {t('dialogue.npc.line_quote', { line: t(`dialogue.npc.${card.talk.kind}.line_${card.talk.line}`) })}
             </Dialog>
           ) : card.photoKey ? (
-            <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
+            <p>{photoBlocked ? t('minigame.guide.low_stamina') : !(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
           ) : card.step.kind === 'airport' ? (

@@ -5,13 +5,13 @@
     "party": "부모와 6세 아이",
     "partySize": 3,
     "fixedTags": [
-      "가족"
+      "family"
     ],
     "tagPool": [
-      "체험",
-      "휴식",
-      "자연",
-      "맛집"
+      "experience",
+      "rest",
+      "nature",
+      "food"
     ],
     "pickCount": 3,
     "budgetWeights": {
@@ -32,13 +32,13 @@
     "party": "연인 2명",
     "partySize": 2,
     "fixedTags": [
-      "사진"
+      "photo"
     ],
     "tagPool": [
-      "휴식",
-      "맛집",
-      "쇼핑",
-      "자연"
+      "rest",
+      "food",
+      "shopping",
+      "nature"
     ],
     "pickCount": 2,
     "budgetWeights": {
@@ -60,11 +60,11 @@
     "partySize": 1,
     "fixedTags": [],
     "tagPool": [
-      "맛집",
-      "역사",
-      "자연",
-      "사진",
-      "쇼핑"
+      "food",
+      "history",
+      "nature",
+      "photo",
+      "shopping"
     ],
     "pickCount": 3,
     "budgetWeights": {
@@ -86,11 +86,11 @@
     "partySize": 1,
     "fixedTags": [],
     "tagPool": [
-      "맛집",
-      "역사",
-      "자연",
-      "사진",
-      "쇼핑"
+      "food",
+      "history",
+      "nature",
+      "photo",
+      "shopping"
     ],
     "pickCount": 3,
     "budgetWeights": {
@@ -111,13 +111,13 @@
     "party": "뜻을 숨기고 말하는 손님",
     "partySize": 1,
     "fixedTags": [
-      "역사"
+      "history"
     ],
     "tagPool": [
-      "사진",
-      "자연",
-      "맛집",
-      "휴식"
+      "photo",
+      "nature",
+      "food",
+      "rest"
     ],
     "pickCount": 2,
     "budgetWeights": {
@@ -140,11 +140,11 @@
     "partySize": 1,
     "fixedTags": [],
     "tagPool": [
-      "쇼핑",
-      "체험",
-      "휴식",
-      "사진",
-      "맛집"
+      "shopping",
+      "experience",
+      "rest",
+      "photo",
+      "food"
     ],
     "pickCount": 3,
     "budgetWeights": {

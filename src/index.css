@@ -1138,3 +1138,15 @@ html, body { height: 100%; overflow: hidden; }
 /* 바깥 틀이 밀려도 늘어나는 당김 동작이 없게 한다. 진단 표시는 viewport=1 일 때만 나온다. */
 html, body { overscroll-behavior: none; }
 .viewport-probe { position: fixed; left: 4px; top: 4px; z-index: 99999; margin: 0; padding: 6px 8px; font: 11px/1.35 monospace; color: #6dff8a; background: rgba(0, 0, 0, 0.78); border-radius: 6px; pointer-events: none; max-width: 94vw; white-space: pre-wrap; }
+
+/* 가이드 진행의 대화상자. 위쪽 고정바 아래에서 시작하고 안의 내용 높이만큼만 차지한다.
+   화면보다 길면 안에서 스크롤한다. 아래 안내 카드와 겹치지 않게 최대 높이를 둔다. */
+:root { --guide-top-offset: 56px; --guide-bottom-offset: 170px; }
+.guide .guide-modal, .guide .guide-modal.event {
+  inset: auto; left: 50%; right: auto; bottom: auto;
+  top: calc(var(--guide-top-offset) + 10px);
+  transform: translateX(-50%);
+  width: min(var(--dialog-width), calc(100% - 16px));
+  height: auto;
+  max-height: calc(100dvh - var(--guide-top-offset) - var(--guide-bottom-offset) - 20px);
+}

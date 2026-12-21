@@ -101,3 +101,13 @@ PixelLab 요금은 호출 수가 아니라 단위이다. v3 256 인물 한 명�
 테스트 페이지는 M4에 도달할 때 운영에서 뺀다.
 미니게임 확정표 .shared/minigame-confirmed.md 를 현재 구현에 맞춰 다시 썼다.
 구현된 시스템과 콘텐츠의 기획서는 .shared/game-design-spec.md 이다.
+
+## 2026-12-22 결정과 변경
+
+한 판 길이 목표를 5분으로 정했다. CLAUDE.md 와 플레이테스트 문서에 반영했다.
+점수는 0 아래로 내려가지 않는다. 최저점은 balance.json 의 settlement.minScore 이다.
+미니게임은 손님 체력이 최소 비율 이상일 때만 발동한다. 값은 balance.json 의 minigames.minStaminaRatio 이다.
+태그 식별자를 영문으로 바꿨다. 옛 저장은 쓰지 않는다.
+화면 배치 수치와 방향표를 src/data/layout.json 과 spriteFacing.json 으로 옮겼다.
+후보 도시는 .shared/candidate-cities.md 로 관리한다.
+마일스톤에 M3.7a와 M3.10과 M3.11과 M3.12를 추가했다. 기획 초안은 .drafts 에 있다.

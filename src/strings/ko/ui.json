@@ -386,5 +386,13 @@
   "ui.event.tier.very_rare": "매우 희소",
   "ui.event.tier.stage": "{kind} {n}단계",
   "ui.area.downtown": "도심지",
-  "ui.area.outskirts": "외곽"
+  "ui.area.outskirts": "외곽",
+  "ui.tag.food": "맛집",
+  "ui.tag.shopping": "쇼핑",
+  "ui.tag.photo": "사진",
+  "ui.tag.nature": "자연",
+  "ui.tag.rest": "휴식",
+  "ui.tag.history": "역사",
+  "ui.tag.family": "가족",
+  "ui.tag.experience": "체험"
 }

@@ -4,7 +4,7 @@ import { createGuest, guestDefs } from '../data/guests'
 import { places as allPlaces } from '../data/places'
 import { seedRandom } from '../test/seed'
 import { rollItinerary } from './events'
-import { autoFill, budgetTotal, createItinerary } from './itinerary'
+import { autoFill, budgetTotal, createItinerary, newPlacement } from './itinerary'
 import { BASE_FEE_BUDGET_CAP, BASE_FEE_PER_NIGHT, GRADE_CUTS, GRADE_FEE_RATE, gradeOf, settle } from './settlement'
 
 const city = cities[0]
@@ -66,6 +66,21 @@ describe('settle', () => {
       expect(s.review.length).toBeGreaterThan(0)
     })
   }
+
+  it('점수는 0 아래로 내려가지 않는다', () => {
+    seedRandom(5)
+    const guest = createGuest(guestDefs[0], 99)
+    // 하루에 장소를 여덟 곳씩 빽빽하게 넣어 체력이 바닥나고 예산이 넘치는 극단 일정을 만든다.
+    const plan = createItinerary()
+    plan.days = plan.days.map((day) => ({
+      ...day,
+      placements: places.slice(0, 8).map((p, i) => ({ ...newPlacement(p.id, 4 * 60 + i * 150, places), durationMinutes: 150 })),
+    }))
+    const s = settle(plan, guest, city, places, {})
+    expect(s.score).toBeGreaterThanOrEqual(0)
+    expect(s.grade).toBe('F')
+    expect(s.staminaPenalty).toBeGreaterThan(0)
+  })
 
   it('같은 시드와 같은 일정은 같은 점수를 낸다', () => {
     const run = () => {

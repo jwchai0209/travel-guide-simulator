@@ -377,7 +377,7 @@ export function reorderDay(it: Itinerary, dayIndex: number, orderIds: string[], 
 }
 
 // 맛집 태그가 있는 장소만 날짜가 달라도 다시 배치할 수 있다.
-export const isRepeatable = (place: Place) => place.tags.includes('맛집')
+export const isRepeatable = (place: Place) => place.tags.includes('food')
 
 export function isUsedElsewhere(it: Itinerary, dayIndex: number, placeId: string, places: Place[]): boolean {
   const p = placeOf(places, placeId)
