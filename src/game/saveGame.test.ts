@@ -99,6 +99,30 @@ describe('진행 저장', () => {
     expect(parseSave(JSON.stringify(save))).toBeNull()
   })
 
+  it('굴린 이벤트에 빈 값이 있으면 쓰지 않는다', () => {
+    const save = buildSave(sample('summary'))!
+    save.rolled = { '0-fish-market': [null as never] }
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('굴린 이벤트의 수치가 숫자가 아니면 쓰지 않는다', () => {
+    const save = buildSave(sample('summary'))!
+    save.rolled = { '0-fish-market': [{ id: 'x', tier: 'positive1', text: '글', stamina: '많이' as never, satisfaction: 1, cost: 0, choices: [] }] }
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
+  it('정상으로 굴린 이벤트는 그대로 읽는다', () => {
+    const save = buildSave(sample('summary'))!
+    save.rolled = { '0-fish-market': [{ id: 'x', tier: 'positive1', text: '글', stamina: 1, satisfaction: 2, cost: 0, choices: [] }] }
+    expect(parseSave(JSON.stringify(save))?.rolled['0-fish-market']).toHaveLength(1)
+  })
+
+  it('손님 선호 태그가 글자 목록이 아니면 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    ;(save.guest as { preferredTags: unknown }).preferredTags = [1, 2]
+    expect(parseSave(JSON.stringify(save))).toBeNull()
+  })
+
   it('지우면 읽을 것이 없다', () => {
     writeSave(buildSave(sample('plan'))!)
     clearSave()

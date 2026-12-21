@@ -86,6 +86,18 @@ function itineraryOk(it: unknown, ctx: SaveContext): it is Itinerary {
   return true
 }
 
+// 굴린 이벤트 하나가 정산이 읽는 모양인지 본다. 손상된 값이 정산을 멈추지 않게 한다.
+function eventOk(e: unknown): boolean {
+  if (!e || typeof e !== 'object') return false
+  const x = e as GameEvent
+  return isStr(x.id) && isStr(x.text) && isNum(x.stamina) && isNum(x.satisfaction) && isNum(x.cost) && Array.isArray(x.choices)
+}
+
+function rolledOk(rolled: unknown): rolled is Record<string, GameEvent[]> {
+  if (!rolled || typeof rolled !== 'object' || Array.isArray(rolled)) return false
+  return Object.values(rolled).every((list) => Array.isArray(list) && list.every(eventOk))
+}
+
 // 저장된 글자를 읽어 검사한다. 모양이 다르거나 지금 데이터에 없는 장소와 손님이 있으면 쓰지 않는다.
 export function parseSave(raw: string | null, ctx: SaveContext = defaultContext()): SavedGame | null {
   if (!raw) return null
@@ -97,13 +109,13 @@ export function parseSave(raw: string | null, ctx: SaveContext = defaultContext(
   }
   if (!s || typeof s !== 'object' || s.v !== SAVE_VERSION || !isScreen(s.screen) || !isNum(s.round)) return null
   const g = s.guest
-  if (!g || !isStr(g.id) || !ctx.guestIds.has(g.id) || !isStr(g.name) || !isNum(g.stamina) || !Array.isArray(g.preferredTags)) return null
+  if (!g || !isStr(g.id) || !ctx.guestIds.has(g.id) || !isStr(g.name) || !isNum(g.stamina) || !isStrArray(g.preferredTags)) return null
   if (!isStrArray(g.sprites) || !Array.isArray(g.mustVisit)) return null
   for (const day of g.mustVisit) if (!isStrArray(day) || !day.every((id) => ctx.placeIds.has(id))) return null
   const needsPlan = s.screen === 'plan' || s.screen === 'guide' || s.screen === 'summary'
   if (needsPlan && (!s.cityId || !ctx.cityIds.has(s.cityId) || !itineraryOk(s.itinerary, ctx))) return null
   if (!s.bonus || !isNum(s.bonus.stamina) || !isNum(s.bonus.budget)) return null
-  if (!s.rolled || typeof s.rolled !== 'object') return null
+  if (!rolledOk(s.rolled)) return null
   return s
 }
 
