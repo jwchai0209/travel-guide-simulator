@@ -4,12 +4,12 @@ import PlaceArt from './PlaceArt'
 import MiniGame from './MiniGame'
 import SeafoodFind from './SeafoodFind'
 import { photoEffect } from './game/photo'
-import { minigameCanStart, minigameOf } from './game/minigames'
+import { minigameCanStart, minigameOf, penalizedScore, staminaPenalty } from './game/minigames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
 import { modeById } from './data/transport'
-import { budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
+import { arrivalStamina, budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
@@ -154,16 +154,19 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   // 지금까지 끝낸 미니게임 효과이다. 점수가 있는 것만 반영한다.
   const photoSum = (k: 'stamina' | 'satisfaction' | 'cost') => photoKeys.reduce((a, pk) => (photos[pk] == null ? a : a + photoEffect(photos[pk], guest)[k]), 0)
   const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0) + photoSum(k)
-  // 미니게임은 손님 체력이 최소 비율 이상이고 상한 횟수를 넘지 않을 때만 발동한다. 이미 끝낸 것은 결과를 계속 보여 준다.
-  const nowStamina = st.end + sumOf('stamina') + bonus.stamina
+  // 미니게임은 상한 횟수를 넘지 않을 때 발동한다. 체력은 막지 않고 장소 도착 시 체력으로 점수 계수를 정한다. 이미 끝낸 것은 결과를 계속 보여 준다.
+  const arrival = card?.photoKey && card.step.placeId ? arrivalStamina(itinerary, guest, places, day, card.step.placeId) : null
+  const arrivalNow = (arrival ?? guest.stamina) + sumOf('stamina') + bonus.stamina
+  const penalty = staminaPenalty(arrivalNow, guest.stamina)
   const playedCount = Object.keys(photos).length
-  const photoOpen = !!card?.photoKey && (card.photoKey in photos || minigameCanStart(nowStamina, guest.stamina, playedCount))
+  const photoOpen = !!card?.photoKey && (card.photoKey in photos || minigameCanStart(playedCount))
   const photoBlocked = !!card?.photoKey && !photoOpen
   const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (photoOpen && !!card?.photoKey && !(card.photoKey in photos))
 
   const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null) => {
-    playLog.recordMini({ day, placeId: placeId ?? '', score })
-    setPhotos({ ...photos, [key ?? '']: score })
+    const applied = score == null ? null : penalizedScore(score, arrivalNow, guest.stamina)
+    playLog.recordMini({ day, placeId: placeId ?? '', score: applied })
+    setPhotos({ ...photos, [key ?? '']: applied })
   }
 
   const finish = () => {
@@ -250,6 +253,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
                   return mg ? (
                     <>
                       <h2>{t('minigame.guide.title', { name: mg.name })}</h2>
+                      {penalty < 1 && <p className="mini-penalty">{t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })}</p>}
                       {mg.kind === 'find'
                         ? <SeafoodFind name={mg.name} rule={mg.rule} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />
                         : <MiniGame game={mg} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />}
@@ -284,7 +288,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
               <strong>{t('ui.guide.kind_talk')}.</strong> {t('dialogue.npc.line_quote', { line: t(`dialogue.npc.${card.talk.kind}.line_${card.talk.line}`) })}
             </Dialog>
           ) : card.photoKey ? (
-            <p>{photoBlocked ? t('minigame.guide.low_stamina') : !(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
+            <p>{photoBlocked ? t('minigame.guide.max_played') : !(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
           ) : card.step.kind === 'airport' ? (

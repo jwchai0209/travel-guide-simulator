@@ -633,6 +633,21 @@ export function staminaTimeline(it: Itinerary, guest: Guest, places: Place[]): D
   return out
 }
 
+// 장소에 도착한 순간의 예상 체력이다. 그날 시작 체력에서 앞선 장소의 체류 소모와 도착까지의 이동 소모와 배치 수 부담을 뺀다.
+// 숙소 밖 휴식과 이벤트 효과는 넣지 않는다. 장소가 없으면 null이다.
+export function arrivalStamina(it: Itinerary, guest: Guest, places: Place[], dayIndex: number, placeId: string): number | null {
+  const sorted = sortedPlacements(it.days[dayIndex])
+  const idx = sorted.findIndex((p) => p.placeId === placeId)
+  if (idx < 0) return null
+  const start = staminaTimeline(it, guest, places)[dayIndex].start
+  const stay = sorted.slice(0, idx).reduce((sum, pl) => sum + (placeOf(places, pl.placeId)?.staminaCost ?? 0), 0)
+  const legs = dayLegs(it, dayIndex, places)
+  const upto = legs.findIndex((l) => l.to?.placeId === placeId)
+  const move = (upto < 0 ? [] : legs.slice(0, upto + 1)).reduce((sum, l) => sum + legFatigue(l.fromPlace, l.toPlace, l.mode), 0)
+  const load = Math.max(0, idx + 1 - PLACE_LOAD_FREE) * PLACE_LOAD_COST
+  return start - stay - move - load
+}
+
 // 일정을 바꿔서 비행기 시간이나 이동 시간과 겹치게 된 배치를 찾아 문구로 돌려준다. 정상이면 빈 목록이다.
 function conflictWarnings(it: Itinerary, dayIndex: number, places: Place[]): string[] {
   const out: string[] = []

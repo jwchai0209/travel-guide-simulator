@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "dashboard": "node scripts/build-dashboard.mjs",
     "test": "vitest run",
-    "balance-doc": "node scripts/build-balance-doc.mjs"
+    "balance-doc": "node scripts/build-balance-doc.mjs",
+    "screen-doc": "node scripts/build-screen-inventory.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

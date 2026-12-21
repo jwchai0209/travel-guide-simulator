@@ -1,37 +1,47 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { MINIGAMES, minigameCanStart, minigameOf } from './minigames'
+import { MINIGAMES, minigameCanStart, minigameOf, penalizedScore, staminaPenalty } from './minigames'
 import { PHOTO_MAX_PER_RUN } from './photo'
 import { places } from '../data/places'
 
-describe('미니게임 발동 조건', () => {
+describe('미니게임 횟수 상한', () => {
+  it('상한 횟수 미만이면 체력과 관계없이 시작할 수 있다', () => {
+    expect(minigameCanStart(0)).toBe(true)
+    expect(minigameCanStart(PHOTO_MAX_PER_RUN - 1)).toBe(true)
+  })
+  it('상한 횟수를 했으면 시작할 수 없다', () => {
+    expect(minigameCanStart(PHOTO_MAX_PER_RUN)).toBe(false)
+  })
+})
+
+describe('체력 불이익 계수', () => {
   const max = 60
-  const need = max * balance.minigames.minStaminaRatio
-
-  it('체력이 최소 비율 이상이면 시작할 수 있다', () => {
-    expect(minigameCanStart(need, max, 0)).toBe(true)
-    expect(minigameCanStart(max, max, 0)).toBe(true)
+  const { fullRatio, minFactor } = balance.minigames
+  it('충분 비율 이상이면 계수가 1이다', () => {
+    expect(staminaPenalty(max * fullRatio, max)).toBe(1)
+    expect(staminaPenalty(max, max)).toBe(1)
   })
-
-  it('체력이 최소 비율 미만이면 시작할 수 없다', () => {
-    expect(minigameCanStart(need - 0.01, max, 0)).toBe(false)
-    expect(minigameCanStart(0, max, 0)).toBe(false)
-    expect(minigameCanStart(-5, max, 0)).toBe(false)
+  it('체력이 0이면 최소 계수이다', () => {
+    expect(staminaPenalty(0, max)).toBeCloseTo(minFactor)
+    expect(staminaPenalty(-10, max)).toBeCloseTo(minFactor)
   })
-
-  it('이미 상한 횟수를 했으면 시작할 수 없다', () => {
-    expect(minigameCanStart(max, max, PHOTO_MAX_PER_RUN - 1)).toBe(true)
-    expect(minigameCanStart(max, max, PHOTO_MAX_PER_RUN)).toBe(false)
+  it('사이에서는 체력이 낮을수록 계수가 작다', () => {
+    const a = staminaPenalty(max * fullRatio * 0.75, max)
+    const b = staminaPenalty(max * fullRatio * 0.25, max)
+    expect(a).toBeLessThan(1)
+    expect(b).toBeLessThan(a)
+    expect(b).toBeGreaterThan(minFactor)
   })
-
-  it('최소 비율은 0과 1 사이이다', () => {
-    expect(balance.minigames.minStaminaRatio).toBeGreaterThan(0)
-    expect(balance.minigames.minStaminaRatio).toBeLessThan(1)
+  it('점수에 계수를 곱해 반올림하고 점수는 0 아래로 내려가지 않는다', () => {
+    expect(penalizedScore(100, 0, max)).toBe(Math.round(100 * minFactor))
+    expect(penalizedScore(0, 0, max)).toBe(0)
+    expect(penalizedScore(80, max, max)).toBe(80)
   })
-
-  it('손님 체력이 클수록 필요한 체력도 크다', () => {
-    expect(minigameCanStart(25, 50, 0)).toBe(true)
-    expect(minigameCanStart(25, 110, 0)).toBe(false)
+  it('값은 범위 안에 있다', () => {
+    expect(fullRatio).toBeGreaterThan(0)
+    expect(fullRatio).toBeLessThanOrEqual(1)
+    expect(minFactor).toBeGreaterThan(0)
+    expect(minFactor).toBeLessThanOrEqual(1)
   })
 })
 

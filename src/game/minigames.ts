@@ -51,9 +51,17 @@ export const MINIGAMES: MiniGame[] = [
   g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙' }),
 ]
 
-// 미니게임을 지금 시작할 수 있는지이다. 손님 체력이 최소 비율 이상이고 이미 한 횟수가 상한 미만이어야 한다.
-export const minigameCanStart = (stamina: number, maxStamina: number, played: number): boolean =>
-  played < PHOTO_MAX_PER_RUN && stamina >= maxStamina * balance.minigames.minStaminaRatio
+// 미니게임을 시작할 수 있는지이다. 이미 한 횟수가 상한 미만이어야 한다. 체력은 막지 않고 점수 계수로 반영한다.
+export const minigameCanStart = (played: number): boolean => played < PHOTO_MAX_PER_RUN
+
+// 장소 도착 시 체력 비율로 정하는 점수 계수이다. 충분 비율 이상이면 1이고 0이면 최소 계수이다. 그 사이는 직선으로 잇는다.
+export function staminaPenalty(stamina: number, maxStamina: number): number {
+  const { fullRatio, minFactor } = balance.minigames
+  const ratio = maxStamina > 0 ? Math.max(0, stamina) / maxStamina : 1
+  return Math.min(1, minFactor + ((1 - minFactor) * ratio) / fullRatio)
+}
+export const penalizedScore = (score: number, stamina: number, maxStamina: number): number =>
+  Math.round(score * staminaPenalty(stamina, maxStamina))
 
 export const minigameOf = (place: Place | undefined): MiniGame | undefined => (place ? MINIGAMES.find((m) => m.placeId === place.id) : undefined)
 

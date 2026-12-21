@@ -4,7 +4,7 @@ import { createGuest, guestDefs } from '../data/guests'
 import { places as allPlaces } from '../data/places'
 import { seedRandom } from '../test/seed'
 import {
-  DAY_END, DAY_START, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
+  DAY_END, DAY_START, arrivalStamina, sortedPlacements, staminaTimeline, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
   missingRequired, newPlacement, requiredIds, slotCount, snap,
 } from './itinerary'
 
@@ -81,5 +81,25 @@ describe('손님과 일정', () => {
     seedRandom(5)
     const guest = createGuest(guestDefs[0], 99)
     expect([...missingRequired(createItinerary(), guest)].sort()).toEqual([...requiredIds(guest)].sort())
+  })
+})
+
+describe('장소 도착 시 체력', () => {
+  it('첫 장소는 시작 체력에서 이동 소모만큼 줄고 뒤 장소일수록 낮다', () => {
+    seedRandom(5)
+    const guest = createGuest(guestDefs[0], 99)
+    const plan = autoFill(createItinerary(), guest, places)
+    const timeline = staminaTimeline(plan, guest, places)
+    const sorted = sortedPlacements(plan.days[1])
+    expect(sorted.length).toBeGreaterThan(1)
+    const first = arrivalStamina(plan, guest, places, 1, sorted[0].placeId) as number
+    const last = arrivalStamina(plan, guest, places, 1, sorted[sorted.length - 1].placeId) as number
+    expect(first).toBeLessThanOrEqual(timeline[1].start)
+    expect(last).toBeLessThan(first)
+    expect(last).toBeGreaterThanOrEqual(timeline[1].end - timeline[1].outside - 1e-6)
+  })
+  it('없는 장소는 null이다', () => {
+    const guest = createGuest(guestDefs[0], 99)
+    expect(arrivalStamina(createItinerary(), guest, places, 0, 'none')).toBeNull()
   })
 })

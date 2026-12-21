@@ -93,7 +93,8 @@
 |---|---|---|
 | minigames.attempts | 5 | 미니게임 한 판의 시도 횟수 |
 | minigames.points | 20 | 성공 한 번의 점수 |
-| minigames.minStaminaRatio | 0.3 | 미니게임이 발동하는 최소 체력. 손님 체력에 대한 현재 체력의 비율이다 |
+| minigames.fullRatio | 0.6 | 미니게임 점수에 불이익이 없는 체력 비율. 장소 도착 시 체력이 손님 체력의 이 비율 이상이면 계수가 1이다 |
+| minigames.minFactor | 0.5 | 체력이 0일 때의 미니게임 점수 계수. 비율이 충분 비율 아래로 내려가면 직선으로 이 값까지 줄어든다 |
 | minigames.shutterHalf | 0.12 | 셔터형 성공 범위의 반폭. 화면 폭을 1로 본다 |
 | minigames.shutterPeriodMs | 1800 | 셔터형 대상이 한 번 왕복하는 시간(ms) |
 | minigames.swipeMinDistance | 30 | 스와이프로 인정하는 최소 이동 거리(픽셀) |

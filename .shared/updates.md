@@ -111,3 +111,12 @@ PixelLab 요금은 호출 수가 아니라 단위이다. v3 256 인물 한 명�
 화면 배치 수치와 방향표를 src/data/layout.json 과 spriteFacing.json 으로 옮겼다.
 후보 도시는 .shared/candidate-cities.md 로 관리한다.
 마일스톤에 M3.7a와 M3.10과 M3.11과 M3.12를 추가했다. 기획 초안은 .drafts 에 있다.
+
+## 2026-12-22 두 번째 변경
+
+미니게임 발동 체력 조건을 없앴다. 장소 도착 시 체력 비율이 낮으면 점수에 불이익 계수를 곱한다. 값은 balance.json 의 minigames.fullRatio 와 minFactor 이다. 위 한 줄(최소 비율 이상일 때만 발동)은 이 변경으로 대체되었다.
+한 판 5분은 일정 설계를 포함한 전체 시간이다.
+저장 버전 1은 읽을 때 한글 태그를 영문으로 바꿔 버전 2로 올린다. 옛 저장도 이어하기가 된다.
+평판은 한 판 한 판의 기록이다. 평판으로 경험치를 주고 업적과 잇는다. 기획은 .drafts/growth-system-plan.md 이다.
+후보 도시 10곳과 산골 마을 장소 후보를 .shared/candidate-cities.md 에 옮겼다.
+화면 문구와 간격과 리소스 현황은 .shared/screen-inventory.md 이다. npm run screen-doc 으로 만든다.

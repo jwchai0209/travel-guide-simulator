@@ -98,12 +98,28 @@ function rolledOk(rolled: unknown): rolled is Record<string, GameEvent[]> {
   return Object.values(rolled).every((list) => Array.isArray(list) && list.every(eventOk))
 }
 
+// 저장 버전 1은 태그가 한글이었다. 영문 식별자로 바꿔 버전 2로 올린다. 태그 배열이 아닌 값은 건드리지 않는다.
+const OLD_TAGS: Record<string, string> = { 맛집: 'food', 쇼핑: 'shopping', 사진: 'photo', 자연: 'nature', 휴식: 'rest', 역사: 'history', 가족: 'family', 체험: 'experience' }
+const TAG_KEYS = new Set(['tags', 'preferredTags', 'fixedTags', 'tagPool'])
+function migrateTags(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(migrateTags)
+  if (!v || typeof v !== 'object') return v
+  return Object.fromEntries(
+    Object.entries(v).map(([k, x]) => [k, TAG_KEYS.has(k) && Array.isArray(x) ? x.map((e) => (typeof e === 'string' ? (OLD_TAGS[e] ?? e) : e)) : migrateTags(x)]),
+  )
+}
+export function migrateSave(s: unknown): unknown {
+  if (!s || typeof s !== 'object') return s
+  const o = s as { v?: unknown }
+  return o.v === 1 ? { ...(migrateTags(s) as object), v: SAVE_VERSION } : s
+}
+
 // 저장된 글자를 읽어 검사한다. 모양이 다르거나 지금 데이터에 없는 장소와 손님이 있으면 쓰지 않는다.
 export function parseSave(raw: string | null, ctx: SaveContext = defaultContext()): SavedGame | null {
   if (!raw) return null
   let s: SavedGame
   try {
-    s = JSON.parse(raw) as SavedGame
+    s = migrateSave(JSON.parse(raw)) as SavedGame
   } catch {
     return null
   }

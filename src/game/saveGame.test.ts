@@ -145,3 +145,32 @@ describe('진행 저장', () => {
     expect(localStorage.getItem(SAVE_KEY)).not.toBeNull()
   })
 })
+
+describe('저장 버전 1 이전', () => {
+  const KO = ['맛집', '사진', '가족']
+  const EN = ['food', 'photo', 'family']
+  it('한글 태그 저장은 영문 태그로 바꿔 읽는다', () => {
+    const save = buildSave(sample('plan'))!
+    const old = JSON.parse(JSON.stringify({ ...save, v: 1 }))
+    old.guest.preferredTags = KO
+    const back = parseSave(JSON.stringify(old))!
+    expect(back).not.toBeNull()
+    expect(back.v).toBe(SAVE_VERSION)
+    expect(back.guest.preferredTags).toEqual(EN)
+    expect(back.itinerary).toEqual(save.itinerary)
+  })
+  it('굴린 이벤트의 한글 태그도 바꾼다', () => {
+    const save = buildSave(sample('guide'))!
+    const old = JSON.parse(JSON.stringify({ ...save, v: 1 }))
+    old.guest.preferredTags = KO
+    const ev = { id: 'x', tier: 'neutral', title: 't', text: 'x', stamina: 0, satisfaction: 0, cost: 0, tags: ['맛집'], choices: [] }
+    old.rolled = { k: [ev] }
+    const back = parseSave(JSON.stringify(old))
+    if (back) expect(JSON.stringify(back.rolled)).not.toContain('맛집')
+  })
+  it('다른 버전은 읽지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    expect(parseSave(JSON.stringify({ ...save, v: 0 }))).toBeNull()
+    expect(parseSave(JSON.stringify({ ...save, v: 99 }))).toBeNull()
+  })
+})
