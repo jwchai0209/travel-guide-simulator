@@ -48,3 +48,11 @@ Muse는 대시보드를 손으로 갱신하지 않고 생성된 결과를 확인
 세션 보고서와 작업 보고서만 보여준다. QA 보고서는 넣지 않는다.
 대시보드 전용 워크플로는 만들지 않았다. 보고서를 쓰는 쪽이 같은 커밋에서 대시보드를 다시 만든다.
 Claude Code 는 CLAUDE.md 의 규칙대로 커밋 전에 실행한다. Codex 작업은 워크플로의 커밋 단계가 실행한다.
+
+## 2026-12-21 추가
+
+대시보드를 GitHub Pages로 따로 띄운다. 게임 배포(Vercel)와 섞지 않는다.
+워크플로는 .github/workflows/dashboard-pages.yml 이다. .dashboard 의 index.html 만 올린다.
+.dashboard 가 바뀌어 푸시되거나 Session Run 과 Codex Task 와 Claude Task 가 성공하면 갱신한다. 수동 실행도 된다.
+올라가는 페이지의 보고서 링크는 GitHub 저장소의 .report 파일로 연결한다. 검색 엔진 제외 표시를 넣는다.
+주소는 https://jwchai0209.github.io/travel-guide-simulator/ 이다.
