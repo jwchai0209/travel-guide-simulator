@@ -13,6 +13,9 @@ import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
 import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
+import { newSeed, streamRng } from './game/rng'
+import type { MiniPick, PickRecord } from './game/runEffects'
+import { STREAM } from './game/runRecord'
 import OfficeScreen from './OfficeScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
@@ -50,6 +53,10 @@ export default function App() {
   const [round, setRound] = useState(0)
   const [bonus, setBonus] = useState<ProposalBonus>({ stamina: 0, budget: 0 })
   const [rolled, setRolled] = useState<Record<string, GameEvent[]>>({})
+  // 판 시드와 플레이어의 입력이다. 같은 시드와 같은 입력은 같은 판을 만든다.
+  const [seed, setSeed] = useState(0)
+  const [picks, setPicks] = useState<PickRecord[]>([])
+  const [minis, setMinis] = useState<MiniPick[]>([])
   // 지난 접속에서 저장된 판이다. 제목 화면에서 이어할 수 있다.
   const [saved, setSaved] = useState<SavedGame | null>(() => loadSave())
 
@@ -65,9 +72,9 @@ export default function App() {
 
   // 판이 바뀔 때마다 저장한다. 제목 화면과 비교 화면은 저장하지 않는다. 저장은 정산 뒤 다시 하기를 누를 때 지운다.
   useEffect(() => {
-    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled })
+    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled, seed, picks, minis })
     if (s) writeSave(s)
-  }, [screen, round, guest, city, itinerary, bonus, rolled])
+  }, [screen, round, guest, city, itinerary, bonus, rolled, seed, picks, minis])
 
   // 저장된 판을 이어 한다. 가이드 진행 중이던 판은 가이드 진행을 처음부터 다시 한다.
   const resumeGame = (s: SavedGame) => {
@@ -78,13 +85,18 @@ export default function App() {
     setItinerary(s.itinerary)
     setBonus(s.bonus)
     setRolled(s.rolled)
+    setSeed(s.seed)
+    setPicks(s.picks)
+    setMinis(s.minis)
     setScreen(s.screen)
     setSaved(null)
   }
 
   let body: ReactNode = null
 
-  const startRun = () => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }
+  // 새 시드로 손님을 정한다. 손님은 시드의 손님 수열로만 뽑는다.
+  const dealGuest = (r: number) => { const s = newSeed(); setSeed(s); setPicks([]); setMinis([]); setGuest(pickGuest(undefined, r, streamRng(s, STREAM.guest))) }
+  const startRun = () => { const r = startRound(); setRound(r); dealGuest(r); setScreen('guest') }
 
   if (screen === 'office') {
     body = <OfficeScreen onStart={startRun} onBack={() => setScreen('title')} />
@@ -115,7 +127,7 @@ export default function App() {
           <p className="desk-help">{t('ui.guest.help')}</p>
           {TEST_TOOLS && (
             <div className="dev-row">
-              <button type="button" className="ghost" onClick={() => setGuest(pickGuest(undefined, round))}>{t('ui.guest.reroll')}</button>
+              <button type="button" className="ghost" onClick={() => dealGuest(round)}>{t('ui.guest.reroll')}</button>
               <button type="button" className="ghost" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
             </div>
           )}
@@ -160,9 +172,9 @@ export default function App() {
         />
     )
   } else if (screen === 'guide' && guest && city && itinerary) {
-    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} onFinish={(r) => { setRolled(r); setScreen('summary') }} />
+    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} seed={seed} onFinish={(r, p, m) => { setRolled(r); setPicks(p); setMinis(m); setScreen('summary') }} />
   } else if (screen === 'summary' && guest && city && itinerary) {
-    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); clearSave(); setSaved(null); setScreen('title') }} />
+    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} run={{ seed, round, cityId: city.id, itinerary, bonus, picks, minis }} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); clearSave(); setSaved(null); setScreen('title') }} />
   } else if (screen === 'compare') {
     body = <CompareScreen onBack={() => setScreen('title')} />
   } else {

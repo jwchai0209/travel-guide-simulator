@@ -5,11 +5,14 @@ import { places } from '../data/places'
 import type { Guest } from '../data/types'
 import type { Itinerary } from './itinerary'
 import type { ProposalBonus } from './proposal'
+import { hashSeed } from './rng'
+import type { MiniPick, PickRecord } from './runEffects'
 
 // 진행 중인 판을 이 브라우저에 저장한다. 새로 고쳐도 같은 자리에서 이어 한다.
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
 export const SAVE_KEY = 'travel-guide-simulator.save'
-export const SAVE_VERSION = 2
+// 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
+export const SAVE_VERSION = 3
 export const SAVE_SCREENS = ['guest', 'city', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 
@@ -24,6 +27,10 @@ export interface SavedGame {
   itinerary: Itinerary | null
   bonus: ProposalBonus
   rolled: Record<string, GameEvent[]>
+  // 판 시드. 같은 시드와 같은 입력이면 같은 판이 재현된다.
+  seed: number
+  picks: PickRecord[]
+  minis: MiniPick[]
 }
 
 export interface SaveInput {
@@ -34,6 +41,9 @@ export interface SaveInput {
   itinerary: Itinerary | null
   bonus: ProposalBonus
   rolled: Record<string, GameEvent[]>
+  seed: number
+  picks: PickRecord[]
+  minis: MiniPick[]
 }
 
 export interface SaveContext {
@@ -68,6 +78,9 @@ export function buildSave(input: SaveInput, now = new Date()): SavedGame | null 
     itinerary: input.itinerary,
     bonus: input.bonus,
     rolled: input.rolled,
+    seed: input.seed,
+    picks: input.picks,
+    minis: input.minis,
   }
 }
 
@@ -110,9 +123,15 @@ function migrateTags(v: unknown): unknown {
 }
 export function migrateSave(s: unknown): unknown {
   if (!s || typeof s !== 'object') return s
-  const o = s as { v?: unknown }
-  return o.v === 1 ? { ...(migrateTags(s) as object), v: SAVE_VERSION } : s
+  let cur = s as { v?: unknown; savedAt?: unknown; guest?: { id?: unknown }; [k: string]: unknown }
+  if (cur.v === 1) cur = { ...(migrateTags(cur) as object), v: 2 }
+  // 버전 2에는 시드가 없다. 저장 시각과 손님으로 정해서 같은 저장이 늘 같은 시드를 갖게 한다.
+  if (cur.v === 2) cur = { ...cur, v: 3, seed: hashSeed(`${String(cur.savedAt)}:${String(cur.guest?.id)}`), picks: [], minis: [] }
+  return cur
 }
+
+const pickOk = (p: unknown): boolean => !!p && typeof p === 'object' && isNum((p as PickRecord).day) && isStr((p as PickRecord).placeId) && isStr((p as PickRecord).eventId) && isStr((p as PickRecord).choiceId)
+const miniOk = (m: unknown): boolean => !!m && typeof m === 'object' && isNum((m as MiniPick).day) && isStr((m as MiniPick).placeId) && isNum((m as MiniPick).score)
 
 // 저장된 글자를 읽어 검사한다. 모양이 다르거나 지금 데이터에 없는 장소와 손님이 있으면 쓰지 않는다.
 export function parseSave(raw: string | null, ctx: SaveContext = defaultContext()): SavedGame | null {
@@ -132,6 +151,7 @@ export function parseSave(raw: string | null, ctx: SaveContext = defaultContext(
   if (needsPlan && (!s.cityId || !ctx.cityIds.has(s.cityId) || !itineraryOk(s.itinerary, ctx))) return null
   if (!s.bonus || !isNum(s.bonus.stamina) || !isNum(s.bonus.budget)) return null
   if (!rolledOk(s.rolled)) return null
+  if (!isNum(s.seed) || !Array.isArray(s.picks) || !s.picks.every(pickOk) || !Array.isArray(s.minis) || !s.minis.every(miniOk)) return null
   return s
 }
 

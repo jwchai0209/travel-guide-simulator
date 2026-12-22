@@ -4,6 +4,7 @@ import type { City, Guest, Place } from '../data/types'
 import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaTimeline, totalBonus, totalPenalty } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { eventKey } from './events'
+import type { Rng } from './rng'
 import { poolKeyOf, reviewPools } from '../data/reviews'
 
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
@@ -43,7 +44,7 @@ export interface Settlement {
 const shownReviews = new Set<string>()
 
 // 일반 손님은 공통 문장과 유형 전용 문장에서, 히든 손님은 전용 문장에서만 뽑는다. 풀이 비면 기록을 비우고 다시 뽑는다.
-export function pickReview(guest: Guest, grade: Grade): string {
+export function pickReview(guest: Guest, grade: Grade, rnd: Rng = Math.random): string {
   const key = poolKeyOf(guest.id)
   const own = reviewPools[key]?.[grade] ?? []
   const all = guest.id === 'riddle' || guest.id === 'fickle' ? own : [...own, ...reviewPools.common[grade]]
@@ -53,14 +54,14 @@ export function pickReview(guest: Guest, grade: Grade): string {
     pool.forEach((r) => shownReviews.delete(r))
     fresh = pool
   }
-  const review = fresh[Math.floor(Math.random() * fresh.length)]
+  const review = fresh[Math.floor(rnd() * fresh.length)]
   shownReviews.add(review)
   return review
 }
 
 export const gradeOf = (score: number): Grade => GRADE_CUTS.find(([, cut]) => score >= cut)?.[0] ?? 'F'
 
-export function settle(it: Itinerary, guest: Guest, city: City, places: Place[], rolled: Record<string, GameEvent[]>): Settlement {
+export function settle(it: Itinerary, guest: Guest, city: City, places: Place[], rolled: Record<string, GameEvent[]>, rnd: Rng = Math.random): Settlement {
   const stamina = staminaTimeline(it, guest, places)
   const satisfaction = satisfactionTimeline(it, guest, places)
   let evStamina = 0
@@ -93,5 +94,5 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   const unit = balance.settlement.feeRoundUnit
   const rawFee = Math.round((baseFee * GRADE_FEE_RATE[grade] * (city.guestAffinity[guest.id] ?? 1)) / unit) * unit
   const fee = Math.min(rawFee, Math.floor((budgetTotal(guest) * balance.settlement.feeCapRatio) / unit) * unit)
-  return { days, score, grade, overBudget, planPenalty, planBonus, budgetPenalty, staminaPenalty, baseFee, fee, review: pickReview(guest, grade) }
+  return { days, score, grade, overBudget, planPenalty, planBonus, budgetPenalty, staminaPenalty, baseFee, fee, review: pickReview(guest, grade, rnd) }
 }

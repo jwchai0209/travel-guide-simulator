@@ -25,7 +25,7 @@ function sample(screen: string): SaveInput {
   seedRandom(21)
   const guest = createGuest(guestDefs[0], 99)
   const itinerary = autoFill(createItinerary(), guest, places)
-  return { screen, round: 4, guest, cityId: cities[0].id, itinerary, bonus: { stamina: 1, budget: 2 }, rolled: {} }
+  return { screen, round: 4, guest, cityId: cities[0].id, itinerary, bonus: { stamina: 1, budget: 2 }, rolled: {}, seed: 12345, picks: [], minis: [] }
 }
 
 beforeEach(() => { vi.stubGlobal('localStorage', fakeStorage()) })
@@ -172,5 +172,38 @@ describe('저장 버전 1 이전', () => {
     const save = buildSave(sample('plan'))!
     expect(parseSave(JSON.stringify({ ...save, v: 0 }))).toBeNull()
     expect(parseSave(JSON.stringify({ ...save, v: 99 }))).toBeNull()
+  })
+})
+
+describe('저장 버전 2 이전', () => {
+  it('버전 2 저장은 시드를 채워 읽고 같은 저장은 늘 같은 시드를 가진다', () => {
+    const save = buildSave(sample('guide'))!
+    const old = JSON.parse(JSON.stringify({ ...save, v: 2 }))
+    delete old.seed
+    delete old.picks
+    delete old.minis
+    const a = parseSave(JSON.stringify(old))!
+    const b = parseSave(JSON.stringify(old))!
+    expect(a.v).toBe(SAVE_VERSION)
+    expect(typeof a.seed).toBe('number')
+    expect(a.seed).toBe(b.seed)
+    expect(a.picks).toEqual([])
+    expect(a.minis).toEqual([])
+  })
+
+  it('시드와 선택과 미니게임 점수를 저장하고 읽는다', () => {
+    const input = { ...sample('summary'), seed: 777, picks: [{ day: 0, placeId: places[0].id, eventId: 'e', choiceId: 'c' }], minis: [{ day: 1, placeId: places[0].id, score: 60 }] }
+    writeSave(buildSave(input)!)
+    const back = loadSave()!
+    expect(back.seed).toBe(777)
+    expect(back.picks).toEqual(input.picks)
+    expect(back.minis).toEqual(input.minis)
+  })
+
+  it('시드나 선택이 깨진 저장은 읽지 않는다', () => {
+    const save = JSON.parse(JSON.stringify(buildSave(sample('guide'))))
+    expect(parseSave(JSON.stringify({ ...save, seed: 'x' }))).toBeNull()
+    expect(parseSave(JSON.stringify({ ...save, picks: [{ day: 'a' }] }))).toBeNull()
+    expect(parseSave(JSON.stringify({ ...save, minis: [{ day: 0, placeId: 'p', score: 'z' }] }))).toBeNull()
   })
 })

@@ -1,4 +1,5 @@
 import type { Itinerary } from './itinerary'
+import type { RunRecord } from './runRecord'
 
 // 플레이 기록. 한 판을 세션 하나로 브라우저 로컬 저장소에 쌓는다.
 // 개인 식별 정보와 입력한 값은 저장하지 않는다. 저장에 실패해도 게임은 멈추지 않는다.
@@ -86,6 +87,8 @@ export interface PlaySession {
   guest?: GuestRecord
   cityId?: string
   plan?: PlanRecord
+  // 정산에 도달한 판의 입력 기록이다. 시드와 일정과 선택으로 같은 점수를 다시 계산할 수 있다.
+  run?: RunRecord
   status: 'complete' | 'incomplete'
   durationMs: number | null
   clicks: ClickRecord[]
@@ -217,6 +220,10 @@ export const currentSessionId = () => activeId
 
 export function recordGuest(g: GuestRecord) {
   mutate((s) => { s.guest = g })
+}
+
+export function recordRun(run: RunRecord) {
+  mutate((s) => { s.run = run })
 }
 
 export function recordCity(cityId: string) {

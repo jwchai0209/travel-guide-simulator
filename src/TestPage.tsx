@@ -8,6 +8,7 @@ import { MINIGAMES } from './game/minigames'
 import { TEST_PRESETS } from './game/testPresets'
 import type { Itinerary } from './game/itinerary'
 import GuideScreen from './GuideScreen'
+import { newSeed } from './game/rng'
 import MiniGame from './MiniGame'
 import SeafoodFind from './SeafoodFind'
 import * as playLog from './game/playLog'
@@ -24,6 +25,7 @@ export default function TestPage() {
   const [mode, setMode] = useState<Mode>('menu')
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
   const [playKey, setPlayKey] = useState(0)
+  const [seed, setSeed] = useState(() => newSeed())
   const [score, setScore] = useState<number | null | undefined>(undefined)
   const city = cities[0]
   const cityPlaces = useMemo(() => places.filter((p) => p.cityId === city.id), [city.id])
@@ -42,6 +44,7 @@ export default function TestPage() {
   const startPreset = (id: string) => {
     const preset = TEST_PRESETS.find((p) => p.id === id)!
     playLog.begin('test', `test.preset.${id}`)
+    setSeed(newSeed())
     setItinerary(preset.build(guest, cityPlaces))
     setPlayKey((k) => k + 1)
     setMode('guide')
@@ -50,7 +53,7 @@ export default function TestPage() {
   if (mode === 'guide' && itinerary) {
     return (
       <div className="game-shell">
-        <GuideScreen key={playKey} guest={guest} city={city} places={cityPlaces} itinerary={itinerary} bonus={{ stamina: 0, budget: 0 }} onFinish={() => { playLog.complete({ guestId: guest.id, cityId: city.id }); back() }} />
+        <GuideScreen key={playKey} guest={guest} city={city} places={cityPlaces} itinerary={itinerary} bonus={{ stamina: 0, budget: 0 }} seed={seed} onFinish={() => { playLog.complete({ guestId: guest.id, cityId: city.id }); back() }} />
         <div className="dev-row"><button type="button" className="ghost" onClick={back}>{t('ui.test.back')}</button></div>
       </div>
     )

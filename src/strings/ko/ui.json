@@ -432,5 +432,8 @@
   "ui.test.log_errors_heading": "오류 기록",
   "ui.test.log_errors_empty": "저장된 오류가 없습니다.",
   "ui.test.log_error_line": "{at}. {source}. 화면 {screen}. {message}",
-  "ui.test.log_error_session": "세션 {id}"
+  "ui.test.log_error_session": "세션 {id}",
+  "ui.test.log_run": "판 재현 시드 {seed}. 선택 {picks}건. 미니게임 {minis}건. 다시 계산 {verdict}.",
+  "ui.test.log_run_ok": "일치",
+  "ui.test.log_run_no": "불일치(앱 버전이 다르면 규칙이 달라 불일치할 수 있다)"
 }

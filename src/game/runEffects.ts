@@ -1,0 +1,60 @@
+import type { GameEvent } from '../data/events'
+import type { Guest } from '../data/types'
+import { t } from '../strings'
+import { eventKey } from './events'
+import { sortedPlacements } from './itinerary'
+import type { Itinerary } from './itinerary'
+import { photoEffect } from './photo'
+import type { ProposalBonus } from './proposal'
+
+// 플레이어가 한 입력이 정산에 닿는 방식이다. 가이드 진행 화면의 끝과 판 재현이 같은 함수를 쓴다.
+
+// 이벤트에서 고른 선택지이다. 날짜와 장소와 이벤트 식별자와 선택지 식별자로 가리킨다.
+export interface PickRecord {
+  day: number
+  placeId: string
+  eventId: string
+  choiceId: string
+}
+
+// 점수를 얻은 미니게임이다. 체력 불이익을 곱한 뒤의 점수이다. 건너뛰거나 점수를 얻지 못한 것은 넣지 않는다.
+export interface MiniPick {
+  day: number
+  placeId: string
+  score: number
+}
+
+// 굴린 이벤트에 선택 효과와 미니게임 효과와 제안서 보너스를 덧붙여 정산이 읽는 모양으로 만든다.
+export function applyRunEffects(
+  rolled: Record<string, GameEvent[]>,
+  it: Itinerary,
+  guest: Guest,
+  bonus: ProposalBonus,
+  picks: PickRecord[],
+  minis: MiniPick[],
+): Record<string, GameEvent[]> {
+  const out: Record<string, GameEvent[]> = Object.fromEntries(Object.entries(rolled).map(([k, v]) => [k, [...v]]))
+  // 선택 효과는 장소 이벤트 목록에 덧붙인다.
+  for (const p of picks) {
+    const key = eventKey(p.day, p.placeId)
+    const ch = (rolled[key] ?? []).find((e) => e.id === p.eventId)?.choices.find((c) => c.id === p.choiceId)
+    if (!ch) continue
+    out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: t('ui.guide.choice_event', { label: ch.label }), stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
+  }
+  // 미니게임 효과도 같은 방식으로 덧붙인다.
+  for (const m of minis) {
+    const fx = photoEffect(m.score, guest)
+    const key = eventKey(m.day, m.placeId)
+    out[key] = [...(out[key] ?? []), { id: `photo-${m.day}-${m.placeId}-stay`, tier: 'neutral1', text: t('minigame.guide.event_text', { score: m.score }), ...fx, choices: [] }]
+  }
+  // 최종 제안서 보너스도 같은 방식으로 덧붙인다. 정산은 장소 배치에 붙은 이벤트만 읽으므로 가장 이른 배치에 붙인다.
+  if (bonus.stamina !== 0 || bonus.budget !== 0) {
+    const d = it.days.findIndex((x) => x.placements.length > 0)
+    const first = d >= 0 ? sortedPlacements(it.days[d])[0] : undefined
+    if (first) {
+      const key = eventKey(d, first.placeId)
+      out[key] = [...(out[key] ?? []), { id: 'proposal-bonus', tier: 'positive1', text: t('ui.guide.proposal_bonus_event'), stamina: bonus.stamina, satisfaction: 0, cost: -bonus.budget, choices: [] }]
+    }
+  }
+  return out
+}

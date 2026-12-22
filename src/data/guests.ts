@@ -1,3 +1,4 @@
+import type { Rng } from '../game/rng'
 import { balance } from './balance'
 import raw from './guests.json'
 import { isGenerousRound } from '../game/rounds'
@@ -31,21 +32,21 @@ function validate(list: GuestDef[]): GuestDef[] {
 
 export const guestDefs = validate(raw as unknown as GuestDef[])
 
-const randInt = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1))
+const randInt = (lo: number, hi: number, rnd: Rng) => lo + Math.floor(rnd() * (hi - lo + 1))
 
-function weightedPick<K extends string>(weights: Record<K, number>): K {
+function weightedPick<K extends string>(weights: Record<K, number>, rnd: Rng): K {
   const entries = Object.entries(weights) as [K, number][]
-  let r = Math.random() * sum(entries.map(([, w]) => w))
+  let r = rnd() * sum(entries.map(([, w]) => w))
   for (const [k, w] of entries) {
     if ((r -= w) < 0) return k
   }
   return entries.filter(([, w]) => w > 0).at(-1)![0]
 }
 
-function pickTags(pool: Tag[], count: number): Tag[] {
+function pickTags(pool: Tag[], count: number, rnd: Rng): Tag[] {
   const rest = [...pool]
   const picked: Tag[] = []
-  while (picked.length < count) picked.push(rest.splice(randInt(0, rest.length - 1), 1)[0])
+  while (picked.length < count) picked.push(rest.splice(randInt(0, rest.length - 1, rnd), 1)[0])
   return picked
 }
 
@@ -56,7 +57,7 @@ const mustCandidate = (p: Place) => p.bestStartHour <= 11 && p.bestEndHour >= 16
 
 // 날짜마다 서로 다른 장소를 고른다. 손님 선호 태그와 겹치는 장소가 더 잘 뽑힌다.
 // 이미 뽑힌 구역의 장소는 가중치를 나눠서 필수 장소가 한 구역에 몰리지 않게 한다.
-function pickMustVisit(preferred: Tag[]): string[][] {
+function pickMustVisit(preferred: Tag[], rnd: Rng): string[][] {
   const pool = places.filter(mustCandidate)
   const zoneCount: Record<string, number> = {}
   const days: string[][] = []
@@ -64,7 +65,7 @@ function pickMustVisit(preferred: Tag[]): string[][] {
     const picked: string[] = []
     for (let k = 0; k < MUST_PER_DAY && pool.length > 0; k++) {
       const weights = Object.fromEntries(pool.map((p) => [p.id, (1 + 2 * p.tags.filter((t) => preferred.includes(t)).length) / (1 + (zoneCount[p.zoneId] ?? 0))]))
-      const id = weightedPick(weights)
+      const id = weightedPick(weights, rnd)
       const at = pool.findIndex((p) => p.id === id)
       zoneCount[pool[at].zoneId] = (zoneCount[pool[at].zoneId] ?? 0) + 1
       pool.splice(at, 1)
@@ -76,8 +77,8 @@ function pickMustVisit(preferred: Tag[]): string[][] {
 }
 
 // round는 회차이다. 3회차까지는 넉넉한 예산이 나온다.
-export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER): Guest {
-  const preferredTags = [...d.fixedTags, ...pickTags(d.tagPool, d.pickCount)]
+export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER, rnd: Rng = Math.random): Guest {
+  const preferredTags = [...d.fixedTags, ...pickTags(d.tagPool, d.pickCount, rnd)]
   return {
     id: d.id,
     name: d.name,
@@ -87,14 +88,14 @@ export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER): Guest
     portraits: guestPortraits(d.id),
     sprites: guestSprites(d.id),
     preferredTags,
-    budgetLevel: isGenerousRound(round) ? 'high' : weightedPick(d.budgetWeights),
-    stamina: randInt(...d.stamina),
-    mustVisit: pickMustVisit(preferredTags),
+    budgetLevel: isGenerousRound(round) ? 'high' : weightedPick(d.budgetWeights, rnd),
+    stamina: randInt(d.stamina[0], d.stamina[1], rnd),
+    mustVisit: pickMustVisit(preferredTags, rnd),
   }
 }
 
 // 가중치로 유형을 먼저 고른 뒤 범위 안에서 수치를 뽑는다. 히든 손님도 같은 풀에 들어 있다.
-export function pickGuest(pool: GuestDef[] = guestDefs, round?: number): Guest {
-  const id = weightedPick(Object.fromEntries(pool.map((d) => [d.id, d.spawnWeight])))
-  return createGuest(pool.find((d) => d.id === id)!, round)
+export function pickGuest(pool: GuestDef[] = guestDefs, round?: number, rnd: Rng = Math.random): Guest {
+  const id = weightedPick(Object.fromEntries(pool.map((d) => [d.id, d.spawnWeight])), rnd)
+  return createGuest(pool.find((d) => d.id === id)!, round, rnd)
 }

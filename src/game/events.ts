@@ -2,6 +2,7 @@ import { balance } from '../data/balance'
 import { events, kindOf } from '../data/events'
 import type { EventKind, GameEvent } from '../data/events'
 import type { Guest, Place } from '../data/types'
+import type { Rng } from './rng'
 import { endMinute, extensionMinutes, sortedPlacements, staminaTimeline } from './itinerary'
 import type { Itinerary, Placement } from './itinerary'
 
@@ -21,10 +22,10 @@ const TIER_WEIGHT: number[] = balance.events.tierWeight
 
 export const TIGHT_PLACE_COUNT = balance.events.tightPlaceCount
 
-function pick<T>(list: T[], weight: (t: T) => number): T | null {
+function pick<T>(list: T[], weight: (t: T) => number, rnd: Rng): T | null {
   const total = list.reduce((s, t) => s + weight(t), 0)
   if (total <= 0) return null
-  let r = Math.random() * total
+  let r = rnd() * total
   for (const t of list) {
     r -= weight(t)
     if (r < 0) return t
@@ -47,20 +48,20 @@ export function negativeBias(staminaRatio: number, placeCount: number): number {
 
 // used는 이번 판에 이미 나온 이벤트 id이다. 같은 이벤트는 한 판에 한 번만 나온다.
 // 풀이 비면 null이고 그 체류에는 이벤트가 없다. 진행은 막히지 않는다.
-export function rollOne(place: Place, from: number, to: number, staminaRatio: number, placeCount: number, guestId: string, used: Set<string>): GameEvent | null {
+export function rollOne(place: Place, from: number, to: number, staminaRatio: number, placeCount: number, guestId: string, used: Set<string>, rnd: Rng = Math.random): GameEvent | null {
   const pool = eligible(place, from, to, guestId, used)
   const special = pool.filter((e) => kindOf(e.tier) === 'special')
   const own = special.filter((e) => e.guestIds)
-  if (own.length > 0 && Math.random() < HIDDEN_CHANCE) {
-    const e = pick(own, () => 1)
+  if (own.length > 0 && rnd() < HIDDEN_CHANCE) {
+    const e = pick(own, () => 1, rnd)
     if (e) used.add(e.id)
     return e
   }
-  if (special.length > 0 && Math.random() < SPECIAL_CHANCE) {
+  if (special.length > 0 && rnd() < SPECIAL_CHANCE) {
     const veryRare = special.filter((e) => e.tier === 'veryRare')
     const rare = special.filter((e) => e.tier === 'rare')
-    const group = veryRare.length > 0 && (rare.length === 0 || Math.random() < VERY_RARE_SHARE) ? veryRare : rare
-    const e = pick(group, () => 1)
+    const group = veryRare.length > 0 && (rare.length === 0 || rnd() < VERY_RARE_SHARE) ? veryRare : rare
+    const e = pick(group, () => 1, rnd)
     if (e) used.add(e.id)
     return e
   }
@@ -70,34 +71,34 @@ export function rollOne(place: Place, from: number, to: number, staminaRatio: nu
     const kind = kindOf(e.tier) as Exclude<EventKind, 'special'>
     return BASE_WEIGHT[kind] * (kind === 'negative' ? bias : 1) * TIER_WEIGHT[Number(e.tier.slice(-1)) - 1]
   }
-  const e = pick(routine, weightOf)
+  const e = pick(routine, weightOf, rnd)
   if (e) used.add(e.id)
   return e
 }
 
 // 체류 한 번의 이벤트. 최소 1회는 발생하고, 연장 10분마다 한 번 더 굴린다.
-export function rollStay(place: Place, pl: Placement, places: Place[], staminaRatio: number, placeCount: number, guestId: string, used: Set<string>): GameEvent[] {
+export function rollStay(place: Place, pl: Placement, places: Place[], staminaRatio: number, placeCount: number, guestId: string, used: Set<string>, rnd: Rng = Math.random): GameEvent[] {
   const out: GameEvent[] = []
-  const first = rollOne(place, pl.startMinute, endMinute(pl), staminaRatio, placeCount, guestId, used)
+  const first = rollOne(place, pl.startMinute, endMinute(pl), staminaRatio, placeCount, guestId, used, rnd)
   if (first) out.push(first)
   const units = Math.floor(extensionMinutes(pl, places) / EXTENSION_UNIT_MINUTES)
   for (let i = 0; i < units; i++) {
-    if (Math.random() >= EXTENSION_BASE_CHANCE * EXTENSION_COEF) continue
-    const e = rollOne(place, pl.startMinute, endMinute(pl), staminaRatio, placeCount, guestId, used)
+    if (rnd() >= EXTENSION_BASE_CHANCE * EXTENSION_COEF) continue
+    const e = rollOne(place, pl.startMinute, endMinute(pl), staminaRatio, placeCount, guestId, used, rnd)
     if (e) out.push(e)
   }
   return out
 }
 
 // 일정 전체의 이벤트를 한 번에 정한다. 키는 일차와 장소 id이다.
-export function rollItinerary(it: Itinerary, guest: Guest, places: Place[]): Record<string, GameEvent[]> {
+export function rollItinerary(it: Itinerary, guest: Guest, places: Place[], rnd: Rng = Math.random): Record<string, GameEvent[]> {
   const stamina = staminaTimeline(it, guest, places)
   const out: Record<string, GameEvent[]> = {}
   const used = new Set<string>()
   it.days.forEach((day, d) => {
     for (const pl of sortedPlacements(day)) {
       const place = places.find((p) => p.id === pl.placeId)
-      if (place) out[eventKey(d, pl.placeId)] = rollStay(place, pl, places, stamina[d].start / guest.stamina, day.placements.length, guest.id, used)
+      if (place) out[eventKey(d, pl.placeId)] = rollStay(place, pl, places, stamina[d].start / guest.stamina, day.placements.length, guest.id, used, rnd)
     }
   })
   return out

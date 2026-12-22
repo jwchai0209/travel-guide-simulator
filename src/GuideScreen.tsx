@@ -8,6 +8,10 @@ import { minigameOf, penalizedScore, staminaPenalty } from './game/minigames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
+import { streamRng } from './game/rng'
+import { applyRunEffects } from './game/runEffects'
+import type { MiniPick, PickRecord } from './game/runEffects'
+import { STREAM } from './game/runRecord'
 import { modeById } from './data/transport'
 import { arrivalStamina, budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
@@ -32,7 +36,9 @@ interface Props {
   itinerary: Itinerary
   // 최종 제안서 반응으로 받은 체력과 예산 보너스이다.
   bonus: ProposalBonus
-  onFinish: (rolled: Record<string, GameEvent[]>) => void
+  // 판 시드이다. 이벤트를 이 시드로 굴려서 같은 시드는 같은 이벤트가 나온다.
+  seed: number
+  onFinish: (rolled: Record<string, GameEvent[]>, picks: PickRecord[], minis: MiniPick[]) => void
 }
 
 interface Step {
@@ -109,10 +115,10 @@ function PickupParty({ sheets, label }: { sheets: string[]; label: string }) {
   )
 }
 
-export default function GuideScreen({ guest, places, itinerary, bonus, onFinish }: Props) {
+export default function GuideScreen({ guest, places, itinerary, bonus, seed, onFinish }: Props) {
   const [day, setDay] = useState(0)
   const [cursor, setCursor] = useState(0)
-  const [rolled] = useState(() => rollItinerary(itinerary, guest, places))
+  const [rolled] = useState(() => rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)))
   // 선택 기록. 키는 이벤트 카드 키이고 값은 선택지 id이다.
   const [chosen, setChosen] = useState<Record<string, string>>({})
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
@@ -167,35 +173,21 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   }
 
   const finish = () => {
-    // 선택 효과는 정산에 반영하도록 장소 이벤트 목록에 덧붙인다.
-    const out: Record<string, GameEvent[]> = Object.fromEntries(Object.entries(rolled).map(([k, v]) => [k, [...v]]))
+    // 플레이어의 입력을 기록으로 모으고 정산이 읽는 모양으로 바꾼다. 판 재현도 같은 함수를 쓴다.
+    const picks: PickRecord[] = []
     itinerary.days.forEach((_d, d) => {
       for (const c of cardsOf(d)) {
         const ch = choiceOf(c.event, c.eventKey)
-        if (!ch || !c.placeId) continue
-        const key = eventKey(d, c.placeId)
-        out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: t('ui.guide.choice_event', { label: ch.label }), stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
+        if (ch && c.event && c.placeId) picks.push({ day: d, placeId: c.placeId, eventId: c.event.id, choiceId: ch.id })
       }
     })
-    // 미니게임 효과도 같은 방식으로 덧붙인다.
+    const minis: MiniPick[] = []
     for (const [pk, score] of Object.entries(photos)) {
       if (score == null) continue
       const [d, ...rest] = pk.split('-')
-      const placeId = rest.join('-').replace(/-stay$/, '')
-      const fx = photoEffect(score, guest)
-      const key = eventKey(Number(d), placeId)
-      out[key] = [...(out[key] ?? []), { id: `photo-${pk}`, tier: 'neutral1', text: t('minigame.guide.event_text', { score }), ...fx, choices: [] }]
+      minis.push({ day: Number(d), placeId: rest.join('-').replace(/-stay$/, ''), score })
     }
-    // 최종 제안서 보너스도 같은 방식으로 덧붙인다. 정산은 장소 배치에 붙은 이벤트만 읽으므로 가장 이른 배치에 붙인다.
-    if (bonus.stamina !== 0 || bonus.budget !== 0) {
-      const d = itinerary.days.findIndex((x) => x.placements.length > 0)
-      const first = d >= 0 ? sortedPlacements(itinerary.days[d])[0] : undefined
-      if (first) {
-        const key = eventKey(d, first.placeId)
-        out[key] = [...(out[key] ?? []), { id: 'proposal-bonus', tier: 'positive1', text: t('ui.guide.proposal_bonus_event'), stamina: bonus.stamina, satisfaction: 0, cost: -bonus.budget, choices: [] }]
-      }
-    }
-    onFinish(out)
+    onFinish(applyRunEffects(rolled, itinerary, guest, bonus, picks, minis), picks, minis)
   }
 
   const next = () => {

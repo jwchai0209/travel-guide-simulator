@@ -6,6 +6,9 @@ import { tierName } from './data/events'
 import { settle } from './game/settlement'
 import * as playLog from './game/playLog'
 import type { City, Guest, Place } from './data/types'
+import { streamRng } from './game/rng'
+import { STREAM, buildRunRecord } from './game/runRecord'
+import type { RunInput } from './game/runRecord'
 import { t } from './strings'
 import Cta from './ui/Cta'
 import { ReceiptLine, ReceiptPanel } from './ui/Panels'
@@ -17,15 +20,18 @@ interface Props {
   places: Place[]
   itinerary: Itinerary
   rolled: Record<string, GameEvent[]>
+  // 판 재현에 필요한 입력이다.
+  run: RunInput
   onRestart: () => void
 }
 
-export default function SummaryScreen({ guest, city, places, itinerary, rolled, onRestart }: Props) {
+export default function SummaryScreen({ guest, city, places, itinerary, rolled, run, onRestart }: Props) {
   const ticket = ticketOf(itinerary)
-  const [result] = useState(() => settle(itinerary, guest, city, places, rolled))
+  const [result] = useState(() => settle(itinerary, guest, city, places, rolled, streamRng(run.seed, STREAM.review)))
   // 정산에 도달하면 게임 결과를 저장하고 세션을 완료로 표시한다.
   useEffect(() => {
     const placeDays = playLog.summarizeItinerary(itinerary)
+    playLog.recordRun(buildRunRecord(run, { score: result.score, grade: result.grade, fee: result.fee }))
     playLog.complete({
       guestId: guest.id,
       cityId: city.id,
@@ -35,7 +41,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
       grade: result.grade,
       fee: result.fee,
     })
-  }, [city.id, guest.id, itinerary, result])
+  }, [city.id, guest.id, itinerary, result, run])
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
     <main className="desk-screen">
