@@ -33,8 +33,6 @@ for (const rule of rules) {
     if (!statSync(src).isFile()) continue
     const outName = basename(name, ext) + '.webp'
     const dst = join(rule.to, outName)
-    // 이미 반영했고 원본보다 새로우면 건너뛴다.
-    if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) continue
     if (check) {
       rows.push([src, dst, '반영 필요'])
       continue
@@ -46,6 +44,8 @@ for (const rule of rules) {
         rows.push([src, dst, `용량 초과 ${(out.length / 1048576).toFixed(1)}MB`])
         continue
       }
+      // 내용이 같으면 쓰지 않는다. 체크아웃 시각은 믿을 수 없어 시간 대신 내용을 비교한다.
+      if (existsSync(dst) && readFileSync(dst).equals(out)) continue
       mkdirSync(rule.to, { recursive: true })
       writeFileSync(dst, out)
       rows.push([src, dst, `반영 ${(out.length / 1024).toFixed(0)}KB`])
