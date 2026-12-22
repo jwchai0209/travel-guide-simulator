@@ -5,6 +5,8 @@ import { places as allPlaces } from '../data/places'
 import type { Guest } from '../data/types'
 import { rollItinerary } from './events'
 import type { Itinerary } from './itinerary'
+import { validateItinerary } from './itineraryRules'
+import type { Violation } from './itineraryRules'
 import type { ProposalBonus } from './proposal'
 import { streamRng } from './rng'
 import { applyRunEffects } from './runEffects'
@@ -74,18 +76,27 @@ export function replayRun(input: RunInput): Replay | null {
 
 export interface Verdict {
   ok: boolean
-  reason?: 'city' | 'error' | 'mismatch'
+  reason?: 'city' | 'error' | 'illegal' | 'mismatch'
   expected?: RunResult
+  // 일정 합법 검사의 불가능 위반이다. 있으면 기록을 받지 않는다.
+  violations?: Violation[]
+  // 화면이 허용하는 시간 충돌이다. 받을지는 정책으로 정한다. 지금은 알리기만 한다.
+  conflicts?: Violation[]
 }
 
 // 기록의 결과가 다시 계산한 결과와 같은지 본다. 규칙이 같은 앱 버전에서 만든 기록을 대상으로 한다.
 export function verifyRun(rec: RunRecord): Verdict {
   try {
+    const city = cities.find((c) => c.id === rec.cityId)
+    if (!city) return { ok: false, reason: 'city' }
+    const report = validateItinerary(rec.itinerary, allPlaces.filter((p) => p.cityId === city.id))
+    if (report.hard.length > 0) return { ok: false, reason: 'illegal', violations: report.hard, conflicts: report.conflicts }
     const r = replayRun(rec)
     if (!r) return { ok: false, reason: 'city' }
     const expected: RunResult = { score: r.settlement.score, grade: r.settlement.grade, fee: r.settlement.fee }
     const same = expected.score === rec.result.score && expected.grade === rec.result.grade && expected.fee === rec.result.fee
-    return same ? { ok: true, expected } : { ok: false, reason: 'mismatch', expected }
+    const conflicts = report.conflicts.length > 0 ? report.conflicts : undefined
+    return same ? { ok: true, expected, conflicts } : { ok: false, reason: 'mismatch', expected, conflicts }
   } catch {
     return { ok: false, reason: 'error' }
   }

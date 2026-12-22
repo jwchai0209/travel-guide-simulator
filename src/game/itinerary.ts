@@ -53,7 +53,7 @@ export const SNAP_MINUTES = balance.itinerary.snapMinutes
 export const OUT_OF_HOURS_PENALTY = balance.itinerary.outOfHoursPenalty
 // 적합 시간대 안에 완전히 들어가면 가점이다. 부적합 감점보다 작게 두었다. 임시 수치이다.
 export const IN_BEST_HOURS_BONUS = balance.itinerary.inBestHoursBonus
-// 슬롯 하나는 10분이다. 체류 시간은 슬롯 개수로 센다.
+// 슬롯 하나의 길이는 balance.json 의 slotMinutes 이다(지금 30분). 체류 시간은 슬롯 개수로 센다.
 // 슬롯 한 칸의 크기는 고정이다. 체류 시간은 최소 체류 시간에서 슬롯 단위로만 늘리고 줄인다.
 export const SLOT_MINUTES = balance.itinerary.slotMinutes
 export const slotCount = (minutes: number) => Math.ceil(minutes / SLOT_MINUTES)

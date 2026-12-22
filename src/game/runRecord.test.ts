@@ -168,3 +168,40 @@ describe('판 재현과 검증', () => {
     expect(verifyRun(broken).ok).toBe(false)
   })
 })
+
+describe('판 검증과 일정 합법 검사', () => {
+  it('정상 기록은 불가능 위반도 충돌도 없다', () => {
+    const run = midRuns(1)[0]
+    const v = verifyRun(run.record)
+    expect(v.ok).toBe(true)
+    expect(v.violations).toBeUndefined()
+    expect(v.conflicts).toBeUndefined()
+  })
+
+  it('체류 시간을 최대보다 늘린 기록은 불가능으로 거절한다', () => {
+    const run = midRuns(1)[0]
+    const days = run.record.itinerary.days.map((d) => ({ ...d, placements: d.placements.map((pl) => ({ ...pl, durationMinutes: pl.durationMinutes + 6000 })) }))
+    const v = verifyRun({ ...run.record, itinerary: { ...run.record.itinerary, days } })
+    expect(v.ok).toBe(false)
+    expect(v.reason).toBe('illegal')
+    expect(v.violations?.some((x) => x.code === 'duration')).toBe(true)
+  })
+
+  it('없는 장소를 넣은 기록은 불가능으로 거절한다', () => {
+    const run = midRuns(1)[0]
+    const days = run.record.itinerary.days.map((d, i) => (i === 1 ? { ...d, placements: [...d.placements, { placeId: 'fake', startMinute: 600, durationMinutes: 60 }] } : d))
+    const v = verifyRun({ ...run.record, itinerary: { ...run.record.itinerary, days } })
+    expect(v.reason).toBe('illegal')
+    expect(v.violations?.some((x) => x.code === 'unknown_place')).toBe(true)
+  })
+
+  it('시간이 겹치는 기록은 거절하지 않고 충돌로 알린다', () => {
+    const run = midRuns(12).find((r) => r.record.itinerary.days.some((x) => x.placements.length >= 2))!
+    expect(run).toBeDefined()
+    const d = run.record.itinerary.days.findIndex((x) => x.placements.length >= 2)
+    const days = run.record.itinerary.days.map((x, i) => (i === d ? { ...x, placements: x.placements.map((pl, k) => (k === 1 ? { ...pl, startMinute: x.placements[0].startMinute } : pl)) } : x))
+    const v = verifyRun({ ...run.record, itinerary: { ...run.record.itinerary, days } })
+    expect(v.reason).not.toBe('illegal')
+    expect(v.conflicts?.length).toBeGreaterThan(0)
+  })
+})
