@@ -7,7 +7,6 @@
 
 - sessionN.md : Claude Code 가 쓰는 세션 지시서 초안이다.
 - codex-작업명-날짜.md : Claude Code 가 쓰는 Codex 작업서 초안이다.
-- 초안 이름.review.md : Muse 가 쓰는 검수 의견이다.
 
 ## 승인 후
 

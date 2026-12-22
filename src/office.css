@@ -8,6 +8,8 @@
   border-radius: 12px;
   background: linear-gradient(180deg, var(--sea-desk-2), var(--sea-desk));
   overflow: hidden;
+  background-size: cover;
+  background-position: center;
 }
 .office-area {
   position: absolute;
@@ -20,6 +22,9 @@
   border-radius: 8px;
   color: var(--cream);
   text-align: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
 }
 .office-area.soon { opacity: 0.6; }
 .office-area.active { border-style: solid; border-color: var(--led); background: rgba(255, 209, 102, 0.12); }

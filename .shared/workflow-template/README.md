@@ -6,15 +6,13 @@
 ## 적용 순서
 
 1. .shared/workflow-protocol.md 를 대상 저장소의 같은 경로로 복사한다.
-2. 이 폴더의 MUSE.md 를 대상 저장소 루트로 복사한다. 프로젝트 이름과 확정 결정 파일 이름을 고친다.
-3. 이 폴더의 drafts-README.md 를 대상 저장소의 .drafts/README.md 로 복사한다.
-4. 이 폴더의 workflows 안 파일을 대상 저장소의 .github/workflows 로 복사한다.
-5. 대상 저장소의 CLAUDE.md 와 AGENTS.md 에서 다음을 확인한다.
-   - Muse가 지시서를 올린다는 문장이 없다.
+2. 이 폴더의 drafts-README.md 를 대상 저장소의 .drafts/README.md 로 복사한다.
+3. 이 폴더의 workflows 안 파일을 대상 저장소의 .github/workflows 로 복사한다.
+4. 대상 저장소의 CLAUDE.md 와 AGENTS.md 에서 다음을 확인한다.
    - 승인 전 초안은 .drafts 에 둔다는 문장이 있다.
    - Codex는 커밋과 푸시를 하지 않는다는 문장이 있다.
-6. 대상 저장소의 .shared/updates.md 끝에 적용 날짜와 내용을 쌓는다.
-7. 저장소 시크릿 CODEX_AUTH_JSON 과 PIXELLAB_API_TOKEN 을 확인한다.
+5. 대상 저장소의 .shared/updates.md 끝에 적용 날짜와 내용을 쌓는다.
+6. 저장소 시크릿 CODEX_AUTH_JSON 과 PIXELLAB_API_TOKEN 과 GEMINI_API_KEY 를 확인한다.
 
 ## 확인할 것
 

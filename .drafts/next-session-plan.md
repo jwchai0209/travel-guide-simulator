@@ -1,6 +1,6 @@
 # 다음 세션 할 일 목록 초안
 
-작성일은 2026-12-21이다. 작성은 Claude Code가 했다. 검수는 Muse가 한다. 승인은 사용자가 한다.
+작성일은 2026-12-21이다. 작성은 Claude Code가 했다. 승인은 사용자가 한다.
 근거는 .report의 세션 57부터 65 보고서와 game-analysis 보고서와 seafood-find 보고서와 loop-upscale-test 보고서이다.
 .session_guide의 최신은 세션 65이다. .codex_task는 보고서 이름이 맞지 않는 작업서가 남아 있다.
 

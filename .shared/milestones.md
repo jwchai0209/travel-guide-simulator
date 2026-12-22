@@ -103,6 +103,7 @@ M3에 걸린 일은 이 밖에도 있다. 캐릭터 새로 그리기와 아틀�
 | 점수 최저 0 | 완료 | 점수는 0 아래로 내려가지 않는다. balance.json 의 settlement.minScore 이다 |
 | 미니게임 체력 불이익 | 완료 | 횟수 제한 없음. 체력으로 막지 않는다. 장소 도착 시 체력 비율 0.6 이상 1배, 0.3 이상 0.8배, 그 아래 0.5배, 체력 0 이하는 점수 없음. 값은 balance.json 의 minigames |
 | 사무실 화면 | 완료(영역만) | 제목과 손님 등장 사이에 사무실을 넣었다. 영역 6곳을 src/data/office.json 으로 나눴다. 의뢰 접수 데스크만 열려 있다. 그림은 비어 있다. .shared/office-resource-spec.md |
+| Gemini 그림 작업 | 완료(준비) | .gemini_task 와 Gemini Task 워크플로와 scripts/gemini-image.mjs. 시크릿과 모델 이름이 있어야 돈다. 아직 실행하지 않았다 |
 | 스타일 파일 분리 | 완료 | src/index.css 를 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일로 나눴다. 화면 30장의 계산된 스타일이 같음을 확인했다. 간격 값 통일은 하지 않았다 |
 | 가이드 진행 대화상자 화면 | 완료 | 미니게임 대화상자가 위쪽 고정바 밑에서 시작하고 아래 빈 여백이 없다 |
 | 화면 배치 표 | 부분 | 스프라이트 크기와 배율 규칙과 발바닥 줄과 방향표 75건과 제목 화면 시트를 src/data/layout.json 과 spriteFacing.json 으로 옮겼다. 모션 조합은 scenes.json 에 있다. 화면 CSS 수치는 아직 코드이다 |
