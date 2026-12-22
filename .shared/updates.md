@@ -120,3 +120,10 @@ PixelLab 요금은 호출 수가 아니라 단위이다. v3 256 인물 한 명�
 평판은 한 판 한 판의 기록이다. 평판으로 경험치를 주고 업적과 잇는다. 기획은 .drafts/growth-system-plan.md 이다.
 후보 도시 10곳과 산골 마을 장소 후보를 .shared/candidate-cities.md 에 옮겼다.
 화면 문구와 간격과 리소스 현황은 .shared/screen-inventory.md 이다. npm run screen-doc 으로 만든다.
+
+## 2026-12-22 세 번째 변경
+
+Muse 검수를 뺐다. 사용자가 정했다. 기획 초안은 Claude Code가 쓰고 사용자가 승인한다. CLAUDE.md 의 해당 두 줄을 고쳤다. MUSE.md 와 AGENTS.md 와 .shared/workflow-protocol.md 에 Muse 검수 단계가 남아 있다. 이 문서들은 아직 고치지 않았다.
+성장 기획을 크게 바꿨다. 가이드비는 인당 고정비에 등급별 팁이다. 아이템은 횟수제이고 사용자가 고른다. 최대 레벨 30. 사무실과 적금과 업적 수집을 넣었다.
+계정은 구글 로그인만 하고 Firebase를 쓴다. 게스트 플레이는 만들지 않는다.
+이벤트 대화는 줄 수를 늘릴 수 있는 구조로 바꿨다.
