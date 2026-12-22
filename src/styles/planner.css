@@ -1,0 +1,334 @@
+/* 일정 설계 화면. 시간표와 지도와 숙소와 항공권과 제안서이다. */
+/* 일정 설계 화면: 위 고정 바, 왼쪽 시간표, 오른쪽 손님과 카드. 폭이 좁으면 위아래로 쌓는다. */
+.planner {
+  --topbar-h: 58px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 14px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.planner-left { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+/* 왼쪽 열: 여행자 정보, 이동 수단 선택 창, 확정 버튼 */
+.planner-info { grid-column: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.clock-best.fit { fill: #6fcf7a; }
+.clock-best.unfit { fill: #e5564b; }
+.slot-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.85rem; }
+.slot-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--glass-soft); }
+.slot-list .fit { color: #8fe39a; font-weight: 800; }
+.slot-list .unfit { color: #ff9b8f; font-weight: 800; }
+.clock-block .hatch, .clock-preview .hatch { stroke: none; pointer-events: none; }
+.hatch-line { stroke: var(--cream); stroke-width: 3; opacity: 0.8; fill: none; }
+.hatch-line.bad { stroke: var(--sea-900); stroke-width: 2.5; opacity: 0.9; }
+.suggest { flex: none; padding: 10px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--glass-line); }
+.suggest ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.suggest li { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--cream); color: var(--ink); }
+.suggest li strong, .suggest li > span:first-of-type { flex-basis: 100%; }
+.suggest li span { font-size: 0.82rem; }
+.suggest li.picked { outline: 3px solid var(--orange); outline-offset: -3px; }
+.clock-plane .hatch { stroke: none; }
+.hatch-line.plane { stroke: var(--cream); stroke-width: 2; opacity: 0.3; }
+.clock-plane.transfer .fill { fill: var(--orange); opacity: 0.55; stroke-dasharray: 4 3; }
+/* 숙소 선택과 비행기 시각 */
+.lodging-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.82rem; font-weight: 700; }
+.lodging-row select { flex: 1; min-width: 0; color: var(--ink); background: var(--cream-2); border-color: var(--cream-3); }
+.lodging-note, .flight-note { font-size: 0.72rem; color: var(--ink-soft); }
+.lodging-note { margin-top: 3px; }
+/* 시간표 빈 구간 추천 툴팁. 누른 자리 근처에 뜬다. */
+.suggest-tip { position: fixed; z-index: 40; width: min(var(--dialog-width), calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--dialog-gap); padding: var(--dialog-pad); border-radius: var(--radius); background: var(--cream); color: var(--ink); box-shadow: 0 8px 24px var(--float-shadow); }
+.tip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.suggest-tip button.tip-close, .suggest-tip button.tip-more { color: var(--ink); background: var(--cream-3); border: 0; box-shadow: none; padding: 0.2rem 0.7rem; font-size: 0.78rem; }
+.tip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tip-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tip-mode-title { font-size: 0.78rem; font-weight: 800; }
+.tip-mode-note { font-size: 0.75rem; color: var(--ink-soft); font-weight: 700; }
+.suggest-tip .tip-mode button { color: var(--ink); background: var(--cream-3); border: 1px solid var(--cream-3); box-shadow: none; padding: 0.2rem 0.7rem; font-size: 0.8rem; }
+.suggest-tip .tip-mode button.on { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }
+.tip-art { position: relative; min-height: 96px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--tone-a), var(--tone-b)); font-size: 38px; }
+.tip-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tip-art .tag.zone { position: absolute; left: 6px; top: 6px; margin: 0; background: var(--art-label); }
+.tip-body { padding: 7px 10px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.tip-name { font-weight: 800; font-size: 0.92rem; }
+.tip-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+.tip-tags .tag { margin: 0; }
+.tip-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.74rem; font-weight: 700; color: var(--ink-soft); }
+.tip-time { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); }
+.tip-time.good { color: var(--green); }
+.tip-empty { font-size: 0.85rem; font-weight: 700; }
+@media (max-width: 899px) {
+  .planner { grid-template-columns: minmax(0, 1fr); }
+  .planner-left { order: -1; grid-column: 1; position: static; max-height: none; overflow: visible; }
+  .planner-info { grid-column: 1; }
+}
+/* 단계 표시와 단계 이동 */
+.stepbar { display: flex; gap: 6px; flex-wrap: wrap; }
+.stepbar .step { flex: 1 1 140px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--cream); background: var(--glass-soft); border: 1px solid var(--glass-line); box-shadow: none; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+.stepbar .step.done { background: var(--sea-600); }
+.stepbar .step.current { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }
+.step-no { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--sea-900); color: var(--cream); font-size: 0.78rem; }
+.step-nav { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.step-panel { display: grid; gap: 10px; }
+.step-panel .sub { margin: 0; }
+.step-panel select { color: var(--ink); background: var(--cream-2); border-color: var(--cream-3); }
+.rental-days { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 700; }
+.rental-days label { padding: 3px 10px; border-radius: 8px; background: var(--cream-2); }
+.rental-days label.on { background: var(--orange); color: var(--orange-ink); }
+.stay-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.stay-list li { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; padding: 6px 8px; border-radius: 10px; background: var(--cream-2); font-size: 0.82rem; font-weight: 700; }
+.stay-list li.selected { outline: 3px solid var(--orange); outline-offset: -1px; }
+.stay-list select { max-width: 11rem; }
+.stay-pick { padding: 0.2rem 0.7rem; font-size: 0.8rem; color: var(--ink); background: var(--cream-3); box-shadow: none; }
+.must-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; font-size: 0.78rem; }
+.must-list li { display: flex; gap: 6px; flex-wrap: wrap; }
+.must-list li.missing { color: var(--red); font-weight: 800; }
+.must-day { font-weight: 800; min-width: 3.2em; }
+.active-card .tip-art { min-height: 72px; border-radius: 8px; overflow: hidden; }
+.puzzle-map { display: block; width: 100%; height: auto; max-height: 70dvh; }
+.piece { stroke: var(--sea-900); stroke-width: 1.6; stroke-linejoin: round; fill: var(--tone); opacity: 0.95; }
+.piece.empty { fill: var(--sea-700); opacity: 0.45; stroke: var(--sea-500); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.piece.airport { fill: var(--cream-3); opacity: 0.95; stroke: var(--sea-900); }
+.piece-edge { fill: none; stroke: var(--cream); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.piece-edge.soft { stroke-width: 2; opacity: 0.7; }
+.region { stroke: none; }
+.region.airport { fill: var(--cream-3); opacity: 0.9; stroke: var(--sea-900); stroke-width: 1.5; }
+.region[class*='tone-'] { fill: var(--tone); opacity: 0.62; }
+.region-outline { fill: rgba(253, 246, 233, 0.12); stroke: var(--cream); stroke-width: 4; stroke-linejoin: round; pointer-events: none; animation: map-pulse 1.1s ease-in-out infinite alternate; }
+.piece-focus { fill: none; stroke: var(--orange); stroke-width: 4; stroke-linejoin: round; pointer-events: none; animation: map-pulse 1.1s ease-in-out infinite alternate; }
+.route { fill: none; stroke: var(--cream); stroke-width: 3.4; stroke-dasharray: 7 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.95; pointer-events: none; }
+.route.rental { stroke: var(--orange); stroke-dasharray: none; }
+.route.taxi { stroke: var(--sea-300); }
+.route.walk { stroke: var(--olive); }
+.route.active { stroke-width: 5.5; stroke: var(--orange); opacity: 1; }
+.map-place.required .place-hit { stroke: var(--orange-2); stroke-width: 2.4; }
+.lodging-hex { fill: var(--sea-900); opacity: 0.55; stroke: var(--cream); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.map-lodging.chosen .lodging-hex { opacity: 0.8; stroke-dasharray: none; }
+.map-lodging.used .lodging-hex, .map-lodging.selected .lodging-hex { fill: var(--orange-2); opacity: 0.85; stroke: var(--orange); stroke-width: 2.4; stroke-dasharray: none; }
+.stay-mark circle { fill: var(--cream); stroke: var(--sea-900); stroke-width: 1.5; }
+.stay-mark.selected circle { fill: var(--orange); }
+.stay-mark text { font-size: 11px; font-weight: 800; fill: var(--ink); pointer-events: none; }
+/* 장소 카드. 선택하면 영상이 재생된다. */
+.tip-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.suggest-tip .tip-card { width: 100%; padding: 0; text-align: left; overflow: hidden; color: var(--ink); background: var(--cream-2); box-shadow: 0 2px 0 var(--button-shadow); border-radius: 12px; border: 2px solid var(--tone); }
+.suggest-tip .tip-card.selected { outline: 3px solid var(--orange); outline-offset: 1px; }
+.suggest-tip button.tip-select { width: 100%; padding: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); text-align: left; color: var(--ink); background: transparent; box-shadow: none; border: 0; border-radius: 0; }
+.suggest-tip button.tip-select:hover { background: var(--cream-3); }
+.suggest-tip button.tip-place { width: 100%; border-radius: 0; box-shadow: none; padding: 0.35rem; font-size: 0.85rem; }
+.stay-row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 0.85rem; font-weight: 700; }
+.stay-row select { max-width: 17rem; }
+/* 2단계 안의 화면 전환. 단계 버튼과 달리 들여쓴 밑줄 탭으로 보이고 눌린 쪽은 채워진다. */
+.substep { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 10px; border-left: 4px solid var(--orange); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--glass-soft); margin-left: 14px; }
+.substep-label { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8rem; font-weight: 700; }
+.substep .view-tabs button { flex: none; min-width: 5.5rem; min-height: 38px; font-size: 0.95rem; color: var(--cream); background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; }
+.substep .view-tabs button.active { color: var(--orange-ink); background: var(--orange); border-bottom-color: var(--ink); font-weight: 800; outline: 0; }
+.stepbar .step.current { font-weight: 800; outline: 3px solid var(--cream); outline-offset: -3px; }
+.stay-row.picked { background: var(--cream-3); border-radius: var(--radius-sm); padding: 2px 4px; }
+.stay-row button.on { color: var(--orange-ink); background: var(--orange); }
+/* 세션 49. 일정 설계 단계별 풀화면 */
+.planner-full { display: grid; gap: 10px; min-height: calc(100dvh - 14rem); align-content: start; }
+.step-panel.full { min-height: calc(100dvh - 14rem); align-content: start; }
+.step-nav { position: sticky; bottom: 0; padding: 6px 0; background: var(--sea-900); z-index: 5; }
+.required-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.required-chip { color: var(--ink); background: var(--cream-2); border: 2px dashed var(--orange-2); font-size: 0.85rem; }
+.required-chip.missing { background: #ffe9c9; border-color: var(--orange); font-weight: 800; }
+.required-chip.placed { border-style: solid; }
+.required-chip em { font-style: normal; opacity: 0.75; }
+.map-place.required .region { stroke: var(--orange); stroke-width: 3; stroke-dasharray: 6 4; }
+.region-selected { fill: rgba(244, 162, 89, 0.28); stroke: var(--orange); stroke-width: 5; stroke-linejoin: round; pointer-events: none; }
+.route.day-1 { stroke: #f4a259; }
+.route.day-2 { stroke: #7bd0e8; }
+.route.day-3 { stroke: #9bdc7a; }
+.route.day-4 { stroke: #f28ab1; }
+.route-legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.85rem; }
+.route-legend li { border-left: 6px solid var(--cream); padding-left: 8px; }
+.route-legend li.day-1 { border-color: #f4a259; }
+.route-legend li.day-2 { border-color: #7bd0e8; }
+.route-legend li.day-3 { border-color: #9bdc7a; }
+.route-legend li.day-4 { border-color: #f28ab1; }
+.day-table .fit { color: #2f7a3a; font-size: 0.75rem; }
+.day-table .unfit { color: #b3402f; font-size: 0.75rem; }
+.required-chip { border-color: #d62f2f; background: #ffe3e0; color: #7a1010; }
+.required-chip.missing { background: #ffc9c4; border-color: #d62f2f; }
+.map-place.required .region { stroke: #e0201f; stroke-width: 3.5; stroke-dasharray: 6 4; }
+.map-place.required .map-name { fill: #ffe3e0; }
+.substep { position: sticky; top: 58px; z-index: 12; padding: 6px 0; background: var(--sea-900); }
+.day-table tr.checkin-row td { background: #dff0e3; font-weight: 700; }
+.ticket-panel { border-left: 14px dotted var(--paper-line); background-image: url('../assets/ui/RES-UI-05-linen.webp'); }
+.receipt-panel { background: url('../assets/ui/RES-UI-10-receipt.png') center / 100% 100% no-repeat; border: 0; border-radius: 0; padding: 12% 12% 14%; font-variant-numeric: tabular-nums; box-shadow: none; }
+.receipt-line { display: flex; align-items: baseline; gap: 6px; }
+.receipt-dots { flex: 1; border-bottom: 2px dotted var(--paper-line); transform: translateY(-3px); }
+.receipt-val { font-weight: 800; }
+.receipt-line.strong { font-size: 1.3rem; font-weight: 900; margin-top: 6px; }
+.receipt-review { margin-top: 8px; font-style: italic; }
+.receipt-cut { margin: 10px 0 4px; text-align: center; color: var(--ink-soft); font-size: 0.8rem; border-top: 2px dashed var(--paper-line); padding-top: 6px; }
+.receipt-detail summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.receipt-detail h3 { margin: 8px 0 2px; font-size: 1rem; }
+/* CMP-TICKET-01. 항공권 배경은 960 대 272 비율이다. 배경을 세로로 1.3배 늘려 본문이 아래 가장자리에 잘리지 않게 한다. 글자 크기는 그대로이다. */
+.ticket-list { display: grid; gap: 10px; }
+.ticket { position: relative; display: block; width: 100%; aspect-ratio: 960 / 352; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink-deep); text-align: left; container-type: inline-size; overflow: visible; }
+.ticket-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.ticket > :not(.ticket-bg) { position: absolute; }
+.ticket-class { left: 4.2%; top: 20%; font-weight: 900; font-size: 5.4cqw; line-height: 1.1; }
+.ticket-times { left: 4.2%; top: 37%; width: 40%; display: grid; gap: 1cqw; }
+.ticket-time { display: flex; justify-content: space-between; align-items: baseline; }
+.ticket-time em, .ticket-price em { font-style: normal; font-size: 3.4cqw; font-weight: 700; color: #4a5a60; }
+.ticket-time strong { font-size: 5cqw; font-variant-numeric: tabular-nums; }
+.ticket-price { left: 48%; top: 37%; width: 24%; display: grid; justify-items: end; gap: 1cqw; text-align: right; }
+.ticket-price strong { font-size: 5cqw; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ticket-price em { white-space: nowrap; }
+.ticket-check { right: 4%; top: 5%; width: 22%; transform: rotate(-12deg); }
+.ticket[data-selected='true'] { outline: 4px solid var(--stamp); outline-offset: 3px; border-radius: 10px; }
+/* 일정 설계 화면. 위에 HUD와 단계 머리, 가운데 안쪽 스크롤, 아래에 주요 버튼 하나이다. */
+.planner-desk { max-width: 720px; }
+.planner-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px var(--space) 0; }
+.step-stamp { flex: none; width: 48px; height: 48px; }
+.step-title { flex: 1; min-width: 0; }
+.step-title h1 { font-size: 1.3rem; line-height: 1.15; }
+.step-title p { margin: 2px 0 0; font-size: 0.82rem; color: var(--sea-300); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.planner-head .ghost { flex: none; min-height: 40px; }
+.planner-desk .stepbar { flex: none; flex-wrap: nowrap; justify-content: center; gap: 8px; padding: 8px var(--space) 0; }
+.planner-desk .stepbar .step { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; justify-content: center; }
+.planner-desk .stepbar .step-no { width: 100%; height: 100%; background: none; font-size: 0.95rem; font-weight: 900; }
+.planner-desk .stepbar .step.current .step-no { color: var(--orange-ink); }
+.planner-body { gap: 10px; }
+.planner-body .planner-full, .planner-body .step-panel { min-height: 0; }
+.planner-body .puzzle-map { max-height: 48dvh; }
+.must-place, .required-chip { overflow-wrap: anywhere; }
+/* 일정 설계 머리. 단계 표시는 제목 행 오른쪽에 붙는다. */
+.planner-head { gap: 8px; padding: 6px var(--space) 0; align-items: flex-start; }
+.step-stamp { width: 40px; height: 40px; }
+.step-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.step-title h1 { font-size: 1.15rem; }
+.step-title p { margin: 0; font-size: 0.82rem; }
+.planner-desk .stepbar { flex: none; padding: 0; gap: 4px; justify-content: flex-end; }
+.planner-desk .stepbar .step { width: 26px; height: 26px; }
+.planner-desk .stepbar .step-no { font-size: 0.82rem; }
+/* 필수 장소 줄. 핀과 이름과 상태가 같은 줄에 맞는다. */
+.must-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+.must-name { min-width: 0; overflow-wrap: anywhere; }
+.must-day { font-style: normal; font-weight: 800; text-align: right; white-space: nowrap; }
+.required-chip { display: inline-flex; align-items: center; gap: 6px; }
+/* 숙소 선택 */
+.lodging-pick { position: relative; z-index: 1; }
+.planner-body .map-panel.big .puzzle-map { max-height: none; }
+.puzzle-map.lodging .lodging-hex { stroke: var(--led); stroke-width: 2.4; animation: lodging-glow 1.6s ease-in-out infinite alternate; }
+.map-lodging.chosen .lodging-hex { stroke: var(--led); filter: drop-shadow(0 0 5px #ffd166); }
+.map-lodging.selected .lodging-hex { stroke-width: 3.6; filter: drop-shadow(0 0 7px #ffd166) drop-shadow(0 0 14px #ff9a3c); }
+.puzzle-map.places .map-lodging { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-map.lodging .lodging-hex { animation: none; filter: drop-shadow(0 0 5px #ffd166); }
+}
+.lodging-tip { cursor: pointer; }
+.lodging-tip rect { fill: var(--paper); stroke: var(--ink-deep); stroke-width: 1.5; }
+.lodging-tip text { font-size: 13px; font-weight: 700; fill: var(--ink-deep); }
+.lodging-tip text.tip-head { font-weight: 900; }
+.day-table .fit, .day-table .unfit { font-size: 1.05rem; margin-left: 4px; }
+.day-table tr.checkin-row select { max-width: 100%; }
+/* 최종 제안서 */
+.proposal-sheet { display: grid; gap: 10px; }
+.proposal-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.proposal-table th { width: 9.5em; padding: 4px 6px; text-align: left; font-weight: 800; white-space: nowrap; border-bottom: 1px dashed var(--paper-line); }
+.proposal-table td { padding: 4px 6px; border-bottom: 1px dashed var(--paper-line); }
+/* 단계 본문 안의 줄은 내용 높이만큼 잡는다. 줄이 줄어들어 아래 카드가 지도 뒤로 겹치지 않게 한다. */
+.planner-body, .planner-full { grid-auto-rows: max-content; }
+.step-panel .night-buttons button { color: var(--ink); background: var(--cream-2); border: 1px solid var(--cream-3); }
+.step-panel .night-buttons button.on { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }
+.lodging-tip text { font-size: 17px; }
+/* 날짜 탭과 시간표 머리는 안쪽 스크롤 영역 맨 위에 붙는다. 왼쪽 외곽선은 없앤다. */
+.substep { top: 0; border-left: 0; border-radius: 0; }
+/* 항공권 이륙 */
+.flight-strip { position: relative; height: 88px; margin-bottom: 8px; overflow: hidden; border-radius: 6px; background: linear-gradient(180deg, #8fd0ee, #dff2fb 70%, #9ac98a 70%); border: 2px solid var(--paper-line); }
+.flight-plane { position: absolute; left: 4%; bottom: 0; width: 80px; animation: plane-away 2.4s ease-in forwards; }
+.flight-plane .sprite { width: 80px; }
+@media (prefers-reduced-motion: reduce) {
+  .flight-plane { animation: none; left: 40%; }
+}
+/* 시간축 일정표 */
+.timeline { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.timeline.dragging { user-select: none; }
+.tl-tray { background: var(--glass-soft); border: 1px dashed var(--glass-line); border-radius: 12px; padding: 8px 10px; }
+.tl-tray h3, .tl-detail h3 { margin: 0 0 6px; font-size: 0.9rem; }
+.tl-tray-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+.tl-fixed { background: var(--orange); color: var(--orange-ink); border-radius: 10px; padding: 6px 12px; font-size: 0.9rem; }
+.tl-axis { display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--glass-line); padding-left: 8px; }
+.tl-band { background: var(--glass-soft); border: 1px solid var(--glass-line); border-radius: 12px; padding: 8px 10px; min-height: 64px; display: flex; flex-direction: column; gap: 6px; }
+.tl-band header { display: flex; justify-content: space-between; font-size: 0.85rem; opacity: 0.9; }
+.tl-band.off { opacity: 0.45; }
+.tl-band.target { outline: 2px dashed var(--orange); cursor: pointer; }
+.tl-card { background: var(--cream); color: var(--ink); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-touch-callout: none; min-width: 120px; }
+.tl-card.candidate { box-shadow: 0 2px 0 var(--chip-shade); }
+.tl-card.active { background: var(--cream-3); outline: 2px solid var(--orange); }
+.tl-card.lifted { opacity: 0.4; }
+.tl-time { font-size: 0.78rem; }
+.tl-checkin { background: var(--cream); color: var(--ink); border-radius: 10px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 0.85rem; }
+.tl-ghost { position: fixed; transform: translate(-50%, -120%); pointer-events: none; background: var(--orange); color: var(--orange-ink); padding: 6px 12px; border-radius: 10px; font-weight: 800; z-index: 50; }
+.tl-detail { background: var(--cream); color: var(--ink); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.tl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.puzzle-map .hit-box { fill: transparent; }
+.map-place.required .map-icon-img { filter: drop-shadow(0 0 3px #ffe3e0) drop-shadow(0 0 7px #e0201f); }
+.puzzle-map.lodging .map-lodging .map-icon-img { animation: lodging-glow 1.6s ease-in-out infinite alternate; }
+.map-tip text.tip-head { font-weight: 900; }
+.quad-hit { cursor: pointer; outline: none; }
+.quad-hit > rect { fill: rgba(255, 255, 255, 0); stroke: rgba(255, 255, 255, 0); stroke-width: 3; stroke-dasharray: 10 7; }
+.quad-hit:hover > rect, .quad-hit:focus-visible > rect { fill: rgba(255, 255, 255, 0.14); stroke: var(--cream); }
+.quad-label rect { fill: rgba(8, 40, 56, 0.85); stroke: var(--cream); stroke-width: 2; }
+.quad-label text { font-size: 19px; font-weight: 800; fill: var(--cream); pointer-events: none; }
+.quad-grid line { stroke: var(--cream); stroke-width: 2; stroke-dasharray: 8 8; opacity: 0.7; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-map.lodging .map-lodging .map-icon-img { animation: none; }
+}
+/* 숙소 일러스트와 장소 루핑 */
+.lodging-art { margin: 0 0 8px; }
+.lodging-art img { display: block; width: 100%; max-width: 200px; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--paper-line); border-radius: 6px; }
+.lodging-art figcaption { margin-top: 2px; font-size: 0.8rem; font-weight: 800; }
+/* 세션 57. 선택 도장은 이코노미1의 청록과 겹치지 않게 붉은 도장으로 그린다. */
+.ticket-check { display: grid; place-items: center; aspect-ratio: 1 / 1; width: 17%; right: 3%; top: 6%; border: 0.9cqw solid var(--stamp); border-radius: 50%; background: rgba(255, 253, 248, 0.92); color: var(--stamp); font-size: 3.6cqw; font-weight: 900; transform: rotate(-12deg); box-shadow: 0 0 0 0.6cqw rgba(255, 253, 248, 0.92); }
+/* 세션 57. 항공권 활주로 장면. 티켓과 같은 비율이다. 활주로 중앙선이 흘러 비행기가 달리는 것처럼 보인다. 이륙하면 비행기는 사라진다. */
+.flight-strip { height: auto; aspect-ratio: 960 / 352; background: linear-gradient(180deg, #8fd0ee 0%, #dff2fb 52%, #9ac98a 52%, #9ac98a 60%, #4a5560 60%); }
+/* 세션 58. 활주로 루핑 이미지를 배경으로 쓴다. 이미지가 움직이므로 가상 요소 애니메이션은 없다. */
+.flight-strip { background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
+.flight-plane { left: 6%; width: 22%; animation: plane-away 6s ease-in forwards; }
+.flight-plane .sprite { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .flight-plane { animation: none; left: 40%; }
+}
+.map-tip-card .tip-art { flex: none; width: 38%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--paper-line); border-radius: 6px; align-self: flex-start; }
+.map-tip-card .tip-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.map-tip-card p.tip-head { font-size: 1rem; font-weight: 900; }
+.map-tip-card .tip-pick { margin-top: 4px; justify-self: stretch; padding: 6px 10px; font-weight: 900; }
+.map-tip-card .tip-pick:disabled { opacity: 0.6; }
+/* 세션 57. 배치 후보는 위에 고정하고 카드 오른쪽에 다음 이동을 보인다. */
+.tl-tray { position: sticky; top: 52px; z-index: 6; max-height: 30dvh; overflow-y: auto; background: var(--sea-desk-2, #14607a); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35); }
+.tl-card { position: relative; flex-direction: row; align-items: center; gap: 10px; }
+.tl-card-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.tl-next { display: grid; justify-items: center; gap: 2px; flex: none; padding-left: 8px; border-left: 2px dashed var(--paper-line); font-size: 0.78rem; font-weight: 800; }
+.tl-next img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.tl-card-x { position: absolute; top: -10px; right: -8px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink-deep); background: var(--stamp); color: #fff; font-size: 1.1rem; font-weight: 900; line-height: 1; }
+.timeline.dragging .tl-tray[data-tray] { outline: 2px dashed var(--orange); }
+/* 선택 도장은 어느 등급 표에도 쓰이지 않는 주황이다. 등급은 남색 청록 파랑 빨강이다. */
+.ticket-check { border-color: #e8890c; color: #b85f00; }
+.ticket[data-selected='true'] { outline-color: #e8890c; }
+/* 세션60. 카드는 0.5초 눌러야 끌린다. 이동수단은 카드 안에서 고른다. */
+.tl-card { flex-wrap: wrap; }
+.tl-card.held { outline: 2px dashed var(--orange); touch-action: none; }
+.tl-leg { display: contents; }
+.tl-leg.depart .tl-next { flex-direction: row; width: 100%; justify-content: flex-start; border-left: 0; padding-left: 0; border-bottom: 2px dashed var(--paper-line); padding-bottom: 4px; }
+.tl-next { display: flex; flex-direction: column; align-items: center; background: transparent; color: var(--ink); box-shadow: none; border-radius: 8px; cursor: pointer; }
+.tl-next.open { background: var(--cream-3); }
+.tl-next-label { font-size: 0.72rem; font-weight: 700; }
+.tl-modes { flex-basis: 100%; width: 100%; order: 10; padding-top: 6px; border-top: 2px dashed var(--paper-line); }
+.tl-leg.depart .tl-modes { order: 0; border-top: 0; padding: 0 0 6px; }
+.stay-fold > summary h2 { display: inline; }
+.stay-fold > summary { cursor: pointer; font-weight: 800; list-style: none; }
+.stay-fold > summary::before { content: '▸ '; }
+.stay-fold[open] > summary::before { content: '▾ '; }
+/* 세션60. 영수증은 위아래 장식을 따로 붙이고 가운데는 내용만큼 늘린다. 그림을 통째로 늘리면 점선이 본문 안으로 밀려 글이 밖으로 나간다. */
+.receipt-panel { background: #fff6db; padding: 0; border-inline: 3px solid #1d3548; border-radius: 0; }
+.receipt-panel::before, .receipt-panel::after { content: ''; display: block; width: calc(100% + 6px); margin-inline: -3px; background-image: url('../assets/ui/RES-UI-10-receipt.png'); background-size: 100% auto; background-repeat: no-repeat; }
+.receipt-panel::before { aspect-ratio: 768 / 110; background-position: top; }
+.receipt-panel::after { aspect-ratio: 768 / 154; background-position: bottom; }
+.receipt-panel > * { margin-inline: 9%; }
+.receipt-panel > .paper-title { margin-top: 0; }
+/* 전체 지도 숙소 외곽선. 비싼 숙소일수록 진한 빨강이다. */
+.lodging-rank { fill: none; pointer-events: none; }

@@ -1,13 +1,14 @@
 # 화면 문구와 간격과 리소스 현황
 
 이 문서는 scripts/build-screen-inventory.mjs 가 만든다. 손으로 고치지 않는다. 다시 만들려면 npm run screen-doc 을 실행한다.
-기준은 src/strings/ko 와 src/index.css 와 assets 폴더이다.
+기준은 src/strings/ko 와 src/styles 와 assets 폴더이다.
 
 ## 1. 화면별 문구
 
 | 화면 | 문구 수 | 글자 수 | 키 묶음 | 주요 파일 |
 |---|---:|---:|---|---|
 | 제목 | 17 | 238 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
+| 사무실 | 12 | 88 | ui.office | src/OfficeScreen.tsx |
 | 손님 등장과 의뢰서 | 32 | 504 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
 | 도시 고르기 | 13 | 150 | ui.city | src/App.tsx |
 | 일정 설계 | 158 | 3210 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
@@ -16,10 +17,10 @@
 | 비교 | 7 | 127 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
 | 개발용 시험 화면 | 26 | 351 | ui.test | src/TestPage.tsx |
-| 미니게임 (minigame.json) | 63 | 956 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
+| 미니게임 (minigame.json) | 63 | 972 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
 | 대화 (dialogue.json) | 17 | 373 | dialogue | src/GuideScreen.tsx |
 
-합계는 ui 396개와 minigame 63개와 dialogue 17개이다.
+합계는 ui 408개와 minigame 63개와 dialogue 17개이다.
 
 ### 긴 문구 상위 10
 
@@ -40,16 +41,16 @@
 
 ## 2. 간격과 스타일
 
-스타일은 src/index.css 한 파일이다. 1153줄이다. 변수 50개를 정의했고 var() 사용은 479번이다. 색 글자값(#...)은 69종이다.
+스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1107줄이다. 변수 50개를 정의했고 var() 사용은 486번이다. 색 글자값(#...)은 69종이다.
 간격과 크기는 대부분 CSS 안에 값이 그대로 적혀 있다. 표로 뺀 것은 변수로 정의된 값뿐이다.
 
 | 항목 | 많이 쓰는 값 (횟수) |
 |---|---|
-| padding | 8px (26), 6px (23), 10px (19), 4px (14), 12px (10), 2px (8), 16px (5), 14px (5), 9px (3), 3px (2), 24px (2), 18px (2) |
+| padding | 8px (26), 6px (23), 10px (19), 4px (15), 12px (10), 2px (8), 16px (5), 14px (5), 9px (3), 3px (2), 24px (2), 18px (2) |
 | margin | 8px (23), 4px (14), 6px (10), 2px (6), -3px (4), 3px (3), 10px (3), -14px (1), 14px (1) |
-| gap | 6px (34), 8px (28), 10px (19), 4px (15), 12px (12), 2px (11), 7px (1), 3px (1), 16px (1), 14px (1) |
-| font-size | 11px (5), 13px (3), 15px (2), 12px (2), 14px (1), 9px (1), 24px (1), 38px (1), 20px (1), 26px (1), 17px (1), 19px (1) |
-| border-radius | 10px (19), 6px (15), 8px (13), 12px (8), 4px (3), 99px (2), 7px (2), 999px (1), 14px (1) |
+| gap | 6px (34), 8px (29), 10px (19), 4px (16), 2px (13), 12px (12), 7px (1), 16px (1), 14px (1), 3px (1) |
+| font-size | 11px (5), 13px (3), 15px (2), 12px (2), 14px (1), 9px (1), 24px (1), 20px (1), 26px (1), 38px (1), 17px (1), 19px (1) |
+| border-radius | 10px (19), 6px (15), 8px (14), 12px (9), 4px (3), 99px (2), 7px (2), 999px (1), 14px (1) |
 
 서로 다른 px 값의 종류는 padding 15종, margin 9종, gap 10종, font-size 12종, border-radius 9종이다.
 값의 종류가 많을수록 화면마다 간격이 조금씩 달라 보인다. 간격 단계(예: 4와 8와 12와 16와 24)를 표로 정하고 변수로 바꾸면 줄일 수 있다. 이 작업은 하지 않았다. 사용자의 결정이 필요하다.
@@ -111,12 +112,12 @@
 | --tone | var(--sea-500) |
 | --tone-a | var(--sea-500) |
 | --tone-b | var(--sea-700) |
-| --topbar-h | 58px |
 | --sprite-unit | 288px |
 | --u | min(var(--sprite-unit), calc(var(--party-fit, 92vw) * 1.2 / var(--sum, 1))) |
 | --party-fit | 80vw |
 | --guide-top-offset | 56px |
 | --guide-bottom-offset | 170px |
+| --topbar-h | 58px |
 
 ## 3. 리소스 현황
 

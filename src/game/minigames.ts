@@ -1,5 +1,4 @@
 import { balance } from '../data/balance'
-import { PHOTO_MAX_PER_RUN } from './photo'
 import type { Place } from '../data/types'
 import { t } from '../strings'
 
@@ -51,14 +50,13 @@ export const MINIGAMES: MiniGame[] = [
   g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙' }),
 ]
 
-// 미니게임을 시작할 수 있는지이다. 이미 한 횟수가 상한 미만이어야 한다. 체력은 막지 않고 점수 계수로 반영한다.
-export const minigameCanStart = (played: number): boolean => played < PHOTO_MAX_PER_RUN
-
-// 장소 도착 시 체력 비율로 정하는 점수 계수이다. 충분 비율 이상이면 1이고 0이면 최소 계수이다. 그 사이는 직선으로 잇는다.
+// 미니게임은 횟수 제한이 없고 체력으로 막지도 않는다. 장소 도착 시 체력 비율에 따라 점수 계수를 단계로 정한다.
+// 충분 비율 이상이면 1이고 낮음 비율 이상이면 낮음 계수이다. 그보다 낮으면 아주 낮음 계수이다. 체력이 0 이하이면 0이고 점수를 얻지 못한다.
 export function staminaPenalty(stamina: number, maxStamina: number): number {
-  const { fullRatio, minFactor } = balance.minigames
-  const ratio = maxStamina > 0 ? Math.max(0, stamina) / maxStamina : 1
-  return Math.min(1, minFactor + ((1 - minFactor) * ratio) / fullRatio)
+  const { fullRatio, lowRatio, lowFactor, veryLowFactor } = balance.minigames
+  if (stamina <= 0) return 0
+  const ratio = maxStamina > 0 ? stamina / maxStamina : 1
+  return ratio >= fullRatio ? 1 : ratio >= lowRatio ? lowFactor : veryLowFactor
 }
 export const penalizedScore = (score: number, stamina: number, maxStamina: number): number =>
   Math.round(score * staminaPenalty(stamina, maxStamina))

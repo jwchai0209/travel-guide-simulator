@@ -13,6 +13,7 @@ import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
 import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
+import OfficeScreen from './OfficeScreen'
 import PlannerScreen from './PlannerScreen'
 import SummaryScreen from './SummaryScreen'
 import { t } from './strings'
@@ -42,7 +43,7 @@ const SAVE_STEP_KEY: Record<SavedGame['screen'], string> = {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<'title' | 'guest' | 'city' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
+  const [screen, setScreen] = useState<'title' | 'office' | 'guest' | 'city' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
   const [guest, setGuest] = useState<Guest | null>(null)
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -79,7 +80,11 @@ export default function App() {
 
   let body: ReactNode = null
 
-  if (screen === 'guest' && guest) {
+  const startRun = () => { const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }
+
+  if (screen === 'office') {
+    body = <OfficeScreen onStart={startRun} onBack={() => setScreen('title')} />
+  } else if (screen === 'guest' && guest) {
     body = (
       <main className="desk-screen">
         <div className="desk-scroll">
@@ -178,7 +183,7 @@ export default function App() {
             </div>
           )}
         </div>
-        <Cta boundary onClick={() => { playLog.begin('normal', 'title.start'); setSaved(null); const r = startRound(); setRound(r); setGuest(pickGuest(undefined, r)); setScreen('guest') }}>{t('ui.start.new_request')}</Cta>
+        <Cta boundary onClick={() => { playLog.begin('normal', 'title.start'); setSaved(null); setScreen('office') }}>{t('ui.start.new_request')}</Cta>
         {TEST_TOOLS && <a className="ghost" href="?page=test">{t('ui.test.open')}</a>}
         <button type="button" className="ghost" onClick={() => setScreen('compare')}>{t('ui.compare.open')}</button>
       </main>

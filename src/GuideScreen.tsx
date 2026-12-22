@@ -4,7 +4,7 @@ import PlaceArt from './PlaceArt'
 import MiniGame from './MiniGame'
 import SeafoodFind from './SeafoodFind'
 import { photoEffect } from './game/photo'
-import { minigameCanStart, minigameOf, penalizedScore, staminaPenalty } from './game/minigames'
+import { minigameOf, penalizedScore, staminaPenalty } from './game/minigames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
@@ -158,13 +158,10 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
   const arrival = card?.photoKey && card.step.placeId ? arrivalStamina(itinerary, guest, places, day, card.step.placeId) : null
   const arrivalNow = (arrival ?? guest.stamina) + sumOf('stamina') + bonus.stamina
   const penalty = staminaPenalty(arrivalNow, guest.stamina)
-  const playedCount = Object.keys(photos).length
-  const photoOpen = !!card?.photoKey && (card.photoKey in photos || minigameCanStart(playedCount))
-  const photoBlocked = !!card?.photoKey && !photoOpen
-  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (photoOpen && !!card?.photoKey && !(card.photoKey in photos))
+  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
 
   const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null) => {
-    const applied = score == null ? null : penalizedScore(score, arrivalNow, guest.stamina)
+    const applied = score == null || penalty === 0 ? null : penalizedScore(score, arrivalNow, guest.stamina)
     playLog.recordMini({ day, placeId: placeId ?? '', score: applied })
     setPhotos({ ...photos, [key ?? '']: applied })
   }
@@ -253,7 +250,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
                   return mg ? (
                     <>
                       <h2>{t('minigame.guide.title', { name: mg.name })}</h2>
-                      {penalty < 1 && <p className="mini-penalty">{t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })}</p>}
+                      {penalty < 1 && <p className="mini-penalty">{penalty === 0 ? t('minigame.guide.zero') : t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })}</p>}
                       {mg.kind === 'find'
                         ? <SeafoodFind name={mg.name} rule={mg.rule} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />
                         : <MiniGame game={mg} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />}
@@ -288,7 +285,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, onFinish 
               <strong>{t('ui.guide.kind_talk')}.</strong> {t('dialogue.npc.line_quote', { line: t(`dialogue.npc.${card.talk.kind}.line_${card.talk.line}`) })}
             </Dialog>
           ) : card.photoKey ? (
-            <p>{photoBlocked ? t('minigame.guide.max_played') : !(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
+            <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
           ) : card.step.kind === 'airport' ? (

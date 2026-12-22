@@ -6,7 +6,8 @@ const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n')
 const ui = JSON.parse(read('src/strings/ko/ui.json'))
 const mg = JSON.parse(read('src/strings/ko/minigame.json'))
 const dl = JSON.parse(read('src/strings/ko/dialogue.json'))
-const css = read('src/index.css')
+const cssFiles = ['common', 'planner', 'guide'].map((n) => `src/styles/${n}.css`)
+const css = [...cssFiles, 'src/office.css'].map(read).join(String.fromCharCode(10))
 const out = []
 const w = (s = '') => out.push(s)
 const mb = (n) => (n / 1048576).toFixed(1)
@@ -14,12 +15,13 @@ const mb = (n) => (n / 1048576).toFixed(1)
 w('# 화면 문구와 간격과 리소스 현황')
 w()
 w('이 문서는 scripts/build-screen-inventory.mjs 가 만든다. 손으로 고치지 않는다. 다시 만들려면 npm run screen-doc 을 실행한다.')
-w('기준은 src/strings/ko 와 src/index.css 와 assets 폴더이다.')
+w('기준은 src/strings/ko 와 src/styles 와 assets 폴더이다.')
 w()
 
 // 1. 문구
 const screens = [
   ['제목', ['ui.start', 'ui.app', 'ui.save', 'ui.error'], ['src/App.tsx', 'src/CityReel.tsx']],
+  ['사무실', ['ui.office'], ['src/OfficeScreen.tsx']],
   ['손님 등장과 의뢰서', ['ui.guest', 'ui.proposal'], ['src/App.tsx', 'src/TicketCard.tsx']],
   ['도시 고르기', ['ui.city'], ['src/App.tsx']],
   ['일정 설계', ['ui.planner', 'ui.warn', 'ui.budget', 'ui.daypart', 'ui.area', 'ui.tag'], ['src/PlannerScreen.tsx', 'src/DayTimeline.tsx', 'src/PuzzleMap.tsx']],
@@ -82,7 +84,7 @@ const hexes = new Set([...strip.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0
 const varUses = (strip.match(/var\(--/g) ?? []).length
 w('## 2. 간격과 스타일')
 w()
-w(`스타일은 src/index.css 한 파일이다. ${css.split('\n').length}줄이다. 변수 ${uniqVars.size}개를 정의했고 var() 사용은 ${varUses}번이다. 색 글자값(#...)은 ${hexes.size}종이다.`)
+w(`스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. ${css.split('\n').length}줄이다. 변수 ${uniqVars.size}개를 정의했고 var() 사용은 ${varUses}번이다. 색 글자값(#...)은 ${hexes.size}종이다.`)
 w('간격과 크기는 대부분 CSS 안에 값이 그대로 적혀 있다. 표로 뺀 것은 변수로 정의된 값뿐이다.')
 w()
 w('| 항목 | 많이 쓰는 값 (횟수) |')

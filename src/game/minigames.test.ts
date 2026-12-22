@@ -1,47 +1,42 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { MINIGAMES, minigameCanStart, minigameOf, penalizedScore, staminaPenalty } from './minigames'
-import { PHOTO_MAX_PER_RUN } from './photo'
+import { MINIGAMES, minigameOf, penalizedScore, staminaPenalty } from './minigames'
 import { places } from '../data/places'
-
-describe('미니게임 횟수 상한', () => {
-  it('상한 횟수 미만이면 체력과 관계없이 시작할 수 있다', () => {
-    expect(minigameCanStart(0)).toBe(true)
-    expect(minigameCanStart(PHOTO_MAX_PER_RUN - 1)).toBe(true)
-  })
-  it('상한 횟수를 했으면 시작할 수 없다', () => {
-    expect(minigameCanStart(PHOTO_MAX_PER_RUN)).toBe(false)
-  })
-})
 
 describe('체력 불이익 계수', () => {
   const max = 60
-  const { fullRatio, minFactor } = balance.minigames
+  const { fullRatio, lowRatio, lowFactor, veryLowFactor } = balance.minigames
   it('충분 비율 이상이면 계수가 1이다', () => {
     expect(staminaPenalty(max * fullRatio, max)).toBe(1)
     expect(staminaPenalty(max, max)).toBe(1)
   })
-  it('체력이 0이면 최소 계수이다', () => {
-    expect(staminaPenalty(0, max)).toBeCloseTo(minFactor)
-    expect(staminaPenalty(-10, max)).toBeCloseTo(minFactor)
+  it('낮음 비율 이상이고 충분 비율 아래이면 낮음 계수이다', () => {
+    expect(staminaPenalty(max * lowRatio, max)).toBe(lowFactor)
+    expect(staminaPenalty(max * fullRatio - 0.01, max)).toBe(lowFactor)
   })
-  it('사이에서는 체력이 낮을수록 계수가 작다', () => {
-    const a = staminaPenalty(max * fullRatio * 0.75, max)
-    const b = staminaPenalty(max * fullRatio * 0.25, max)
-    expect(a).toBeLessThan(1)
-    expect(b).toBeLessThan(a)
-    expect(b).toBeGreaterThan(minFactor)
+  it('낮음 비율 아래이고 0보다 크면 아주 낮음 계수이다', () => {
+    expect(staminaPenalty(max * lowRatio - 0.01, max)).toBe(veryLowFactor)
+    expect(staminaPenalty(0.5, max)).toBe(veryLowFactor)
   })
-  it('점수에 계수를 곱해 반올림하고 점수는 0 아래로 내려가지 않는다', () => {
-    expect(penalizedScore(100, 0, max)).toBe(Math.round(100 * minFactor))
-    expect(penalizedScore(0, 0, max)).toBe(0)
+  it('체력이 0 이하이면 점수를 얻지 못한다', () => {
+    expect(staminaPenalty(0, max)).toBe(0)
+    expect(staminaPenalty(-10, max)).toBe(0)
+    expect(penalizedScore(100, 0, max)).toBe(0)
+  })
+  it('체력이 낮을수록 계수가 작거나 같다', () => {
+    const f = [max, max * fullRatio, max * lowRatio, 1, 0].map((s) => staminaPenalty(s, max))
+    for (let k = 1; k < f.length; k++) expect(f[k]).toBeLessThanOrEqual(f[k - 1])
+  })
+  it('점수에 계수를 곱해 반올림한다', () => {
+    expect(penalizedScore(100, max * lowRatio, max)).toBe(Math.round(100 * lowFactor))
     expect(penalizedScore(80, max, max)).toBe(80)
   })
   it('값은 범위 안에 있다', () => {
-    expect(fullRatio).toBeGreaterThan(0)
-    expect(fullRatio).toBeLessThanOrEqual(1)
-    expect(minFactor).toBeGreaterThan(0)
-    expect(minFactor).toBeLessThanOrEqual(1)
+    expect(fullRatio).toBeGreaterThan(lowRatio)
+    expect(lowRatio).toBeGreaterThan(0)
+    expect(lowFactor).toBeGreaterThan(veryLowFactor)
+    expect(veryLowFactor).toBeGreaterThan(0)
+    expect(lowFactor).toBeLessThanOrEqual(1)
   })
 })
 

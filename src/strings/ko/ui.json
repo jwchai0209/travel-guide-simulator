@@ -394,5 +394,17 @@
   "ui.tag.rest": "휴식",
   "ui.tag.history": "역사",
   "ui.tag.family": "가족",
-  "ui.tag.experience": "체험"
+  "ui.tag.experience": "체험",
+  "ui.office.title": "사무실",
+  "ui.office.hint": "의뢰 접수 데스크에서 오늘의 의뢰를 받습니다.",
+  "ui.office.start": "의뢰 받기",
+  "ui.office.start_note": "눌러서 의뢰 받기",
+  "ui.office.soon": "준비 중",
+  "ui.office.back": "제목으로",
+  "ui.office.area.sign": "사무실 간판",
+  "ui.office.area.board": "업적 게시판",
+  "ui.office.area.shelf": "소품 선반",
+  "ui.office.area.desk": "의뢰 접수 데스크",
+  "ui.office.area.shop": "상점 카운터",
+  "ui.office.area.decor": "꾸미기 코너"
 }

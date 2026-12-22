@@ -4,8 +4,6 @@ import type { Guest, Place } from '../data/types'
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
 // 사진 타이밍 미니게임이 발동하는 장소이다. 전망대(언덕 전망 카페), 해변 산책로, 등대이다.
 export const PHOTO_PLACE_IDS: string[] = balance.photo.placeIds
-// 한 판에 발동하는 최대 횟수이다.
-export const PHOTO_MAX_PER_RUN = balance.photo.maxPerRun
 export const PHOTO_SHOTS = balance.photo.shots
 // 게이지가 한 번 왕복하는 시간(ms)이다. 촬영이 진행될수록 빨라진다.
 export const PHOTO_PERIODS: number[] = balance.photo.periods

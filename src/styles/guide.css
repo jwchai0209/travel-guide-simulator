@@ -1,0 +1,143 @@
+/* 가이드 진행 화면. 진행 카드와 지도 이동과 미니게임이다. */
+.guide-guest img { height: 5.5rem; width: auto; image-rendering: pixelated; }
+/* 가이드 진행 화면 */
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.guide-step { display: flex; gap: 8px; align-items: baseline; padding: 0.5rem 0.7rem; border-radius: 8px; background: var(--cream-3); }
+.guide-step.past { opacity: 0.55; }
+.guide-step.now { outline: 2px solid var(--ink); font-weight: 800; }
+.guide-step.later { opacity: 0.85; }
+.guide-kind { flex: none; min-width: 3rem; font-weight: 800; }
+.guide-step.move .guide-kind { color: #2a6f97; }
+.guide-status { display: grid; gap: 4px; padding: 0.6rem 0.8rem; margin: 0.8rem 0; border-radius: 8px; background: var(--cream-3); }
+.guide-status p { margin: 0; }
+.guide-event { display: block; margin-top: 4px; padding: 0.3rem 0.5rem; border-radius: 6px; background: var(--cream); font-weight: 600; }
+.guide-event.positive { border-left: 4px solid #3a8f4f; }
+.guide-event.neutral { border-left: 4px solid #8a8a8a; }
+.guide-event.negative { border-left: 4px solid #c0392b; }
+.guide-event.special { border-left: 4px solid #8e44ad; }
+.guide-art { position: relative; overflow: hidden; aspect-ratio: 4 / 3; margin: 0.6rem 0; border-radius: 12px; background: var(--sea-800); display: grid; place-items: center; }
+.guide-art img, .guide-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.guide-art-empty { position: relative; font-weight: 700; }
+.guide-guest { position: absolute; bottom: 10px; left: 45%; font-size: 2.6rem; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.guide-guest.walking { animation: guide-walk 1.6s ease-in-out forwards; }
+.guide-modal { position: absolute; inset: 8% 6%; z-index: 2; overflow: auto; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(255, 250, 240, 0.96); color: var(--ink); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); }
+.guide-modal h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.guide-modal p { margin: 4px 0; }
+.guide-modal button.ghost { color: #000; background: #fff; border: 1px solid var(--ink); }
+.guide-modal { color: #000; }
+.guide-card { font-size: 0.9rem; padding: 0.4rem 0.7rem; border-radius: 10px; background: var(--cream-3); color: var(--ink); border-left: 6px solid #8a8a8a; }
+.guide-card.positive { border-left-color: #3a8f4f; }
+.guide-card.negative { border-left-color: #c0392b; }
+.guide-card.special { border-left-color: #8e44ad; }
+.guide-card.move { border-left-color: #2a6f97; }
+.guide-card h2 { margin: 0 0 4px; }
+.guide-card p { margin: 4px 0; }
+.guide-card-count { font-size: 0.85rem; color: var(--ink-soft); }
+.guide-choices { display: grid; gap: 6px; margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-guest.walking { animation: none; left: 45%; }
+}
+.photo-game { display: grid; gap: 8px; margin-top: 8px; }
+.photo-bar { position: relative; height: 28px; border-radius: 14px; background: var(--sea-800); overflow: hidden; }
+.photo-zone { position: absolute; top: 0; bottom: 0; background: #3a8f4f; opacity: 0.8; }
+.photo-needle { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: #fff; }
+.photo-tap { min-height: 56px; font-size: 1.2rem; touch-action: manipulation; }
+/* 가이드 진행 화면. 일러스트는 화면 전체이고 안내와 버튼은 아래에 얹는다. */
+.guide { position: relative; padding: 0; max-width: none; min-height: 100dvh; }
+.guide .guide-art { position: fixed; inset: 0; z-index: 0; aspect-ratio: auto; margin: 0; border-radius: 0; }
+.guide .guide-head { position: relative; z-index: 1; padding: 0.4rem 0.8rem; background: rgba(8, 40, 56, 0.72); }
+.guide .guide-head h1 { margin: 0; font-size: 1.05rem; }
+.guide .guide-head p { margin: 2px 0 0; font-size: 0.85rem; }
+.guide .guide-hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; gap: 6px; padding: 0.6rem 0.8rem; background: rgba(8, 40, 56, 0.85); }
+.guide .guide-hud .row { margin: 0; }
+.guide .guide-modal { inset: 4% 4% 30%; }
+/* 이벤트 선택 대화상자는 가로 너비를 고정하고 세로는 문구 길이에 맞춘다. 화면보다 길면 안에서 스크롤한다. */
+.guide .guide-modal.event { inset: auto; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(var(--dialog-width), calc(100% - 16px)); height: auto; max-height: 70%; padding: var(--dialog-pad) calc(var(--dialog-pad) + 4px); }
+.guide-status-box summary { cursor: pointer; font-weight: 700; }
+.guide-status-box .guide-status { max-height: 28vh; overflow: auto; margin: 0.4rem 0 0; color: var(--ink); }
+.mini-game { display: grid; gap: 8px; }
+.mini-rule { margin: 0; font-weight: 700; }
+.mini-marks { margin: 0; letter-spacing: 0.15em; }
+.mini-timer { height: 8px; border-radius: 4px; background: #d9cfba; overflow: hidden; }
+.mini-timer span { display: block; height: 100%; background: #e8833a; }
+.mini-target { margin: 0; font-size: 2.6rem; text-align: center; }
+.mini-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mini-option { min-height: 64px; font-size: 2rem; border-radius: 10px; border: 2px solid var(--ink); background: #fff; color: #000; display: grid; place-items: center; touch-action: manipulation; }
+.mini-dirs { grid-template-columns: repeat(3, 1fr); }
+.mini-dirs .mini-option { font-size: 1.3rem; min-height: 56px; }
+.mini-pad { min-height: 90px; display: grid; place-items: center; border: 2px dashed var(--ink); border-radius: 10px; touch-action: none; user-select: none; }
+.mini-view { position: relative; height: 96px; border-radius: 10px; background: rgba(20, 96, 122, 0.25); overflow: hidden; }
+.mini-scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 2.4rem; opacity: 0.7; }
+.mini-frame { position: absolute; left: 38%; width: 24%; top: 6px; bottom: 6px; border: 3px solid #3a8f4f; border-radius: 8px; }
+.mini-subject { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 2.2rem; }
+.mini-result { font-weight: 800; font-size: 1.1rem; margin: 0; }
+.guide-vehicle { position: absolute; bottom: 12px; left: 45%; font-size: 2rem; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.guide-vehicle.walking { animation: guide-walk 1.6s ease-in-out forwards; margin-left: 4.5rem; }
+.guide-card.neutral { border-left-color: #8a8a8a; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-vehicle.walking { animation: none; left: 45%; }
+}
+.guide .cta-bar { background: transparent; padding: 0; }
+.guide .cta-main { min-height: 52px; }
+/* 가이드 화면은 HUD를 위에 둔다. */
+.guide .hud { position: relative; z-index: 4; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-guest.walking { animation: none; }
+}
+/* 가이드 진행. 공항 장면 */
+.guide-airport { position: absolute; top: 16%; right: 10%; z-index: 1; font-size: 3rem; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+/* 가이드 진행 */
+.guide-guest { display: flex; width: calc(6rem * var(--party, 1)); margin-left: calc(-3rem * var(--party, 1)); font-size: 2.6rem; }
+.guide-guest .party { width: 100%; }
+.guide-guest.pickup { animation: pickup-walk 2.4s ease-out forwards; }
+.guide-guest.mapwalk { animation: none; }
+.guide-npc { position: absolute; bottom: 10px; left: 10%; width: 4.5rem; animation: npc-pass 1.6s linear forwards; }
+.guide-npc .sprite { width: 100%; }
+.guide-vehicle.sprited { margin-left: 0; font-size: 0; width: 7rem; }
+.guide-vehicle.sprited .sprite { width: 100%; }
+.guide-talker { position: absolute; bottom: 10px; left: 8%; width: 5rem; }
+.guide-talker .sprite { width: 100%; }
+.guide-map-walk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.guide-map-walk .walk-route { stroke: rgba(255, 209, 102, 0.9); stroke-width: 4; stroke-dasharray: 10 8; }
+.walker-box { width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.walker-box .sprite { height: 100%; width: auto; }
+.walker-box .party { height: 100%; width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-guest.pickup, .guide-npc { animation: none; }
+}
+/* 하단 안내 패널 위에 서도록 띄운다. */
+.guide .guide-guest, .guide .guide-talker, .guide .guide-npc, .guide .guide-vehicle { bottom: 200px; }
+.guide-art img.place-loop { image-rendering: auto; }
+/* 지도 이동 화면은 지도 밖이 보이면 흐린 지도로 채운다. */
+.guide-map-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(8px) brightness(0.7); transform: scale(1.1); }
+.guide-guest { width: auto; margin-left: 0; translate: -50% 0; }
+.guide-guest .party { width: auto; }
+.guide-npc { width: auto; }
+.guide-npc .sprite, .guide-talker .sprite { width: calc(var(--sprite-unit) * var(--s, 1)); }
+.guide-talker { width: auto; }
+/* 지도 이동 장면은 지도 좌표 안에서 인물을 그리므로 상자 높이에 배율을 곱한다. */
+.walker-box .sprite { height: calc(100% * var(--s, 1)); width: auto; flex: none; }
+/* 세션60. 엔피씨와 손님을 겹치지 않게 좌우 끝에 따로 세운다. 손님은 오른쪽, 엔피씨는 왼쪽이다. */
+.guide-guest.with-npc { left: auto; right: 3%; translate: 0 0; margin-left: 0; }
+.guide-talker { left: 3%; }
+/* 세션60. 초점형 사진과 스와이프 흔적이다. */
+.mini-subject.focus { left: 50%; transition: filter 60ms linear; }
+.mini-frame-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; image-rendering: pixelated; }
+.mini-pad { position: relative; }
+.mini-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mini-trail polyline { fill: none; stroke: var(--orange, #e8833a); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.find-board { position: relative; width: 100%; max-width: 480px; margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; cursor: pointer; border: 2px solid var(--ink); }
+.find-board img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.find-board.wrong { outline: 4px solid #c0392b; }
+.find-hint { position: absolute; transform: translate(-50%, -50%); border: 4px solid #ffd23f; border-radius: 50%; pointer-events: none; animation: find-blink 0.4s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) {
+  .find-hint { animation: none; }
+}
+.guide .guide-modal, .guide .guide-modal.event {
+  inset: auto; left: 50%; right: auto; bottom: auto;
+  top: calc(var(--guide-top-offset) + 10px);
+  transform: translateX(-50%);
+  width: min(var(--dialog-width), calc(100% - 16px));
+  height: auto;
+  max-height: calc(100dvh - var(--guide-top-offset) - var(--guide-bottom-offset) - 20px);
+}

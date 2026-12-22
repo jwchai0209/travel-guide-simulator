@@ -57,9 +57,9 @@
   "minigame.guide.title": "미니게임. {name}",
   "minigame.guide.event_text": "미니게임 {score}점",
   "minigame.guide.playing": "미니게임 중입니다.",
-  "minigame.guide.skipped": "미니게임을 건너뛰었습니다.",
+  "minigame.guide.skipped": "미니게임 점수를 얻지 못했습니다.",
   "minigame.guide.result": "미니게임 {score}점. 만족도 {satisfaction}, 체력 {stamina}, 비용 {cost}천 원",
   "minigame.guide.need_finish": "미니게임을 마치거나 건너뛰세요",
-  "minigame.guide.max_played": "이번 판의 미니게임 횟수를 모두 썼습니다.",
+  "minigame.guide.zero": "도착했을 때 체력이 없어 이번 미니게임은 점수를 얻지 못합니다.",
   "minigame.guide.penalty": "도착했을 때 체력이 낮아 점수가 {percent}퍼센트로 반영됩니다."
 }
