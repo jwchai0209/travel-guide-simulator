@@ -33,13 +33,14 @@ export default function OfficeScreen({ onStart, onBack }: Props) {
         <h2 className="desk-title">{t('ui.office.title')}</h2>
         <p className="desk-help">{t('ui.office.hint')}</p>
       </div>
+      <div className="office-frame">
       <div className="office-stage" role="group" aria-label={t('ui.office.title')} style={bgUrl ? { backgroundImage: `url(${bgUrl})` } : undefined}>
         {officeData.areas.map((a) => {
           const img = imageOf(a.file)
           return (
           <div
             key={a.id}
-            className={`office-area ${a.active ? 'active' : 'soon'}`}
+            className={`office-area ${a.active ? 'active' : 'soon'}${img ? ' has-art' : ''}`}
             data-area={a.id}
             style={{ left: `${a.x}%`, top: `${a.y}%`, width: `${a.w}%`, height: `${a.h}%`, ...(img ? { backgroundImage: `url(${img})` } : {}) }}
           >
@@ -57,6 +58,7 @@ export default function OfficeScreen({ onStart, onBack }: Props) {
           </div>
           )
         })}
+      </div>
       </div>
       <Cta onClick={onStart}>{t('ui.office.start')}</Cta>
       <button type="button" className="ghost" onClick={onBack}>{t('ui.office.back')}</button>

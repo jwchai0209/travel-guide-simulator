@@ -1,15 +1,16 @@
-/* 사무실 화면. 영역만 구분한 자리 표시이다. 정식 그림은 영역마다 올린다. */
+/* 사무실 화면. 무대는 배경 그림과 같은 2대3 비율로 고정한다. 영역 자리는 무대 안의 퍼센트라서 비율이 같아야 그림과 맞는다. */
 .office-screen { gap: 8px; padding: var(--space); }
 .office-head { display: grid; gap: 4px; }
+.office-frame { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
 .office-stage {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  width: min(100cqw, 100cqh * 2 / 3);
+  aspect-ratio: 2 / 3;
   border-radius: 12px;
-  background: linear-gradient(180deg, var(--sea-desk-2), var(--sea-desk));
+  background-color: var(--sea-desk);
+  background-image: linear-gradient(180deg, var(--sea-desk-2), var(--sea-desk));
+  background-size: 100% 100%;
   overflow: hidden;
-  background-size: cover;
-  background-position: center;
 }
 .office-area {
   position: absolute;
@@ -27,7 +28,14 @@
   background-position: center;
 }
 .office-area.soon { opacity: 0.6; }
-.office-area.active { border-style: solid; border-color: var(--led); background: rgba(255, 209, 102, 0.12); }
+.office-area.active { border-style: solid; border-color: var(--led); background-color: rgba(255, 209, 102, 0.12); }
+/* 그림이 있는 영역은 테두리를 없애고 이름표만 아래에 붙인다. */
+.office-area.has-art { border: 0; background-color: transparent; place-content: end center; opacity: 1; }
+.office-area.has-art.active { filter: drop-shadow(0 0 6px var(--led)); }
+.office-area.has-art .office-area-name,
+.office-area.has-art .office-area-note { background: rgba(10, 31, 41, 0.72); padding: 1px 6px; border-radius: 6px; }
+.office-area.has-art .office-area-note { margin-top: 2px; }
 .office-area-btn { all: unset; display: grid; gap: 2px; place-content: center; width: 100%; height: 100%; cursor: pointer; }
+.office-area.has-art .office-area-btn { place-content: end center; }
 .office-area-name { font-weight: 700; font-size: 0.95rem; }
 .office-area-note { font-size: 0.8rem; color: var(--sea-300); }
