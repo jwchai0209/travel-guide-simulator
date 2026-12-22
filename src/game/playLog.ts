@@ -3,7 +3,8 @@ import type { Itinerary } from './itinerary'
 // 플레이 기록. 한 판을 세션 하나로 브라우저 로컬 저장소에 쌓는다.
 // 개인 식별 정보와 입력한 값은 저장하지 않는다. 저장에 실패해도 게임은 멈추지 않는다.
 export const PLAYLOG_KEY = 'travel-guide-simulator.playlog'
-export const PLAYLOG_VERSION = 1
+// 버전 2는 접속 환경과 손님과 일정 요약을 더했다. 버전 1 기록도 읽는다.
+export const PLAYLOG_VERSION = 2
 // 보관할 세션 수 상한이다. 넘으면 오래된 세션부터 지운다.
 export const MAX_SESSIONS = 30
 // 세션 하나가 가질 수 있는 기록 수 상한이다. 저장 용량을 지키기 위한 값이다.
@@ -52,10 +53,39 @@ export interface PlayResult {
   fee?: number
 }
 
+// 접속 환경이다. 개인을 식별하지 않는 값만 남긴다. 화면 문제를 찾는 데 쓴다.
+export interface LogEnv {
+  app: string
+  width: number
+  height: number
+  dpr: number
+  touch: boolean
+  lang: string
+  reducedMotion: boolean
+}
+
+export interface GuestRecord {
+  id: string
+  round: number
+  budgetLevel: string
+  stamina: number
+}
+
+export interface PlanRecord {
+  nights: number
+  placeCount: number
+  // 날짜별 장소 수이다.
+  perDay: number[]
+}
+
 export interface PlaySession {
   id: string
   mode: PlayMode
   startedAt: number
+  env?: LogEnv
+  guest?: GuestRecord
+  cityId?: string
+  plan?: PlanRecord
   status: 'complete' | 'incomplete'
   durationMs: number | null
   clicks: ClickRecord[]
@@ -65,6 +95,23 @@ export interface PlaySession {
 }
 
 interface Store { v: number; sessions: PlaySession[] }
+
+const readEnv = (): LogEnv | undefined => {
+  try {
+    if (typeof window === 'undefined') return undefined
+    return {
+      app: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev',
+      width: window.innerWidth,
+      height: window.innerHeight,
+      dpr: window.devicePixelRatio,
+      touch: navigator.maxTouchPoints > 0,
+      lang: navigator.language,
+      reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    }
+  } catch {
+    return undefined
+  }
+}
 
 let activeId: string | null = null
 // 재시작으로 연 세션이 제목 화면을 벗어나기 전이면 참이다. 이때 시작 버튼은 같은 세션을 쓴다.
@@ -76,7 +123,7 @@ function load(): Store {
     const raw = localStorage.getItem(PLAYLOG_KEY)
     if (raw) {
       const s = JSON.parse(raw) as Store
-      if (s && s.v === PLAYLOG_VERSION && Array.isArray(s.sessions)) return s
+      if (s && (s.v === PLAYLOG_VERSION || s.v === 1) && Array.isArray(s.sessions)) return { v: PLAYLOG_VERSION, sessions: s.sessions }
     }
   } catch {
     // 읽지 못하면 빈 저장소로 시작한다.
@@ -84,11 +131,18 @@ function load(): Store {
   return { v: PLAYLOG_VERSION, sessions: [] }
 }
 
+// 저장한다. 용량이 모자라면 활성 세션이 아닌 가장 오래된 세션부터 지우며 다시 시도한다. 끝내 못 하면 무시한다.
 function save(s: Store) {
-  try {
-    localStorage.setItem(PLAYLOG_KEY, JSON.stringify(s))
-  } catch {
-    // 저장 실패는 무시한다. 게임 진행을 막지 않는다.
+  const sessions = [...s.sessions]
+  for (;;) {
+    try {
+      localStorage.setItem(PLAYLOG_KEY, JSON.stringify({ v: s.v, sessions }))
+      return
+    } catch {
+      const i = sessions.findIndex((x) => x.id !== activeId)
+      if (i < 0 || sessions.length <= 1) return
+      sessions.splice(i, 1)
+    }
   }
 }
 
@@ -144,7 +198,7 @@ export function begin(mode: PlayMode, target: string, opts: { fromRestart?: bool
       track(target, 'start')
       return
     }
-    const s: PlaySession = { id: newId(), mode, startedAt: Date.now(), status: 'incomplete', durationMs: null, clicks: [], eventPicks: [], minigames: [], result: null }
+    const s: PlaySession = { id: newId(), mode, startedAt: Date.now(), env: readEnv(), status: 'incomplete', durationMs: null, clicks: [], eventPicks: [], minigames: [], result: null }
     activeId = s.id
     pristine = !!opts.fromRestart
     push(s, target, 'start')
@@ -156,6 +210,31 @@ export function begin(mode: PlayMode, target: string, opts: { fromRestart?: bool
   } catch {
     // 기록 실패는 무시한다.
   }
+}
+
+// 지금 열린 세션의 식별자이다. 오류 기록이 어느 판에서 났는지 잇는 데 쓴다.
+export const currentSessionId = () => activeId
+
+export function recordGuest(g: GuestRecord) {
+  mutate((s) => { s.guest = g })
+}
+
+export function recordCity(cityId: string) {
+  mutate((s) => { s.cityId = cityId })
+}
+
+export function recordPlan(it: Itinerary) {
+  mutate((s) => {
+    const perDay = it.days.map((d) => d.placements.length)
+    s.plan = { nights: it.nights, placeCount: perDay.reduce((a, b) => a + b, 0), perDay }
+  })
+}
+
+// 기록 전체를 지운다. 열린 세션은 새 기록으로 다시 만들어지지 않는다.
+export function clearSessions() {
+  activeId = null
+  pristine = false
+  save({ v: PLAYLOG_VERSION, sessions: [] })
 }
 
 export function recordEventPick(p: EventPick) {

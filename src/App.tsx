@@ -56,6 +56,10 @@ export default function App() {
   // 제목 화면을 열 때마다 장소 루핑 하나를 무작위로 고른다.
   const titleLoop = useMemo(() => (screen === 'title' ? randomPlaceLoop() : null), [screen])
 
+  // 손님이 정해지거나 바뀌면 플레이 기록에 남긴다.
+  useEffect(() => { if (guest) playLog.recordGuest({ id: guest.id, round, budgetLevel: guest.budgetLevel, stamina: guest.stamina }) }, [guest, round])
+  useEffect(() => { if (city) playLog.recordCity(city.id) }, [city])
+
   // 화면 단계가 바뀌면 플레이 기록에 알린다.
   useEffect(() => { playLog.setScreen(screen) }, [screen])
 
@@ -152,7 +156,7 @@ export default function App() {
           places={places.filter((p) => p.cityId === city.id)}
           itinerary={itinerary}
           onChange={setItinerary}
-          onConfirm={(b) => { setBonus(b); setScreen('guide') }}
+          onConfirm={(b) => { setBonus(b); playLog.recordPlan(itinerary); setScreen('guide') }}
         />
     )
   } else if (screen === 'guide' && guest && city && itinerary) {

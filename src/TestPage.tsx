@@ -11,6 +11,7 @@ import GuideScreen from './GuideScreen'
 import MiniGame from './MiniGame'
 import SeafoodFind from './SeafoodFind'
 import * as playLog from './game/playLog'
+import LogViewer from './LogViewer'
 import { t } from './strings'
 
 type Mode = 'menu' | 'minigame' | 'guide'
@@ -24,7 +25,6 @@ export default function TestPage() {
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
   const [playKey, setPlayKey] = useState(0)
   const [score, setScore] = useState<number | null | undefined>(undefined)
-  const recent = playLog.listSessions().slice(-5).reverse()
   const city = cities[0]
   const cityPlaces = useMemo(() => places.filter((p) => p.cityId === city.id), [city.id])
   const game = MINIGAMES.find((m) => m.placeId === placeId)
@@ -105,17 +105,7 @@ export default function TestPage() {
           <div className="dev-row">
             {TEST_PRESETS.map((p) => <button key={p.id} type="button" data-boundary="true" onClick={() => startPreset(p.id)}>{t(p.labelKey)}</button>)}
           </div>
-          <h2>{t('ui.test.log_heading')}</h2>
-          {recent.length === 0 ? <p>{t('ui.test.log_empty')}</p> : recent.map((s) => (
-            <p key={s.id}>{t('ui.test.log_line', {
-              mode: s.mode === 'normal' ? t('ui.test.log_mode_normal') : t('ui.test.log_mode_test'),
-              status: s.status === 'complete' ? t('ui.test.log_complete') : t('ui.test.log_incomplete'),
-              clicks: s.clicks.length,
-              secs: s.durationMs === null ? t('ui.test.log_none') : Math.round(s.durationMs / 1000),
-              guest: s.result?.guestId ?? t('ui.test.log_none'),
-              grade: s.result?.grade ?? t('ui.test.log_none'),
-            })}</p>
-          ))}
+          <LogViewer />
           <a href={window.location.pathname}>{t('ui.test.to_game')}</a>
         </div>
       </main>
