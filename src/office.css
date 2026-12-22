@@ -41,3 +41,4 @@
 .office-area-note { font-size: 0.8rem; color: var(--sea-300); }
 /* 꾸미기 소품. 영역 안에서 소품마다 자리를 따로 가진다. */
 .office-prop { position: absolute; background-size: contain; background-repeat: no-repeat; background-position: center bottom; pointer-events: none; }
+.office-area-name, .office-area-note { position: relative; z-index: 1; }

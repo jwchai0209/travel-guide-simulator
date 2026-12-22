@@ -12,14 +12,15 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .b{padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.b.완료{color:var(--ok)}.b.부분{color:var(--part)}.b.미완료{color:var(--bad)}
 </style></head><body><main>
 <h1>개발 현황 대시보드</h1>
-<div class="mute">보고서 102건. 마지막 보고서 날짜 2026-12-22. 생성 스크립트 scripts/build-dashboard.mjs</div>
+<div class="mute">보고서 103건. 마지막 보고서 날짜 2026-12-22. 생성 스크립트 scripts/build-dashboard.mjs</div>
 <div class="cards">
-<div class="card">세션 보고서<b>74</b></div>
-<div class="card">최신 세션<b>76</b>미분류</div>
+<div class="card">세션 보고서<b>75</b></div>
+<div class="card">최신 세션<b>77</b>미분류</div>
 <div class="card">최신 세션 미해결<b>0</b></div>
 <div class="card">작업 보고서<b>28</b></div>
 </div>
 <h2>최근 세션 15건</h2><div class="scroll"><table><tr><th>세션</th><th>날짜</th><th>분류</th><th>대조표 남은 항목</th><th>미해결</th><th>결론</th></tr>
+<tr><td><a href="../.report/%EC%84%B8%EC%85%9877_2026-12-22.md">77</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>-</td><td>0</td><td>Codex가 만든 상점 그림 1장과 꾸미기 소품 4장이 게임에 반영되었다. 완료이다. Asset Sync가 자동으로 src/assets/office 에 반영했다. 브라우저 시험에서 사무실에 그림이 나오는 것을 확인했다. 폴드 기기 확인은 사용자가 한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9876_2026-12-22.md">76</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>-</td><td>0</td><td>사용자가 폰 세 화면(접은 화면, 펼친 세로, 펼친 가로)에서 보고한 두 문제를 고쳤다. 완료이다. 타입 검사와 린트와 빌드를 통과했다. 세 화면 크기를 흉내 낸 브라우저 시험으로 확인했다. 실제 폴드 기기에서 다시 확인해야 한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9875_2026-12-22.md">75</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>0/2</td><td>2</td><td>Gemini 작업 슬롯을 철회하고 그림 제작은 기존처럼 Codex에 맡기기로 했다. 그림을 게임용 폴더로 반영하는 일은 어떤 모델이 만들든 자동으로 하게 만들었다. 완료이다. 타입 검사와 린트와 단위 테스트 98개와 빌드를 확인했다. 앱 코드는 바꾸지 않아 배포는 하지 않았다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9874_2026-12-22.md">74</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>2</td><td>사용자 요청 네 항목을 처리했다. Gemini 작업 슬롯은 만들었고 실제로 돌려 보지는 않았다. 시크릿과 모델 이름이 필요하다. Muse 삭제와 사무실 그림 구조는 완료했다. 단계 추가(사무실 한 단계)는 이의 없음으로 유지했다.</td></tr>
@@ -34,7 +35,6 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9864_2026-12-20.md">64</a></td><td>2026-12-20</td><td><span class="b 완료">완료</span></td><td>0/7</td><td>2</td><td>테스트 페이지 구현을 완료했다. 빌드와 린트는 통과했다. 브라우저 동작 확인은 하지 못했다.</td></tr>
 <tr><td><a href="../.report/session63-2026-12-20.md">63</a></td><td>2026-12-20</td><td><span class="b 완료">완료</span></td><td>0/7</td><td>1</td><td>완료이다. 방향표 75건을 src/data/sprites.ts의 FACING 표에 등록했다. 반전 규칙을 적용했다. npm run build와 lint는 통과했다. 화면에서 실제 방향 확인은 하지 못했다. 배포는 하지 않았다. 다음 단계에서 자동으로 배포된다.</td></tr>
 <tr><td><a href="../.report/session62-2026-12-20.md">62</a></td><td>2026-12-20</td><td><span class="b 완료">완료</span></td><td>0/13</td><td>2</td><td>완료이다. 항구 해산물 식당거리(seafood-street)의 미니게임을 해산물 찾기로 바꿨다. npm run build와 lint는 통과했다. 화면 조작 확인은 하지 못했다. 배포는 하지 않았다. 다음 단계에서 자동으로 배포된다.</td></tr>
-<tr><td><a href="../.report/%EC%84%B8%EC%85%9861_2026-12-20.md">61</a></td><td>2026-12-20</td><td><span class="b 부분">부분</span></td><td>3/12</td><td>5</td><td>부분 완료이다. 가이드의 14개 항목을 모두 코드에 반영했다. 일부 항목은 해석이 필요해 부분으로 적었다. 화면 확인은 하지 못했다. npm run build와 lint는 통과했다. 배포는 하지 않았다. 다음 단계에서 자동으로 배포된다.</td></tr>
 </table></div>
 <h2>작업 보고서 최근 15건</h2><div class="scroll"><table><tr><th>보고서</th><th>날짜</th><th>분류</th><th>결론</th></tr>
 <tr><td><a href="../.report/office-art-2026-12-22.md">office-art-2026-12-22</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>[휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#office-art-2026-12-22) · 워크플로 푸시 후 갱신</td></tr>
