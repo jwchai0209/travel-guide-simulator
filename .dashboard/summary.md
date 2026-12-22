@@ -1,6 +1,6 @@
 # 개발 현황 대시보드
 
-보고서 99건. 마지막 보고서 날짜는 2026-12-22이다.
+보고서 100건. 마지막 보고서 날짜는 2026-12-22이다.
 이 파일은 scripts/build-dashboard.mjs 가 생성한다. 손으로 고치지 않는다.
 
 ## 요약
@@ -8,7 +8,7 @@
 - 세션 보고서: 73건
 - 최신 세션: 75 (2026-12-22) 미분류
 - 최신 세션의 미해결 항목: 2건
-- 작업 보고서(Codex 등): 26건
+- 작업 보고서(Codex 등): 27건
 
 ## 최근 세션 15건
 
@@ -34,6 +34,7 @@
 
 | 보고서 | 날짜 | 분류 | 결론 |
 | --- | --- | --- | --- |
+| [office-art-2026-12-22](../.report/office-art-2026-12-22.md) | 2026-12-22 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#office-art-2026-12-22) · 워크플로 푸시 후 갱신 |
 | [char-family-2026-12-21](../.report/char-family-2026-12-21.md) | 2026-12-21 | 미완료 | **생성 전 중단** — 생성물이 없어 미리보기와 검수 이미지가 없다. |
 | [char-gate-256-2026-12-21](../.report/char-gate-256-2026-12-21.md) | 2026-12-21 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#char-gate-256-2026-12-21) · 워크플로 푸시 후 갱신 |
 | [character-redraw-pilot-2026-12-21](../.report/character-redraw-pilot-2026-12-21.md) | 2026-12-21 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#character-redraw-pilot-2026-12-21) — 워크플로 푸시 후 갱신 |
@@ -48,6 +49,5 @@
 | [session57-resources-2026-12-19](../.report/session57-resources-2026-12-19.md) | 2026-12-19 | 미분류 | 로컬 HEAD와 origin/main은 a1bcd07로 같았다. Git 추가 이력에서 가장 최근 문서인 `.codex_task/session57-resources-2026-12-19.md`를 따랐다. FETCH_HEAD 쓰기 제한과 GitHub DNS 오류로 원격 최신 여부는 미검증이다. 권한 요청도 실패했다. 사용자 지시에 따라 게임 코드 연결, 커밋, 푸시는 하지 않았다. |
 | [sprite-animation-2026-12-19](../.report/sprite-animation-2026-12-19.md) | 2026-12-19 | 미분류 | Git 추가 기록 37e92fd의 작업 지시서 `.codex_task/sprite-animation-2026-12-19.md` 기준이다. HEAD와 로컬 origin/main이 일치한다. Git 메타데이터 쓰기 제한과 원격 DNS 오류로 최신 원격 상태는 확인하지 못했다. |
 | [sprite-animation-retry-2026-12-19](../.report/sprite-animation-retry-2026-12-19.md) | 2026-12-19 | 미분류 | Git 추가 기록 60aca8b의 `.codex_task/sprite-animation-retry-2026-12-19.md`를 따랐다. 날짜는 지시서 기준이다. 자동 승인 요청 실패로 읽기 전용 .git에 필요한 pull을 실행하지 못했고 원격 조회도 DNS 오류가 발생했다. 로컬 HEAD와 origin/main은 일치했다. |
-| [minigame-images-2026-12-18](../.report/minigame-images-2026-12-18.md) | 2026-12-18 | 미분류 | Git 추가 이력에서 가장 최근인 61a9ae6의 작업 문서에 따라 assets/minigame-resources 아래 영문 폴더 20개에 리소스 68개를 만들었다. 기존 한글 경로는 원본 보존을 위해 그대로 두었다. 앱 코드와 기존 장소 WebP는 변경하지 않았다. |
 
 분류는 결론 첫 문장의 단어로 나눈다. 대조표 남은 항목은 결과가 부분, 미적용, 하지 못함 등인 항목 수이다. 정확한 판정은 보고서 본문을 본다.
