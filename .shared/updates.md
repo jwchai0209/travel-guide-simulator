@@ -140,3 +140,8 @@ Muse를 없앴다. 사용자가 정했다. MUSE.md 와 템플릿의 MUSE.md 를 
 
 Gemini 슬롯을 철회했다. 한도 때문에 쓰지 못한다고 사용자가 정했다. 워크플로와 스크립트와 형식 문서를 지웠다. 이미지 리소스는 기존처럼 Codex가 만든다.
 원본 그림(assets)을 게임용 폴더(src/assets)로 자동 반영하는 Asset Sync 워크플로를 넣었다. 규칙은 src/data/assetSync.json 이고 스크립트는 scripts/sync-assets.mjs 이다. 어떤 모델이 만든 그림이든 같다. assets 에 푸시하거나 Codex 작업이 끝나면 돈다. png 와 jpg 는 webp 로 바꾸고 폭을 줄인다. 손으로는 npm run sync-assets 이다.
+
+## 2026-12-22 여섯 번째 변경
+
+이미지 도구를 종류로 나눴다. PixelLab은 루핑 이미지와 움직이는 스프라이트에만 쓴다. 일러스트와 아이콘 같은 정지 이미지는 Codex가 직접 생성한다. 도구가 없으면 코드로 그려서 대신하지 않고 보고서에 적고 멈춘다. AGENTS.md 의 이미지 리소스 규칙을 고쳤다.
+사무실 일러스트 작업서(.codex_task/office-art-2026-12-22.md)를 올렸다. 컨셉은 홍콩의 비좁은 원룸 사무실이다.
