@@ -12,7 +12,8 @@
     "dashboard": "node scripts/build-dashboard.mjs",
     "test": "vitest run",
     "balance-doc": "node scripts/build-balance-doc.mjs",
-    "screen-doc": "node scripts/build-screen-inventory.mjs"
+    "screen-doc": "node scripts/build-screen-inventory.mjs",
+    "sync-assets": "node scripts/sync-assets.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "sharp": "^0.35.6",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

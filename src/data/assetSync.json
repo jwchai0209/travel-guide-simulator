@@ -1,0 +1,5 @@
+{
+  "rules": [
+    { "from": "assets/office", "to": "src/assets/office", "maxWidth": 1024 }
+  ]
+}

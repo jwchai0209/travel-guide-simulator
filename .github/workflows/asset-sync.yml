@@ -1,0 +1,47 @@
+name: Asset Sync
+
+# 원본 그림(assets)을 게임용 폴더(src/assets)로 자동 반영한다. 규칙은 src/data/assetSync.json 이다.
+# 직접 푸시한 경우와 Codex 작업이 끝난 경우에 돈다. 기본 토큰 푸시는 push 트리거를 시작하지 않아 workflow_run 도 건다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/**'
+  workflow_run:
+    workflows: ['Codex Task']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codex-main-writes
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Sync assets
+        run: node scripts/sync-assets.mjs
+      - name: Commit and push
+        run: |
+          git config user.name "asset-sync"
+          git config user.email "asset-sync@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Asset sync"
+          git pull --rebase origin main
+          git push origin HEAD:main

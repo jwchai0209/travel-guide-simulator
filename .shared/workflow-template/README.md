@@ -12,7 +12,7 @@
    - 승인 전 초안은 .drafts 에 둔다는 문장이 있다.
    - Codex는 커밋과 푸시를 하지 않는다는 문장이 있다.
 5. 대상 저장소의 .shared/updates.md 끝에 적용 날짜와 내용을 쌓는다.
-6. 저장소 시크릿 CODEX_AUTH_JSON 과 PIXELLAB_API_TOKEN 과 GEMINI_API_KEY 를 확인한다.
+6. 저장소 시크릿 CODEX_AUTH_JSON 과 PIXELLAB_API_TOKEN 을 확인한다.
 
 ## 확인할 것
 

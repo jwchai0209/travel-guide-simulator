@@ -131,7 +131,12 @@ Muse 검수를 뺐다. 사용자가 정했다. 기획 초안은 Claude Code가 �
 ## 2026-12-22 네 번째 변경
 
 Muse를 없앴다. 사용자가 정했다. MUSE.md 와 템플릿의 MUSE.md 를 지웠고 규약과 초안과 CLAUDE.md 에서 Muse 문장을 뺐다. 위 옛 항목은 기록이라 남겼다.
-Gemini를 이미지 리소스 담당으로 넣었다. .gemini_task 에 작업서를 올리면 Gemini Task 워크플로가 그림을 만든다. 같은 concurrency 그룹을 쓴다. 형식은 .shared/gemini-task-format.md 이다. 시크릿 GEMINI_API_KEY 가 필요하다.
+(철회됨. 아래 다섯 번째 변경) Gemini를 이미지 리소스 담당으로 넣었다. .gemini_task 에 작업서를 올리면 Gemini Task 워크플로가 그림을 만든다. 같은 concurrency 그룹을 쓴다. 형식은 .shared/gemini-task-format.md 이다. 시크릿 GEMINI_API_KEY 가 필요하다.
 사무실은 사무실 단계별 전체 배경과 영역별 그림을 따로 둔다. 파일 이름은 src/data/office.json 이다.
 미니게임은 횟수 제한이 없다. 체력 비율 단계로 점수 계수(1배와 0.8배와 0.5배)를 곱하고 체력 0 이하는 점수가 없다.
 스타일은 src/styles 의 세 파일로 나뉘었다.
+
+## 2026-12-22 다섯 번째 변경
+
+Gemini 슬롯을 철회했다. 한도 때문에 쓰지 못한다고 사용자가 정했다. 워크플로와 스크립트와 형식 문서를 지웠다. 이미지 리소스는 기존처럼 Codex가 만든다.
+원본 그림(assets)을 게임용 폴더(src/assets)로 자동 반영하는 Asset Sync 워크플로를 넣었다. 규칙은 src/data/assetSync.json 이고 스크립트는 scripts/sync-assets.mjs 이다. 어떤 모델이 만든 그림이든 같다. assets 에 푸시하거나 Codex 작업이 끝나면 돈다. png 와 jpg 는 webp 로 바꾸고 폭을 줄인다. 손으로는 npm run sync-assets 이다.

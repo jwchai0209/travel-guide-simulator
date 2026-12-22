@@ -13,7 +13,6 @@
 | 사용자 | 사람 | 요구를 전달하고 최종 승인을 한다. 직접 플레이한다. | |
 | Claude Code | AI | 지시서 초안을 쓴다. 구현한다. 보고서를 쓴다. 공유 기록을 갱신한다. | 승인 없이 지시서를 실행 폴더에 올리지 않는다. |
 | Codex | AI | QA를 한다. 리서치를 한다. 이미지 리소스를 만든다. | 게임 코드를 고치지 않는다. 커밋과 푸시는 워크플로가 한다. |
-| Gemini | AI | 이미지 리소스를 만든다. 작업서의 목록대로 그림을 만든다. | 게임 코드를 고치지 않는다. 커밋과 푸시는 워크플로가 한다. |
 
 기획과 구현을 같은 주체가 모두 닫지 않는다.
 기획은 사용자가 승인한다.
@@ -26,7 +25,6 @@
 | .drafts | 지시서 초안 | 실행되지 않는다 |
 | .session_guide | 승인된 세션 지시서 | Claude Code 세션이 실행된다 |
 | .codex_task | 승인된 Codex 작업서 | Codex 작업이 실행된다 |
-| .gemini_task | 승인된 Gemini 그림 작업서 | Gemini 작업이 실행된다 |
 | .claude_task | 승인된 Claude Code 단발 작업서 | Claude Code 작업이 실행된다 |
 | .report | 모든 보고서 | 세션 보고서는 QA를 실행한다 |
 | .shared | 공용 규약과 변경 기록 | 실행되지 않는다 |
@@ -89,12 +87,12 @@ Claude Code
 | Codex 보고서 | .report/작업명-YYYY-MM-DD.md |
 | QA 보고서 | .report/qa-YYYY-MM-DD.md |
 | 초안 | .drafts/sessionN.md 또는 .drafts/codex-작업명-YYYY-MM-DD.md |
-| Gemini 작업서 | .gemini_task/작업명-YYYY-MM-DD.md |
+| 그림 반영 규칙 | src/data/assetSync.json |
 
 ## 워크플로 규칙
 
 - 각 폴더에는 푸시로 시작하는 워크플로가 하나씩만 있다.
-- Codex 와 Gemini 를 쓰는 워크플로는 모두 같은 concurrency 그룹(codex-main-writes)을 쓴다. 동시에 main 에 쓰지 않기 위해서이다.
+- Codex 와 그림 반영 워크플로는 모두 같은 concurrency 그룹(codex-main-writes)을 쓴다. 동시에 main 에 쓰지 않기 위해서이다.
 - Codex 의 샌드박스는 .git 쓰기가 거절될 수 있다. 커밋과 푸시는 Codex 가 아닌 워크플로 단계가 한다.
 - 푸시 전에는 git pull --rebase 를 한다.
 - 기본 토큰으로 푸시하면 다른 워크플로의 push 트리거가 시작되지 않는다. 연쇄 실행은 workflow_run 이나 workflow_dispatch 로 건다.
@@ -102,7 +100,8 @@ Claude Code
 
 ## 이미지 리소스
 
-- Codex 와 Gemini 가 이미지 리소스를 만든다. Codex 는 PixelLab MCP 가 설정되어 있으면 쓴다. Gemini 는 .gemini_task 작업서의 목록대로 그림을 만든다. 키는 저장소 시크릿 GEMINI_API_KEY 에 둔다.
+- Codex 가 이미지 리소스를 만든다. PixelLab MCP 가 설정되어 있으면 쓴다.
+- 원본 그림은 assets 에 둔다. 게임용 사본은 Asset Sync 워크플로가 규칙(src/data/assetSync.json)에 따라 src/assets 로 자동 반영한다. 어떤 모델이 만들었는지와 무관하다. png 와 jpg 는 webp 로 바꾸고 폭을 줄인다.
 - PixelLab 토큰은 저장소 시크릿 PIXELLAB_API_TOKEN 에 둔다. 없으면 PixelLab 없이 작업한다.
 - 사용 범위와 비용 한도는 각 저장소의 AGENTS.md 에 적는다.
 

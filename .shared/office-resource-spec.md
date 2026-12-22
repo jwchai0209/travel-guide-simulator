@@ -29,15 +29,15 @@
 - 게임은 src/assets/office 아래의 webp 파일을 파일 이름으로 찾는다. 파일이 없으면 지금처럼 점선 상자가 보인다. 그림을 올리기만 하면 화면에 나온다.
 - 현재 사무실 단계는 office.json 의 level 이다. 성장 기능이 생기면 프로필 값으로 바꾼다.
 
-## Gemini 그림 작업
+## 그림 만들기와 반영
 
-- Gemini는 Codex처럼 GitHub 워크플로로 돌린다. 작업서를 .gemini_task 에 올리고 푸시하면 .github/workflows/gemini-task.yml 이 scripts/gemini-image.mjs 로 그림을 만들고 결과를 커밋한다. 형식은 .shared/gemini-task-format.md 이다.
-- 필요한 것은 저장소 시크릿 GEMINI_API_KEY 와 현재 쓸 수 있는 이미지 모델 이름이다. 둘 다 사용자가 정한다. 키는 채팅에 붙이지 않는다.
-- 작업서 초안은 .drafts/gemini-office-2026-12-22.md 이다. 배경 5장과 영역 6장이다. 승인하면 .gemini_task 로 옮긴다.
-- 만든 그림은 assets/office 에 저장된다. 게임에 쓰려면 webp 로 바꿔 src/assets/office 에 두는 단계가 따로 필요하다.
+- 그림은 Codex가 만든다. Gemini는 한도 때문에 쓰지 않기로 했다(2026-12-22).
+- Codex는 PixelLab MCP로 만든다. PixelLab 크레딧은 2027-01-18 갱신까지 멈춰 있다. 사무실 그림 작업은 그때까지 못 돌린다. 다른 방법이 있으면 알려 달라.
+- 그림은 assets/office 에 저장한다. 게임용 사본은 자동으로 만들어진다. Asset Sync 워크플로가 assets/office 의 그림을 폭 1024 이하 webp로 바꿔 src/assets/office 에 반영하고 커밋한다. 규칙은 src/data/assetSync.json 이다.
+- 작업서 초안은 .drafts/codex-office-2026-12-22.md 이다. 배경 5장과 영역 6장이다.
 
 ## 정해야 할 것
 
-1. Gemini 모델 이름과 요금제 확인. 시크릿 GEMINI_API_KEY 등록.
+1. 그림을 만들 도구. PixelLab 크레딧 갱신(2027-01-18)을 기다릴지 다른 방법을 쓸지.
 2. 사무실 배경 단계 수(5단계 가정)와 영역 그림 크기.
 3. 사무실에서 열려 있는 영역을 늘리는 순서. 제안은 업적 게시판과 소품 선반과 상점 순이다.
