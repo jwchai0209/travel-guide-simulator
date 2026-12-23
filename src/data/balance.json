@@ -100,6 +100,11 @@
     "shutterPeriodMs": 1800,
     "swipeMinDistance": 30
   },
+  "fruitMerge": {
+    "drops": 15,
+    "target": 5,
+    "weights": [5, 3, 2]
+  },
   "seafood": {
     "count": 5,
     "secs": 24,

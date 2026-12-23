@@ -1,5 +1,6 @@
 import MiniGame from './MiniGame'
 import MiniStage from './MiniStage'
+import FruitMerge from './FruitMerge'
 import SeafoodFind from './SeafoodFind'
 import type { MiniGame as Def } from './game/minigames'
 
@@ -17,7 +18,9 @@ export default function MiniHost({ game, note, onDone, onSkip }: Props) {
     <MiniStage title={game.name} note={note}>
       {game.kind === 'find'
         ? <SeafoodFind rule={game.rule} onDone={onDone} onSkip={onSkip} />
-        : <MiniGame game={game} onDone={onDone} onSkip={onSkip} />}
+        : game.kind === 'merge'
+          ? <FruitMerge rule={game.rule} onDone={onDone} onSkip={onSkip} />
+          : <MiniGame game={game} onDone={onDone} onSkip={onSkip} />}
     </MiniStage>
   )
 }

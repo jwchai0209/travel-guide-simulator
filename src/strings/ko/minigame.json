@@ -29,8 +29,8 @@
   "minigame.yacht-pier.rule": "피사체가 또렷해졌을 때 탭하세요.",
   "minigame.old-town-alley-tour.name": "타일 표식을 따라",
   "minigame.old-town-alley-tour.rule": "같은 타일 표식이 붙은 골목으로 스와이프하세요.",
-  "minigame.beach-cafe.name": "바다 앞 음료 주문",
-  "minigame.beach-cafe.rule": "과일과 얼음이 맞는 음료를 탭하세요.",
+  "minigame.beach-cafe.name": "해변 과일 합치기",
+  "minigame.beach-cafe.rule": "칸을 눌러 과일을 떨어뜨리세요. 같은 단계가 이웃하면 합쳐집니다. {drops}번 안에 {target}단계를 만드세요.",
   "minigame.scenic-train.name": "창가 풍경 사진",
   "minigame.scenic-train.rule": "피사체가 또렷해졌을 때 탭하세요.",
   "minigame.fishing-village-walk.name": "마을의 부표 사진",
@@ -61,5 +61,14 @@
   "minigame.guide.penalty": "도착했을 때 체력이 낮아 점수가 {percent}퍼센트로 반영됩니다.",
   "minigame.find.preview": "이름을 외우세요. {secs}초",
   "minigame.find.playing": "그림에서 찾으세요. 남은 시간 {secs}초",
-  "minigame.find.names_label": "찾을 해산물 이름"
+  "minigame.find.names_label": "찾을 해산물 이름",
+  "minigame.merge.status": "남은 횟수 {left}. 가장 높은 단계 {top}/{target}",
+  "minigame.merge.status_label": "진행 상황",
+  "minigame.merge.next": "다음",
+  "minigame.merge.goal": "목표 {target}단계",
+  "minigame.merge.board_label": "과일 판",
+  "minigame.merge.col_label": "{n}번째 칸에 떨어뜨리기",
+  "minigame.merge.fruit_label": "{level}단계 과일",
+  "minigame.merge.success": "목표 단계를 만들었습니다. {score}점",
+  "minigame.merge.fail": "횟수가 끝났습니다. 가장 높은 단계 {top}. {score}점"
 }

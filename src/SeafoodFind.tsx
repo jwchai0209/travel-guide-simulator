@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
 import { FIND_COUNT, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
+import type { Seafood } from './game/seafoodFind'
 import { t } from './strings'
 
 interface Props {
   rule: string
   onDone: (score: number) => void
   onSkip: () => void
+}
+
+// 진열 그림에서 대상 주변을 잘라 작은 그림으로 쓴다. 그림이 정사각형이라 비율로 자른다.
+const ICON = 40
+function iconStyle(s: Seafood): CSSProperties {
+  const size = ICON / (s.radius * 2.6)
+  return { backgroundImage: `url(${displayUrl})`, backgroundSize: `${size}px ${size}px`, backgroundPosition: `${ICON / 2 - s.x * size}px ${ICON / 2 - s.y * size}px` }
 }
 
 // 해산물 찾기. 대상 5종의 이름을 그림 위에 잠깐 보여 준다. 가린 뒤 기억해서 그림에서 찾는다. 순서는 상관없다.
@@ -101,7 +109,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
         <img src={displayUrl} alt={t('minigame.find.board_label')} draggable={false} />
         {!finished && showNames && (
           <ul className="find-names" aria-label={t('minigame.find.names_label')}>
-            {targets.map((s, i) => <li key={s.name} className={found[i] ? 'done' : ''}>{s.name}</li>)}
+            {targets.map((s, i) => <li key={s.name} className={found[i] ? 'done' : ''}><span className="find-icon" style={iconStyle(s)} aria-hidden="true" />{s.name}</li>)}
           </ul>
         )}
         {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={{ left: `${targets[i].x * 100}%`, top: `${targets[i].y * 100}%`, width: `${targets[i].radius * 200}%`, height: `${targets[i].radius * 200}%` }} />)}

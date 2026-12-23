@@ -7,7 +7,7 @@ import { t } from '../strings'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find'
+export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge'
 
 export interface MiniGame {
   placeId: string
@@ -43,7 +43,7 @@ export const MINIGAMES: MiniGame[] = [
   g('seafood-street', 'find', balance.seafood.secs, {}),
   g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
   g('old-town-alley-tour', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),
-  g('beach-cafe', 'pick', 4, { pool: ['🍋', '🍓', '🍉', '🥭', '🧊', '🍍'], pair: true }),
+  g('beach-cafe', 'merge', 30, { rule: t('minigame.beach-cafe.rule', { drops: balance.fruitMerge.drops, target: balance.fruitMerge.target }) }),
   g('scenic-train', 'shutter', 4, { subject: '🏔️', scene: '🚂' }),
   g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️' }),
   g('salt-warehouse-gallery', 'pick', 4, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
