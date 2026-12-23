@@ -38,9 +38,15 @@ interface Props {
   onMode: (legKey: string, modeId: string) => void
   onRental: () => void
   onUnplace: (placeId: string) => void
+  dayIndex: number
+  dayCount: number
+  // 장소를 다른 날로 옮긴다.
+  onMoveDay: (placeId: string, toDay: number) => void
+  // 시간 충돌이 있는 장소이다. 카드를 붉게 강조한다.
+  conflictIds: string[]
 }
 
-export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace }: Props) {
+export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace, dayIndex, dayCount, onMoveDay, conflictIds }: Props) {
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null)
   const origin = useRef<{ x: number; y: number; id: string; moved: boolean; held: boolean } | null>(null)
   const holdTimer = useRef<number | null>(null)
@@ -185,7 +191,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         role="button"
         tabIndex={0}
         data-card={id}
-        className={`tl-card ${pl ? 'placed' : 'candidate'} ${id === activeId ? 'active' : ''} ${drag?.id === id ? 'lifted' : ''} ${held === id ? 'held' : ''}`}
+        className={`tl-card ${pl ? 'placed' : 'candidate'} ${id === activeId ? 'active' : ''} ${drag?.id === id ? 'lifted' : ''} ${held === id ? 'held' : ''} ${conflictIds.includes(id) ? 'clash' : ''}`}
         aria-pressed={id === activeId}
         aria-label={pl ? t('ui.planner.tl_card_placed_aria', { name: p.name, start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)) }) : t('ui.planner.tl_card_aria', { name: p.name })}
         onPointerDown={(e) => onDown(e, id)}
@@ -229,6 +235,13 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
       </div>
       {rental && <p className="field-note">{t('ui.planner.tl_rental_locked')}</p>}
       <button type="button" className="ghost small" onClick={() => onUnplace(activePlace.id)}>{t('ui.planner.tl_unplace')}</button>
+      <label className="tl-move">
+        <span className="field-title">{t('ui.planner.tl_move')}</span>{' '}
+        <select aria-label={t('ui.planner.tl_move_aria', { name: activePlace.name })} value="" onChange={(e) => { if (e.target.value !== '') onMoveDay(activePlace.id, Number(e.target.value)) }}>
+          <option value="">{t('ui.planner.tl_move_pick')}</option>
+          {Array.from({ length: dayCount }, (_x, d) => d).filter((d) => d !== dayIndex).map((d) => <option key={d} value={d}>{t('ui.common.day_n', { day: d + 1 })}</option>)}
+        </select>
+      </label>
     </section>
   )
 

@@ -447,5 +447,16 @@
   "ui.planner.conflict_flight": "비행기 시간과 겹칩니다.",
   "ui.planner.conflict_checkout": "체크아웃 시각 뒤에 숙소를 나서게 됩니다.",
   "ui.planner.conflict_other": "일정이 규칙에 맞지 않습니다.",
-  "ui.planner.conflict_fix": "고치러 가기"
+  "ui.planner.conflict_fix": "고치러 가기",
+  "ui.notice.drop_blocked": "{name}을(를) 빼면 뒤 일정이 하루를 넘어서 뺄 수 없습니다. {notice}",
+  "ui.notice.shifted": "이동 시간이 달라져 뒤 장소 {count}곳의 시작을 뒤로 밀었습니다.",
+  "ui.notice.moved": "{name}을(를) {day}일차 {time}으로 옮겼습니다.",
+  "ui.notice.move_failed": "{name}을(를) {day}일차로 옮길 수 없습니다. {notice}",
+  "ui.notice.move_no_slot": "그날 들어갈 빈 시간이 없습니다.",
+  "ui.notice.changed_conflict": "바꾼 뒤 시간이 맞지 않는 날이 생겼습니다. {days}. 해당 날짜에서 고치세요.",
+  "ui.planner.tab_clash": " ⛔",
+  "ui.planner.cta_blocked": "시간이 맞지 않는 일정 {count}건을 고쳐야 출발할 수 있습니다.",
+  "ui.planner.tl_move": "다른 날로 옮기기",
+  "ui.planner.tl_move_pick": "날짜 고르기",
+  "ui.planner.tl_move_aria": "{name} 다른 날로 옮기기"
 }

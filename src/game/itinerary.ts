@@ -318,6 +318,51 @@ function verifyDay(out: Itinerary, dayIndex: number, next: Placement[], places: 
   return 'ok'
 }
 
+// 장소를 시간표에서 뺀다. 뺀 자리 때문에 앞뒤 장소 사이의 이동 시간이 달라져 겹치면 뒤 일정을 이동 시간만큼 뒤로 민다.
+// 밀린 결과가 비행기 시간이나 하루 경계를 넘으면 빼지 않고 reason을 돌려준다. shifted는 시작 시각이 밀린 장소 수이다.
+export function dropPlacement(it: Itinerary, dayIndex: number, placeId: string, places: Place[]): { itinerary: Itinerary; reason: SpanCheck; shifted: number } {
+  const sorted = sortedPlacements(it.days[dayIndex])
+  const idx = sorted.findIndex((pl) => pl.placeId === placeId)
+  if (idx < 0) return { itinerary: it, reason: 'ok', shifted: 0 }
+  const next = sorted.filter((_pl, i) => i !== idx).map((pl) => ({ ...pl }))
+  const before = next.map((pl) => pl.startMinute)
+  cascadeFrom(it, dayIndex, next, idx, places)
+  const out: Itinerary = { ...it, days: it.days.map((d, i) => (i === dayIndex ? { ...d, placements: next } : d)) }
+  const reason = verifyDay(out, dayIndex, next, places)
+  if (reason !== 'ok') return { itinerary: it, reason, shifted: 0 }
+  return { itinerary: out, reason: 'ok', shifted: next.filter((pl, i) => pl.startMinute !== before[i]).length }
+}
+
+// 장소를 다른 날로 옮긴다. 원래 날에서는 dropPlacement 로 빼고 새 날에는 원래 시각이 되면 그 시각에, 아니면 들어가는 가장 이른 자리에 넣는다.
+// 체류 시간은 그대로이고 이동 수단은 기본으로 돌아간다. 맛집이 아닌 장소가 이미 새 날이나 다른 날에 있으면 옮기지 않는다.
+export type MoveReason = SpanCheck | 'duplicate' | 'used' | 'no_slot'
+
+export function movePlacementToDay(it: Itinerary, fromDay: number, placeId: string, toDay: number, places: Place[]): { itinerary: Itinerary; reason: MoveReason; startMinute?: number } {
+  if (fromDay === toDay) return { itinerary: it, reason: 'ok' }
+  const pl = it.days[fromDay].placements.find((x) => x.placeId === placeId)
+  const p = placeOf(places, placeId)
+  if (!pl || !p) return { itinerary: it, reason: 'no_slot' }
+  if (it.days[toDay].placements.some((x) => x.placeId === placeId)) return { itinerary: it, reason: 'duplicate' }
+  if (isUsedElsewhere({ ...it, days: it.days.map((d, i) => (i === fromDay ? { ...d, placements: d.placements.filter((x) => x.placeId !== placeId), picks: (d.picks ?? []).filter((id) => id !== placeId) } : d)) }, toDay, placeId, places)) return { itinerary: it, reason: 'used' }
+  const dropped = dropPlacement(it, fromDay, placeId, places)
+  if (dropped.reason !== 'ok') return { itinerary: it, reason: dropped.reason }
+  const base: Itinerary = {
+    ...dropped.itinerary,
+    days: dropped.itinerary.days.map((d, i) => (i === fromDay ? { ...d, picks: pickedIds(d).filter((id) => id !== placeId) } : d)),
+  }
+  const bounds = dayBounds(base, toDay)
+  const fits = (s: number) => checkSpan(base, toDay, null, placeId, s, s + pl.durationMinutes, places) === 'ok'
+  let start: number | null = fits(pl.startMinute) ? pl.startMinute : null
+  for (let s = Math.ceil(bounds.from / SNAP_MINUTES) * SNAP_MINUTES; start === null && s + pl.durationMinutes <= bounds.to; s += SNAP_MINUTES) if (fits(s)) start = s
+  if (start === null) return { itinerary: it, reason: 'no_slot' }
+  const placed: Placement = { placeId, startMinute: start, durationMinutes: pl.durationMinutes }
+  const out: Itinerary = {
+    ...base,
+    days: base.days.map((d, i) => (i === toDay ? { ...d, placements: [...d.placements, placed], picks: pickedIds({ ...d, picks: [...pickedIds(d), placeId] }) } : d)),
+  }
+  return { itinerary: out, reason: 'ok', startMinute: start }
+}
+
 // 슬롯 조절 결과. 한 배치의 시작과 길이를 바꾸고 뒤 일정을 이동 시간까지 포함해 뒤로 민다. 줄일 때는 뒤 일정을 당기지 않는다.
 // 밀린 결과가 비행기 시간이나 하루 경계에 걸리면 reason에 이유를 돌려주고 일정은 그대로 둔다.
 export function pushSpan(it: Itinerary, dayIndex: number, placeId: string, span: { startMinute: number; durationMinutes: number }, places: Place[]): { itinerary: Itinerary; reason: SpanCheck } {

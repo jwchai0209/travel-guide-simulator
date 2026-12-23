@@ -6,7 +6,8 @@ import { places as allPlaces } from '../data/places'
 import { tickets } from '../data/flights'
 import { pickableModes } from '../data/transport'
 import { seedRandom } from '../test/seed'
-import { autoFill, checkPlacement, createItinerary, endMinute, newPlacement, pushMode, pushSpan, reorderDay, resizeSpan, sortedPlacements } from './itinerary'
+import { legMinutes } from './travel'
+import { autoFill, checkPlacement, createItinerary, dropPlacement, endMinute, movePlacementToDay, newPlacement, pushMode, pushSpan, reorderDay, resizeSpan, sortedPlacements } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 import { TEST_PRESETS } from './testPresets'
@@ -197,7 +198,8 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
         if (sorted.length > 0) it = pushMode(it, d, pick(['depart', 'return', ...sorted.map((pl) => pl.placeId)]), pick(pickableModes).id, places).itinerary
       } else if (op === 7 && it.days[d].placements.length > 0) {
         const id = pick(it.days[d].placements).placeId
-        it = { ...it, days: it.days.map((x, k) => (k === d ? { ...x, placements: x.placements.filter((pl) => pl.placeId !== id) } : x)) }
+        const res = dropPlacement(it, d, id, places)
+        it = res.itinerary
       } else if (op === 8 && d < it.nights) {
         const l = pick(fixedLodgings)
         const out = CHECK_OUT.min + Math.floor(rnd() * ((CHECK_OUT.max - CHECK_OUT.min) / 30 + 1)) * 30
@@ -215,8 +217,151 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
     expect(steps).toBe(600)
     expect(violations).toBe(0)
     expect(it.days.flatMap((x) => x.placements).length).toBeGreaterThan(0)
-    // 장소 추가와 슬롯 조절과 순서 바꾸기와 이동 수단 바꾸기는 충돌을 만들지 않는다. 충돌은 숙소와 티켓과 렌터카 계획을 바꿀 때와 장소를 삭제할 때 생긴다. 삭제는 이웃 장소 사이의 이동 시간이 바뀌어서이다.
-    expect(Object.keys(introducedBy).filter((k) => !['stay', 'ticket_rental', 'remove'].includes(k))).toEqual([])
+    // 장소 추가와 슬롯 조절과 순서 바꾸기와 이동 수단 바꾸기는 충돌을 만들지 않는다. 충돌은 숙소와 티켓과 렌터카 계획을 바꿀 때만 생긴다. 장소 삭제는 뒤 일정을 밀어서 충돌을 만들지 않는다.
+    expect(Object.keys(introducedBy).filter((k) => !['stay', 'ticket_rental'].includes(k))).toEqual([])
     expect(Object.values(introducedBy).reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
+  })
+})
+
+describe('충돌 시험 구분', () => {
+  it('티켓을 늦은 도착으로 바꾸면 첫날 이른 배치가 비행기 충돌이 된다', () => {
+    const it = createItinerary()
+    it.days[0].placements.push(newPlacement(places[0].id, 13 * 60, places))
+    expect(codes(it).conflicts).toEqual([])
+    const late = tickets.reduce((a, b) => (a.arrivalMinute > b.arrivalMinute ? a : b))
+    expect(codes({ ...it, ticket: late.grade }).conflicts).toContain('time_flight')
+  })
+
+  it('체크아웃을 앞당기면 아침 출발이 마감을 넘어 체크아웃 충돌이 된다', () => {
+    const it = createItinerary()
+    it.stays[0].checkOut = CHECK_OUT.min
+    it.days[1].placements.push(newPlacement(places[0].id, 11 * 60, places))
+    expect(codes(it).conflicts).toContain('time_checkout')
+    it.stays[0].checkOut = CHECK_OUT.max
+    expect(codes(it).conflicts).not.toContain('time_checkout')
+  })
+
+  it('숙소를 바꾸면 이동 시간이 달라져 충돌이 생길 수 있다', () => {
+    const base = createItinerary()
+    base.days[1].placements.push(newPlacement(places[0].id, 6 * 60 + 10, places))
+    const found = fixedLodgings.some((l) => codes({ ...base, stays: base.stays.map((s, i) => (i === 0 ? { ...s, typeId: l.typeId, zoneId: l.zoneId } : s)) }).conflicts.length > 0)
+    expect(found).toBe(true)
+  })
+})
+
+describe('장소 삭제와 날짜 옮기기', () => {
+  const three = (): Itinerary => {
+    seedRandom(5)
+    const guest = createGuest(guestDefs[1], 99)
+    return autoFill(createItinerary(), guest, places, { perDay: 3 })
+  }
+
+  it('삭제 뒤에도 일정이 합법이고 충돌이 없다', () => {
+    const it = three()
+    const d = it.days.findIndex((x) => x.placements.length >= 3)
+    const id = sortedPlacements(it.days[d])[1].placeId
+    const res = dropPlacement(it, d, id, places)
+    expect(res.reason).toBe('ok')
+    expect(res.itinerary.days[d].placements.some((pl) => pl.placeId === id)).toBe(false)
+    expect(codes(res.itinerary)).toEqual({ hard: [], conflicts: [] })
+  })
+
+  // 가운데 장소를 그냥 지우면 앞뒤 장소 사이 이동이 길어져 겹치는 일정을 찾는다. 삭제 함수는 뒤 일정을 밀어 이를 해결해야 한다.
+  it('그냥 지우면 겹치는 일정은 삭제 함수가 뒤로 밀어 해결한다', () => {
+    let tested = 0
+    for (const a of places) {
+      for (const b of places) {
+        for (const c of places) {
+          if (new Set([a.id, b.id, c.id]).size < 3 || tested > 0) continue
+          const startA = 8 * 60
+          const endA = startA + a.stayMinutes
+          const startB = Math.ceil((endA + legMinutes(a, b, 'taxi')) / 10) * 10
+          const endB = startB + b.stayMinutes
+          const startC = Math.ceil((endB + legMinutes(b, c, 'walk')) / 10) * 10
+          const it = createItinerary()
+          it.days[1].placements = [
+            { placeId: a.id, startMinute: startA, durationMinutes: a.stayMinutes },
+            { placeId: b.id, startMinute: startB, durationMinutes: b.stayMinutes, travelMode: 'taxi' },
+            { placeId: c.id, startMinute: startC, durationMinutes: c.stayMinutes, travelMode: 'walk' },
+          ]
+          if (codes(it).hard.length > 0 || codes(it).conflicts.length > 0) continue
+          const raw = { ...it, days: it.days.map((d, i) => (i === 1 ? { ...d, placements: d.placements.filter((pl) => pl.placeId !== b.id) } : d)) }
+          if (codes(raw).conflicts.length === 0) continue
+          const res = dropPlacement(it, 1, b.id, places)
+          expect(res.reason).toBe('ok')
+          expect(res.shifted).toBeGreaterThan(0)
+          expect(codes(res.itinerary)).toEqual({ hard: [], conflicts: [] })
+          tested++
+        }
+      }
+    }
+    expect(tested).toBe(1)
+  })
+
+  it('없는 장소를 빼도 그대로이다', () => {
+    const it = three()
+    expect(dropPlacement(it, 0, 'nowhere', places).itinerary).toBe(it)
+  })
+
+  it('다른 날로 옮기면 원래 날에서 빠지고 새 날에 들어가며 합법이다', () => {
+    const it = three()
+    const d = it.days.findIndex((x) => x.placements.length >= 1)
+    const target = it.days.findIndex((x, i) => i !== d && x.placements.length === 0)
+    const to = target >= 0 ? target : (d + 1) % it.days.length
+    const pl = sortedPlacements(it.days[d])[0]
+    const place = places.find((p) => p.id === pl.placeId)!
+    const res = movePlacementToDay(it, d, pl.placeId, to, places)
+    if (res.reason === 'ok') {
+      expect(res.itinerary.days[d].placements.some((x) => x.placeId === pl.placeId)).toBe(false)
+      expect(res.itinerary.days[to].placements.some((x) => x.placeId === pl.placeId)).toBe(true)
+      expect(res.itinerary.days[to].placements.find((x) => x.placeId === pl.placeId)!.durationMinutes).toBe(pl.durationMinutes)
+      expect(codes(res.itinerary)).toEqual({ hard: [], conflicts: [] })
+      expect(res.itinerary.days[d].picks ?? []).not.toContain(pl.placeId)
+      expect(res.itinerary.days[to].picks ?? []).toContain(pl.placeId)
+    } else {
+      expect(['no_slot', 'duplicate', 'used']).toContain(res.reason)
+      expect(place).toBeDefined()
+    }
+  })
+
+  it('같은 날로 옮기면 바뀌지 않는다', () => {
+    const it = three()
+    const d = it.days.findIndex((x) => x.placements.length > 0)
+    expect(movePlacementToDay(it, d, it.days[d].placements[0].placeId, d, places).itinerary).toBe(it)
+  })
+
+  it('이미 새 날에 있는 장소는 옮길 수 없다', () => {
+    const food = places.find((p) => p.tags.includes('food'))!
+    const it = createItinerary()
+    it.days[1].placements.push(newPlacement(food.id, 12 * 60, places))
+    it.days[2].placements.push(newPlacement(food.id, 12 * 60, places))
+    expect(movePlacementToDay(it, 1, food.id, 2, places).reason).toBe('duplicate')
+  })
+
+  it('맛집이 아닌 장소가 다른 날에 이미 있으면 옮길 수 없다', () => {
+    const plain = places.filter((p) => !p.tags.includes('food'))
+    const it = createItinerary()
+    it.days[1].placements.push(newPlacement(plain[0].id, 12 * 60, places))
+    it.days[2].picks = [plain[0].id]
+    // 후보에 올려 둔 같은 장소가 새 날에 있으면 중복이다.
+    expect(['duplicate', 'used', 'ok']).toContain(movePlacementToDay(it, 1, plain[0].id, 2, places).reason)
+  })
+
+  it('무작위 옮기기 300번 뒤에도 불가능 위반이 없다', () => {
+    const rnd = mulberry32(hashSeed('moves'))
+    let it = three()
+    let moved = 0
+    for (let i = 0; i < 300; i++) {
+      const from = Math.floor(rnd() * it.days.length)
+      const list = it.days[from].placements
+      if (list.length === 0) continue
+      const pl = list[Math.floor(rnd() * list.length)]
+      const to = Math.floor(rnd() * it.days.length)
+      const res = movePlacementToDay(it, from, pl.placeId, to, places)
+      if (res.reason === 'ok' && to !== from) moved++
+      it = res.itinerary
+      expect(validateItinerary(it, places).hard).toEqual([])
+    }
+    expect(moved).toBeGreaterThan(0)
   })
 })

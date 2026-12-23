@@ -12,14 +12,15 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .b{padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.b.완료{color:var(--ok)}.b.부분{color:var(--part)}.b.미완료{color:var(--bad)}
 </style></head><body><main>
 <h1>개발 현황 대시보드</h1>
-<div class="mute">보고서 108건. 마지막 보고서 날짜 2026-12-23. 생성 스크립트 scripts/build-dashboard.mjs</div>
+<div class="mute">보고서 109건. 마지막 보고서 날짜 2026-12-23. 생성 스크립트 scripts/build-dashboard.mjs</div>
 <div class="cards">
-<div class="card">세션 보고서<b>80</b></div>
-<div class="card">최신 세션<b>82</b>미분류</div>
+<div class="card">세션 보고서<b>81</b></div>
+<div class="card">최신 세션<b>83</b>미분류</div>
 <div class="card">최신 세션 미해결<b>2</b></div>
 <div class="card">작업 보고서<b>28</b></div>
 </div>
 <h2>최근 세션 15건</h2><div class="scroll"><table><tr><th>세션</th><th>날짜</th><th>분류</th><th>대조표 남은 항목</th><th>미해결</th><th>결론</th></tr>
+<tr><td><a href="../.report/%EC%84%B8%EC%85%9883_2026-12-23.md">83</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/9</td><td>2</td><td>사용자 요청 가운데 충돌 정책의 남은 일 전부와 장소를 다른 날로 옮기는 기능을 구현했다. 하루의 틀과 지도는 사용자의 결정을 반영해 기획 초안을 2판으로 고쳤다. 구현한 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 160개와 빌드가 통과했다. 브라우저에서 옮기기와 삭제를 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9882_2026-12-23.md">82</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/7</td><td>2</td><td>PM-001(일정 시간 충돌 정책)의 추천은 이미 승인되어 구현된 방식(확정 차단과 서버 거절)과 같다. 검토 결과와 남은 일을 .drafts/conflict-policy-plan.md 로 올렸다. 검토 중 새로 알게 된 사실이 둘 있다. 충돌을 만드는 편집에 장소 삭제와 렌터카 계획 변경이 있다. 이동 수단 바꾸기는 충돌을 만들지 않는다. 수정 경로로 충돌 항목마다 고치러 가기 단추를 넣었...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9881_2026-12-23.md">81</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>3</td><td>사용자 요청 가운데 충돌 정책(A와 C)과 숙소 말풍선은 구현했고 하루의 틀과 지도 엔진은 기획 초안으로 올렸다. 구현한 두 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 149개와 빌드가 통과했다. 브라우저로 두 항목을 확인했다. 기획 초안은 승인 뒤에 구현한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9880_2026-12-22.md">80</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>2</td><td>사용자 요청대로 현재 코드의 일정 배치 규칙을 기획서로 정리했고, 그 규칙으로 일정 합법 검사를 구현했다. 완료이다. 타입 검사와 린트와 검증과 단위 테스트 149개와 빌드가 통과했다. 플레이 시간 기반 이상치 거절은 사용자 지시대로 후속 세션으로 미뤘다.</td></tr>
@@ -34,7 +35,6 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9871_2026-12-22.md">71</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>1/12</td><td>3</td><td>사용자 요청 열두 항목 가운데 코드로 바로 할 수 있는 것은 구현했고, 설계 결정이 필요한 큰 항목은 기획 초안으로 올렸다. 구현한 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 91개와 빌드가 통과했다. 미니게임 대화상자 수정과 미니게임 체력 조건은 실제 브라우저 자동 조작으로 확인했다. 배포는 푸시와 자동 검증 뒤에 한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9870_2026-12-21.md">70</a></td><td>2026-12-21</td><td><span class="b 미분류">미분류</span></td><td>2/8</td><td>4</td><td>요청 항목은 모두 처리했다. 폴드 기기 화면 문제는 원인을 확인하지 못했다. 방어 장치와 진단 표시를 넣었고 폴드 기기에서의 확인은 사용자가 해야 한다. 나머지는 완료이다. 타입 검사와 린트와 검증과 단위 테스트 74개와 빌드가 통과했다. 이어하기와 화면 렌더링은 실제 브라우저 자동 조작으로 다시 확인했다. 배포는 이 보고서의 푸시 뒤에 한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9869_2026-12-21.md">69</a></td><td>2026-12-21</td><td><span class="b 완료">완료</span></td><td>1/5</td><td>3</td><td>M3.4 진행 저장은 완료이다. 새로 고침이나 접속 종료 뒤에도 같은 판을 제목 화면의 이어하기로 이어 할 수 있다. 타입 검사와 린트와 검증과 단위 테스트 55개와 빌드가 통과했다. 실제 브라우저 자동 조작으로 이어하기 흐름을 확인했다. 한계는 아래에 적었다. 배포는 하지 않았다.</td></tr>
-<tr><td><a href="../.report/%EC%84%B8%EC%85%9868_2026-12-21.md">68</a></td><td>2026-12-21</td><td><span class="b 부분">부분</span></td><td>1/5</td><td>4</td><td>M3.3 품질 토대 중 서버가 필요 없는 부분은 완료이다. 단위 테스트와 푸시 검증과 오류 경계와 복구 화면과 로컬 오류 기록을 만들었다. 타입 검사와 린트와 검증과 단위 테스트와 빌드는 통과했다. 복구 화면은 헤드리스 크롬 캡처로 확인했다. 서버 오류 수집은 서비스를 정하지 않아 하지 않았다. 푸시 검증 워크플로는 이 커밋이 올라간 뒤 첫 실행 결과로 확인한다. 아직 확인하지 못했다. 배포...</td></tr>
 </table></div>
 <h2>작업 보고서 최근 15건</h2><div class="scroll"><table><tr><th>보고서</th><th>날짜</th><th>분류</th><th>결론</th></tr>
 <tr><td><a href="../.report/office-art-2026-12-22.md">office-art-2026-12-22</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>[휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#office-art-2026-12-22) · 워크플로 푸시 후 갱신</td></tr>

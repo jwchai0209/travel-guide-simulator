@@ -16,7 +16,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkPlacement, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, findSlot, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -117,6 +117,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const setDay = (patch: Partial<typeof day>) =>
     onChange({ ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, ...patch } : d)) })
   const warnings = dayWarningList(itinerary, dayIndex, guest, places)
+  // 시간 충돌. 날짜 탭과 시간표 카드 강조와 확정 차단에 쓴다.
+  const rules = validateItinerary(itinerary, places)
+  const conflictIdsOf = (d: number) => rules.conflicts.filter((c) => c.day === d && c.placeId).map((c) => c.placeId as string)
   const range = dayRange(itinerary, dayIndex, places)
   const costParts = itineraryCostParts(itinerary, guest, places)
   const cost = costParts.places + costParts.travel + costParts.rental + costParts.lodging + costParts.earlyCheckIn + costParts.flight
@@ -173,10 +176,24 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     setNotice(t('ui.notice.band_full', { name, notice: noticeFor(reason) }))
   }
   // 시간표에서 카드를 빼 후보 칸으로 돌려보낸다. 고른 장소는 그대로이다.
-  const unplace = (placeId: string) => {
-    setDay({ placements: day.placements.filter((pl) => pl.placeId !== placeId), picks: pickedIds(day) })
+  // 뺀 뒤 이웃 장소 사이가 겹치면 뒤 일정을 밀어 맞춘다. 밀 수 없으면 빼지 않고 안내한다.
+  const takeOut = (placeId: string, keepPick: boolean) => {
+    const res = dropPlacement(itinerary, dayIndex, placeId, places)
+    if (res.reason !== 'ok') { setNotice(t('ui.notice.drop_blocked', { name: nameOf(placeId), notice: noticeFor(res.reason) })); return }
+    const picks = keepPick ? pickedIds(day) : pickedIds(day).filter((id) => id !== placeId)
+    onChange({ ...itinerary, days: res.itinerary.days.map((d, i) => (i === dayIndex ? { ...d, picks } : d)) })
     setActive(null)
-    setNotice(must.includes(placeId) ? t('ui.notice.required_removed', { name: nameOf(placeId), points: REQUIRED_MISSING_PENALTY }) : '')
+    const required = must.includes(placeId) ? t('ui.notice.required_removed', { name: nameOf(placeId), points: REQUIRED_MISSING_PENALTY }) : ''
+    setNotice([required, res.shifted > 0 ? t('ui.notice.shifted', { count: res.shifted }) : ''].filter(Boolean).join(' '))
+  }
+  const unplace = (placeId: string) => takeOut(placeId, true)
+  // 다른 날로 옮긴다.
+  const moveToDay = (placeId: string, toDay: number) => {
+    const res = movePlacementToDay(itinerary, dayIndex, placeId, toDay, places)
+    if (res.reason !== 'ok') { setNotice(t('ui.notice.move_failed', { name: nameOf(placeId), day: toDay + 1, notice: res.reason === 'no_slot' ? t('ui.notice.move_no_slot') : noticeFor(res.reason) })); return }
+    onChange(res.itinerary)
+    setActive(null)
+    setNotice(t('ui.notice.moved', { name: nameOf(placeId), day: toDay + 1, time: formatMinute(res.startMinute ?? 0) }))
   }
   // 빠진 필수 장소를 가장 이른 빈 자리에 다시 넣는다.
   const restoreRequired = (placeId: string) => {
@@ -192,7 +209,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     setNotice('')
   }
   const remove = (placeId: string) => {
-    setDay({ placements: day.placements.filter((pl) => pl.placeId !== placeId), picks: pickedIds(day).filter((id) => id !== placeId) })
+    if (day.placements.some((pl) => pl.placeId === placeId)) return takeOut(placeId, false)
+    setDay({ picks: pickedIds(day).filter((id) => id !== placeId) })
     setActive(null)
     setNotice(must.includes(placeId) ? t('ui.notice.required_removed', { name: nameOf(placeId), points: REQUIRED_MISSING_PENALTY }) : '')
   }
@@ -226,14 +244,21 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     setActive(null)
   }
   // 티켓을 바꿔도 기존 일정은 지우지 않는다. 겹치게 된 배치는 날짜 경고로 알린다.
+  // 바꾼 직후 충돌이 생긴 날짜를 한 줄로 알린다.
+  const announce = (next: Itinerary) => {
+    const days = [...new Set(validateItinerary(next, places).conflicts.map((c) => (c.day ?? 0) + 1))]
+    setNotice(days.length > 0 ? t('ui.notice.changed_conflict', { days: days.map((d) => t('ui.common.day_n', { day: d })).join(', ') }) : '')
+  }
   const changeTicket = (grade: TicketGrade) => {
-    onChange({ ...itinerary, ticket: grade })
-    setNotice('')
+    const next = { ...itinerary, ticket: grade }
+    onChange(next)
+    announce(next)
   }
   const changeRental = (plan: RentalPlan) => {
     const hasDay = itinerary.days.some((d) => d.rental)
-    onChange({ ...itinerary, rentalPlan: plan, days: plan === 'day' && !hasDay ? itinerary.days.map((d, k) => ({ ...d, rental: k === dayIndex })) : itinerary.days })
-    setNotice('')
+    const next = { ...itinerary, rentalPlan: plan, days: plan === 'day' && !hasDay ? itinerary.days.map((d, k) => ({ ...d, rental: k === dayIndex })) : itinerary.days }
+    onChange(next)
+    announce(next)
   }
   // 당일 대여는 하루만 고른다. 고른 날만 렌터카이다.
   const pickRentalDay = (i: number) => {
@@ -241,8 +266,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     setNotice('')
   }
   const setStay = (n: number, patch: Partial<Stay>) => {
-    onChange({ ...itinerary, stays: itinerary.stays.map((s, i) => (i === n ? { ...s, ...patch } : s)) })
-    setNotice('')
+    const next = { ...itinerary, stays: itinerary.stays.map((s, i) => (i === n ? { ...s, ...patch } : s)) }
+    onChange(next)
+    announce(next)
   }
 
   // 숙소 종류를 바꾼다. 1박째를 바꾸면 직접 바꾸지 않은 나머지 박도 같은 숙소가 된다.
@@ -475,10 +501,11 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       <div className="tabs">
         {itinerary.days.map((_d, i) => {
           const warn = dayWarnings(itinerary, i, guest, places).length > 0
+          const clash = rules.conflicts.some((c) => c.day === i)
           const on = i === dayIndex
           return (
-            <button key={i} type="button" className={`${on ? 'active' : ''} ${warn ? 'warn' : ''}`} aria-pressed={on} onClick={() => goDay(i)}>
-              {t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}{warn ? t('ui.planner.tab_warn') : ''}
+            <button key={i} type="button" className={`${on ? 'active' : ''} ${warn ? 'warn' : ''} ${clash ? 'clash' : ''}`} aria-pressed={on} onClick={() => goDay(i)}>
+              {t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}{warn ? t('ui.planner.tab_warn') : ''}{clash ? t('ui.planner.tab_clash') : ''}
             </button>
           )
         })}
@@ -615,6 +642,10 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           onMode={chooseMode}
           onRental={() => setRentalOpen(true)}
           onUnplace={unplace}
+          dayIndex={dayIndex}
+          dayCount={itinerary.days.length}
+          onMoveDay={moveToDay}
+          conflictIds={conflictIdsOf(dayIndex)}
         />
         {notice && <p className="warn notice" role="alert">{notice}</p>}
         {returnLeg && range && (
@@ -656,7 +687,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   }
   const proposalReady = missing.length === 0 && !isOverBudget(itinerary, guest, places)
   // 시간 충돌이 있으면 출발할 수 없다. 티켓이나 숙소를 바꾼 뒤 생긴 충돌은 해당 날짜에서 고친다.
-  const rules = validateItinerary(itinerary, places)
   const blocked = rules.hard.length > 0 || rules.conflicts.length > 0
   const reactionPanel = reaction && (
     <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>
@@ -746,6 +776,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         {step === STEP_REVIEW && reviewStep}
         {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
       </div>
+      {step === STEP_REVIEW && blocked && <p className="cta-block-note" role="status">{t('ui.planner.cta_blocked', { count: rules.conflicts.length })}</p>}
       <Cta onClick={ctaAction} disabled={step === STEP_REVIEW && blocked}>{ctaLabel}</Cta>
     </main>
   )
