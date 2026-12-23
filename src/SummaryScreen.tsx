@@ -10,6 +10,8 @@ import { streamRng } from './game/rng'
 import { STREAM, buildRunRecord } from './game/runRecord'
 import type { RunInput } from './game/runRecord'
 import { t } from './strings'
+import GrowthPanel from './GrowthPanel'
+import { buildRunFacts, recordRun } from './game/profile'
 import Cta from './ui/Cta'
 import { ReceiptLine, ReceiptPanel } from './ui/Panels'
 import { gradeBadge } from './ui/resources'
@@ -28,6 +30,8 @@ interface Props {
 export default function SummaryScreen({ guest, city, places, itinerary, rolled, run, onRestart }: Props) {
   const ticket = ticketOf(itinerary)
   const [result] = useState(() => settle(itinerary, guest, city, places, rolled, streamRng(run.seed, STREAM.review)))
+  // 정산에 도달하면 프로필에 한 번 반영한다. 같은 판은 한 번만 센다.
+  const [growth] = useState(() => recordRun(buildRunFacts({ key: `${run.seed}:${run.round}`, at: new Date().toISOString(), guest, itinerary, result, minis: run.minis })))
   // 정산에 도달하면 게임 결과를 저장하고 세션을 완료로 표시한다.
   useEffect(() => {
     const placeDays = playLog.summarizeItinerary(itinerary)
@@ -53,6 +57,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
           </div>
           <ReceiptLine label={t('ui.summary.score_label')} value={String(result.score)} />
           <ReceiptLine label={t('ui.summary.base_label')} value={formatWon(result.baseFee)} />
+          <ReceiptLine label={t('ui.summary.tip_label')} value={formatWon(result.tipFee)} />
           {result.overBudget && <ReceiptLine label={t('ui.summary.budget_cut')} value={`-${result.budgetPenalty}`} />}
           {result.staminaPenalty > 0 && <ReceiptLine label={t('ui.summary.stamina_cut')} value={`-${result.staminaPenalty}`} />}
           <ReceiptLine strong label={t('ui.summary.fee_label')} value={formatWon(result.fee)} />
@@ -92,6 +97,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
           </ReceiptPanel>
         </details>
       </div>
+      <GrowthPanel profile={growth.profile} last={growth.last} />
       <Cta boundary onClick={onRestart}>{t('ui.summary.next_guest')}</Cta>
     </main>
   )

@@ -10,14 +10,29 @@
 | 키 | 값 | 설명 |
 |---|---|---|
 | settlement.gradeCuts | [["S",100],["A",72],["B",50],["C",32],["D",18]] | 등급을 나누는 점수 경계. 위에서부터 읽고 처음 맞는 등급이다. F는 그 아래 전부이다 |
-| settlement.gradeFeeRate | {"S":2,"A":1.5,"B":1,"C":0.5,"D":0.2,"F":0.05} | 등급별 가이드비 배율 |
-| settlement.baseFeePerNight | 100000 | 기본 가이드비의 1박 기준 금액(원) |
-| settlement.baseFeeBudgetCap | 0.2 | 기본 가이드비가 손님 총예산에서 차지하는 최대 비율 |
+| settlement.fee.perPersonFixed | 10000 | 손님 한 명당 고정 가이드비(원) |
+| settlement.fee.fixedRate | {"S":1,"A":1,"B":1,"C":1,"D":0.8,"F":0.5} | 등급별 고정비 배율. 낮은 등급은 고정비가 줄어든다 |
+| settlement.fee.tipPerPerson | {"S":20000,"A":14000,"B":8000,"C":3000,"D":0,"F":0} | 등급별 손님 한 명당 팁(원) |
 | settlement.feeCapRatio | 0.5 | 최종 가이드비가 손님 총예산에서 차지하는 최대 비율 |
-| settlement.feeRoundUnit | 10000 | 가이드비를 반올림하는 단위(원) |
+| settlement.feeRoundUnit | 1000 | 가이드비를 반올림하는 단위(원) |
 | settlement.overBudgetPenalty | 15 | 예산을 넘었을 때 점수에서 빼는 값 |
 | settlement.zeroStaminaPenalty | 5 | 체력이 바닥난 날마다 점수에서 빼는 값 |
 | settlement.minScore | 0 | 점수의 최저점. 이보다 낮게 내려가지 않는다 |
+
+## growth
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| growth.xpByGrade | {"S":100,"A":70,"B":45,"C":25,"D":10,"F":5} | 판의 등급별 기본 경험치 |
+| growth.xpScoreBonus | 0.1 | 같은 등급 안에서 점수가 높을수록 더하는 경험치의 최대 비율 |
+| growth.levelBase | 50 | 레벨 n에서 n+1로 가는 데 필요한 경험치의 기본값. 필요량은 기본값 더하기 증가분 곱하기 n이다 |
+| growth.levelStep | 10 | 레벨이 한 단계 오를 때마다 필요한 경험치가 느는 양 |
+| growth.maxLevel | 30 | 최대 레벨 |
+| growth.balanceCapBase | 300000 | 가이드비 잔액 상한의 기본값(원) |
+| growth.balanceCapPerLevel | 100000 | 레벨마다 오르는 잔액 상한(원) |
+| growth.recordsKeep | 20 | 프로필에 남기는 최근 판 기록 수 |
+| growth.trendWindow | 5 | 평판 추세를 보는 최근 판 수 |
+| growth.trendDelta | 3 | 추세 표시(오름과 내림)가 바뀌는 점수 차이 |
 
 ## 일정과 체력과 예산
 

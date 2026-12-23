@@ -373,3 +373,12 @@
 .guest-hint { display: grid; gap: 4px; }
 .guest-hint p { margin: 0; }
 .guest-hint .hint-line { font-weight: 800; }
+
+/* 정산 뒤 성장 요약 */
+.growth-panel { display: grid; gap: 6px; }
+.growth-panel p { margin: 0; }
+.growth-bar { height: 10px; border-radius: 5px; background: var(--paper-2); border: 1px solid var(--paper-line); overflow: hidden; }
+.growth-bar span { display: block; height: 100%; background: var(--orange); }
+.growth-levelup { font-weight: 900; color: var(--stamp); }
+.growth-achv { font-weight: 800; }
+.title-profile { margin: 4px 0 0; color: var(--cream); font-weight: 700; text-align: center; }

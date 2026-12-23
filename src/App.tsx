@@ -5,7 +5,9 @@ import { cities } from './data/cities'
 import { pickGuest } from './data/guests'
 import { places } from './data/places'
 import type { BudgetLevel, City, Guest } from './data/types'
-import { createItinerary } from './game/itinerary'
+import { createItinerary, formatWon } from './game/itinerary'
+import { emptyProfile, levelOf, reputationAvg } from './game/growth'
+import { loadProfile } from './game/profile'
 import { guestPortraits } from './data/characters'
 import { tagLabel } from './data/tags'
 import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
@@ -92,6 +94,8 @@ export default function App() {
   }
 
   let body: ReactNode = null
+  // 제목 화면에 레벨과 잔액과 평판을 한 줄로 보인다. 제목으로 돌아올 때마다 다시 읽는다.
+  const profile = useMemo(() => (screen === 'title' ? loadProfile() : emptyProfile()), [screen])
 
   // 새 시드로 손님을 정한다. 손님은 시드의 손님 수열로만 뽑는다.
   const dealGuest = (r: number) => { const s = newSeed(); setSeed(s); setPicks([]); setMinis([]); setGuest(pickGuest(undefined, r, streamRng(s, STREAM.guest))) }
@@ -187,6 +191,7 @@ export default function App() {
             <Party className="title-party" sheets={TITLE_SHEETS} anim="joy" />
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
+          {profile.runs > 0 && <p className="title-profile">{t('ui.growth.title_line', { level: levelOf(profile.xp).level, balance: formatWon(profile.balance), avg: reputationAvg(profile) ?? 0 })}</p>}
           {saved && (
             <div className="resume-row">
               <button type="button" className="ghost" onClick={() => resumeGame(saved)}>{t('ui.save.resume')}</button>

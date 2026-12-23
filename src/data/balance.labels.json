@@ -1,14 +1,28 @@
 {
   "settlement": {
     "gradeCuts": "등급을 나누는 점수 경계. 위에서부터 읽고 처음 맞는 등급이다. F는 그 아래 전부이다",
-    "gradeFeeRate": "등급별 가이드비 배율",
-    "baseFeePerNight": "기본 가이드비의 1박 기준 금액(원)",
-    "baseFeeBudgetCap": "기본 가이드비가 손님 총예산에서 차지하는 최대 비율",
+    "fee": {
+      "perPersonFixed": "손님 한 명당 고정 가이드비(원)",
+      "fixedRate": "등급별 고정비 배율. 낮은 등급은 고정비가 줄어든다",
+      "tipPerPerson": "등급별 손님 한 명당 팁(원)"
+    },
     "feeCapRatio": "최종 가이드비가 손님 총예산에서 차지하는 최대 비율",
     "feeRoundUnit": "가이드비를 반올림하는 단위(원)",
     "overBudgetPenalty": "예산을 넘었을 때 점수에서 빼는 값",
     "zeroStaminaPenalty": "체력이 바닥난 날마다 점수에서 빼는 값",
     "minScore": "점수의 최저점. 이보다 낮게 내려가지 않는다"
+  },
+  "growth": {
+    "xpByGrade": "판의 등급별 기본 경험치",
+    "xpScoreBonus": "같은 등급 안에서 점수가 높을수록 더하는 경험치의 최대 비율",
+    "levelBase": "레벨 n에서 n+1로 가는 데 필요한 경험치의 기본값. 필요량은 기본값 더하기 증가분 곱하기 n이다",
+    "levelStep": "레벨이 한 단계 오를 때마다 필요한 경험치가 느는 양",
+    "maxLevel": "최대 레벨",
+    "balanceCapBase": "가이드비 잔액 상한의 기본값(원)",
+    "balanceCapPerLevel": "레벨마다 오르는 잔액 상한(원)",
+    "recordsKeep": "프로필에 남기는 최근 판 기록 수",
+    "trendWindow": "평판 추세를 보는 최근 판 수",
+    "trendDelta": "추세 표시(오름과 내림)가 바뀌는 점수 차이"
   },
   "itinerary": {
     "tripNights": "여행 박 수",

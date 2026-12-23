@@ -53,9 +53,11 @@ describe('밸런스 표', () => {
     expect(balance.proposal.reactionCuts.at(-1)?.from).toBeNull()
   })
 
-  it('가이드비 배율은 등급이 높을수록 크다', () => {
-    const r = balance.settlement.gradeFeeRate
-    expect([r.S, r.A, r.B, r.C, r.D, r.F]).toEqual([...[r.S, r.A, r.B, r.C, r.D, r.F]].sort((a, b) => b - a))
+  it('가이드비 팁과 고정비 배율은 등급이 높을수록 크거나 같다', () => {
+    for (const r of [balance.settlement.fee.tipPerPerson, balance.settlement.fee.fixedRate]) {
+      const v = [r.S, r.A, r.B, r.C, r.D, r.F]
+      expect(v).toEqual([...v].sort((a, b) => b - a))
+    }
   })
 
   it('등급 경계는 내림차순이다', () => {

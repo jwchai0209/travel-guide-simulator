@@ -9,18 +9,19 @@
 |---|---:|---:|---|---|
 | 제목 | 17 | 238 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
 | 사무실 | 12 | 88 | ui.office | src/OfficeScreen.tsx |
-| 손님 등장과 의뢰서 | 32 | 504 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
+| 손님 등장과 의뢰서 | 33 | 551 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
 | 도시 고르기 | 13 | 150 | ui.city | src/App.tsx |
-| 일정 설계 | 178 | 3554 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
-| 가이드 진행 | 116 | 2277 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
-| 정산 | 28 | 526 | ui.summary | src/SummaryScreen.tsx |
+| 일정 설계 | 182 | 3688 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
+| 가이드 진행 | 119 | 2349 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
+| 정산 | 30 | 570 | ui.summary | src/SummaryScreen.tsx |
 | 비교 | 7 | 127 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
 | 개발용 시험 화면 | 55 | 960 | ui.test | src/TestPage.tsx |
+| 분류 안 됨 | 25 | 548 | ui.hint ui.growth | |
 | 미니게임 (minigame.json) | 63 | 972 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
 | 대화 (dialogue.json) | 17 | 373 | dialogue | src/GuideScreen.tsx |
 
-합계는 ui 464개와 minigame 63개와 dialogue 17개이다.
+합계는 ui 499개와 minigame 63개와 dialogue 17개이다.
 
 ### 긴 문구 상위 10
 
@@ -28,31 +29,31 @@
 
 | 키 | 글자 수 |
 |---|---:|
-| ui.planner.map_hint | 140 |
 | ui.planner.lodging_total_note | 124 |
+| ui.planner.map_hint | 123 |
 | ui.planner.table_hint | 118 |
 | ui.notice.flight_departure | 115 |
 | ui.notice.flight_arrival | 107 |
 | ui.planner.last_day_note | 102 |
 | ui.planner.map_legend | 96 |
+| ui.planner.map_lodging_legend | 90 |
 | ui.guide.status_satisfaction | 83 |
 | ui.notice.overlap | 79 |
-| ui.planner.ticket_note | 78 |
 
 ## 2. 간격과 스타일
 
-스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1143줄이다. 변수 50개를 정의했고 var() 사용은 497번이다. 색 글자값(#...)은 69종이다.
+스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1173줄이다. 변수 50개를 정의했고 var() 사용은 508번이다. 색 글자값(#...)은 69종이다.
 간격과 크기는 대부분 CSS 안에 값이 그대로 적혀 있다. 표로 뺀 것은 변수로 정의된 값뿐이다.
 
 | 항목 | 많이 쓰는 값 (횟수) |
 |---|---|
-| padding | 8px (28), 6px (25), 10px (19), 4px (15), 12px (10), 2px (8), 16px (5), 14px (5), 9px (3), 3px (2), 24px (2), 18px (2) |
-| margin | 8px (23), 4px (15), 6px (10), 2px (7), -3px (4), 3px (3), 10px (3), -14px (1), 14px (1), 26px (1), -26px (1) |
-| gap | 6px (35), 8px (29), 10px (19), 4px (17), 2px (14), 12px (12), 7px (1), 16px (1), 14px (1), 3px (1) |
+| padding | 8px (28), 6px (25), 10px (20), 4px (15), 12px (10), 2px (8), 14px (6), 16px (5), 9px (3), 3px (2), 24px (2), 18px (2) |
+| margin | 8px (23), 4px (16), 6px (10), 2px (7), -3px (4), 3px (3), 10px (3), -14px (1), 14px (1), 26px (1), -26px (1) |
+| gap | 6px (37), 8px (29), 10px (19), 4px (18), 2px (14), 12px (12), 7px (1), 16px (1), 14px (1), 3px (1) |
 | font-size | 11px (5), 13px (3), 15px (2), 12px (2), 14px (1), 9px (1), 24px (1), 20px (1), 26px (1), 38px (1), 17px (1), 19px (1) |
-| border-radius | 10px (20), 6px (16), 8px (14), 12px (9), 4px (3), 99px (2), 7px (2), 999px (1), 14px (1) |
+| border-radius | 10px (20), 6px (16), 8px (14), 12px (10), 4px (3), 99px (2), 7px (2), 999px (1), 5px (1), 14px (1) |
 
-서로 다른 px 값의 종류는 padding 16종, margin 11종, gap 10종, font-size 12종, border-radius 9종이다.
+서로 다른 px 값의 종류는 padding 16종, margin 11종, gap 10종, font-size 12종, border-radius 10종이다.
 값의 종류가 많을수록 화면마다 간격이 조금씩 달라 보인다. 간격 단계(예: 4와 8와 12와 16와 24)를 표로 정하고 변수로 바꾸면 줄일 수 있다. 이 작업은 하지 않았다. 사용자의 결정이 필요하다.
 
 ### 화면 크기 분기(media query)

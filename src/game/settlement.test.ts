@@ -5,7 +5,8 @@ import { places as allPlaces } from '../data/places'
 import { seedRandom } from '../test/seed'
 import { rollItinerary } from './events'
 import { autoFill, budgetTotal, createItinerary, newPlacement } from './itinerary'
-import { BASE_FEE_BUDGET_CAP, BASE_FEE_PER_NIGHT, GRADE_CUTS, GRADE_FEE_RATE, gradeOf, settle } from './settlement'
+import { FEE_FIXED_RATE, FEE_PER_PERSON_FIXED, FEE_TIP_PER_PERSON, GRADE_CUTS, gradeOf, settle } from './settlement'
+import { balance } from '../data/balance'
 
 const city = cities[0]
 const places = allPlaces.filter((p) => p.cityId === city.id)
@@ -25,15 +26,18 @@ describe('gradeOf', () => {
     expect(gradeOf(0)).toBe('F')
   })
 
-  it('경계 표가 내림차순이고 모든 등급에 가이드비 배율이 있다', () => {
+  it('경계 표가 내림차순이고 모든 등급에 가이드비 표가 있다', () => {
     const cuts = GRADE_CUTS.map(([, cut]) => cut)
     expect([...cuts].sort((a, b) => b - a)).toEqual(cuts)
-    for (const [grade] of GRADE_CUTS) expect(GRADE_FEE_RATE[grade]).toBeGreaterThan(0)
+    for (const [grade] of GRADE_CUTS) {
+      expect(FEE_FIXED_RATE[grade]).toBeGreaterThan(0)
+      expect(FEE_TIP_PER_PERSON[grade]).toBeGreaterThanOrEqual(0)
+    }
   })
 
-  it('높은 등급일수록 가이드비 배율이 크다', () => {
-    const rates = GRADE_CUTS.map(([grade]) => GRADE_FEE_RATE[grade])
-    expect([...rates].sort((a, b) => b - a)).toEqual(rates)
+  it('높은 등급일수록 한 명당 가이드비가 크거나 같다', () => {
+    const per = GRADE_CUTS.map(([grade]) => FEE_PER_PERSON_FIXED * FEE_FIXED_RATE[grade] + FEE_TIP_PER_PERSON[grade])
+    expect([...per].sort((a, b) => b - a)).toEqual(per)
   })
 })
 
@@ -55,11 +59,11 @@ describe('settle', () => {
         expect(d.satisfaction).toBeGreaterThanOrEqual(0)
         expect(d.satisfaction).toBeLessThanOrEqual(100)
       }
-      expect(s.baseFee).toBeLessThanOrEqual(BASE_FEE_PER_NIGHT * plan.nights)
-      expect(s.baseFee).toBeLessThanOrEqual(Math.round(budget * BASE_FEE_BUDGET_CAP))
+      expect(s.baseFee).toBe(Math.round(guest.partySize * FEE_PER_PERSON_FIXED * FEE_FIXED_RATE[s.grade]))
+      expect(s.tipFee).toBe(guest.partySize * FEE_TIP_PER_PERSON[s.grade])
       expect(s.fee).toBeGreaterThanOrEqual(0)
-      expect(s.fee % 10000).toBe(0)
-      expect(s.fee).toBeLessThanOrEqual(Math.floor(budget / 2 / 10000) * 10000)
+      expect(s.fee % balance.settlement.feeRoundUnit).toBe(0)
+      expect(s.fee).toBeLessThanOrEqual(Math.floor(budget / 2 / balance.settlement.feeRoundUnit) * balance.settlement.feeRoundUnit)
       expect(s.review.length).toBeGreaterThan(0)
     })
   }

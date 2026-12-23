@@ -1,0 +1,22 @@
+[
+  { "id": "runs-10", "group": "play", "name": "열 번째 손님", "desc": "판을 10번 끝낸다.", "cond": { "type": "runs", "n": 10 }, "xp": 30 },
+  { "id": "runs-50", "group": "play", "name": "단골 가이드", "desc": "판을 50번 끝낸다.", "cond": { "type": "runs", "n": 50 }, "xp": 80 },
+  { "id": "runs-100", "group": "play", "name": "백 번의 여행", "desc": "판을 100번 끝낸다.", "cond": { "type": "runs", "n": 100 }, "xp": 150 },
+  { "id": "runs-500", "group": "play", "name": "전설의 안내인", "desc": "판을 500번 끝낸다.", "cond": { "type": "runs", "n": 500 }, "xp": 400 },
+  { "id": "first-a", "group": "grade", "name": "첫 A", "desc": "A 이상 등급을 처음 받는다.", "cond": { "type": "grade_count", "min": "A", "n": 1 }, "xp": 40 },
+  { "id": "first-s", "group": "grade", "name": "만점 가이드", "desc": "S 등급을 받는다.", "cond": { "type": "grade_count", "min": "S", "n": 1 }, "xp": 100 },
+  { "id": "a-10", "group": "grade", "name": "믿고 맡기는 가이드", "desc": "A 이상 등급을 10번 받는다.", "cond": { "type": "grade_count", "min": "A", "n": 10 }, "xp": 120 },
+  { "id": "streak-b5", "group": "grade", "name": "꾸준한 솜씨", "desc": "연속 5판 B 이상을 받는다.", "cond": { "type": "grade_streak", "min": "B", "n": 5 }, "xp": 80 },
+  { "id": "rep-70", "group": "reputation", "name": "베테랑 평판", "desc": "10판 이상 했고 평균 점수가 70 이상이다.", "cond": { "type": "avg_reputation", "min": 70, "runs": 10 }, "xp": 150 },
+  { "id": "comeback", "group": "reputation", "name": "다시 일어서기", "desc": "F 다음 판에 A 이상을 받는다.", "cond": { "type": "recover", "from": "F", "to": "A" }, "xp": 60 },
+  { "id": "all-guests-a", "group": "guest", "name": "누구에게나 맞춤", "desc": "가족과 커플과 혼자 여행자 모두에게 A 이상을 받는다.", "cond": { "type": "guest_types", "min": "A" }, "xp": 120 },
+  { "id": "meet-hidden", "group": "guest", "name": "괴짜 손님과 만나다", "desc": "괴짜 손님을 처음 만난다.", "cond": { "type": "hidden_guest" }, "xp": 60 },
+  { "id": "all-must", "group": "taste", "name": "취향 저격", "desc": "손님이 마음에 둔 곳을 모두 일정에 넣는다.", "cond": { "type": "all_required", "n": 1 }, "xp": 60 },
+  { "id": "all-must-10", "group": "taste", "name": "마음을 읽는 가이드", "desc": "손님이 마음에 둔 곳을 모두 넣은 판을 10번 한다.", "cond": { "type": "all_required", "n": 10 }, "xp": 150 },
+  { "id": "rare-first", "group": "event", "name": "흔치 않은 일", "desc": "희소 이벤트를 처음 만난다.", "cond": { "type": "rare_event", "tier": "rare" }, "xp": 50 },
+  { "id": "veryrare-first", "group": "event", "name": "믿기 힘든 하루", "desc": "매우 희소 이벤트를 처음 만난다.", "cond": { "type": "rare_event", "tier": "veryRare" }, "xp": 120 },
+  { "id": "events-20", "group": "event", "name": "이벤트 수집가", "desc": "서로 다른 이벤트를 20가지 만난다.", "cond": { "type": "events_seen", "n": 20 }, "xp": 60 },
+  { "id": "events-50", "group": "event", "name": "이벤트 도감 반쯤", "desc": "서로 다른 이벤트를 50가지 만난다.", "cond": { "type": "events_seen", "n": 50 }, "xp": 150 },
+  { "id": "mini-perfect", "group": "minigame", "name": "눈 밝은 가이드", "desc": "미니게임에서 100점을 받는다.", "cond": { "type": "mini_perfect" }, "xp": 50 },
+  { "id": "clean-run", "group": "plan", "name": "여유로운 일정", "desc": "B 이상이면서 체력이 바닥난 날도 없고 예산도 넘기지 않는다.", "cond": { "type": "clean_run", "min": "B" }, "xp": 60 }
+]

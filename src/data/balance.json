@@ -1,14 +1,28 @@
 {
   "settlement": {
     "gradeCuts": [["S", 100], ["A", 72], ["B", 50], ["C", 32], ["D", 18]],
-    "gradeFeeRate": { "S": 2, "A": 1.5, "B": 1, "C": 0.5, "D": 0.2, "F": 0.05 },
-    "baseFeePerNight": 100000,
-    "baseFeeBudgetCap": 0.2,
+    "fee": {
+      "perPersonFixed": 10000,
+      "fixedRate": { "S": 1, "A": 1, "B": 1, "C": 1, "D": 0.8, "F": 0.5 },
+      "tipPerPerson": { "S": 20000, "A": 14000, "B": 8000, "C": 3000, "D": 0, "F": 0 }
+    },
     "feeCapRatio": 0.5,
-    "feeRoundUnit": 10000,
+    "feeRoundUnit": 1000,
     "overBudgetPenalty": 15,
     "zeroStaminaPenalty": 5,
     "minScore": 0
+  },
+  "growth": {
+    "xpByGrade": { "S": 100, "A": 70, "B": 45, "C": 25, "D": 10, "F": 5 },
+    "xpScoreBonus": 0.1,
+    "levelBase": 50,
+    "levelStep": 10,
+    "maxLevel": 30,
+    "balanceCapBase": 300000,
+    "balanceCapPerLevel": 100000,
+    "recordsKeep": 20,
+    "trendWindow": 5,
+    "trendDelta": 3
   },
   "itinerary": {
     "tripNights": 3,
