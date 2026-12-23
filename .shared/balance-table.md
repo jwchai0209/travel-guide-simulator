@@ -31,8 +31,17 @@
 | itinerary.outOfHoursPenalty | 5 | 적합 시간대 밖 장소마다 만족도에서 빼는 값 |
 | itinerary.inBestHoursBonus | 3 | 적합 시간대 안 장소마다 만족도에 더하는 값 |
 | itinerary.requiredMissingPenalty | 20 | 빠진 필수 장소마다 만족도에서 빼는 값 |
-| itinerary.luggagePenalty | 2 | 새 숙소 체크인 전에 시작한 장소마다 만족도에서 빼는 값 |
+| itinerary.luggagePenalty | 2 | 짐을 든 채 도착한 장소마다 만족도에서 빼는 기본값. 이동 수단 계수를 곱한다 |
 | itinerary.earlyCheckInAdvance | 120 | 얼리 체크인으로 보는 기준 시간(분) |
+| itinerary.checkInStayMinutes | 30 | 체크인 카드가 시간표에서 차지하는 시간(분) |
+| itinerary.luggageModeFactor.rental | 0 | 짐을 든 채 렌터카로 도착할 때 짐 감점에 곱하는 계수 |
+| itinerary.luggageModeFactor.taxi | 0.5 | 짐을 든 채 택시로 도착할 때 짐 감점에 곱하는 계수 |
+| itinerary.luggageModeFactor.walk | 0.75 | 짐을 든 채 걸어서 도착할 때 짐 감점에 곱하는 계수 |
+| itinerary.luggageModeFactor.transit | 1 | 짐을 든 채 대중교통으로 도착할 때 짐 감점에 곱하는 계수 |
+| itinerary.sleepFullHours | 8 | 밤 회복이 줄지 않는 수면 시간(시간). 이 이상이면 계수가 1이다 |
+| itinerary.sleepMinHours | 4 | 밤 회복이 가장 줄어드는 수면 시간(시간). 이 이하이면 최소 계수이다 |
+| itinerary.sleepMinFactor | 0.7 | 수면이 최소 시간 이하일 때 밤 회복에 곱하는 계수 |
+| itinerary.sleepLeadMinutes | 60 | 숙소 도착과 취침 사이, 기상과 출발 사이를 합쳐 수면에서 빼는 시간(분) |
 | itinerary.placeLoadFree | 3 | 부담 없이 하루에 갈 수 있는 장소 수 |
 | itinerary.placeLoadCost | 2 | 그 수를 넘는 장소마다 늘어나는 체력 소모 |
 | itinerary.outsideRestRate | 2 | 숙소 밖 빈 시간 한 시간당 회복하는 체력 |
