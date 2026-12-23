@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, earlyCheckInCost, lodgingCost, missingRequired, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
+import { flightCost, formatWon, dayRange, endMinute, formatMinute, isRentalDay, earlyCheckInCost, lodgingCost, missingRequired, requiredIds, rentalCost, rentalDays, sortedPlacements, stayLodging, ticketOf } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { GameEvent } from './data/events'
 import { tierName } from './data/events'
@@ -82,7 +82,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
               return (
                 <div key={i}>
                   <h3>{t('ui.summary.day_title', { day: i + 1 })}{isRentalDay(itinerary, i) ? t('ui.summary.day_rental') : ''}{range ? t('ui.summary.day_range', { start: formatMinute(range.start), end: formatMinute(range.end) }) : ''}</h3>
-                  {i === itinerary.days.length - 1 && missingRequired(itinerary, guest).length > 0 && <p>{t('ui.summary.missing_required', { places: missingRequired(itinerary, guest).map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ') })}</p>}
+                  {i === itinerary.days.length - 1 && <p>{t('ui.summary.must_result', { hit: requiredIds(guest).length - missingRequired(itinerary, guest).length, total: requiredIds(guest).length })}{missingRequired(itinerary, guest).length > 0 && ` ${t('ui.summary.missing_required', { places: missingRequired(itinerary, guest).map((id) => places.find((p) => p.id === id)?.name ?? id).join(', ') })}`}</p>}
                   {range === null ? <p>{t('ui.summary.no_places')}</p> : sortedPlacements(d).map((pl) => (
                     <p key={pl.placeId}>{t('ui.summary.place_line', { start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)), name: places.find((p) => p.id === pl.placeId)?.name ?? pl.placeId })}</p>
                   ))}

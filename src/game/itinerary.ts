@@ -577,7 +577,7 @@ export function recommendFor(it: Itinerary, dayIndex: number, startMinute: numbe
       matched: matchedTags(place, guest),
       required: requiredIds(guest).includes(place.id),
     }))
-    .sort((a, b) => Number(b.required) - Number(a.required) || Number(b.inBest) - Number(a.inBest) || b.matched.length - a.matched.length)
+    .sort((a, b) => Number(b.inBest) - Number(a.inBest) || b.matched.length - a.matched.length)
 }
 
 // 자동 배치 위치. 적합 시간대의 빈 자리 중 가장 이른 곳을 먼저 찾고, 없으면 비행기 경계 안의 하루 전체에서 찾는다.

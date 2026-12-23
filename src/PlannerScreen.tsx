@@ -9,15 +9,14 @@ import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount } from './data/puzzleMap'
-import { quadrantOf } from './data/mapAssets'
 import type { Quadrant } from './data/mapAssets'
 import { lodgingArtUrl, lodgingLightAt } from './data/placeImages'
 import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkOutDeadline, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
-  endMinute, findSlot, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
 } from './game/itinerary'
@@ -29,7 +28,6 @@ import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import Face from './ui/Face'
 import runwayLoop from '../assets/mihang/runway-loop.webp?url'
-import PlaceIcon from './ui/PlaceIcon'
 import { formatMan } from './ui/hudState'
 import { rateProposal } from './game/proposal'
 import type { ProposalBonus, ProposalResult } from './game/proposal'
@@ -183,8 +181,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     const picks = keepPick ? pickedIds(day) : pickedIds(day).filter((id) => id !== placeId)
     onChange({ ...itinerary, days: res.itinerary.days.map((d, i) => (i === dayIndex ? { ...d, picks } : d)) })
     setActive(null)
-    const required = must.includes(placeId) ? t('ui.notice.required_removed', { name: nameOf(placeId), points: REQUIRED_MISSING_PENALTY }) : ''
-    setNotice([required, res.shifted > 0 ? t('ui.notice.shifted', { count: res.shifted }) : ''].filter(Boolean).join(' '))
+    setNotice(res.shifted > 0 ? t('ui.notice.shifted', { count: res.shifted }) : '')
   }
   const unplace = (placeId: string) => takeOut(placeId, true)
   // 다른 날로 옮긴다.
@@ -194,13 +191,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     onChange(res.itinerary)
     setActive(null)
     setNotice(t('ui.notice.moved', { name: nameOf(placeId), day: toDay + 1, time: formatMinute(res.startMinute ?? 0) }))
-  }
-  // 빠진 필수 장소를 가장 이른 빈 자리에 다시 넣는다.
-  const restoreRequired = (placeId: string) => {
-    const place = places.find((p) => p.id === placeId)
-    const slot = place ? findSlot(itinerary, dayIndex, place, guest, places) : null
-    if (slot === null) return setNotice(t('ui.notice.no_slot'))
-    addPlacement(placeId, slot)
   }
   const update = (placeId: string, span: { startMinute: number; durationMinutes: number }) => {
     const res = pushSpan(itinerary, dayIndex, placeId, span, places)
@@ -212,7 +202,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     if (day.placements.some((pl) => pl.placeId === placeId)) return takeOut(placeId, false)
     setDay({ picks: pickedIds(day).filter((id) => id !== placeId) })
     setActive(null)
-    setNotice(must.includes(placeId) ? t('ui.notice.required_removed', { name: nameOf(placeId), points: REQUIRED_MISSING_PENALTY }) : '')
+    setNotice('')
   }
   const openLegPicker = (legKey: string) => {
     if (rental) return setNotice(t(NOTICE_KEY.rental))
@@ -297,6 +287,12 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     )
 
   // 지도에서 장소를 누르면 그날의 후보에 넣는다. 시간표에 놓는 일은 다음 단계에서 한다. 이미 고른 장소를 다시 누르면 뺀다. 화면은 지도에 머문다.
+  // 손님의 반응 말풍선이다. 잠시 보이고 사라지며 누르면 바로 닫힌다.
+  const [ack, setAck] = useState<string | null>(null)
+  const showAck = (key: string) => {
+    setAck(t(key, { name: guest.name }))
+    window.setTimeout(() => setAck((cur) => (cur === t(key, { name: guest.name }) ? null : cur)), 3200)
+  }
   const pickOnMap = (id: string) => {
     const place = places.find((p) => p.id === id)
     if (!place) return
@@ -304,20 +300,17 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     if (isUsedElsewhere(itinerary, dayIndex, id, places)) return setNotice(t(NOTICE_KEY.used))
     setDay({ picks: [...pickedIds(day), id] })
     setNotice('')
+    if (must.includes(id)) {
+      const picked = new Set(itinerary.days.flatMap((d) => pickedIds(d)))
+      picked.add(id)
+      const hit = must.filter((m) => picked.has(m)).length
+      showAck(hit === must.length ? 'ui.planner.ack_all' : hit * 2 >= must.length ? 'ui.planner.ack_some' : 'ui.planner.ack_first')
+    }
   }
 
   // 순번은 시간표의 시작 시간 순서이다. 시작 시간을 바꾸면 다시 매긴다. 날짜별로 따로 매긴다.
   const mapMarkers = pickedIds(day).map((id, i) => ({ placeId: id, order: i + 1, day: dayIndex + 1 }))
   const rentalCount = rentalDays(itinerary)
-
-  // 필수 장소 한 줄이다. 핀 아이콘과 장소 이름과 상태 글자 순서로 같은 줄에 맞춘다.
-  const mustItem = (id: string, at: number) => (
-    <>
-      <PlaceIcon id={id} done={at >= 0} />
-      <span className="must-name">{shortName(nameOf(id))}</span>
-      <em className="must-day">{at < 0 ? t('ui.planner.not_placed') : t('ui.common.day_n', { day: at + 1 })}</em>
-    </>
-  )
 
   const guestPanel = (
       <section className="panel cream guest-panel" aria-label={t('ui.planner.guest_label')}>
@@ -330,16 +323,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         </div>
         <ul className="tag-stickers" aria-label={t('ui.planner.gauge_tags')}>
           {guest.preferredTags.map((tag) => <li key={tag}><img src={stickerOfTag(tag)} alt="" /><span>{tagLabel(tag)}</span></li>)}
-        </ul>
-        <ul className="must-list" aria-label={t('ui.planner.required_list')}>
-          {must.map((id) => {
-            const at = itinerary.days.findIndex((d) => pickedIds(d).includes(id))
-            return (
-              <li key={id} className={at < 0 ? 'missing' : ''}>
-                {mustItem(id, at)}
-              </li>
-            )
-          })}
         </ul>
       </section>
   )
@@ -580,16 +563,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       <section className="panel cream step-panel" aria-label={t('ui.planner.required_list')}>
         <h2 className="sub">{t('ui.planner.places_title', { day: dayIndex + 1 })}</h2>
         <p className="map-hint">{t('ui.planner.map_hint')}</p>
-        <div className="required-row">
-          {must.map((id) => {
-            const at = itinerary.days.findIndex((d) => pickedIds(d).includes(id))
-            return (
-              <button key={id} type="button" className={`required-chip ${at < 0 ? 'missing' : 'placed'}`} onClick={() => { setPlaceQuad(quadrantOf(id)); pickOnMap(id) }}>
-                {mustItem(id, at)}
-              </button>
-            )
-          })}
-        </div>
         <p className="field-note">{pickedIds(day).map((id) => shortName(nameOf(id))).join(' > ') || t('ui.planner.no_places')}</p>
         {notice && <p className="warn notice" role="alert">{notice}</p>}
       </section>
@@ -599,8 +572,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           places={places}
           focusId={focusId}
           markers={mapMarkers}
-          otherDays={Object.fromEntries(must.map((id) => [id, itinerary.days.findIndex((d) => pickedIds(d).includes(id))]).filter(([id, at]) => (at as number) >= 0 && at !== dayIndex && !pickedIds(day).includes(id as string)).map(([id, at]) => [id, (at as number) + 1]))}
-          requiredIds={must}
+          otherDays={{}}
+          requiredIds={[]}
           routes={[]}
           homes={null}
           onPlaceClick={pickOnMap}
@@ -631,7 +604,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           legs={legs}
           bounds={bounds}
           arrivalMinute={dayIndex === 0 ? ticket.arrivalMinute : null}
-          requiredIds={must}
+          requiredIds={[]}
           activeId={active}
           rental={rental}
           checkIn={checkInRow}
@@ -660,14 +633,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           {' '}{t('ui.planner.day_lodgings', { morning: start.name, night: end.name })}{rental ? t('ui.planner.day_rental') : ''}
           {day.placements.length > 0 && ` ${t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) + luggagePenalty(itinerary, dayIndex, places) })}`}
         </p>
-        {missing.length > 0 && (
-          <div className="warn" role="status">
-            {t('ui.planner.missing')}{' '}
-            {missing.map((id) => (
-              <button key={id} type="button" className="ghost small" onClick={() => restoreRequired(id)}>{t('ui.planner.restore', { name: nameOf(id) })}</button>
-            ))}
-          </div>
-        )}
         {warnings.filter((w) => w.kind !== 'required').map((w) => <p key={w.text} className="warn">{w.text}</p>)}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
@@ -737,7 +702,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             </table>
           </section>
         ))}
-        {missing.length > 0 && <p className="warn">{t('ui.planner.missing')} {missing.map((id) => shortName(nameOf(id))).join(', ')}</p>}
+        {missing.length > 0 && <p className="warn">{t('ui.planner.missing_hint')}</p>}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
       <button type="button" className="ghost" onClick={() => goStep(STEP_TABLE)}>{t('ui.proposal.edit')}</button>
@@ -746,6 +711,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
 
   return (
     <main className="desk-screen planner-desk">
+      {ack && <button type="button" className="guest-ack" role="status" onClick={() => setAck(null)}>{ack}</button>}
       <Hud
         dayLabel={t('ui.hud.day_value', { day: step === STEP_FLIGHT ? 0 : dayIndex + 1 })}
         totalDays={itinerary.days.length}

@@ -462,5 +462,11 @@
   "ui.planner.checkin_auto": "{name} 체크인. 하루 끝에 돌아와 체크인합니다.",
   "ui.planner.checkin_auto_option": "자동(하루 끝)",
   "ui.planner.checkout_card": "아침 숙소 체크아웃 마감",
-  "ui.guide.step_checkin": "{name}에 도착해 체크인합니다."
+  "ui.guide.step_checkin": "{name}에 도착해 체크인합니다.",
+  "ui.guest.hint_label": "꼭 가고 싶은 곳은 따로 알려 주지 않습니다. 선호 태그와 사정을 보고 골라 보세요.",
+  "ui.planner.missing_hint": "손님이 마음에 두었던 곳이 아직 일정에 없는 것 같습니다.",
+  "ui.planner.ack_first": "{name}: 어, 여기 가 보고 싶었던 곳이에요!",
+  "ui.planner.ack_some": "{name}: 제 취향이 반영된 곳이 많네요. 좋아요!",
+  "ui.planner.ack_all": "{name}: 제가 마음에 두었던 곳을 모두 챙겨 주셨네요!",
+  "ui.summary.must_result": "손님이 마음에 둔 곳 {total}곳 중 {hit}곳을 일정에 넣었습니다."
 }

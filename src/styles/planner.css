@@ -352,3 +352,7 @@
 .tl-checkin.early { outline: 2px solid var(--orange-2); }
 .tl-checkin.auto { opacity: 0.85; }
 .tl-fixed.checkout, .tl-fixed.departure { background: var(--paper-2); }
+
+/* 손님의 반응 말풍선. 장소를 고르면 잠시 뜬다. */
+.guest-ack { position: fixed; z-index: 30; left: 50%; top: 64px; transform: translateX(-50%); max-width: min(92vw, 420px); padding: 10px 14px; border: 2px solid var(--ink-deep); border-radius: 12px; background: var(--paper); color: var(--ink-deep); font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); animation: ack-in 0.2s ease-out; }
+@keyframes ack-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }

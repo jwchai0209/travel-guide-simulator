@@ -5,7 +5,7 @@ import { cities } from './data/cities'
 import { pickGuest } from './data/guests'
 import { places } from './data/places'
 import type { BudgetLevel, City, Guest } from './data/types'
-import { createItinerary, requiredIds } from './game/itinerary'
+import { createItinerary } from './game/itinerary'
 import { guestPortraits } from './data/characters'
 import { tagLabel } from './data/tags'
 import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
@@ -27,7 +27,6 @@ import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
 import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
-import PlaceIcon from './ui/PlaceIcon'
 import Stage from './ui/Stage'
 import { Party } from './ui/Sprite'
 import MotionImg from './ui/MotionImg'
@@ -113,10 +112,7 @@ export default function App() {
             <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
             <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
             <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
-            <p className="request-required">{t('ui.guest.required_label')}</p>
-            <ul className="pin-list">
-              {requiredIds(guest).map((id) => { const name = places.find((p) => p.id === id)?.name ?? id; return <li key={id} className={name.length > 7 ? 'long' : ''}><PlaceIcon id={id} /> {name}</li> })}
-            </ul>
+            <p className="request-required">{t('ui.guest.hint_label')}</p>
             </div>
             <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
               <div className="instax-photo">{guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="instax-icon">{guest.icon}</span>}</div>

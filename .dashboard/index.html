@@ -12,14 +12,15 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .b{padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.b.완료{color:var(--ok)}.b.부분{color:var(--part)}.b.미완료{color:var(--bad)}
 </style></head><body><main>
 <h1>개발 현황 대시보드</h1>
-<div class="mute">보고서 110건. 마지막 보고서 날짜 2026-12-23. 생성 스크립트 scripts/build-dashboard.mjs</div>
+<div class="mute">보고서 111건. 마지막 보고서 날짜 2026-12-23. 생성 스크립트 scripts/build-dashboard.mjs</div>
 <div class="cards">
-<div class="card">세션 보고서<b>82</b></div>
-<div class="card">최신 세션<b>84</b>미분류</div>
-<div class="card">최신 세션 미해결<b>3</b></div>
+<div class="card">세션 보고서<b>83</b></div>
+<div class="card">최신 세션<b>85</b>미분류</div>
+<div class="card">최신 세션 미해결<b>2</b></div>
 <div class="card">작업 보고서<b>28</b></div>
 </div>
 <h2>최근 세션 15건</h2><div class="scroll"><table><tr><th>세션</th><th>날짜</th><th>분류</th><th>대조표 남은 항목</th><th>미해결</th><th>결론</th></tr>
+<tr><td><a href="../.report/%EC%84%B8%EC%85%9885_2026-12-23.md">85</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>-</td><td>2</td><td>사용자 제안대로 손님이 꼭 가고 싶은 장소를 화면에 알리지 않게 바꿨다. 사용자가 선호 태그를 보고 직접 고르고, 필수 장소를 고르면 손님이 반응한다. 완료이다. 타입 검사와 린트와 단위 테스트 176개와 빌드가 통과했다. 브라우저에서 필수 목록이 사라진 것과 반응 말풍선이 뜨는 것을 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9884_2026-12-23.md">84</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/10</td><td>3</td><td>사용자가 확정한 하루의 틀 규칙을 구현했다. 체크인 카드와 공항 출발과 마지막날 공항 직행과 연박 체크아웃 미표시와 이동 수단별 짐 감점과 수면 계수와 숙소별 얼리 체크인이다. 완료이다. 타입 검사와 린트와 검증과 단위 테스트 176개와 빌드가 통과했다. 브라우저에서 체크인 선택과 마지막날 고정 카드를 확인했고 끝까지 진행하는 흐름도 오류 없이 돌았다. 남은 것은 체크인 카드를 끌어서 옮기는...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9883_2026-12-23.md">83</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/9</td><td>2</td><td>사용자 요청 가운데 충돌 정책의 남은 일 전부와 장소를 다른 날로 옮기는 기능을 구현했다. 하루의 틀과 지도는 사용자의 결정을 반영해 기획 초안을 2판으로 고쳤다. 구현한 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 160개와 빌드가 통과했다. 브라우저에서 옮기기와 삭제를 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9882_2026-12-23.md">82</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/7</td><td>2</td><td>PM-001(일정 시간 충돌 정책)의 추천은 이미 승인되어 구현된 방식(확정 차단과 서버 거절)과 같다. 검토 결과와 남은 일을 .drafts/conflict-policy-plan.md 로 올렸다. 검토 중 새로 알게 된 사실이 둘 있다. 충돌을 만드는 편집에 장소 삭제와 렌터카 계획 변경이 있다. 이동 수단 바꾸기는 충돌을 만들지 않는다. 수정 경로로 충돌 항목마다 고치러 가기 단추를 넣었...</td></tr>
@@ -34,7 +35,6 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9873_2026-12-22.md">73</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>1/8</td><td>4</td><td>사용자 요청 여덟 항목을 처리했다. 미니게임 규칙과 사무실 화면과 스타일 파일 분리는 구현했다. 나머지는 기획 문서에 반영했다. 타입 검사와 린트와 검증과 단위 테스트 98개와 빌드가 통과했다. 배포는 푸시와 자동 검증 뒤에 한다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9872_2026-12-22.md">72</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>0/8</td><td>5</td><td>사용자 요청 여덟 항목을 처리했다. 코드 변경 두 건은 구현하고 검증했다. 하나는 미니게임 체력 규칙 변경이다. 다른 하나는 옛 저장의 이어하기 호환이다. 나머지는 문서이다. 타입 검사와 린트와 검증과 단위 테스트 98개와 빌드가 통과했다. 브라우저로 미니게임 창이 열리고 불이익 안내가 나오는 것을 확인했다. 배포는 푸시와 자동 검증 뒤에 한다. 이 보고서를 쓰는 시점에는 배포하지 않았다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9871_2026-12-22.md">71</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>1/12</td><td>3</td><td>사용자 요청 열두 항목 가운데 코드로 바로 할 수 있는 것은 구현했고, 설계 결정이 필요한 큰 항목은 기획 초안으로 올렸다. 구현한 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 91개와 빌드가 통과했다. 미니게임 대화상자 수정과 미니게임 체력 조건은 실제 브라우저 자동 조작으로 확인했다. 배포는 푸시와 자동 검증 뒤에 한다.</td></tr>
-<tr><td><a href="../.report/%EC%84%B8%EC%85%9870_2026-12-21.md">70</a></td><td>2026-12-21</td><td><span class="b 미분류">미분류</span></td><td>2/8</td><td>4</td><td>요청 항목은 모두 처리했다. 폴드 기기 화면 문제는 원인을 확인하지 못했다. 방어 장치와 진단 표시를 넣었고 폴드 기기에서의 확인은 사용자가 해야 한다. 나머지는 완료이다. 타입 검사와 린트와 검증과 단위 테스트 74개와 빌드가 통과했다. 이어하기와 화면 렌더링은 실제 브라우저 자동 조작으로 다시 확인했다. 배포는 이 보고서의 푸시 뒤에 한다.</td></tr>
 </table></div>
 <h2>작업 보고서 최근 15건</h2><div class="scroll"><table><tr><th>보고서</th><th>날짜</th><th>분류</th><th>결론</th></tr>
 <tr><td><a href="../.report/office-art-2026-12-22.md">office-art-2026-12-22</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>[휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#office-art-2026-12-22) · 워크플로 푸시 후 갱신</td></tr>
