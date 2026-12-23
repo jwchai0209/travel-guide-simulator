@@ -62,3 +62,18 @@ html.mini-lock, html.mini-lock body { overflow: hidden; overscroll-behavior: non
   .merge-cell { font-size: clamp(0.9rem, 5dvh, 1.6rem); }
 }
 .merge-info > span:first-child { font-size: 0.95rem; }
+/* 카드 짝 맞추기와 주문 기억과 순서 따라 하기 */
+.card-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: min-content; gap: 8px; align-content: center; }
+.card { aspect-ratio: 3 / 4; min-height: 0; padding: 0; font-size: clamp(1.8rem, 9dvw, 3rem); border-radius: 14px; border: 3px solid #f5d98b; border-bottom-width: 6px; background: linear-gradient(#2e7da0, #1b516b); color: #fff; display: grid; place-items: center; touch-action: manipulation; }
+.card.face { background: linear-gradient(#fff9e6, #f1deb0); color: #000; }
+.card.done { opacity: 0.55; border-color: #5ad07a; }
+.mini-option.right { outline: 4px solid #5ad07a; }
+.mini-option.wrong { outline: 4px solid #c0392b; }
+.seq-grid { flex: 1; min-height: 0; max-height: 60dvh; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
+.seq-lamp { min-height: 0; font-size: clamp(2.4rem, 14dvw, 4rem); border-radius: 18px; border: 3px solid #f5d98b; border-bottom-width: 6px; background: rgba(0, 0, 0, 0.4); color: #fff; opacity: 0.55; transition: opacity 80ms, transform 80ms, background 80ms; touch-action: manipulation; }
+.seq-lamp.lit { opacity: 1; background: radial-gradient(#ffe8a3, #e8833a); transform: scale(1.04); box-shadow: 0 0 24px #ffd479; }
+.seq-lamp:disabled { opacity: 0.55; }
+.seq-lamp.lit:disabled { opacity: 1; }
+@media (max-height: 460px) {
+  .card-grid { grid-template-columns: repeat(4, 1fr); max-height: none; }
+}

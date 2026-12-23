@@ -1,6 +1,9 @@
 import MiniGame from './MiniGame'
 import MiniStage from './MiniStage'
+import CardMatch from './CardMatch'
 import FruitMerge from './FruitMerge'
+import OrderMemory from './OrderMemory'
+import SequenceTap from './SequenceTap'
 import SeafoodFind from './SeafoodFind'
 import type { MiniGame as Def } from './game/minigames'
 
@@ -20,7 +23,13 @@ export default function MiniHost({ game, note, onDone, onSkip }: Props) {
         ? <SeafoodFind rule={game.rule} onDone={onDone} onSkip={onSkip} />
         : game.kind === 'merge'
           ? <FruitMerge rule={game.rule} onDone={onDone} onSkip={onSkip} />
-          : <MiniGame game={game} onDone={onDone} onSkip={onSkip} />}
+          : game.kind === 'card'
+            ? <CardMatch pool={game.pool ?? []} rule={game.rule} onDone={onDone} onSkip={onSkip} />
+            : game.kind === 'order'
+              ? <OrderMemory game={game} rule={game.rule} onDone={onDone} onSkip={onSkip} />
+              : game.kind === 'sequence'
+                ? <SequenceTap lamps={game.pool ?? []} rule={game.rule} onDone={onDone} onSkip={onSkip} />
+                : <MiniGame game={game} onDone={onDone} onSkip={onSkip} />}
     </MiniStage>
   )
 }

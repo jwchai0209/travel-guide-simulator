@@ -7,7 +7,7 @@ import { t } from '../strings'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge'
+export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'order' | 'sequence'
 
 export interface MiniGame {
   placeId: string
@@ -27,26 +27,29 @@ export interface MiniGame {
 // 이름과 규칙 문구는 스트링 파일에서 가져온다. 키는 minigame.<장소 식별자>.name 과 minigame.<장소 식별자>.rule 이다.
 const g = (placeId: string, kind: MiniKind, secs: number, extra: Partial<MiniGame>): MiniGame => ({ placeId, name: t(`minigame.${placeId}.name`), rule: t(`minigame.${placeId}.rule`), kind, secs, ...extra })
 
+// 주문 기억의 한 판 길이(초)이다. 세 번 이어서 하며 한 번에 보기와 고르기와 판정이 있다.
+const ORDER_SECS = Math.ceil(balance.memoryGames.order.rounds * (balance.memoryGames.order.showSecs + balance.memoryGames.order.answerSecs + balance.memoryGames.order.judgedMs / 1000))
+
 export const MINIGAMES: MiniGame[] = [
   g('fish-market', 'pick', 4, { pool: ['🐟', '🦐', '🦑', '🐙', '🦀', '🐠'] }),
   g('lighthouse', 'shutter', 4, { subject: '⛵', scene: '🗼' }),
   g('wave-beach-promenade', 'shutter', 3, { subject: '🐚', scene: '🌊' }),
-  g('old-town-cafe-street', 'pick', 4, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
-  g('history-museum', 'pick', 4, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
+  g('old-town-cafe-street', 'order', ORDER_SECS, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
+  g('history-museum', 'card', balance.memoryGames.card.secs, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
   g('harbor-cruise', 'swipe', 4, { pool: ['⚓', '🌊', '🐋', '🦭', '🐧'] }),
   g('dawn-fish-tour', 'pick', 4, { pool: ['🐟', '🐡', '🐠', '🦈', '🐙', '🦑'] }),
   g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️' }),
-  g('traditional-market-food-alley', 'pick', 4, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
+  g('traditional-market-food-alley', 'order', ORDER_SECS, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
   g('coastal-bike-path', 'swipe', 3, { pool: ['🌊'] }),
   g('kids-ocean-center', 'pick', 4, { pool: ['🐢', '🐬', '🐙', '🦀', '🐠', '🦭'] }),
-  g('night-market', 'pick', 6, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
+  g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧'] }),
   g('seafood-street', 'find', balance.seafood.secs, {}),
   g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
   g('old-town-alley-tour', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),
   g('beach-cafe', 'merge', 30, { rule: t('minigame.beach-cafe.rule', { drops: balance.fruitMerge.drops, target: balance.fruitMerge.target }) }),
   g('scenic-train', 'shutter', 4, { subject: '🏔️', scene: '🚂' }),
   g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️' }),
-  g('salt-warehouse-gallery', 'pick', 4, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
+  g('salt-warehouse-gallery', 'card', balance.memoryGames.card.secs, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
   g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙' }),
 ]
 

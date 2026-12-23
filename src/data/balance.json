@@ -100,6 +100,11 @@
     "shutterPeriodMs": 1800,
     "swipeMinDistance": 30
   },
+  "memoryGames": {
+    "card": { "pairs": 4, "secs": 30, "mismatchMs": 700, "foundShare": 0.6 },
+    "order": { "rounds": 3, "showSecs": 2, "answerSecs": 5, "judgedMs": 800 },
+    "sequence": { "lamps": 4, "maxLen": 5, "flashMs": 500, "gapMs": 200 }
+  },
   "fruitMerge": {
     "drops": 15,
     "target": 5,
