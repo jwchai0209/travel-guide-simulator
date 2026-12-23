@@ -12,14 +12,15 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .b{padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.b.완료{color:var(--ok)}.b.부분{color:var(--part)}.b.미완료{color:var(--bad)}
 </style></head><body><main>
 <h1>개발 현황 대시보드</h1>
-<div class="mute">보고서 120건. 마지막 보고서 날짜 2026-12-23. 생성 스크립트 scripts/build-dashboard.mjs</div>
+<div class="mute">보고서 121건. 마지막 보고서 날짜 2026-12-24. 생성 스크립트 scripts/build-dashboard.mjs</div>
 <div class="cards">
-<div class="card">세션 보고서<b>92</b></div>
-<div class="card">최신 세션<b>94</b>미분류</div>
+<div class="card">세션 보고서<b>93</b></div>
+<div class="card">최신 세션<b>95</b>미분류</div>
 <div class="card">최신 세션 미해결<b>1</b></div>
 <div class="card">작업 보고서<b>28</b></div>
 </div>
 <h2>최근 세션 15건</h2><div class="scroll"><table><tr><th>세션</th><th>날짜</th><th>분류</th><th>대조표 남은 항목</th><th>미해결</th><th>결론</th></tr>
+<tr><td><a href="../.report/%EC%84%B8%EC%85%9895_2026-12-24.md">95</a></td><td>2026-12-24</td><td><span class="b 미분류">미분류</span></td><td>0/7</td><td>1</td><td>사용자 테스트 피드백 중 바로 고칠 수 있는 네 가지를 반영했다. 완료이다. 과일 합치기 재기획과 사진찍기 NPC 게임과 탑뷰 달리기는 아직 하지 않았다. 타입 검사와 린트와 검증과 단위 테스트 226개와 빌드가 통과했고 세 화면 크기에서 스크롤이 없는 것을 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9894_2026-12-23.md">94</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/5</td><td>1</td><td>카드 짝 맞추기와 주문 기억과 순서 따라 하기를 구현해 선택형 5곳을 교체했다. 완료이다. 타입 검사와 린트와 검증과 단위 테스트 225개와 빌드가 통과했다. 브라우저에서 세 화면 크기로 스크롤이 없는 것과 세 게임의 결과 화면까지 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9893_2026-12-23.md">93</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/6</td><td>1</td><td>과일 합치기(칸형)를 구현하고 해변 카페에 적용했다. 해산물 찾기 미리보기에 어종 그림을 더했다. 완료이다. 타입 검사와 린트와 검증과 단위 테스트 217개와 빌드가 통과했다. 브라우저에서 세 화면 크기로 스크롤이 없는 것과 한 판을 끝까지 하는 것을 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9892_2026-12-23.md">92</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/5</td><td>2</td><td>해산물 찾기를 5종과 이름 미리보기 방식으로 바꿨다. 완료이다. 타입 검사와 린트와 검증과 단위 테스트 208개와 빌드가 통과했다. 브라우저에서 미리보기 5개 이름 표시와 3초 뒤 가림과 8초 뒤 이름 재표시를 확인했다.</td></tr>
@@ -34,7 +35,6 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9883_2026-12-23.md">83</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/9</td><td>2</td><td>사용자 요청 가운데 충돌 정책의 남은 일 전부와 장소를 다른 날로 옮기는 기능을 구현했다. 하루의 틀과 지도는 사용자의 결정을 반영해 기획 초안을 2판으로 고쳤다. 구현한 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 160개와 빌드가 통과했다. 브라우저에서 옮기기와 삭제를 확인했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9882_2026-12-23.md">82</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/7</td><td>2</td><td>PM-001(일정 시간 충돌 정책)의 추천은 이미 승인되어 구현된 방식(확정 차단과 서버 거절)과 같다. 검토 결과와 남은 일을 .drafts/conflict-policy-plan.md 로 올렸다. 검토 중 새로 알게 된 사실이 둘 있다. 충돌을 만드는 편집에 장소 삭제와 렌터카 계획 변경이 있다. 이동 수단 바꾸기는 충돌을 만들지 않는다. 수정 경로로 충돌 항목마다 고치러 가기 단추를 넣었...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%9881_2026-12-23.md">81</a></td><td>2026-12-23</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>3</td><td>사용자 요청 가운데 충돌 정책(A와 C)과 숙소 말풍선은 구현했고 하루의 틀과 지도 엔진은 기획 초안으로 올렸다. 구현한 두 항목은 완료이다. 타입 검사와 린트와 검증과 단위 테스트 149개와 빌드가 통과했다. 브라우저로 두 항목을 확인했다. 기획 초안은 승인 뒤에 구현한다.</td></tr>
-<tr><td><a href="../.report/%EC%84%B8%EC%85%9880_2026-12-22.md">80</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>2</td><td>사용자 요청대로 현재 코드의 일정 배치 규칙을 기획서로 정리했고, 그 규칙으로 일정 합법 검사를 구현했다. 완료이다. 타입 검사와 린트와 검증과 단위 테스트 149개와 빌드가 통과했다. 플레이 시간 기반 이상치 거절은 사용자 지시대로 후속 세션으로 미뤘다.</td></tr>
 </table></div>
 <h2>작업 보고서 최근 15건</h2><div class="scroll"><table><tr><th>보고서</th><th>날짜</th><th>분류</th><th>결론</th></tr>
 <tr><td><a href="../.report/office-art-2026-12-22.md">office-art-2026-12-22</a></td><td>2026-12-22</td><td><span class="b 미분류">미분류</span></td><td>[휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#office-art-2026-12-22) · 워크플로 푸시 후 갱신</td></tr>

@@ -101,9 +101,9 @@
     "swipeMinDistance": 30
   },
   "memoryGames": {
-    "card": { "pairs": 4, "secs": 30, "mismatchMs": 700, "foundShare": 0.6 },
+    "card": { "pairs": 6, "secs": 25, "mismatchMs": 700, "foundShare": 0.6 },
     "order": { "rounds": 3, "showSecs": 2, "answerSecs": 5, "judgedMs": 800 },
-    "sequence": { "lamps": 4, "maxLen": 5, "flashMs": 500, "gapMs": 200 }
+    "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 350, "gapMs": 100 }
   },
   "fruitMerge": {
     "drops": 15,

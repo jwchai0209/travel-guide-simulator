@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { FIND_COUNT, FIND_PREVIEW_SECS, FIND_SECS, SEAFOOD, findScore, hitIndex, pickTargets } from './seafoodFind'
+import { FIND_COUNT, FIND_PREVIEW_SECS, FIND_SECS, SEAFOOD, cellOf, findScore, hitIndex, pickTargets } from './seafoodFind'
 
 describe('해산물 찾기', () => {
   it('대상은 서로 다른 5종이다', () => {
@@ -11,14 +11,23 @@ describe('해산물 찾기', () => {
     expect(SEAFOOD.length).toBeGreaterThanOrEqual(FIND_COUNT)
   })
 
-  it('못 찾은 대상 중에서만 맞는다. 순서는 상관없다', () => {
+  it('대상이 있는 칸 어디를 눌러도 맞고 다른 칸은 틀린다. 순서는 상관없다', () => {
     const t = pickTargets(() => 0.3)
     const found = t.map(() => false)
     const last = t[FIND_COUNT - 1]
-    expect(hitIndex(t, found, last.x * 100, last.y * 100, 100, 100)).toBe(FIND_COUNT - 1)
+    const [cx, cy] = cellOf(last.x, last.y)
+    // 칸의 네 모서리 근처도 맞는다.
+    for (const [fx, fy] of [[0.05, 0.05], [0.95, 0.05], [0.05, 0.95], [0.95, 0.95]]) {
+      expect(hitIndex(t, found, ((cx + fx) / 3) * 100, ((cy + fy) / 4) * 100, 100, 100)).toBe(FIND_COUNT - 1)
+    }
     found[FIND_COUNT - 1] = true
     expect(hitIndex(t, found, last.x * 100, last.y * 100, 100, 100)).toBe(-1)
     expect(hitIndex(t, found, 0, 0, 0, 0)).toBe(-1)
+  })
+
+  it('모든 어종은 서로 다른 칸에 있다', () => {
+    const cells = SEAFOOD.map((s) => cellOf(s.x, s.y).join(','))
+    expect(new Set(cells).size).toBe(SEAFOOD.length)
   })
 
   it('점수는 찾은 개수와 모두 찾았을 때 남은 시간으로 정한다', () => {

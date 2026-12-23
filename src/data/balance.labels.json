@@ -124,6 +124,8 @@
     },
     "sequence": {
       "lamps": "순서 따라 하기의 등 개수",
+      "startLen": "처음 보여 주는 순서의 길이",
+      "maxMistakes": "이 횟수만큼 틀리면 끝난다",
       "maxLen": "맞춰야 하는 가장 긴 순서",
       "flashMs": "등이 켜져 있는 시간(ms)",
       "gapMs": "등과 등 사이의 쉬는 시간(ms)"

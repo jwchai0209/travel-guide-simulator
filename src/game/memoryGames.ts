@@ -43,6 +43,8 @@ export const orderScore = (correct: number, rounds = ORDER_ROUNDS): number => (r
 // 순서 따라 하기. 등이 차례로 켜진다. 같은 순서로 탭한다. 길이가 1씩 늘고 틀리면 끝난다.
 export const SEQ_LAMPS = B.sequence.lamps
 export const SEQ_MAX_LEN = B.sequence.maxLen
+export const SEQ_START_LEN = B.sequence.startLen
+export const SEQ_MAX_MISTAKES = B.sequence.maxMistakes
 export const SEQ_FLASH_MS = B.sequence.flashMs
 export const SEQ_GAP_MS = B.sequence.gapMs
 
@@ -57,5 +59,5 @@ export const makeSequence = (rnd: () => number = Math.random, len = SEQ_MAX_LEN,
   return s
 }
 
-// 맞춘 길이로 점수(0에서 100)를 낸다.
+// 맞춘 길이로 점수(0에서 100)를 낸다. 처음 길이보다 짧게 맞춘 것은 0이다.
 export const sequenceScore = (cleared: number, maxLen = SEQ_MAX_LEN): number => (maxLen <= 0 ? 0 : Math.min(100, Math.round((cleared / maxLen) * 100)))

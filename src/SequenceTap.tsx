@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, makeSequence, sequenceScore } from './game/memoryGames'
+import { SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, makeSequence, sequenceScore } from './game/memoryGames'
 import { t } from './strings'
 
 interface Props {
@@ -11,18 +11,22 @@ interface Props {
 
 type Phase = 'watch' | 'input' | 'over'
 
-// 순서 따라 하기. 등이 차례로 켜진다. 같은 순서로 탭한다. 길이가 1씩 늘고 틀리면 끝난다.
+// 배경 위에 등이 놓이는 자리이다. 화면 비율(퍼센트)이다.
+const SPOTS: [number, number][] = [[20, 18], [52, 12], [82, 20], [26, 50], [58, 46], [84, 58], [18, 82], [50, 78], [80, 86]]
+
+// 순서 따라 하기. 야시장 배경에 놓인 등이 차례로 켜진다. 같은 순서로 탭한다. 길이가 늘고 두 번 틀리면 끝난다.
 export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
   const [seq] = useState(() => makeSequence())
-  const [len, setLen] = useState(1)
+  const [len, setLen] = useState(SEQ_START_LEN)
   const [phase, setPhase] = useState<Phase>('watch')
   const [lit, setLit] = useState<number | null>(null)
   const [step, setStep] = useState(0)
   const [cleared, setCleared] = useState(0)
-  const [bad, setBad] = useState(false)
+  const [mistakes, setMistakes] = useState(0)
+  const [replay, setReplay] = useState(0)
   const finished = phase === 'over'
 
-  // 지금 길이만큼 등을 차례로 켠다.
+  // 지금 길이만큼 등을 차례로 켠다. 틀린 뒤에도 같은 길이를 다시 보여 준다.
   useEffect(() => {
     if (phase !== 'watch') return
     let i = 0
@@ -32,15 +36,22 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
       setLit(seq[i])
       id = window.setTimeout(() => { setLit(null); i++; id = window.setTimeout(play, SEQ_GAP_MS) }, SEQ_FLASH_MS)
     }
-    id = window.setTimeout(play, 500)
+    id = window.setTimeout(play, 600)
     return () => window.clearTimeout(id)
-  }, [phase, len, seq])
+  }, [phase, len, seq, replay])
 
   const tap = (lamp: number) => {
     if (phase !== 'input') return
     setLit(lamp)
     window.setTimeout(() => setLit(null), 150)
-    if (lamp !== seq[step]) { setBad(true); setPhase('over'); return }
+    if (lamp !== seq[step]) {
+      const m = mistakes + 1
+      setMistakes(m)
+      if (m >= SEQ_MAX_MISTAKES) { setPhase('over'); return }
+      setReplay((r) => r + 1)
+      setPhase('watch')
+      return
+    }
     if (step + 1 < len) { setStep(step + 1); return }
     setCleared(len)
     if (len >= SEQ_MAX_LEN) { setPhase('over'); return }
@@ -52,11 +63,11 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
   return (
     <div className="mini-game">
       <p className="mini-rule">{rule}</p>
-      <p className="mini-marks">{t('minigame.sequence.progress', { len, max: SEQ_MAX_LEN })}</p>
-      <p className="find-status mini-target">{phase === 'watch' ? t('minigame.sequence.watch') : phase === 'input' ? t('minigame.sequence.input', { left: len - step }) : bad ? t('minigame.sequence.wrong') : t('minigame.sequence.perfect')}</p>
-      <div className="seq-grid" role="group" aria-label={t('minigame.sequence.board_label')}>
+      <p className="mini-marks">{t('minigame.sequence.progress', { len, max: SEQ_MAX_LEN, lives: SEQ_MAX_MISTAKES - mistakes })}</p>
+      <p className="find-status mini-target">{phase === 'watch' ? t('minigame.sequence.watch') : phase === 'input' ? t('minigame.sequence.input', { left: len - step }) : mistakes >= SEQ_MAX_MISTAKES ? t('minigame.sequence.wrong') : t('minigame.sequence.perfect')}</p>
+      <div className="seq-scene" role="group" aria-label={t('minigame.sequence.board_label')}>
         {Array.from({ length: SEQ_LAMPS }, (_l, i) => (
-          <button key={i} type="button" className={`seq-lamp ${lit === i ? 'lit' : ''}`} disabled={phase !== 'input'} aria-label={t('minigame.sequence.lamp_label', { n: i + 1 })} data-track={`seq.${i}`} onClick={() => tap(i)}>{lamps[i % lamps.length]}</button>
+          <button key={i} type="button" className={`seq-lamp ${lit === i ? 'lit' : ''}`} style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%` }} disabled={phase !== 'input'} aria-label={t('minigame.sequence.lamp_label', { n: i + 1 })} data-track={`seq.${i}`} onClick={() => tap(i)}>{lamps[i % lamps.length]}</button>
         ))}
       </div>
       {finished && (

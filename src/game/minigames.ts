@@ -42,7 +42,7 @@ export const MINIGAMES: MiniGame[] = [
   g('traditional-market-food-alley', 'order', ORDER_SECS, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
   g('coastal-bike-path', 'swipe', 3, { pool: ['🌊'] }),
   g('kids-ocean-center', 'pick', 4, { pool: ['🐢', '🐬', '🐙', '🦀', '🐠', '🦭'] }),
-  g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧'] }),
+  g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
   g('seafood-street', 'find', balance.seafood.secs, {}),
   g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
   g('old-town-alley-tour', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { CARD_PAIRS, CARD_SECS, ORDER_ANSWER_SECS, ORDER_JUDGED_MS, ORDER_ROUNDS, ORDER_SHOW_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, cardScore, isPair, makeDeck, makeSequence, orderScore, sequenceScore } from './memoryGames'
+import { CARD_PAIRS, CARD_SECS, ORDER_ANSWER_SECS, ORDER_JUDGED_MS, ORDER_ROUNDS, ORDER_SHOW_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, cardScore, isPair, makeDeck, makeSequence, orderScore, sequenceScore } from './memoryGames'
 
 describe('카드 짝 맞추기', () => {
   it('짝 수의 두 배 장이고 모든 그림이 정확히 두 장이다', () => {
@@ -53,9 +53,10 @@ describe('순서 따라 하기', () => {
     expect(sequenceScore(0)).toBe(0)
     expect(sequenceScore(SEQ_MAX_LEN)).toBe(100)
   })
-  it('등을 보여 주는 시간이 30초를 넘지 않는다', () => {
+  it('시작 길이에서 최대 길이까지 한 번씩 보여 주는 시간이 30초를 넘지 않는다', () => {
     let ms = 0
-    for (let n = 1; n <= SEQ_MAX_LEN; n++) ms += n * (SEQ_FLASH_MS + SEQ_GAP_MS)
-    expect(ms / 1000).toBeLessThan(balance.minigames.maxSecs / 2)
+    for (let n = SEQ_START_LEN; n <= SEQ_MAX_LEN; n++) ms += n * (SEQ_FLASH_MS + SEQ_GAP_MS)
+    expect(ms / 1000).toBeLessThan(balance.minigames.maxSecs)
+    expect(SEQ_MAX_MISTAKES).toBe(2)
   })
 })

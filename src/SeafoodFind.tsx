@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
-import { FIND_COUNT, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
+import { FIND_COLS, FIND_COUNT, FIND_ROWS, cellOf, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
 import type { Seafood } from './game/seafoodFind'
 import { t } from './strings'
 
@@ -112,7 +112,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
             {targets.map((s, i) => <li key={s.name} className={found[i] ? 'done' : ''}><span className="find-icon" style={iconStyle(s)} aria-hidden="true" />{s.name}</li>)}
           </ul>
         )}
-        {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={{ left: `${targets[i].x * 100}%`, top: `${targets[i].y * 100}%`, width: `${targets[i].radius * 200}%`, height: `${targets[i].radius * 200}%` }} />)}
+        {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={{ left: `${(cellOf(targets[i].x, targets[i].y)[0] / FIND_COLS) * 100}%`, top: `${(cellOf(targets[i].x, targets[i].y)[1] / FIND_ROWS) * 100}%`, width: `${100 / FIND_COLS}%`, height: `${100 / FIND_ROWS}%` }} />)}
       </div>
       {finished && (
         <>

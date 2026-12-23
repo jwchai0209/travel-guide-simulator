@@ -35,6 +35,8 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   const swipeStart = useRef<[number, number] | null>(null)
   // 스와이프 흔적이다. 패드 안 좌표이다.
   const [trail, setTrail] = useState<[number, number][]>([])
+  // 방금 입력한 방향이다. 잠깐 크게 보인다.
+  const [shownDir, setShownDir] = useState<SwipeDir | null>(null)
   const padRect = useRef<DOMRect | null>(null)
   // 판정이 내려졌는지와 이번 시도가 끝나는 시각(ms)이다. 판정 뒤에는 남은 시간을 1초로 줄인다.
   const judged = useRef(false)
@@ -84,7 +86,11 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
     window.setTimeout(() => setTrail([]), 350)
     if (!s) return
     const dir = swipeDir(e.clientX - s[0], e.clientY - s[1])
-    if (dir) judge(SWIPE_DIRS.indexOf(dir) === round.answer)
+    if (dir) {
+      setShownDir(dir)
+      window.setTimeout(() => setShownDir(null), 500)
+      judge(SWIPE_DIRS.indexOf(dir) === round.answer)
+    }
   }
 
   const trailAt = (e: PointerEvent): [number, number] => {
@@ -144,6 +150,7 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
             onPointerCancel={() => { swipeStart.current = null; setTrail([]) }}
           >
             {t('minigame.common.swipe_pad')}
+            {shownDir && <span className="mini-dir-flash" aria-live="polite">{ARROW[shownDir]}</span>}
             {trail.length > 1 && (
               <svg className="mini-trail" aria-hidden="true"><polyline points={trail.map((p) => p.join(',')).join(' ')} /></svg>
             )}
