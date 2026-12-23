@@ -568,6 +568,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       </section>
       <div className="panel dark map-panel big">
         <PuzzleMap
+          key={dayIndex}
           variant="places"
           places={places}
           focusId={focusId}

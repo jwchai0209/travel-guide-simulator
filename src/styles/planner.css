@@ -356,3 +356,10 @@
 /* 손님의 반응 말풍선. 장소를 고르면 잠시 뜬다. */
 .guest-ack { position: fixed; z-index: 30; left: 50%; top: 64px; transform: translateX(-50%); max-width: min(92vw, 420px); padding: 10px 14px; border: 2px solid var(--ink-deep); border-radius: 12px; background: var(--paper); color: var(--ink-deep); font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); animation: ack-in 0.2s ease-out; }
 @keyframes ack-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 지도 확대 축소. 확대한 지도는 끌어서 옮기므로 브라우저의 끌기를 막는다. 전체 지도에서는 세로 스크롤을 허용한다. */
+.map-wrap { touch-action: pan-y; user-select: none; }
+.map-wrap.zoomed { touch-action: none; }
+.map-zoom-btns { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; z-index: 3; }
+.map-zoom-btns .ghost { min-width: 44px; min-height: 44px; font-size: 1.3rem; font-weight: 900; background: rgba(8, 40, 56, 0.85); color: var(--cream); border: 1px solid var(--cream); }
+.map-zoom-btns .ghost:disabled { opacity: 0.4; }
