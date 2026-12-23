@@ -29,8 +29,12 @@ interface Props {
   requiredIds: string[]
   activeId: string | null
   rental: boolean
-  checkIn: { name: string; time: number; early: boolean; options: number[] } | null
-  onCheckIn: (minute: number) => void
+  // time이 null이면 체크인 카드를 놓지 않은 것이다. 하루 끝에 숙소로 돌아오는 것이 체크인이다.
+  checkIn: { name: string; time: number | null; early: boolean; options: number[]; standard: number } | null
+  onCheckIn: (minute: number | null) => void
+  // 아침 숙소의 체크아웃 마감과 마지막날의 출발 비행기 시각이다. 없으면 null이다.
+  checkOutMinute: number | null
+  departureMinute: number | null
   onSelect: (placeId: string | null) => void
   // 카드를 시간대에 놓는다. 시작 시각은 화면 밖에서 정한다.
   onDrop: (placeId: string, band: { from: number; to: number }) => void
@@ -46,7 +50,7 @@ interface Props {
   conflictIds: string[]
 }
 
-export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace, dayIndex, dayCount, onMoveDay, conflictIds }: Props) {
+export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace, dayIndex, dayCount, onMoveDay, conflictIds, checkOutMinute, departureMinute }: Props) {
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null)
   const origin = useRef<{ x: number; y: number; id: string; moved: boolean; held: boolean } | null>(null)
   const holdTimer = useRef<number | null>(null)
@@ -224,6 +228,14 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
   const activePlace = activeId ? placeOf(activeId) : null
   const armed = !!activeId && !activePlaced
 
+  // 체크인 시각을 고른다. 자동은 카드를 놓지 않고 하루 끝에 숙소로 돌아오는 것을 체크인으로 본다.
+  const checkInSelect = (c: NonNullable<Props['checkIn']>) => (
+    <select aria-label={t('ui.planner.checkin_time_aria', { name: c.name })} value={c.time ?? ''} onChange={(e) => onCheckIn(e.target.value === '' ? null : Number(e.target.value))}>
+      <option value="">{t('ui.planner.checkin_auto_option')}</option>
+      {c.options.map((m) => <option key={m} value={m}>{formatMinute(m)}</option>)}
+    </select>
+  )
+
   const detail = activePlace && activePlaced && (
     <section className="tl-detail" aria-label={t('ui.planner.tl_detail_aria', { name: activePlace.name })}>
       <h3>{activePlace.name}</h3>
@@ -259,13 +271,18 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
           <strong>{formatMinute(arrivalMinute)}</strong> {t('ui.proposal.row_arrival')}
         </div>
       )}
+      {checkOutMinute !== null && (
+        <div className="tl-fixed checkout" aria-label={t('ui.planner.checkout_card')}>
+          <strong>{formatMinute(checkOutMinute)}</strong> {t('ui.planner.checkout_card')}
+        </div>
+      )}
       <div className="tl-axis">
         {DAY_BANDS.map((b, i) => {
           const enabled = bandEnabled(b)
           const from = b.from * 60
           const to = b.to * 60
           const inBand = placed.filter((pl) => pl.startMinute >= from && pl.startMinute < to)
-          const checkInHere = checkIn && checkIn.time >= from && checkIn.time < to
+          const checkInHere = checkIn && checkIn.time !== null && checkIn.time >= from && checkIn.time < to
           return (
             <section
               key={b.key}
@@ -282,17 +299,26 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
               {!enabled && <p className="field-note">{t('ui.planner.tl_band_off')}</p>}
               {inBand.map((pl) => card(pl.placeId, pl))}
               {checkInHere && checkIn && (
-                <div className="tl-checkin">
-                  <span>{t('ui.planner.checkin_row', { name: checkIn.name })}{checkIn.early && <span className="best-hours">{t('ui.planner.checkin_row_early')}</span>}</span>
-                  <select aria-label={t('ui.planner.checkin_time_aria', { name: checkIn.name })} value={checkIn.time} onChange={(e) => onCheckIn(Number(e.target.value))}>
-                    {checkIn.options.map((m) => <option key={m} value={m}>{formatMinute(m)}</option>)}
-                  </select>
+                <div className={`tl-checkin ${checkIn.early ? 'early' : ''}`}>
+                  <span>{t('ui.planner.checkin_row', { name: checkIn.name })}{checkIn.early && <span className="best-hours">{t('ui.planner.checkin_row_early', { standard: formatMinute(checkIn.standard) })}</span>}</span>
+                  {checkInSelect(checkIn)}
                 </div>
               )}
             </section>
           )
         })}
       </div>
+      {checkIn && checkIn.time === null && (
+        <div className="tl-checkin auto">
+          <span>{t('ui.planner.checkin_auto', { name: checkIn.name })}</span>
+          {checkInSelect(checkIn)}
+        </div>
+      )}
+      {departureMinute !== null && (
+        <div className="tl-fixed departure" aria-label={t('ui.proposal.row_departure')}>
+          <strong>{formatMinute(departureMinute)}</strong> {t('ui.proposal.row_departure')}
+        </div>
+      )}
       {detail}
       {drag && placeOf(drag.id) && <div className="tl-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">{shortName(placeOf(drag.id)!.name)}</div>}
     </div>

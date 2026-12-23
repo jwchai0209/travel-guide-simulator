@@ -207,3 +207,14 @@ describe('저장 버전 2 이전', () => {
     expect(parseSave(JSON.stringify({ ...save, minis: [{ day: 0, placeId: 'p', score: 'z' }] }))).toBeNull()
   })
 })
+
+describe('저장 버전 3 이전', () => {
+  it('버전 3 저장의 체크인 시각은 자동(null)으로 바꿔 읽는다', () => {
+    const save = buildSave(sample('plan'))!
+    const old = JSON.parse(JSON.stringify({ ...save, v: 3 }))
+    old.itinerary.stays = old.itinerary.stays.map((s: { checkIn: unknown }) => ({ ...s, checkIn: 900 }))
+    const back = parseSave(JSON.stringify(old))!
+    expect(back.v).toBe(SAVE_VERSION)
+    expect(back.itinerary!.stays.every((s) => s.checkIn === null)).toBe(true)
+  })
+})

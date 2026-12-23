@@ -100,6 +100,8 @@ export interface LodgingType {
   name: string
   area: Area
   nightCost: number
+  // 표준 체크인 시각이다(0시 기준 분). 이보다 이르게 체크인 카드를 놓으면 얼리 체크인이다.
+  checkInMinute: number
   // 체크인 시각 전에 들어갈 때 내는 얼리 체크인 추가 요금이다.
   earlyCheckInFee: number
   // 숙소에서 쉴 때 한 시간에 회복하는 체력이다.
@@ -115,6 +117,7 @@ export interface Lodging {
   zoneId: string
   area: Area
   nightCost: number
+  checkInMinute: number
   earlyCheckInFee: number
   restPerHour: number
   icon: string

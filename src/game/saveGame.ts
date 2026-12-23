@@ -11,8 +11,8 @@ import type { MiniPick, PickRecord } from './runEffects'
 // 진행 중인 판을 이 브라우저에 저장한다. 새로 고쳐도 같은 자리에서 이어 한다.
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
 export const SAVE_KEY = 'travel-guide-simulator.save'
-// 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
-export const SAVE_VERSION = 3
+// 버전 4는 체크인 시각이 카드 위치(null은 자동)로 바뀌었다. 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
+export const SAVE_VERSION = 4
 export const SAVE_SCREENS = ['guest', 'city', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 
@@ -127,6 +127,11 @@ export function migrateSave(s: unknown): unknown {
   if (cur.v === 1) cur = { ...(migrateTags(cur) as object), v: 2 }
   // 버전 2에는 시드가 없다. 저장 시각과 손님으로 정해서 같은 저장이 늘 같은 시드를 갖게 한다.
   if (cur.v === 2) cur = { ...cur, v: 3, seed: hashSeed(`${String(cur.savedAt)}:${String(cur.guest?.id)}`), picks: [], minis: [] }
+  // 버전 3의 체크인 시각은 숙소 설정값이었다. 지금은 체크인 카드 위치이다. 옛 값은 자동(하루 끝)으로 바꾼다.
+  if (cur.v === 3) {
+    const it = cur.itinerary as { stays?: { checkIn?: unknown }[] } | null | undefined
+    cur = { ...cur, v: 4, itinerary: it && Array.isArray(it.stays) ? { ...it, stays: it.stays.map((s) => ({ ...s, checkIn: null })) } : it }
+  }
   return cur
 }
 

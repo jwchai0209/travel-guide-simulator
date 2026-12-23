@@ -16,7 +16,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, REQUIRED_MISSING_PENALTY, budgetTotal, pushMode, checkOutDeadline, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, findSlot, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -393,11 +393,11 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const nightLodging = dayIndex < itinerary.nights ? stayLodging(itinerary, dayIndex) : null
   const morningStay = dayIndex > 0 ? itinerary.stays[dayIndex - 1] : null
   const morningLodging = dayIndex > 0 ? stayLodging(itinerary, dayIndex - 1) : null
-  const earlyAt = checkInMinuteOf(itinerary, dayIndex)
-  const earlyFee = earlyCheckInFee(itinerary, dayIndex)
+  const earlyAt = checkInMinuteOf(itinerary, dayIndex, places)
+  const earlyFee = earlyCheckInFee(itinerary, dayIndex, places)
   // 새 숙소에 들어가는 날에는 표 맨 위에 체크인 행이 있다. 첫날은 항상 있다.
   const checkInOptions = timeOptions(CHECK_IN.min, CHECK_IN.max)
-  const checkInRow = nightLodging && earlyAt !== null ? { name: nightLodging.name, time: earlyAt, early: earlyAt < CHECK_IN_MINUTE, options: checkInOptions } : null
+  const checkInRow = nightLodging && earlyAt !== null && nightStay ? { name: nightLodging.name, time: nightStay.checkIn, early: earlyAt < nightLodging.checkInMinute, options: checkInOptions, standard: nightLodging.checkInMinute } : null
     const lodgingPanel = (
     <details key={dayIndex} className="panel cream step-panel stay-fold" aria-label={t('ui.planner.lodging_select')}>
       <summary><h2 className="sub">{t('ui.planner.day_lodging', { day: dayIndex + 1 })}</h2></summary>
@@ -435,7 +435,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             </select>
           </label>
           <span className="field-note">
-            {t('ui.planner.checkin_open', { time: clock(CHECK_IN_MINUTE) })} {earlyAt === null ? t('ui.planner.checkin_none') : t('ui.planner.checkin_at', { time: clock(earlyAt) })}
+            {t('ui.planner.checkin_open', { time: clock(nightLodging.checkInMinute) })} {earlyAt === null ? t('ui.planner.checkin_none') : t('ui.planner.checkin_at', { time: clock(earlyAt) })}
             {earlyFee > 0 ? ` ${t('ui.planner.early_fee', { fee: formatWon(earlyFee) })}` : ` ${t('ui.planner.early_fee_none', { fee: formatWon(nightLodging.earlyCheckInFee) })}`}
             {' '}{t('ui.planner.rest_per_hour', { rest: nightLodging.restPerHour, area: AREA_LABEL[nightLodging.area] })}
           </span>
@@ -636,6 +636,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           rental={rental}
           checkIn={checkInRow}
           onCheckIn={(minute) => setStay(dayIndex, { checkIn: minute })}
+          checkOutMinute={dayIndex > 0 ? checkOutDeadline(itinerary, dayIndex) : null}
+          departureMinute={dayIndex === itinerary.days.length - 1 ? ticket.departureMinute : null}
           onSelect={(id) => { setActive(id); if (id) { setLegPick(null); setNotice('') } }}
           onDrop={dropOn}
           onSpan={update}
@@ -656,7 +658,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             ? t('ui.planner.day_line', { day: dayIndex + 1, start: formatMinute(range.start), end: formatMinute(range.end), stay: stayMinutes(day), travel: travelMinutes(itinerary, dayIndex, places) })
             : t('ui.planner.day_line_empty', { day: dayIndex + 1 })}
           {' '}{t('ui.planner.day_lodgings', { morning: start.name, night: end.name })}{rental ? t('ui.planner.day_rental') : ''}
-          {day.placements.length > 0 && ` ${t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) + luggagePenalty(itinerary, dayIndex) })}`}
+          {day.placements.length > 0 && ` ${t('ui.planner.day_score', { bonus: dayBonus(day, places), penalty: dayPenalty(day, places) + luggagePenalty(itinerary, dayIndex, places) })}`}
         </p>
         {missing.length > 0 && (
           <div className="warn" role="status">
@@ -679,7 +681,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       time: `${clock(pl.startMinute)} ~ ${clock(endMinute(pl))}`,
       text: shortName(nameOf(pl.placeId)),
     }))
-    const inAt = checkInMinuteOf(itinerary, i)
+    const inAt = checkInMinuteOf(itinerary, i, places)
     if (inAt !== null) rows.push({ minute: inAt, time: clock(inAt), text: t('ui.planner.checkin_row', { name: stayLodging(itinerary, i).name }) })
     if (i === 0) rows.push({ minute: ticket.arrivalMinute, time: clock(ticket.arrivalMinute), text: t('ui.proposal.row_arrival') })
     if (i === itinerary.days.length - 1) rows.push({ minute: ticket.departureMinute, time: clock(ticket.departureMinute), text: t('ui.proposal.row_departure') })

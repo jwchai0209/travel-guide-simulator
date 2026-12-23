@@ -74,7 +74,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
             ))}
             <h3>{t('ui.summary.trip_title', { guest: guest.name, city: city.name })}</h3>
             <p>{t('ui.summary.trip_length', { nights: itinerary.nights, days: itinerary.nights + 1 })}</p>
-            <p>{t('ui.summary.lodging', { stays: itinerary.stays.map((_s, n) => t('ui.summary.lodging_night', { night: n + 1, name: stayLodging(itinerary, n).name })).join(', '), nights: itinerary.nights, cost: formatWon(lodgingCost(itinerary)), early: formatWon(earlyCheckInCost(itinerary)) })}</p>
+            <p>{t('ui.summary.lodging', { stays: itinerary.stays.map((_s, n) => t('ui.summary.lodging_night', { night: n + 1, name: stayLodging(itinerary, n).name })).join(', '), nights: itinerary.nights, cost: formatWon(lodgingCost(itinerary)), early: formatWon(earlyCheckInCost(itinerary, places)) })}</p>
             <p>{t('ui.summary.rental', { days: rentalDays(itinerary), cost: formatWon(rentalCost(itinerary)) })}</p>
             <p>{t('ui.summary.flight', { name: ticket.name, arrival: formatMinute(ticket.arrivalMinute), departure: formatMinute(ticket.departureMinute), cost: formatWon(flightCost(itinerary, guest)) })}</p>
             {itinerary.days.map((d, i) => {

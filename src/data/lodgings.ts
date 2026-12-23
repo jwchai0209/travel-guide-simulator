@@ -18,6 +18,7 @@ function validate(d: LodgingData): LodgingData {
   for (const l of d.types) {
     if (ids.has(l.id)) throw new Error(`lodgings.json: 중복 id ${l.id}`)
     ids.add(l.id)
+    if (!(l.checkInMinute > 0 && l.checkInMinute < 1440)) throw new Error(`lodgings.json: ${l.id}의 표준 체크인 시각이 하루 밖`)
     if (!(l.earlyCheckInFee >= 0) || !(l.nightCost >= 0) || !(l.restPerHour > 0)) throw new Error(`lodgings.json: ${l.id}의 비용이나 회복량이 잘못됨`)
   }
   const seen = new Set<string>()
@@ -58,7 +59,7 @@ export const AREA_LABEL: Record<Area, string> = { downtown: t('ui.area.downtown'
 export const lodgingId = (typeId: string, zoneId: string) => `${zoneId}-${typeId}`
 export function makeLodging(typeId: string, zoneId: string): Lodging {
   const t = lodgingTypeById(typeId)
-  return { id: lodgingId(t.id, zoneId), typeId: t.id, name: `${zoneName(zoneId)} ${t.name}`, zoneId, area: t.area, nightCost: t.nightCost, earlyCheckInFee: t.earlyCheckInFee, restPerHour: t.restPerHour, icon: t.icon }
+  return { id: lodgingId(t.id, zoneId), typeId: t.id, name: `${zoneName(zoneId)} ${t.name}`, zoneId, area: t.area, nightCost: t.nightCost, checkInMinute: t.checkInMinute, earlyCheckInFee: t.earlyCheckInFee, restPerHour: t.restPerHour, icon: t.icon }
 }
 export const fixedLodgings: Lodging[] = data.lodgings.map((l) => makeLodging(l.typeId, l.zoneId))
 export const isFixedLodging = (typeId: string, zoneId: string) => fixedLodgings.some((l) => l.id === lodgingId(typeId, zoneId))

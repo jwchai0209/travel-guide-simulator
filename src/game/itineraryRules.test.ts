@@ -7,7 +7,8 @@ import { tickets } from '../data/flights'
 import { pickableModes } from '../data/transport'
 import { seedRandom } from '../test/seed'
 import { legMinutes } from './travel'
-import { autoFill, checkPlacement, createItinerary, dropPlacement, endMinute, movePlacementToDay, newPlacement, pushMode, pushSpan, reorderDay, resizeSpan, sortedPlacements } from './itinerary'
+import { AIRPORT } from '../data/zones'
+import { autoFill, checkInMinuteOf, checkOutDeadline, checkPlacement, createItinerary, dayFrame, dayLegs, dayRange, dropPlacement, earlyCheckInFee, luggagePenalty, sleepFactor, staminaTimeline, stayLodging, endMinute, movePlacementToDay, newPlacement, pushMode, pushSpan, reorderDay, resizeSpan, sortedPlacements } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 import { TEST_PRESETS } from './testPresets'
@@ -177,8 +178,8 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
     let conflictsBefore = 0
     for (let i = 0; i < 600; i++) {
       const d = Math.floor(rnd() * it.days.length)
-      const op = Math.floor(rnd() * 10)
-      const label = ['add', 'add', 'add', 'add', 'resize', 'reorder', 'mode', 'remove', 'stay', 'ticket_rental'][op]
+      const op = Math.floor(rnd() * 12)
+      const label = ['add', 'add', 'add', 'add', 'resize', 'reorder', 'mode', 'remove', 'stay', 'ticket_rental', 'checkin', 'checkin'][op]
       if (op <= 3) {
         const p = pick(places)
         const start = 6 * 60 + Math.floor(rnd() * 100) * 10
@@ -205,6 +206,9 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
         const out = CHECK_OUT.min + Math.floor(rnd() * ((CHECK_OUT.max - CHECK_OUT.min) / 30 + 1)) * 30
         const inn = CHECK_IN.min + Math.floor(rnd() * ((CHECK_IN.max - CHECK_IN.min) / 30 + 1)) * 30
         it = { ...it, stays: it.stays.map((s, k) => (k === d ? { ...s, typeId: l.typeId, zoneId: l.zoneId, checkOut: out, checkIn: inn } : s)) }
+      } else if (op >= 10 && d < it.nights) {
+        const pickTime = rnd() < 0.3 ? null : CHECK_IN.min + Math.floor(rnd() * ((CHECK_IN.max - CHECK_IN.min) / 30 + 1)) * 30
+        it = { ...it, stays: it.stays.map((s, k) => (k === d ? { ...s, checkIn: pickTime } : s)) }
       } else if (op === 9) {
         it = { ...it, ticket: pick(tickets).grade, rentalPlan: pick(['none', 'all'] as const) }
       }
@@ -218,7 +222,7 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
     expect(violations).toBe(0)
     expect(it.days.flatMap((x) => x.placements).length).toBeGreaterThan(0)
     // 장소 추가와 슬롯 조절과 순서 바꾸기와 이동 수단 바꾸기는 충돌을 만들지 않는다. 충돌은 숙소와 티켓과 렌터카 계획을 바꿀 때만 생긴다. 장소 삭제는 뒤 일정을 밀어서 충돌을 만들지 않는다.
-    expect(Object.keys(introducedBy).filter((k) => !['stay', 'ticket_rental'].includes(k))).toEqual([])
+    expect(Object.keys(introducedBy).filter((k) => !['stay', 'ticket_rental', 'checkin'].includes(k))).toEqual([])
     expect(Object.values(introducedBy).reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
   })
 })
@@ -234,6 +238,8 @@ describe('충돌 시험 구분', () => {
 
   it('체크아웃을 앞당기면 아침 출발이 마감을 넘어 체크아웃 충돌이 된다', () => {
     const it = createItinerary()
+    const other = fixedLodgings.find((l) => l.id !== stayLodging(it, 0).id)!
+    it.stays[1] = { ...it.stays[1], typeId: other.typeId, zoneId: other.zoneId }
     it.stays[0].checkOut = CHECK_OUT.min
     it.days[1].placements.push(newPlacement(places[0].id, 11 * 60, places))
     expect(codes(it).conflicts).toContain('time_checkout')
@@ -363,5 +369,161 @@ describe('장소 삭제와 날짜 옮기기', () => {
       expect(validateItinerary(it, places).hard).toEqual([])
     }
     expect(moved).toBeGreaterThan(0)
+  })
+})
+
+describe('하루의 틀(체크인 카드와 공항과 짐과 수면)', () => {
+  const lodgingOf = (it: Itinerary, n: number) => stayLodging(it, n)
+  const base = (): Itinerary => {
+    const it = createItinerary()
+    it.ticket = 'economy2'
+    return it
+  }
+
+  it('첫날 첫 이동은 공항에서 나선다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 13 * 60, places))
+    const legs = dayLegs(it, 0, places)
+    expect(legs[0].kind).toBe('depart')
+    expect(legs[0].fromPlace.id).toBe(AIRPORT.id)
+    expect(legs[0].mode).toBe('transit')
+  })
+
+  it('둘째 날 첫 이동은 아침 숙소에서 나선다', () => {
+    const it = base()
+    it.days[1].placements.push(newPlacement(places[0].id, 10 * 60, places))
+    expect(dayLegs(it, 1, places)[0].fromPlace.id).toBe(lodgingOf(it, 0).id)
+  })
+
+  it('마지막날은 마지막 장소에서 공항으로 바로 가고 수단을 고를 수 있다', () => {
+    const it = base()
+    const d = it.days.length - 1
+    it.days[d].placements.push(newPlacement(places[0].id, 7 * 60 + 30, places))
+    const ret = () => dayLegs(it, d, places).find((l) => l.kind === 'return')!
+    expect(ret().toPlace.id).toBe(AIRPORT.id)
+    expect(ret().mode).toBe('transit')
+    it.days[d].returnMode = 'taxi'
+    expect(ret().mode).toBe('taxi')
+    it.rentalPlan = 'all'
+    expect(ret().mode).toBe('rental')
+  })
+
+  it('마지막날 장소가 없으면 이동 구간이 없다', () => {
+    const it = base()
+    expect(dayLegs(it, it.days.length - 1, places)).toEqual([])
+  })
+
+  it('연박에는 체크아웃 마감이 없고 숙소를 바꾸는 날과 마지막날에는 있다', () => {
+    const it = base()
+    expect(checkOutDeadline(it, 1)).toBeNull()
+    const other = fixedLodgings.find((l) => l.id !== lodgingOf(it, 0).id)!
+    it.stays[1] = { ...it.stays[1], typeId: other.typeId, zoneId: other.zoneId }
+    expect(checkOutDeadline(it, 1)).toBe(it.stays[0].checkOut)
+    expect(checkOutDeadline(it, it.days.length - 1)).toBe(it.stays[it.nights - 1].checkOut)
+    expect(checkOutDeadline(it, 0)).toBeNull()
+  })
+
+  it('체크인 카드를 놓으면 그 시각의 정차가 되어 앞뒤 이동이 숙소를 거친다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 10 * 60, places), newPlacement(places[1].id, 18 * 60, places))
+    it.stays[0].checkIn = 14 * 60
+    const frame = dayFrame(it, 0, places)
+    expect(frame.stopId).toBe(lodgingOf(it, 0).id)
+    expect(frame.stops.map((s) => s.placeId)).toEqual([places[0].id, lodgingOf(it, 0).id, places[1].id])
+    const legs = dayLegs(it, 0, places)
+    expect(legs.map((l) => l.kind)).toEqual(['depart', 'between', 'between', 'return'])
+    expect(legs[1].toPlace.id).toBe(lodgingOf(it, 0).id)
+    expect(legs[2].fromPlace.id).toBe(lodgingOf(it, 0).id)
+    expect(codes(it).conflicts).toEqual([])
+  })
+
+  it('체크인 카드가 마지막이면 돌아오는 이동이 없다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 11 * 60, places))
+    it.stays[0].checkIn = 17 * 60
+    expect(dayLegs(it, 0, places).map((l) => l.kind)).toEqual(['depart', 'between'])
+    expect(codes(it).conflicts).toEqual([])
+  })
+
+  it('체크인 카드와 장소가 겹치면 충돌이다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 14 * 60, places))
+    it.stays[0].checkIn = 14 * 60
+    expect(codes(it).conflicts).toContain('time_overlap')
+  })
+
+  it('표준 체크인 시각보다 이르면 얼리 체크인 요금이 든다', () => {
+    const it = base()
+    const std = lodgingOf(it, 0).checkInMinute
+    it.stays[0].checkIn = std + 30
+    expect(earlyCheckInFee(it, 0, places)).toBe(0)
+    it.stays[0].checkIn = std - 30
+    expect(earlyCheckInFee(it, 0, places)).toBe(lodgingOf(it, 0).earlyCheckInFee)
+    expect(checkInMinuteOf(it, 1, places)).toBeNull()
+  })
+
+  it('카드를 놓지 않으면 하루 끝 숙소 도착 시각이 체크인이다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 11 * 60, places))
+    const range = dayRange(it, 0, places)!
+    expect(checkInMinuteOf(it, 0, places)).toBe(range.end)
+  })
+
+  it('짐 감점은 이동 수단에 따라 다르고 렌터카는 없다', () => {
+    const make = (mode: string) => {
+      const it = base()
+      it.days[0].placements.push({ ...newPlacement(places[0].id, 13 * 60, places), travelMode: mode })
+      return luggagePenalty(it, 0, places)
+    }
+    expect(make('transit')).toBeGreaterThan(make('walk'))
+    expect(make('walk')).toBeGreaterThan(make('taxi'))
+    expect(make('taxi')).toBeGreaterThan(0)
+    const rental = base()
+    rental.rentalPlan = 'all'
+    rental.days[0].placements.push(newPlacement(places[0].id, 13 * 60, places))
+    expect(luggagePenalty(rental, 0, places)).toBe(0)
+  })
+
+  it('체크인 카드 뒤의 장소에는 짐 감점이 없고 연박 중간 날은 없다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 11 * 60, places), newPlacement(places[1].id, 17 * 60, places))
+    const before = luggagePenalty(it, 0, places)
+    it.stays[0].checkIn = 14 * 60
+    expect(luggagePenalty(it, 0, places)).toBeLessThan(before)
+    it.days[1].placements.push(newPlacement(places[2].id, 10 * 60, places))
+    expect(luggagePenalty(it, 1, places)).toBe(0)
+  })
+
+  it('수면 계수는 8시간 이상 1배, 4시간 이하 0.7배, 사이는 직선이다', () => {
+    expect(sleepFactor(10)).toBe(1)
+    expect(sleepFactor(8)).toBe(1)
+    expect(sleepFactor(4)).toBeCloseTo(0.7)
+    expect(sleepFactor(2)).toBeCloseTo(0.7)
+    expect(sleepFactor(6)).toBeCloseTo(0.85)
+  })
+
+  it('늦게 들어와 일찍 나서면 밤 회복이 줄어든다', () => {
+    seedRandom(2)
+    const guest = createGuest(guestDefs[0], 99)
+    const make = (dayEnd: number, nextStart: number) => {
+      const it = base()
+      it.days[0].placements.push(newPlacement(places[0].id, dayEnd - places[0].stayMinutes - 20, places))
+      it.days[1].placements.push(newPlacement(places[1].id, nextStart, places))
+      return staminaTimeline(it, guest, places)[0]
+    }
+    const relaxed = make(17 * 60, 11 * 60)
+    const tight = make(22 * 60, 7 * 60)
+    expect(relaxed.sleepHours).toBeGreaterThan(tight.sleepHours)
+    expect(relaxed.night).toBeGreaterThan(tight.night)
+  })
+
+  it('밀어서 맞추다가 체크인 카드를 움직여야 하면 막는다', () => {
+    const it = base()
+    it.days[0].placements.push(newPlacement(places[0].id, 11 * 60, places))
+    it.stays[0].checkIn = 11 * 60 + places[0].stayMinutes + 30
+    const longer = { startMinute: 11 * 60, durationMinutes: places[0].maxStayMinutes }
+    const res = pushSpan(it, 0, places[0].id, longer, places)
+    if (11 * 60 + longer.durationMinutes > it.stays[0].checkIn! - 10) expect(res.reason).not.toBe('ok')
+    else expect(res.reason).toBe('ok')
   })
 })

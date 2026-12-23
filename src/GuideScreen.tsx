@@ -13,7 +13,7 @@ import { applyRunEffects } from './game/runEffects'
 import type { MiniPick, PickRecord } from './game/runEffects'
 import { STREAM } from './game/runRecord'
 import { modeById } from './data/transport'
-import { arrivalStamina, budgetTotal, dayCost, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, sortedPlacements, staminaTimeline } from './game/itinerary'
+import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, staminaTimeline } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
@@ -79,16 +79,18 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
     steps.push({ key: 'airport-pickup', kind: 'airport', from: 0, to: 0, text: t('ui.guide.airport_pickup_guide') })
     steps.push({ key: 'airport-notice', kind: 'airport', from: 0, to: 0, text: t('ui.guide.airport_notice') })
   }
-  for (const pl of sortedPlacements(it.days[dayIndex])) {
+  const { stops, stopId } = dayFrame(it, dayIndex, places)
+  for (const pl of stops) {
     const leg = legs.find((l) => l.to?.placeId === pl.placeId)
     if (leg) {
       steps.push({ key: `${pl.placeId}-move`, kind: 'move', mode: leg.mode, fromId: leg.fromPlace.id, toId: pl.placeId, from: pl.startMinute - leg.minutes, to: pl.startMinute, text: t('ui.guide.step_move', { from: leg.fromPlace.name, to: nameOf(pl.placeId), mode: modeById(leg.mode).name }) })
     }
-    steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: t('ui.guide.step_arrive', { name: nameOf(pl.placeId) }) })
+    steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: pl.placeId === stopId ? t('ui.guide.step_checkin', { name: leg?.toPlace.name ?? nameOf(pl.placeId) }) : t('ui.guide.step_arrive', { name: nameOf(pl.placeId) }) })
+    if (pl.placeId === stopId) continue
     steps.push({ key: `${pl.placeId}-stay`, placeId: pl.placeId, kind: 'stay', from: pl.startMinute, to: endMinute(pl), text: t('ui.guide.step_stay', { name: nameOf(pl.placeId) }) })
   }
   const back = legs.find((l) => l.kind === 'return')
-  const last = sortedPlacements(it.days[dayIndex]).at(-1)
+  const last = stops.at(-1)
   if (back && last) {
     steps.push({ key: 'return', kind: 'move', mode: back.mode, fromId: back.fromPlace.id, toId: back.toPlace.id, from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: modeById(back.mode).name }) })
   }

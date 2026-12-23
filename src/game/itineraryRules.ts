@@ -2,7 +2,7 @@ import { CHECK_IN, CHECK_OUT, isFixedLodging } from '../data/lodgings'
 import { tickets } from '../data/flights'
 import { pickableModes } from '../data/transport'
 import type { Place } from '../data/types'
-import { SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, checkSpan, endMinute } from './itinerary'
+import { SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, checkSpan, dayFrame, endMinute } from './itinerary'
 import type { Itinerary } from './itinerary'
 
 // 일정 합법 검사. 규칙은 .shared/itinerary-rules.md 에 있다.
@@ -71,7 +71,7 @@ export function validateItinerary(raw: unknown, places: Place[]): RuleReport {
     }
   }
   for (const s of it.stays) {
-    if (!isObj(s) || !isStr(s.typeId) || !isStr(s.zoneId) || !isNum(s.checkIn) || !isNum(s.checkOut)) return { hard: [{ code: 'shape', detail: 'stay' }], conflicts }
+    if (!isObj(s) || !isStr(s.typeId) || !isStr(s.zoneId) || !(s.checkIn === null || isNum(s.checkIn)) || !isNum(s.checkOut)) return { hard: [{ code: 'shape', detail: 'stay' }], conflicts }
   }
 
   // 2. 박수와 날짜 수. 지금은 모든 여행이 같은 박수이다.
@@ -90,7 +90,8 @@ export function validateItinerary(raw: unknown, places: Place[]): RuleReport {
   it.stays.forEach((s, i) => {
     if (!isFixedLodging(s.typeId, s.zoneId)) bad('stay_lodging', { day: i, detail: `${s.zoneId}-${s.typeId}` })
     const stepOk = (v: number, r: { min: number; max: number }) => v >= r.min && v <= r.max && (v - r.min) % SLOT_MINUTES === 0
-    if (!stepOk(s.checkIn, CHECK_IN) || !stepOk(s.checkOut, CHECK_OUT)) bad('stay_time', { day: i, detail: `in ${s.checkIn} out ${s.checkOut}` })
+    if (s.checkInMode !== undefined && !MODE_IDS.includes(s.checkInMode)) bad('mode', { day: i, detail: String(s.checkInMode) })
+    if ((s.checkIn !== null && !stepOk(s.checkIn, CHECK_IN)) || !stepOk(s.checkOut, CHECK_OUT)) bad('stay_time', { day: i, detail: `in ${s.checkIn} out ${s.checkOut}` })
   })
 
   // 5. 장소 배치
@@ -122,8 +123,8 @@ export function validateItinerary(raw: unknown, places: Place[]): RuleReport {
 
   // 6. 시간 충돌. 모양과 장소가 맞을 때만 계산한다.
   if (hard.length === 0) {
-    it.days.forEach((day, d) => {
-      for (const pl of day.placements) {
+    it.days.forEach((_day, d) => {
+      for (const pl of dayFrame(it, d, places).stops) {
         const reason = checkSpan(it, d, pl.placeId, pl.placeId, pl.startMinute, endMinute(pl), places, pl.travelMode)
         if (reason !== 'ok') conflicts.push({ code: SPAN_CODE[reason], day: d, placeId: pl.placeId })
       }

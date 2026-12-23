@@ -347,3 +347,8 @@
 .tl-card.clash { outline: 2px solid var(--red); box-shadow: 0 0 0 3px rgba(188, 75, 81, 0.35); }
 .cta-block-note { margin: 0 var(--space) 4px; text-align: center; color: var(--red); font-weight: 700; }
 .tl-move { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* 체크인과 체크아웃 카드 */
+.tl-checkin.early { outline: 2px solid var(--orange-2); }
+.tl-checkin.auto { opacity: 0.85; }
+.tl-fixed.checkout, .tl-fixed.departure { background: var(--paper-2); }
