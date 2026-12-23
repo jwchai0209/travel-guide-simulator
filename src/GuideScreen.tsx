@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import PlaceArt from './PlaceArt'
-import MiniGame from './MiniGame'
-import SeafoodFind from './SeafoodFind'
+import MiniHost from './MiniHost'
 import { photoEffect } from './game/photo'
 import { minigameOf, penalizedScore, staminaPenalty } from './game/minigames'
 import { kindOf, tierName } from './data/events'
@@ -242,13 +241,12 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
                 {(() => {
                   const mg = minigameOf(places.find((p) => p.id === card.step.placeId))
                   return mg ? (
-                    <>
-                      <h2>{t('minigame.guide.title', { name: mg.name })}</h2>
-                      {penalty < 1 && <p className="mini-penalty">{penalty === 0 ? t('minigame.guide.zero') : t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })}</p>}
-                      {mg.kind === 'find'
-                        ? <SeafoodFind name={mg.name} rule={mg.rule} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />
-                        : <MiniGame game={mg} onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)} onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)} />}
-                    </>
+                    <MiniHost
+                      game={mg}
+                      note={penalty < 1 ? (penalty === 0 ? t('minigame.guide.zero') : t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })) : undefined}
+                      onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)}
+                      onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)}
+                    />
                   ) : null
                 })()}
               </>

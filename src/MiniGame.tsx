@@ -97,7 +97,7 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
 
   return (
     <div className="mini-game">
-      <p className="mini-rule">{t('minigame.common.rule_line', { name: game.name, rule: game.rule })}</p>
+      <p className="mini-rule">{game.rule}</p>
       <p className="mini-marks" aria-label={t('minigame.common.marks_label')}>{Array.from({ length: MINIGAME_ATTEMPTS }, (_, i) => mark(i)).join(' ')}</p>
       {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / game.secs) * 100}%` }} /></div>}
       {finished ? (

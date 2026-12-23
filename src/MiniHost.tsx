@@ -1,0 +1,23 @@
+import MiniGame from './MiniGame'
+import MiniStage from './MiniStage'
+import SeafoodFind from './SeafoodFind'
+import type { MiniGame as Def } from './game/minigames'
+
+interface Props {
+  game: Def
+  note?: string
+  // 점수는 0에서 100이다. 체력 계수는 부르는 쪽이 곱한다.
+  onDone: (score: number) => void
+  onSkip: () => void
+}
+
+// 장소의 미니게임을 종류에 맞는 놀이로 열고 무대에 올린다. 새 놀이는 이 분기에 더한다.
+export default function MiniHost({ game, note, onDone, onSkip }: Props) {
+  return (
+    <MiniStage title={game.name} note={note}>
+      {game.kind === 'find'
+        ? <SeafoodFind rule={game.rule} onDone={onDone} onSkip={onSkip} />
+        : <MiniGame game={game} onDone={onDone} onSkip={onSkip} />}
+    </MiniStage>
+  )
+}

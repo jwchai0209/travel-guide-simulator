@@ -1,0 +1,36 @@
+/* 미니게임 무대. 화면 전체를 덮고 어느 방향으로도 스크롤하지 않는다. */
+html.mini-lock, html.mini-lock body { overflow: hidden; overscroll-behavior: none; }
+.mini-stage {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: radial-gradient(120% 80% at 50% 0%, #1d5a73 0%, #0d2f42 55%, #081c29 100%);
+  color: var(--cream);
+}
+.mini-head { flex: none; text-align: center; padding: 6px 0 8px; }
+.mini-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.mini-penalty { margin: 4px auto 0; display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--red); font-size: 0.78rem; font-weight: 800; }
+.mini-body { flex: 1; min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; }
+.mini-stage .mini-game { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.mini-stage .mini-rule { flex: none; text-align: center; font-size: 0.9rem; opacity: 0.9; }
+.mini-stage .mini-marks { flex: none; text-align: center; font-size: 1.1rem; }
+.mini-stage .mini-timer { flex: none; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.45); border: 2px solid #f5d98b; padding: 1px; }
+.mini-stage .mini-timer span { border-radius: 5px; background: linear-gradient(#ffd479, #e8833a); }
+.mini-stage .mini-target { flex: none; font-size: clamp(2.4rem, 9dvh, 4rem); padding: 8px; border-radius: 16px; background: rgba(0, 0, 0, 0.3); border: 2px solid rgba(245, 217, 139, 0.5); }
+.mini-stage .mini-options { flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+.mini-stage .mini-option { min-height: 0; font-size: clamp(2rem, 8dvh, 3.4rem); border: 3px solid #f5d98b; border-bottom-width: 6px; background: linear-gradient(#fff9e6, #f1deb0); border-radius: 16px; }
+.mini-stage .mini-option:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 3px; }
+.mini-stage .mini-dirs { flex: none; grid-auto-rows: auto; }
+.mini-stage .mini-pad { flex: 1; min-height: 0; border: 3px dashed #f5d98b; background: rgba(0, 0, 0, 0.25); border-radius: 16px; }
+.mini-stage .mini-view { flex: 1; min-height: 0; height: auto; border: 3px solid #f5d98b; border-radius: 16px; }
+.mini-stage .mini-result { flex: none; text-align: center; font-size: 1.4rem; margin-top: auto; }
+.mini-stage .photo-tap { flex: none; min-height: 56px; font-size: 1.15rem; }
+.mini-stage button.ghost { flex: none; }
+.mini-stage .find-board { flex: none; width: min(100%, max(120px, calc(100dvh - 370px))); margin: 0 auto; }
+@media (max-height: 460px) {
+  .mini-head { padding: 0 0 4px; }
+  .mini-head h2 { font-size: 0.95rem; }
+  .mini-stage .mini-rule { display: none; }
+  .mini-stage .find-board { width: min(100%, max(100px, calc(100dvh - 215px))); }
+}

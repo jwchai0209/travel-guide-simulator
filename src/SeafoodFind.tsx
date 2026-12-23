@@ -5,14 +5,13 @@ import { FIND_COUNT, FIND_HINT_AFTER, FIND_SECS, FIND_WRONG_PENALTY, findScore, 
 import { t } from './strings'
 
 interface Props {
-  name: string
   rule: string
   onDone: (score: number) => void
   onSkip: () => void
 }
 
 // 해산물 찾기. 3개를 20초 안에 찾는다. 남은 시간이 점수이다.
-export default function SeafoodFind({ name, rule, onDone, onSkip }: Props) {
+export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   const [targets] = useState(() => pickTargets())
   const [index, setIndex] = useState(0)
   const [left, setLeft] = useState(FIND_SECS)
@@ -67,7 +66,7 @@ export default function SeafoodFind({ name, rule, onDone, onSkip }: Props) {
 
   return (
     <div className="mini-game">
-      <p className="mini-rule">{t('minigame.common.rule_line', { name, rule })}</p>
+      <p className="mini-rule">{rule}</p>
       <p className="mini-marks" aria-label={t('minigame.find.progress_label')}>{t('minigame.find.progress', { found: Math.min(index, FIND_COUNT), total: FIND_COUNT })}</p>
       {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / FIND_SECS) * 100}%` }} /></div>}
       {!finished && <p className="mini-target" aria-label={t('minigame.common.target_label')}>{t('minigame.find.target', { name: cur.name, secs: Math.ceil(left) })}</p>}

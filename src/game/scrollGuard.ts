@@ -2,7 +2,7 @@
 // 이 게임의 바깥 틀은 스크롤하지 않는다. 안쪽의 스크롤 상자(desk-scroll 등)만 스크롤한다.
 // overflow 가 hidden 인 틀도 포커스나 시스템 동작으로 scrollTop 이 바뀔 수 있고, 사용자는 되돌릴 수 없다.
 // 바깥 틀의 scrollTop 이 0 이 아니게 되면 0 으로 되돌린다.
-const FRAME_SELECTOR = '.game-shell, .stage, .desk-screen'
+const FRAME_SELECTOR = '.game-shell, .stage, .desk-screen, .mini-stage'
 
 export function isFrame(target: EventTarget | null): target is HTMLElement {
   return target instanceof HTMLElement && (target === document.documentElement || target === document.body || target.matches(FRAME_SELECTOR))

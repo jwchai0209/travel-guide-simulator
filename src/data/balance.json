@@ -89,6 +89,7 @@
     }
   },
   "minigames": {
+    "maxSecs": 30,
     "attempts": 5,
     "points": 20,
     "fullRatio": 0.6,

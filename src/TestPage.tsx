@@ -9,8 +9,7 @@ import { TEST_PRESETS } from './game/testPresets'
 import type { Itinerary } from './game/itinerary'
 import GuideScreen from './GuideScreen'
 import { newSeed } from './game/rng'
-import MiniGame from './MiniGame'
-import SeafoodFind from './SeafoodFind'
+import MiniHost from './MiniHost'
 import * as playLog from './game/playLog'
 import LogViewer from './LogViewer'
 import { t } from './strings'
@@ -67,9 +66,7 @@ export default function TestPage() {
           <div className="desk-scroll">
             <h1 className="desk-title">{game.name}</h1>
             {score === undefined ? (
-              game.kind === 'find'
-                ? <SeafoodFind key={playKey} name={game.name} rule={game.rule} onDone={finishMini} onSkip={() => finishMini(null)} />
-                : <MiniGame key={playKey} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
+              <MiniHost key={playKey} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
             ) : (
               <p>{fx ? t('ui.test.mini_result', { score: score ?? 0, satisfaction: fx.satisfaction, stamina: fx.stamina, cost: fx.cost }) : t('ui.test.mini_skipped')}</p>
             )}

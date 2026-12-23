@@ -52,3 +52,12 @@ describe('미니게임 등록', () => {
     expect([count('pick'), count('shutter'), count('swipe'), count('find')]).toEqual([9, 7, 3, 1])
   })
 })
+
+describe('미니게임 한 판 길이', () => {
+  it('한 판은 목표 최대 시간 30초를 넘지 않는다', () => {
+    for (const m of MINIGAMES) {
+      const total = m.kind === 'find' ? m.secs : m.secs * balance.minigames.attempts
+      expect(total, m.placeId).toBeLessThanOrEqual(balance.minigames.maxSecs)
+    }
+  })
+})
