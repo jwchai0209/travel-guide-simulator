@@ -681,7 +681,10 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         <div className="panel cream conflict-block" role="alert">
           <p>{t('ui.planner.conflict_block', { count: rules.conflicts.length })}</p>
           <ul>
-            {rules.conflicts.slice(0, 4).map((c, i) => <li key={`${c.day}-${c.placeId}-${c.code}-${i}`}>{t('ui.planner.conflict_item', { day: (c.day ?? 0) + 1, place: shortName(nameOf(c.placeId ?? '')), reason: t(CONFLICT_REASON[c.code] ?? 'ui.planner.conflict_other') })}</li>)}
+            {rules.conflicts.slice(0, 4).map((c, i) => <li key={`${c.day}-${c.placeId}-${c.code}-${i}`}>
+              {t('ui.planner.conflict_item', { day: (c.day ?? 0) + 1, place: shortName(nameOf(c.placeId ?? '')), reason: t(CONFLICT_REASON[c.code] ?? 'ui.planner.conflict_other') })}{' '}
+              <button type="button" className="ghost small" onClick={() => { goStep(STEP_TABLE); goDay(c.day ?? 0) }}>{t('ui.planner.conflict_fix')}</button>
+            </li>)}
           </ul>
         </div>
       )}

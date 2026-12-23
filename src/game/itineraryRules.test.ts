@@ -171,9 +171,13 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
     let it = createItinerary()
     let violations = 0
     let steps = 0
+    // 충돌이 없던 일정에 처음 충돌이 생긴 편집의 종류와 횟수이다.
+    const introducedBy: Record<string, number> = {}
+    let conflictsBefore = 0
     for (let i = 0; i < 600; i++) {
       const d = Math.floor(rnd() * it.days.length)
       const op = Math.floor(rnd() * 10)
+      const label = ['add', 'add', 'add', 'add', 'resize', 'reorder', 'mode', 'remove', 'stay', 'ticket_rental'][op]
       if (op <= 3) {
         const p = pick(places)
         const start = 6 * 60 + Math.floor(rnd() * 100) * 10
@@ -205,9 +209,14 @@ describe('화면 조작으로는 불가능 위반이 생기지 않는다', () =>
       steps++
       const r = validateItinerary(it, places)
       if (r.hard.length > 0) violations++
+      if (r.conflicts.length > 0 && conflictsBefore === 0) introducedBy[label] = (introducedBy[label] ?? 0) + 1
+      conflictsBefore = r.conflicts.length
     }
     expect(steps).toBe(600)
     expect(violations).toBe(0)
     expect(it.days.flatMap((x) => x.placements).length).toBeGreaterThan(0)
+    // 장소 추가와 슬롯 조절과 순서 바꾸기와 이동 수단 바꾸기는 충돌을 만들지 않는다. 충돌은 숙소와 티켓과 렌터카 계획을 바꿀 때와 장소를 삭제할 때 생긴다. 삭제는 이웃 장소 사이의 이동 시간이 바뀌어서이다.
+    expect(Object.keys(introducedBy).filter((k) => !['stay', 'ticket_rental', 'remove'].includes(k))).toEqual([])
+    expect(Object.values(introducedBy).reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
   })
 })

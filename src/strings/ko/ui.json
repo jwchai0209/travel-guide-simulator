@@ -446,5 +446,6 @@
   "ui.planner.conflict_overlap": "앞뒤 장소와 이동 시간이 겹칩니다.",
   "ui.planner.conflict_flight": "비행기 시간과 겹칩니다.",
   "ui.planner.conflict_checkout": "체크아웃 시각 뒤에 숙소를 나서게 됩니다.",
-  "ui.planner.conflict_other": "일정이 규칙에 맞지 않습니다."
+  "ui.planner.conflict_other": "일정이 규칙에 맞지 않습니다.",
+  "ui.planner.conflict_fix": "고치러 가기"
 }
