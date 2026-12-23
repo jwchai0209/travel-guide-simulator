@@ -368,3 +368,8 @@
 .tl-checkin { touch-action: pan-y; user-select: none; }
 .tl-checkin.held { outline: 2px dashed var(--orange); }
 .tl-checkin.lifted { opacity: 0.4; }
+
+/* 최종 점검의 손님 힌트 */
+.guest-hint { display: grid; gap: 4px; }
+.guest-hint p { margin: 0; }
+.guest-hint .hint-line { font-weight: 800; }

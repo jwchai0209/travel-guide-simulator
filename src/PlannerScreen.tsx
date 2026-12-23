@@ -34,6 +34,7 @@ import type { ProposalBonus, ProposalResult } from './game/proposal'
 import { TEST_TOOLS } from './game/testMode'
 import { makeLodging } from './data/lodgings'
 import { validateItinerary } from './game/itineraryRules'
+import { HINT_KEY, missingHintTags } from './game/hints'
 import { stamps, stickerOfTag, stickers } from './ui/resources'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
@@ -130,6 +131,8 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   const returnLeg = legs.find((l) => l.kind === 'return')
   const must = requiredIds(guest)
   const missing = missingRequired(itinerary, guest)
+  // 빠진 마음에 둔 곳의 분야 힌트이다. 최종 점검에서만 보인다.
+  const hintTags = missingHintTags(itinerary, guest, places)
   const activePlacement = day.placements.find((pl) => pl.placeId === active) ?? null
   const activePlace = places.find((p) => p.id === activePlacement?.placeId) ?? null
   const focusId = activePlace?.id ?? null
@@ -717,7 +720,12 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             </table>
           </section>
         ))}
-        {missing.length > 0 && <p className="warn">{t('ui.planner.missing_hint')}</p>}
+        {missing.length > 0 && (
+          <div className="warn guest-hint" role="status">
+            <p>{t('ui.planner.missing_hint')}</p>
+            {hintTags.map((tag) => <p key={tag} className="hint-line">{t(HINT_KEY[tag], { name: guest.name })}</p>)}
+          </div>
+        )}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
       <button type="button" className="ghost" onClick={() => goStep(STEP_TABLE)}>{t('ui.proposal.edit')}</button>

@@ -471,5 +471,13 @@
   "ui.summary.must_result": "손님이 마음에 둔 곳 {total}곳 중 {hit}곳을 일정에 넣었습니다.",
   "ui.map.zoom_in_aria": "지도 확대",
   "ui.map.zoom_minus_aria": "지도 축소",
-  "ui.notice.checkin_no_slot": "그 시간대에는 체크인 카드를 놓을 자리가 없습니다. 앞뒤 장소와 이동 시간이 겹칩니다."
+  "ui.notice.checkin_no_slot": "그 시간대에는 체크인 카드를 놓을 자리가 없습니다. 앞뒤 장소와 이동 시간이 겹칩니다.",
+  "ui.hint.missing.food": "{name}: 맛있는 걸 먹을 곳이 더 있었으면 좋겠어요.",
+  "ui.hint.missing.shopping": "{name}: 구경하고 살 만한 곳이 아쉬워요.",
+  "ui.hint.missing.photo": "{name}: 사진 찍을 만한 곳이 더 있었으면 해요.",
+  "ui.hint.missing.nature": "{name}: 탁 트인 자연을 더 보고 싶어요.",
+  "ui.hint.missing.rest": "{name}: 좀 쉬어 갈 곳이 있으면 좋겠어요.",
+  "ui.hint.missing.history": "{name}: 옛 이야기가 담긴 곳을 더 보고 싶어요.",
+  "ui.hint.missing.family": "{name}: 아이와 함께 즐길 곳이 아쉬워요.",
+  "ui.hint.missing.experience": "{name}: 직접 해 볼 만한 체험이 더 있었으면 해요."
 }
