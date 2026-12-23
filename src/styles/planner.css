@@ -363,3 +363,8 @@
 .map-zoom-btns { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; z-index: 3; }
 .map-zoom-btns .ghost { min-width: 44px; min-height: 44px; font-size: 1.3rem; font-weight: 900; background: rgba(8, 40, 56, 0.85); color: var(--cream); border: 1px solid var(--cream); }
 .map-zoom-btns .ghost:disabled { opacity: 0.4; }
+
+/* 체크인 카드는 장소 카드처럼 0.5초 눌러 끌어 옮긴다. */
+.tl-checkin { touch-action: pan-y; user-select: none; }
+.tl-checkin.held { outline: 2px dashed var(--orange); }
+.tl-checkin.lifted { opacity: 0.4; }

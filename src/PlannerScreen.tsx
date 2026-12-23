@@ -15,7 +15,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -208,6 +208,19 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     if (rental) return setNotice(t(NOTICE_KEY.rental))
     setLegPick(legKey)
     setNotice('')
+  }
+  // 체크인 카드를 끌어 시간대에 놓는다. 그 시간대에서 들어가는 가장 이른 30분 단위 시각에 놓고 들어갈 자리가 없으면 안내한다.
+  const dropCheckIn = (band: { from: number; to: number }) => {
+    const lodging = stayLodging(itinerary, dayIndex)
+    const first = Math.max(CHECK_IN.min, CHECK_IN.min + Math.ceil((band.from - CHECK_IN.min) / 30) * 30)
+    for (let m = first; m < band.to && m <= CHECK_IN.max; m += 30) {
+      const next = { ...itinerary, stays: itinerary.stays.map((s, i) => (i === dayIndex ? { ...s, checkIn: m } : s)) }
+      if (checkSpan(next, dayIndex, lodging.id, lodging.id, m, m + CHECKIN_STAY_MINUTES, places, next.stays[dayIndex].checkInMode) === 'ok') {
+        setStay(dayIndex, { checkIn: m })
+        return
+      }
+    }
+    setNotice(t('ui.notice.checkin_no_slot'))
   }
   // 이동 수단을 바꾼다. 새 이동 시간 때문에 카드가 겹치면 다음 카드를 도착 시간만큼 뒤로 민다. 밀린 결과가 일정 끝을 넘으면 바꾸지 않고 안내한다.
   const chooseMode = (legKey: string, modeId: string) => {
@@ -610,6 +623,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           rental={rental}
           checkIn={checkInRow}
           onCheckIn={(minute) => setStay(dayIndex, { checkIn: minute })}
+          onCheckInDrop={dropCheckIn}
           checkOutMinute={dayIndex > 0 ? checkOutDeadline(itinerary, dayIndex) : null}
           departureMinute={dayIndex === itinerary.days.length - 1 ? ticket.departureMinute : null}
           onSelect={(id) => { setActive(id); if (id) { setLegPick(null); setNotice('') } }}

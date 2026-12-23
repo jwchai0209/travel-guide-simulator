@@ -470,5 +470,6 @@
   "ui.planner.ack_all": "{name}: 제가 마음에 두었던 곳을 모두 챙겨 주셨네요!",
   "ui.summary.must_result": "손님이 마음에 둔 곳 {total}곳 중 {hit}곳을 일정에 넣었습니다.",
   "ui.map.zoom_in_aria": "지도 확대",
-  "ui.map.zoom_minus_aria": "지도 축소"
+  "ui.map.zoom_minus_aria": "지도 축소",
+  "ui.notice.checkin_no_slot": "그 시간대에는 체크인 카드를 놓을 자리가 없습니다. 앞뒤 장소와 이동 시간이 겹칩니다."
 }

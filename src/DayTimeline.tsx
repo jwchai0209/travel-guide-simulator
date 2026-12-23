@@ -18,6 +18,9 @@ const EDGE_SPEED = 14
 
 const shortName = (name: string) => name.replace(/^미항 /, '')
 
+// 체크인 카드를 끌 때 쓰는 가짜 식별자이다. 장소 카드와 같은 끌기 동작을 쓴다.
+const CHECKIN_DRAG = '__checkin__'
+
 interface Props {
   placements: Placement[]
   // 시간표에 아직 놓지 않은 후보 장소 id이다.
@@ -32,6 +35,8 @@ interface Props {
   // time이 null이면 체크인 카드를 놓지 않은 것이다. 하루 끝에 숙소로 돌아오는 것이 체크인이다.
   checkIn: { name: string; time: number | null; early: boolean; options: number[]; standard: number } | null
   onCheckIn: (minute: number | null) => void
+  // 체크인 카드를 시간대에 놓는다. 시작 시각은 화면 밖에서 정한다.
+  onCheckInDrop: (band: { from: number; to: number }) => void
   // 아침 숙소의 체크아웃 마감과 마지막날의 출발 비행기 시각이다. 없으면 null이다.
   checkOutMinute: number | null
   departureMinute: number | null
@@ -50,7 +55,7 @@ interface Props {
   conflictIds: string[]
 }
 
-export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onSelect, onDrop, onSpan, onMode, onRental, onUnplace, dayIndex, dayCount, onMoveDay, conflictIds, checkOutMinute, departureMinute }: Props) {
+export default function DayTimeline({ placements, candidates, places, legs, bounds, arrivalMinute, requiredIds, activeId, rental, checkIn, onCheckIn, onCheckInDrop, onSelect, onDrop, onSpan, onMode, onRental, onUnplace, dayIndex, dayCount, onMoveDay, conflictIds, checkOutMinute, departureMinute }: Props) {
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null)
   const origin = useRef<{ x: number; y: number; id: string; moved: boolean; held: boolean } | null>(null)
   const holdTimer = useRef<number | null>(null)
@@ -139,6 +144,12 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
     const o = origin.current
     reset()
     if (!o) return
+    if (o.id === CHECKIN_DRAG) {
+      if (!o.held || !o.moved) return
+      const target = bandAt(e.clientX, e.clientY)
+      if (target) onCheckInDrop(target)
+      return
+    }
     if (!o.held) return onSelect(o.id === activeId ? null : o.id)
     if (!o.moved) return
     // 배치 후보 칸에 놓으면 시간표에서 빼 후보로 돌려보낸다.
@@ -230,7 +241,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
 
   // 체크인 시각을 고른다. 자동은 카드를 놓지 않고 하루 끝에 숙소로 돌아오는 것을 체크인으로 본다.
   const checkInSelect = (c: NonNullable<Props['checkIn']>) => (
-    <select aria-label={t('ui.planner.checkin_time_aria', { name: c.name })} value={c.time ?? ''} onChange={(e) => onCheckIn(e.target.value === '' ? null : Number(e.target.value))}>
+    <select aria-label={t('ui.planner.checkin_time_aria', { name: c.name })} onPointerDown={(e) => e.stopPropagation()} value={c.time ?? ''} onChange={(e) => onCheckIn(e.target.value === '' ? null : Number(e.target.value))}>
       <option value="">{t('ui.planner.checkin_auto_option')}</option>
       {c.options.map((m) => <option key={m} value={m}>{formatMinute(m)}</option>)}
     </select>
@@ -299,7 +310,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
               {!enabled && <p className="field-note">{t('ui.planner.tl_band_off')}</p>}
               {inBand.map((pl) => card(pl.placeId, pl))}
               {checkInHere && checkIn && (
-                <div className={`tl-checkin ${checkIn.early ? 'early' : ''}`}>
+                <div className={`tl-checkin ${checkIn.early ? 'early' : ''} ${drag?.id === CHECKIN_DRAG ? 'lifted' : ''} ${held === CHECKIN_DRAG ? 'held' : ''}`} data-card="checkin" onPointerDown={(e) => onDown(e, CHECKIN_DRAG)} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={reset} onContextMenu={(e) => e.preventDefault()}>
                   <span>{t('ui.planner.checkin_row', { name: checkIn.name })}{checkIn.early && <span className="best-hours">{t('ui.planner.checkin_row_early', { standard: formatMinute(checkIn.standard) })}</span>}</span>
                   {checkInSelect(checkIn)}
                 </div>
@@ -309,7 +320,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         })}
       </div>
       {checkIn && checkIn.time === null && (
-        <div className="tl-checkin auto">
+        <div className={`tl-checkin auto ${drag?.id === CHECKIN_DRAG ? 'lifted' : ''} ${held === CHECKIN_DRAG ? 'held' : ''}`} data-card="checkin" onPointerDown={(e) => onDown(e, CHECKIN_DRAG)} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={reset} onContextMenu={(e) => e.preventDefault()}>
           <span>{t('ui.planner.checkin_auto', { name: checkIn.name })}</span>
           {checkInSelect(checkIn)}
         </div>
@@ -320,7 +331,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         </div>
       )}
       {detail}
-      {drag && placeOf(drag.id) && <div className="tl-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">{shortName(placeOf(drag.id)!.name)}</div>}
+      {drag && (placeOf(drag.id) || (drag.id === CHECKIN_DRAG && checkIn)) && <div className="tl-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">{drag.id === CHECKIN_DRAG ? t('ui.planner.checkin_row', { name: shortName(checkIn?.name ?? '') }) : shortName(placeOf(drag.id)!.name)}</div>}
     </div>
   )
 }
