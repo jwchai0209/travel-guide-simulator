@@ -195,13 +195,14 @@ describe('판 검증과 일정 합법 검사', () => {
     expect(v.violations?.some((x) => x.code === 'unknown_place')).toBe(true)
   })
 
-  it('시간이 겹치는 기록은 거절하지 않고 충돌로 알린다', () => {
+  it('시간이 겹치는 기록은 충돌로 거절한다', () => {
     const run = midRuns(12).find((r) => r.record.itinerary.days.some((x) => x.placements.length >= 2))!
     expect(run).toBeDefined()
     const d = run.record.itinerary.days.findIndex((x) => x.placements.length >= 2)
     const days = run.record.itinerary.days.map((x, i) => (i === d ? { ...x, placements: x.placements.map((pl, k) => (k === 1 ? { ...pl, startMinute: x.placements[0].startMinute } : pl)) } : x))
     const v = verifyRun({ ...run.record, itinerary: { ...run.record.itinerary, days } })
-    expect(v.reason).not.toBe('illegal')
+    expect(v.ok).toBe(false)
+    expect(v.reason).toBe('conflict')
     expect(v.conflicts?.length).toBeGreaterThan(0)
   })
 })

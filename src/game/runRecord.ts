@@ -76,11 +76,11 @@ export function replayRun(input: RunInput): Replay | null {
 
 export interface Verdict {
   ok: boolean
-  reason?: 'city' | 'error' | 'illegal' | 'mismatch'
+  reason?: 'city' | 'error' | 'illegal' | 'conflict' | 'mismatch'
   expected?: RunResult
   // 일정 합법 검사의 불가능 위반이다. 있으면 기록을 받지 않는다.
   violations?: Violation[]
-  // 화면이 허용하는 시간 충돌이다. 받을지는 정책으로 정한다. 지금은 알리기만 한다.
+  // 시간 충돌이다. 화면은 충돌이 있으면 확정을 막으므로 정상 기록에는 없다. 있으면 기록을 받지 않는다.
   conflicts?: Violation[]
 }
 
@@ -91,12 +91,12 @@ export function verifyRun(rec: RunRecord): Verdict {
     if (!city) return { ok: false, reason: 'city' }
     const report = validateItinerary(rec.itinerary, allPlaces.filter((p) => p.cityId === city.id))
     if (report.hard.length > 0) return { ok: false, reason: 'illegal', violations: report.hard, conflicts: report.conflicts }
+    if (report.conflicts.length > 0) return { ok: false, reason: 'conflict', conflicts: report.conflicts }
     const r = replayRun(rec)
     if (!r) return { ok: false, reason: 'city' }
     const expected: RunResult = { score: r.settlement.score, grade: r.settlement.grade, fee: r.settlement.fee }
     const same = expected.score === rec.result.score && expected.grade === rec.result.grade && expected.fee === rec.result.fee
-    const conflicts = report.conflicts.length > 0 ? report.conflicts : undefined
-    return same ? { ok: true, expected, conflicts } : { ok: false, reason: 'mismatch', expected, conflicts }
+    return same ? { ok: true, expected } : { ok: false, reason: 'mismatch', expected }
   } catch {
     return { ok: false, reason: 'error' }
   }

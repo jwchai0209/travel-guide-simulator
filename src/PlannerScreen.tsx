@@ -35,6 +35,7 @@ import { rateProposal } from './game/proposal'
 import type { ProposalBonus, ProposalResult } from './game/proposal'
 import { TEST_TOOLS } from './game/testMode'
 import { makeLodging } from './data/lodgings'
+import { validateItinerary } from './game/itineraryRules'
 import { stamps, stickerOfTag, stickers } from './ui/resources'
 
 const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
@@ -47,6 +48,14 @@ const REACTION_KEYS = {
 const REACTION_ANIM = { like: 'joy', soso: 'talk', dislike: 'disappointment' } as const
 const REACTION_STAMP = { like: stamps.heart, soso: stamps.sea, dislike: stamps.port } as const
 const STEP_STAMP = [stamps.flight, stamps.port, stamps.hills, stamps.sea, stamps.tour] as const
+// 충돌 이유의 문구 키이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
+const CONFLICT_REASON: Record<string, string> = {
+  time_range: 'ui.planner.conflict_range',
+  time_overlap: 'ui.planner.conflict_overlap',
+  time_flight: 'ui.planner.conflict_flight',
+  time_checkout: 'ui.planner.conflict_checkout',
+}
+
 const STEP_DESC = ['ui.planner.desc_flight', 'ui.planner.desc_lodging', 'ui.planner.desc_places', 'ui.planner.desc_table', 'ui.planner.desc_review'] as const
 const STEP_KEYS = ['ui.planner.step_flight', 'ui.planner.step_lodging', 'ui.planner.step_places', 'ui.planner.step_table', 'ui.planner.step_review'] as const
 const STEP_FLIGHT = 0
@@ -494,7 +503,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
 
   // 숙소를 누르면 지도 위에 1박 가격과 총 가격과 1박 체력 회복량을 보여 준다. 일러스트는 체크인 기준 시각의 빛이다.
   const lodgingTips: Record<string, MapTip> = Object.fromEntries(
-    fixedLodgings.map((l) => [l.id, { image: lodgingArtUrl(l.id, lodgingLightAt(CHECK_IN_MINUTE)), lines: [l.name, t('ui.planner.tip_night', { cost: formatWon(nightCost(l)) }), t('ui.planner.tip_total', { nights: itinerary.nights, total: formatWon(nightCost(l) * itinerary.nights) }), t('ui.planner.tip_rest', { rest: typicalNightRecovery(makeLodging(l.typeId, l.zoneId)) })] }]),
+    fixedLodgings.map((l) => [l.id, { image: lodgingArtUrl(l.id, lodgingLightAt(CHECK_IN_MINUTE)), lines: [l.name, t('ui.planner.tip_night', { cost: formatWon(nightCost(l)) }), t('ui.planner.tip_total', { nights: itinerary.nights, total: formatWon(nightCost(l) * itinerary.nights) }), t('ui.planner.tip_rest', { rest: typicalNightRecovery(makeLodging(l.typeId, l.zoneId)) })], rows: [{ icon: '🌙', text: t('ui.planner.pop_night', { cost: formatWon(nightCost(l)) }) }, { icon: '💰', text: t('ui.planner.pop_total', { nights: itinerary.nights, total: formatWon(nightCost(l) * itinerary.nights) }) }, { icon: '🔋', text: t('ui.planner.pop_rest', { rest: typicalNightRecovery(makeLodging(l.typeId, l.zoneId)) }) }, { icon: '🕒', text: t('ui.planner.pop_early', { fee: formatWon(l.earlyCheckInFee) }) }] }]),
   )
   // 장소를 누르면 이름과 적합 시간대와 구경시간을 보여 준다.
   const placeTips: Record<string, MapTip> = Object.fromEntries(
@@ -646,6 +655,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     return rows.sort((x, y) => x.minute - y.minute)
   }
   const proposalReady = missing.length === 0 && !isOverBudget(itinerary, guest, places)
+  // 시간 충돌이 있으면 출발할 수 없다. 티켓이나 숙소를 바꾼 뒤 생긴 충돌은 해당 날짜에서 고친다.
+  const rules = validateItinerary(itinerary, places)
+  const blocked = rules.hard.length > 0 || rules.conflicts.length > 0
   const reactionPanel = reaction && (
     <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>
       <div className="reaction-art" aria-hidden="true">
@@ -665,6 +677,14 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   )
   const reviewStep = (
     <div className="planner-full">
+      {blocked && (
+        <div className="panel cream conflict-block" role="alert">
+          <p>{t('ui.planner.conflict_block', { count: rules.conflicts.length })}</p>
+          <ul>
+            {rules.conflicts.slice(0, 4).map((c, i) => <li key={`${c.day}-${c.placeId}-${c.code}-${i}`}>{t('ui.planner.conflict_item', { day: (c.day ?? 0) + 1, place: shortName(nameOf(c.placeId ?? '')), reason: t(CONFLICT_REASON[c.code] ?? 'ui.planner.conflict_other') })}</li>)}
+          </ul>
+        </div>
+      )}
       <div className="confirm-stamp" data-ready={proposalReady ? 'true' : 'false'}>
         <img src={stamps.tour} alt="" />
         <p>{proposalReady ? t('ui.planner.confirm_ready') : t('ui.planner.confirm_warn')}</p>
@@ -723,7 +743,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         {step === STEP_REVIEW && reviewStep}
         {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
       </div>
-      <Cta onClick={ctaAction}>{ctaLabel}</Cta>
+      <Cta onClick={ctaAction} disabled={step === STEP_REVIEW && blocked}>{ctaLabel}</Cta>
     </main>
   )
 }

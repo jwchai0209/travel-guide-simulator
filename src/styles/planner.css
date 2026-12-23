@@ -332,3 +332,12 @@
 .receipt-panel > .paper-title { margin-top: 0; }
 /* 전체 지도 숙소 외곽선. 비싼 숙소일수록 진한 빨강이다. */
 .lodging-rank { fill: none; pointer-events: none; }
+
+/* 숙소 말풍선. 지도 위에서 아이콘 옆에 뜬다. */
+.map-pop { position: absolute; z-index: 4; width: 172px; padding: 8px; border: 2px solid var(--ink-deep); border-radius: 10px; background: var(--paper); color: var(--ink-deep); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); transform: translateX(-50%); display: grid; gap: 4px; }
+.map-pop.below { margin-top: 26px; }
+.map-pop.above { transform: translate(-50%, -100%); margin-top: -26px; }
+.map-pop .pop-head { margin: 0; font-size: 0.9rem; font-weight: 900; }
+.map-pop .pop-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 0.8rem; font-weight: 700; }
+.map-pop .pop-pick { padding: 6px 8px; font-weight: 900; }
+.map-pop .pop-pick:disabled { opacity: 0.6; }

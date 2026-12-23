@@ -34,8 +34,15 @@ export interface MapRoute {
 }
 
 // 아이콘을 눌렀을 때 지도 위에 보여 주는 말풍선이다. 첫 줄은 제목이고 그림이 있으면 제목 위에 얹는다.
+// rows 는 아이콘과 짧은 글로 된 정보 줄이다. 숙소 말풍선이 쓴다.
+export interface MapTipRow {
+  icon: string
+  text: string
+}
+
 export interface MapTip {
   lines: string[]
+  rows?: MapTipRow[]
   image?: string | null
 }
 
@@ -274,17 +281,30 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
           </g>
         )}
       </svg>
-      {tip && zoomed && (() => {
-        // 말풍선은 지도 아래 일반 흐름에 놓는다. 지도 위 아이콘이나 확대 막대를 가리지 않는다. 지도 바탕을 누르면 닫힌다.
+      {tip && zoomed && variant === 'lodging' && activeTip && (() => {
+        // 숙소 말풍선은 아이콘 옆에 뜬다. 지도 아래로 내려가 스크롤이 생기지 않는다. 아이콘이 지도 아래쪽이면 위에 뜬다.
+        const [ax, ay] = tip.at
+        const left = Math.min(74, Math.max(26, ((ax - vx) / vw) * 100))
+        const topPct = ((ay - vy) / vh) * 100
+        const above = topPct > 45
         const chosen = (stayMarks ?? []).some((m) => m.selected && m.lodgingId === activeTip)
+        return (
+          <div className={`map-pop ${above ? 'above' : 'below'}`} style={{ left: `${left}%`, top: `${topPct}%` }} role="status" onClick={(e) => e.stopPropagation()}>
+            <p className="pop-head">{tip.lines[0]}</p>
+            <ul className="pop-rows">
+              {(tip.rows ?? []).map((r) => <li key={r.icon}><span aria-hidden="true">{r.icon}</span> {r.text}</li>)}
+            </ul>
+            {onLodgingClick && <button type="button" className="pop-pick" disabled={chosen} onClick={() => onLodgingClick(activeTip)}>{t(chosen ? 'ui.map.lodging_chosen' : 'ui.map.lodging_select')}</button>}
+          </div>
+        )
+      })()}
+      {tip && zoomed && variant !== 'lodging' && (() => {
+        // 말풍선은 지도 아래 일반 흐름에 놓는다. 지도 위 아이콘이나 확대 막대를 가리지 않는다. 지도 바탕을 누르면 닫힌다.
         return (
           <div className="map-tip-card" role="status" onClick={(e) => e.stopPropagation()}>
             {tip.image && <MotionImg className="tip-art" src={tip.image} />}
             <div className="tip-body">
               {tip.lines.map((line, i) => <p key={i} className={i === 0 ? 'tip-head' : ''}>{line}</p>)}
-              {variant === 'lodging' && onLodgingClick && activeTip && (
-                <button type="button" className="tip-pick" disabled={chosen} onClick={() => onLodgingClick(activeTip)}>{t(chosen ? 'ui.map.lodging_chosen' : 'ui.map.lodging_select')}</button>
-              )}
             </div>
           </div>
         )

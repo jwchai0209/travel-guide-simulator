@@ -435,5 +435,16 @@
   "ui.test.log_error_session": "세션 {id}",
   "ui.test.log_run": "판 재현 시드 {seed}. 선택 {picks}건. 미니게임 {minis}건. 다시 계산 {verdict}.",
   "ui.test.log_run_ok": "일치",
-  "ui.test.log_run_no": "불일치(앱 버전이 다르면 규칙이 달라 불일치할 수 있다)"
+  "ui.test.log_run_no": "불일치(앱 버전이 다르면 규칙이 달라 불일치할 수 있다)",
+  "ui.planner.pop_night": "1박 {cost}",
+  "ui.planner.pop_total": "{nights}박 {total}",
+  "ui.planner.pop_rest": "회복 약 {rest}",
+  "ui.planner.pop_early": "얼리 {fee}",
+  "ui.planner.conflict_block": "시간이 맞지 않는 일정이 {count}건 있어 출발할 수 없습니다. 해당 날짜에서 고치세요.",
+  "ui.planner.conflict_item": "{day}일차 {place}. {reason}",
+  "ui.planner.conflict_range": "하루 시간을 벗어났습니다.",
+  "ui.planner.conflict_overlap": "앞뒤 장소와 이동 시간이 겹칩니다.",
+  "ui.planner.conflict_flight": "비행기 시간과 겹칩니다.",
+  "ui.planner.conflict_checkout": "체크아웃 시각 뒤에 숙소를 나서게 됩니다.",
+  "ui.planner.conflict_other": "일정이 규칙에 맞지 않습니다."
 }
