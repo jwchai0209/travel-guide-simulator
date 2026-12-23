@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
-import { FIND_COUNT, FIND_HINT_AFTER, FIND_SECS, FIND_WRONG_PENALTY, findScore, isHit, pickTargets } from './game/seafoodFind'
+import { FIND_COUNT, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
 import { t } from './strings'
 
 interface Props {
@@ -10,23 +10,41 @@ interface Props {
   onSkip: () => void
 }
 
-// 해산물 찾기. 3개를 20초 안에 찾는다. 남은 시간이 점수이다.
+// 해산물 찾기. 대상 5종의 이름을 그림 위에 잠깐 보여 준다. 가린 뒤 기억해서 그림에서 찾는다. 순서는 상관없다.
 export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   const [targets] = useState(() => pickTargets())
-  const [index, setIndex] = useState(0)
+  const [found, setFound] = useState<boolean[]>(() => Array.from({ length: FIND_COUNT }, () => false))
+  const [phase, setPhase] = useState<'preview' | 'play'>('preview')
+  const [previewLeft, setPreviewLeft] = useState(FIND_PREVIEW_SECS)
   const [left, setLeft] = useState(FIND_SECS)
-  const [flash, setFlash] = useState(false)
+  const [showNames, setShowNames] = useState(true)
   const [wrong, setWrong] = useState(false)
   const start = useRef(0)
-  const flashTimer = useRef(0)
   const penalty = useRef(0)
-  const stepStart = useRef(0)
+  const lastFindAt = useRef(0)
   const hinted = useRef(false)
-  const finished = index >= FIND_COUNT || left <= 0
-  const success = index >= FIND_COUNT
+  const hintTimer = useRef(0)
+  const count = found.filter(Boolean).length
+  const success = count >= FIND_COUNT
+  const finished = success || (phase === 'play' && left <= 0)
+
+  // 미리보기. 시간이 지나거나 화면을 누르면 시작한다.
+  useEffect(() => {
+    if (phase !== 'preview') return
+    const at = performance.now()
+    let raf = 0
+    const tick = () => {
+      const rest = FIND_PREVIEW_SECS - (performance.now() - at) / 1000
+      if (rest <= 0) { setShowNames(false); setPhase('play'); return }
+      setPreviewLeft(rest)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [phase])
 
   useEffect(() => {
-    if (finished) return
+    if (phase !== 'play' || finished) return
     if (start.current === 0) start.current = performance.now()
     let raf = 0
     const tick = () => {
@@ -34,26 +52,31 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
       const rest = Math.max(0, FIND_SECS - el - penalty.current)
       setLeft(rest)
       if (rest <= 0) return
-      if (!hinted.current && el - stepStart.current >= FIND_HINT_AFTER) {
+      // 오래 못 찾으면 대상 이름을 잠깐 다시 보여 준다.
+      if (!hinted.current && el - lastFindAt.current >= FIND_HINT_AFTER) {
         hinted.current = true
-        setFlash(true)
-        window.clearTimeout(flashTimer.current)
-        flashTimer.current = window.setTimeout(() => setFlash(false), 1200)
+        setShowNames(true)
+        window.clearTimeout(hintTimer.current)
+        hintTimer.current = window.setTimeout(() => setShowNames(false), FIND_HINT_SHOW_SECS * 1000)
       }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [finished])
+  }, [phase, finished])
+
+  useEffect(() => () => window.clearTimeout(hintTimer.current), [])
 
   const onTap = (e: MouseEvent<HTMLDivElement>) => {
+    if (phase === 'preview') { setShowNames(false); setPhase('play'); return }
     if (finished) return
     const r = e.currentTarget.getBoundingClientRect()
-    if (isHit(targets[index], e.clientX - r.left, e.clientY - r.top, r.width, r.height)) {
-      stepStart.current = (performance.now() - start.current) / 1000
+    const i = hitIndex(targets, found, e.clientX - r.left, e.clientY - r.top, r.width, r.height)
+    if (i >= 0) {
+      lastFindAt.current = (performance.now() - start.current) / 1000
       hinted.current = false
-      setFlash(false)
-      setIndex((i) => i + 1)
+      setShowNames(false)
+      setFound((f) => f.map((v, k) => v || k === i))
     } else {
       penalty.current += FIND_WRONG_PENALTY
       setWrong(true)
@@ -61,22 +84,31 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
     }
   }
 
-  const cur = targets[Math.min(index, FIND_COUNT - 1)]
-  const score = success ? findScore(left) : 0
+  const score = findScore(count, FIND_COUNT, left)
+  const secsShown = phase === 'preview' ? previewLeft : left
 
   return (
     <div className="mini-game">
       <p className="mini-rule">{rule}</p>
-      <p className="mini-marks" aria-label={t('minigame.find.progress_label')}>{t('minigame.find.progress', { found: Math.min(index, FIND_COUNT), total: FIND_COUNT })}</p>
-      {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / FIND_SECS) * 100}%` }} /></div>}
-      {!finished && <p className="mini-target" aria-label={t('minigame.common.target_label')}>{t('minigame.find.target', { name: cur.name, secs: Math.ceil(left) })}</p>}
+      <p className="mini-marks" aria-label={t('minigame.find.progress_label')}>{t('minigame.find.progress', { found: count, total: FIND_COUNT })}</p>
+      {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(secsShown / (phase === 'preview' ? FIND_PREVIEW_SECS : FIND_SECS)) * 100}%` }} /></div>}
+      {!finished && (
+        <p className="mini-target find-status" aria-live="polite">
+          {phase === 'preview' ? t('minigame.find.preview', { secs: Math.ceil(previewLeft) }) : t('minigame.find.playing', { secs: Math.ceil(left) })}
+        </p>
+      )}
       <div data-track="find.board" className={`find-board ${wrong ? 'wrong' : ''}`} onClick={onTap}>
         <img src={displayUrl} alt={t('minigame.find.board_label')} draggable={false} />
-        {!finished && flash && <span className="find-hint" style={{ left: `${cur.x * 100}%`, top: `${cur.y * 100}%`, width: `${cur.radius * 200}%`, height: `${cur.radius * 200}%` }} />}
+        {!finished && showNames && (
+          <ul className="find-names" aria-label={t('minigame.find.names_label')}>
+            {targets.map((s, i) => <li key={s.name} className={found[i] ? 'done' : ''}>{s.name}</li>)}
+          </ul>
+        )}
+        {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={{ left: `${targets[i].x * 100}%`, top: `${targets[i].y * 100}%`, width: `${targets[i].radius * 200}%`, height: `${targets[i].radius * 200}%` }} />)}
       </div>
       {finished && (
         <>
-          <p className="mini-result">{success ? t('minigame.find.success', { score }) : t('minigame.find.fail', { found: index })}</p>
+          <p className="mini-result">{success ? t('minigame.find.success', { score }) : t('minigame.find.fail', { found: count, score })}</p>
           <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
         </>
       )}

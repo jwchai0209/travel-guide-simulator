@@ -101,10 +101,13 @@
     "swipeMinDistance": 30
   },
   "seafood": {
-    "count": 3,
-    "secs": 20,
+    "count": 5,
+    "secs": 24,
+    "previewSecs": 3,
     "wrongPenalty": 3,
-    "hintAfter": 7
+    "hintAfter": 8,
+    "hintShowSecs": 1.5,
+    "foundShare": 0.6
   },
   "proposal": {
     "staminaTable": [

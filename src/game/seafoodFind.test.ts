@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { balance } from '../data/balance'
+import { FIND_COUNT, FIND_PREVIEW_SECS, FIND_SECS, SEAFOOD, findScore, hitIndex, pickTargets } from './seafoodFind'
+
+describe('해산물 찾기', () => {
+  it('대상은 서로 다른 5종이다', () => {
+    const t = pickTargets()
+    expect(t).toHaveLength(FIND_COUNT)
+    expect(FIND_COUNT).toBe(5)
+    expect(new Set(t.map((s) => s.name)).size).toBe(FIND_COUNT)
+    expect(SEAFOOD.length).toBeGreaterThanOrEqual(FIND_COUNT)
+  })
+
+  it('못 찾은 대상 중에서만 맞는다. 순서는 상관없다', () => {
+    const t = pickTargets(() => 0.3)
+    const found = t.map(() => false)
+    const last = t[FIND_COUNT - 1]
+    expect(hitIndex(t, found, last.x * 100, last.y * 100, 100, 100)).toBe(FIND_COUNT - 1)
+    found[FIND_COUNT - 1] = true
+    expect(hitIndex(t, found, last.x * 100, last.y * 100, 100, 100)).toBe(-1)
+    expect(hitIndex(t, found, 0, 0, 0, 0)).toBe(-1)
+  })
+
+  it('점수는 찾은 개수와 모두 찾았을 때 남은 시간으로 정한다', () => {
+    const share = balance.seafood.foundShare
+    expect(findScore(0, 5, FIND_SECS)).toBe(0)
+    expect(findScore(2, 5, FIND_SECS)).toBe(Math.round((2 / 5) * share * 100))
+    // 모두 찾지 못하면 남은 시간은 점수가 되지 않는다.
+    expect(findScore(4, 5, FIND_SECS)).toBe(findScore(4, 5, 0))
+    expect(findScore(5, 5, 0)).toBe(Math.round(share * 100))
+    expect(findScore(5, 5, FIND_SECS)).toBe(100)
+    expect(findScore(5, 5, FIND_SECS * 2)).toBe(100)
+  })
+
+  it('미리보기와 찾는 시간을 합쳐 한 판 최대 시간을 넘지 않는다', () => {
+    expect(FIND_PREVIEW_SECS + FIND_SECS).toBeLessThanOrEqual(balance.minigames.maxSecs)
+  })
+})
