@@ -1,6 +1,6 @@
 {
   "settlement": {
-    "gradeCuts": [["S", 85], ["A", 70], ["B", 55], ["C", 40], ["D", 25]],
+    "gradeCuts": [["S", 100], ["A", 72], ["B", 50], ["C", 32], ["D", 18]],
     "gradeFeeRate": { "S": 2, "A": 1.5, "B": 1, "C": 0.5, "D": 0.2, "F": 0.05 },
     "baseFeePerNight": 100000,
     "baseFeeBudgetCap": 0.2,

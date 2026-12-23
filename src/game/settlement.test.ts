@@ -14,18 +14,15 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('gradeOf', () => {
   it('등급 경계를 지킨다', () => {
+    // 경계는 balance.json 의 gradeCuts 이다. 경계 값 바로 위와 아래에서 등급이 바뀐다.
+    const cuts = GRADE_CUTS.filter(([, c]) => Number.isFinite(c))
+    for (const [grade, cut] of cuts) {
+      expect(gradeOf(cut)).toBe(grade)
+      expect(gradeOf(cut - 1)).not.toBe(grade)
+    }
     expect(gradeOf(100)).toBe('S')
-    expect(gradeOf(85)).toBe('S')
-    expect(gradeOf(84)).toBe('A')
-    expect(gradeOf(70)).toBe('A')
-    expect(gradeOf(69)).toBe('B')
-    expect(gradeOf(55)).toBe('B')
-    expect(gradeOf(54)).toBe('C')
-    expect(gradeOf(40)).toBe('C')
-    expect(gradeOf(39)).toBe('D')
-    expect(gradeOf(25)).toBe('D')
-    expect(gradeOf(24)).toBe('F')
-    expect(gradeOf(-500)).toBe('F')
+    expect(gradeOf(99)).toBe('A')
+    expect(gradeOf(0)).toBe('F')
   })
 
   it('경계 표가 내림차순이고 모든 등급에 가이드비 배율이 있다', () => {
