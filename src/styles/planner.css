@@ -401,3 +401,18 @@
 .lodging-card-wrap.on .lodging-card { border-color: var(--orange); background: #fff3cc; box-shadow: 0 0 0 2px var(--orange); }
 .lodging-go { right: -4px; top: -8px; bottom: auto; min-height: 36px; width: 36px; padding: 0; justify-content: center; }
 .lodging-go span { font-size: 1.1rem; }
+
+/* 시간대가 맞지 않는 장소와 이동수단 강조 */
+.tl-card.unfit-card { border-color: #e8890c; box-shadow: 0 0 0 2px rgba(232, 137, 12, 0.45); }
+.unfit-icon { margin-left: 6px; padding: 0 6px; min-height: 28px; border-radius: 999px; border: 2px solid #e8890c; background: #fff3cc; font-size: 1rem; line-height: 1; box-shadow: none; animation: unfit-pulse 1.6s ease-in-out 2; }
+.unfit-tip { margin: 4px 0 0; padding: 6px 8px; border-radius: 8px; background: #fff3cc; color: var(--ink); font-size: 0.82rem; font-weight: 700; }
+@keyframes unfit-pulse { 50% { transform: scale(1.18); } }
+.tl-next { min-height: 48px; padding: 4px 12px; border: 2px solid var(--orange); border-radius: 999px; background: #fff3cc; flex-direction: row; gap: 6px; }
+.tl-next img { width: 34px; height: 34px; }
+.tl-next-min { font-size: 0.9rem; font-weight: 900; }
+.tl-next.open { background: var(--orange); }
+.tl-next:not(.open) { animation: next-pulse 1.8s ease-in-out 2; }
+@keyframes next-pulse { 50% { box-shadow: 0 0 0 5px rgba(244, 162, 89, 0.5); } }
+.tl-modes .mode-icon { min-width: 64px; min-height: 64px; }
+.tl-modes .mode-icon img { width: 40px; height: 40px; }
+@media (prefers-reduced-motion: reduce) { .unfit-icon, .tl-next:not(.open) { animation: none; } }

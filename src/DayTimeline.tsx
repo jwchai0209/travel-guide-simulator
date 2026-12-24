@@ -61,6 +61,8 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
   const holdTimer = useRef<number | null>(null)
   // 0.5초 눌러 끌 수 있게 된 카드이다.
   const [held, setHeld] = useState<string | null>(null)
+  // 시간대가 맞지 않는 장소의 경고 말풍선이다.
+  const [unfitTip, setUnfitTip] = useState<string | null>(null)
   // 이동수단 선택 줄을 펼친 구간의 키이다.
   const [openLeg, setOpenLeg] = useState<string | null>(null)
   const clearHold = () => {
@@ -206,7 +208,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         role="button"
         tabIndex={0}
         data-card={id}
-        className={`tl-card ${pl ? 'placed' : 'candidate'} ${id === activeId ? 'active' : ''} ${drag?.id === id ? 'lifted' : ''} ${held === id ? 'held' : ''} ${conflictIds.includes(id) ? 'clash' : ''}`}
+        className={`tl-card ${pl ? 'placed' : 'candidate'} ${id === activeId ? 'active' : ''} ${drag?.id === id ? 'lifted' : ''} ${held === id ? 'held' : ''} ${conflictIds.includes(id) ? 'clash' : ''} ${pl && !fit ? 'unfit-card' : ''}`}
         aria-pressed={id === activeId}
         aria-label={pl ? t('ui.planner.tl_card_placed_aria', { name: p.name, start: formatMinute(pl.startMinute), end: formatMinute(endMinute(pl)) }) : t('ui.planner.tl_card_aria', { name: p.name })}
         onPointerDown={(e) => onDown(e, id)}
@@ -222,12 +224,17 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         {pl ? (
           <span className="tl-time">
             {formatMinute(pl.startMinute)} ~ {formatMinute(endMinute(pl))}
-            <span className={fit ? 'fit' : 'unfit'} role="img" aria-label={fit ? t('ui.planner.table_fit_label') : t('ui.planner.table_unfit_label')}>{fit ? t('ui.planner.table_fit') : t('ui.planner.table_unfit')}</span>
+            {fit ? <span className="fit" role="img" aria-label={t('ui.planner.table_fit_label')}>{t('ui.planner.table_fit')}</span> : (
+              <button type="button" className="unfit-icon" aria-label={t('ui.planner.unfit_aria', { name: p.name })} aria-expanded={unfitTip === id} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setUnfitTip(unfitTip === id ? null : id) }}>⏰</button>
+            )}
           </span>
         ) : (
           <span className="tl-time">{bestHoursText(p.bestStartHour, p.bestEndHour)}</span>
         )}
         </div>
+        {pl && !fit && unfitTip === id && (
+          <p className="unfit-tip" role="status" onPointerDown={(e) => e.stopPropagation()}>{t('ui.planner.unfit_tip', { name: shortName(p.name), hours: bestHoursText(p.bestStartHour, p.bestEndHour) })}</p>
+        )}
         {next && legRow(next)}
         {pl && id === activeId && (
           <button type="button" className="tl-card-x" aria-label={t('ui.planner.tl_unplace_aria', { name: p.name })} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onUnplace(id) }}>×</button>

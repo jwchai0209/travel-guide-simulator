@@ -15,7 +15,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, checkPlacement, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, checkPlacement, nextSlot, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -317,8 +317,16 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
     if (!place) return
     if (pickedIds(day).includes(id)) return remove(id)
     if (isUsedElsewhere(itinerary, dayIndex, id, places)) return setNotice(t(NOTICE_KEY.used))
-    setDay({ picks: [...pickedIds(day), id] })
-    setNotice('')
+    // 누른 순서대로 그날 일정표 뒤에 자동 배치한다. 들어갈 자리가 없으면 후보로만 남기고 알린다.
+    const withPick = { ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, picks: [...pickedIds(d), id] } : d)) }
+    const slot = nextSlot(withPick, dayIndex, place, places)
+    if (slot !== null && checkPlacement(withPick, dayIndex, id, slot, places) === 'ok') {
+      onChange({ ...withPick, days: withPick.days.map((d, i) => (i === dayIndex ? { ...d, placements: [...d.placements, newPlacement(id, slot, places)] } : d)) })
+      setNotice('')
+    } else {
+      onChange(withPick)
+      setNotice(t('ui.notice.auto_no_slot', { name: place.name }))
+    }
     if (must.includes(id)) {
       const picked = new Set(itinerary.days.flatMap((d) => pickedIds(d)))
       picked.add(id)
