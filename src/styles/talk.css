@@ -94,3 +94,16 @@
 @media (max-height: 640px) { .talk-card { aspect-ratio: auto; height: 78px; } }
 @media (max-height: 460px) { .talk-card { height: 52px; } .talk-card .card-title { font-size: 0.65rem; } }
 .talk-notebook { width: min(40%, 180px); top: 6px; right: 6px; }
+
+/* 수첩은 손님 그림 위의 띠이다. 그림 영역과 겹치지 않는다. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.talk-notebook { position: static; flex: none; width: auto; transform: none; filter: none; margin: 6px 8px 0; padding: 6px 8px; border-radius: 12px; background: #fdf6e9; border: 2px solid #c9b78a; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.talk-notebook ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.talk-notebook li { position: relative; flex-direction: column; justify-content: center; gap: 0; min-height: 52px; padding: 2px; border: 1px dashed #c9b78a; border-radius: 8px; text-align: center; }
+.talk-notebook .slot-icon { width: 26px; height: 26px; }
+.talk-notebook .slot-name { min-height: 1em; line-height: 1.1; }
+.talk-notebook .ink { font-size: 1rem; }
+.talk-notebook .slot-stamp { right: -4px; top: -6px; width: 22px; height: 22px; }
+@media (max-height: 640px) { .talk-notebook { margin-top: 4px; padding: 4px 6px; } .talk-notebook li { min-height: 44px; } .talk-notebook .slot-icon { width: 22px; height: 22px; } }
+@media (max-height: 460px) { .talk-notebook li { min-height: 34px; flex-direction: row; gap: 4px; } .talk-notebook .slot-icon { width: 20px; height: 20px; } }
+.talk-card { aspect-ratio: auto; height: clamp(72px, 15dvh, 130px); } @media (max-height: 460px) { .talk-card { height: 52px; } }

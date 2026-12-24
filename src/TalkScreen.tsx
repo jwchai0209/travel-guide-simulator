@@ -121,22 +121,25 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
   return (
     <main className="talk-screen" ref={bodyRef}>
       <StepBar current={phase === 'review' ? 'prefs' : 'talk'} />
+      {/* 수첩은 손님 그림 위의 띠이다. 그림과 겹치지 않는다. 선호 확인에서는 목록이 같은 일을 한다. */}
+      {phase !== 'review' && (
+      <section className="talk-notebook" aria-label={t('ui.talk.notebook')}>
+        <h2 className="sr-only">{t('ui.talk.notebook')}</h2>
+        <ul>
+          {slots.map((s) => (
+            <li key={s.key} className={`${s.known ? 'known' : 'unknown'} ${fresh === s.key ? 'fresh' : ''}`} aria-label={t('ui.talk.slot_label', { name: s.name, state: s.known ? '' : t('ui.talk.slot_unknown') })}>
+              {noteIcon(s.key, guest) ? <img className="slot-icon" src={s.known ? noteIcon(s.key, guest) : dialogueArt('notebook/unknown')} alt="" draggable={false} /> : null}
+              <span className="slot-name">{s.known ? <span className="ink">{s.name}</span> : noteIcon(s.key, guest) ? '' : '?'}</span>
+              {fresh === s.key && dialogueArt('notebook/stamp') && <img className="slot-stamp" src={dialogueArt('notebook/stamp')} alt="" draggable={false} />}
+            </li>
+          ))}
+        </ul>
+      </section>
+      )}
       <div className="talk-stage">
         <div className={`talk-guest mood-${mood}`} aria-hidden="true">
           {portraitArt(guest.id, mood) ? <img key={mood} className="talk-portrait" src={portraitArt(guest.id, mood)} alt="" draggable={false} /> : guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="talk-icon">{guest.icon}</span>}
         </div>
-        <section className="talk-notebook" aria-label={t('ui.talk.notebook')}>
-          <h2>{t('ui.talk.notebook')}</h2>
-          <ul>
-            {slots.map((s) => (
-              <li key={s.key} className={`${s.known ? 'known' : 'unknown'} ${fresh === s.key ? 'fresh' : ''}`} aria-label={t('ui.talk.slot_label', { name: s.name, state: s.known ? '' : t('ui.talk.slot_unknown') })}>
-                {noteIcon(s.key, guest) ? <img className="slot-icon" src={s.known ? noteIcon(s.key, guest) : dialogueArt('notebook/unknown')} alt="" draggable={false} /> : null}
-                <span className="slot-name">{s.known ? <span className="ink">{s.name}</span> : noteIcon(s.key, guest) ? '' : '?'}</span>
-                {fresh === s.key && dialogueArt('notebook/stamp') && <img className="slot-stamp" src={dialogueArt('notebook/stamp')} alt="" draggable={false} />}
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
 
       {phase === 'review' ? (
