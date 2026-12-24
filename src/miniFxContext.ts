@@ -8,8 +8,12 @@ export interface MiniFx {
   round: (n: number, total: number) => void
   roundResult: (ok: boolean) => void
   end: (success: boolean) => void
+  // 놀이 시계이다. 놀이가 올라온 뒤 켜져 있던 시간(밀리초)이고 화면이 숨겨졌거나 일시 정지 중에는 흐르지 않는다.
+  now: () => number
+  // 일시 정지 중이다. 화면이 숨겨졌다 돌아온 뒤 한 번 누를 때까지 참이다.
+  paused: boolean
 }
 
 const noop = () => {}
-export const MiniFxContext = createContext<MiniFx>({ expired: false, round: noop, roundResult: noop, end: noop })
+export const MiniFxContext = createContext<MiniFx>({ expired: false, round: noop, roundResult: noop, end: noop, now: () => performance.now(), paused: false })
 export const useMiniFx = () => useContext(MiniFxContext)

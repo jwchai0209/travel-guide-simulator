@@ -30,10 +30,10 @@ export default function OrderMemory({ game, rule, onDone, onSkip }: Props) {
   useEffect(() => {
     if (finished || phase === 'judged') return
     const total = phase === 'show' ? ORDER_SHOW_SECS : ORDER_ANSWER_SECS
-    const at = performance.now()
+    const at = fx.now()
     let raf = 0
     const tick = () => {
-      const rest = total - (performance.now() - at) / 1000
+      const rest = total - (fx.now() - at) / 1000
       if (rest <= 0) {
         if (phase === 'show') { setPhase('answer'); setSecs(ORDER_ANSWER_SECS) } else judge(null)
         return

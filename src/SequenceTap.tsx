@@ -32,7 +32,8 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
 
   // 지금 길이만큼 등을 차례로 켠다. 틀린 뒤에도 같은 길이를 다시 보여 준다.
   useEffect(() => {
-    if (phase !== 'watch' || finished) return
+    // 일시 정지 중에는 보여 주지 않는다. 돌아오면 현재 길이를 처음부터 다시 보여 준다. 틀린 횟수는 세지 않는다.
+    if (phase !== 'watch' || finished || fx.paused) return
     let i = 0
     let id = 0
     const play = () => {
@@ -42,7 +43,7 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
     }
     id = window.setTimeout(play, 600)
     return () => window.clearTimeout(id)
-  }, [phase, len, seq, replay, finished])
+  }, [phase, len, seq, replay, finished, fx.paused])
 
   const tap = (lamp: number) => {
     if (phase !== 'input' || finished) return

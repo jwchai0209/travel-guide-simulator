@@ -28,6 +28,7 @@ function foundStyle(s: Seafood): CSSProperties {
 // 해산물 찾기. 대상 5종의 이름을 그림 위에 잠깐 보여 준다. 가린 뒤 기억해서 그림에서 찾는다. 순서는 상관없다.
 export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   const fx = useMiniFx()
+  const nowOf = fx.now
   const [targets] = useState(() => pickTargets())
   const [found, setFound] = useState<boolean[]>(() => Array.from({ length: FIND_COUNT }, () => false))
   const [phase, setPhase] = useState<'preview' | 'play'>('preview')
@@ -35,7 +36,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   const [left, setLeft] = useState(FIND_SECS)
   const [showNames, setShowNames] = useState(true)
   const [wrong, setWrong] = useState(false)
-  const start = useRef(0)
+  const start = useRef(-1)
   const penalty = useRef(0)
   const lastFindAt = useRef(0)
   const hinted = useRef(false)
@@ -48,24 +49,24 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   // 미리보기. 시간이 지나거나 화면을 누르면 시작한다.
   useEffect(() => {
     if (phase !== 'preview') return
-    const at = performance.now()
+    const at = nowOf()
     let raf = 0
     const tick = () => {
-      const rest = FIND_PREVIEW_SECS - (performance.now() - at) / 1000
+      const rest = FIND_PREVIEW_SECS - (nowOf() - at) / 1000
       if (rest <= 0) { setShowNames(false); setPhase('play'); return }
       setPreviewLeft(rest)
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [phase])
+  }, [phase, nowOf])
 
   useEffect(() => {
     if (phase !== 'play' || finished) return
-    if (start.current === 0) start.current = performance.now()
+    if (start.current < 0) start.current = nowOf()
     let raf = 0
     const tick = () => {
-      const el = (performance.now() - start.current) / 1000
+      const el = (nowOf() - start.current) / 1000
       const rest = Math.max(0, FIND_SECS - el - penalty.current)
       setLeft(rest)
       if (rest <= 0) return
@@ -80,7 +81,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [phase, finished])
+  }, [phase, finished, nowOf])
 
   useEffect(() => () => window.clearTimeout(hintTimer.current), [])
 
@@ -90,7 +91,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
     const r = e.currentTarget.getBoundingClientRect()
     const i = hitIndex(targets, found, e.clientX - r.left, e.clientY - r.top, r.width, r.height)
     if (i >= 0) {
-      lastFindAt.current = (performance.now() - start.current) / 1000
+      lastFindAt.current = (nowOf() - start.current) / 1000
       hinted.current = false
       setShowNames(false)
       setFound((f) => f.map((v, k) => v || k === i))

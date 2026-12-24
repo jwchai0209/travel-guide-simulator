@@ -98,5 +98,7 @@
   "minigame.flow.fail": "종료",
   "minigame.flow.timeout": "시간 종료",
   "minigame.flow.total": "남은 시간 {secs}초",
-  "minigame.flow.total_label": "전체 남은 시간"
+  "minigame.flow.total_label": "전체 남은 시간",
+  "minigame.flow.paused": "일시 정지",
+  "minigame.flow.resume": "화면을 누르면 이어집니다"
 }

@@ -13,11 +13,12 @@ interface Props {
 // 카드 짝 맞추기. 카드 8장을 두 장씩 뒤집어 같은 그림 짝을 찾는다.
 export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
   const fx = useMiniFx()
+  const nowOf = fx.now
   const [deck] = useState(() => makeDeck(pool))
   const [open, setOpen] = useState<number[]>([])
   const [done, setDone] = useState<boolean[]>(() => deck.map(() => false))
   const [left, setLeft] = useState(CARD_SECS)
-  const start = useRef(0)
+  const start = useRef(-1)
   const lock = useRef(false)
   const timer = useRef(0)
   const pairs = done.filter(Boolean).length / 2
@@ -28,16 +29,16 @@ export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
   useEffect(() => {
     // 시계는 놀이가 올라온 때부터 간다. 첫 입력을 기다리지 않는다.
     if (finished) return
-    if (start.current === 0) start.current = performance.now()
+    if (start.current < 0) start.current = nowOf()
     let raf = 0
     const tick = () => {
-      const rest = Math.max(0, CARD_SECS - (performance.now() - start.current) / 1000)
+      const rest = Math.max(0, CARD_SECS - (nowOf() - start.current) / 1000)
       setLeft(rest)
       if (rest > 0) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [finished])
+  }, [finished, nowOf])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 

@@ -50,12 +50,12 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
 
   useEffect(() => {
     if (finished) return
-    startAt.current = performance.now()
+    startAt.current = fx.now()
     judged.current = false
     deadline.current = game.secs * 1000
     let raf = 0
     const tick = () => {
-      const el = performance.now() - startAt.current
+      const el = fx.now() - startAt.current
       elapsedRef.current = el
       // 판정이 내려지면 움직이던 이미지는 그 자리에 멈춘다.
       if (!judged.current) {

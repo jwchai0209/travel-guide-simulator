@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { MINI_MAX_MS, newClock, remainingSecs, tickClock } from './game/miniClock'
+import { MINI_HIDDEN_LIMIT_MS, MINI_MAX_MS, newClock, remainingSecs, tickClock } from './game/miniClock'
 import { MiniFxContext } from './miniFxContext'
 import type { MiniFx } from './miniFxContext'
 import { t } from './strings'
@@ -22,6 +22,11 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
   const [expired, setExpired] = useState(false)
   const [left, setLeft] = useState(MINI_MAX_MS / 1000)
   const ended = useRef(false)
+  const clockRef = useRef(newClock())
+  const pausedRef = useRef(false)
+  const skipFired = useRef(false)
+  const resumeRef = useRef<() => void>(() => {})
+  const [paused, setPaused] = useState(false)
   const expiredRef = useRef(false)
   const nextId = useRef(1)
   const skipRef = useRef(onSkip)
@@ -42,20 +47,27 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
   }, [show])
 
   // 전체 시계. 놀이가 끝나면 멈춘다. 화면이 숨겨진 시간은 세지 않는다.
+  // 숨겨지면 일시 정지가 되고 돌아와서 덮개를 한 번 눌러야 이어진다. 놀이들이 같은 시계(now)를 쓰므로 개별 시간도 함께 멈춘다.
   useEffect(() => {
     if (!playing) return
-    let clock = newClock()
     let last = performance.now()
     let hiddenAt: number | null = null
+    let hideTimer = 0
     let raf = 0
-    const finish = () => { cancelAnimationFrame(raf) }
+    const setPause = (v: boolean) => { pausedRef.current = v; setPaused(v) }
+    const doSkip = () => {
+      if (skipFired.current || ended.current) return
+      skipFired.current = true
+      skipRef.current()
+    }
     const tick = () => {
       if (ended.current) return
-      const now = performance.now()
-      if (hiddenAt === null) clock = tickClock(clock, now - last, false)
-      last = now
-      setLeft(remainingSecs(clock))
-      if (clock.expired) {
+      const n = performance.now()
+      if (!pausedRef.current && hiddenAt === null) clockRef.current = tickClock(clockRef.current, n - last, false)
+      last = n
+      const c = clockRef.current
+      setLeft(remainingSecs(c))
+      if (c.expired) {
         expiredRef.current = true
         setExpired(true)
         show('end', t('minigame.flow.timeout'), 'bad', 1400)
@@ -64,21 +76,25 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
       raf = requestAnimationFrame(tick)
     }
     const onVis = () => {
-      const now = performance.now()
+      const n = performance.now()
       if (document.hidden) {
-        hiddenAt = now
+        hiddenAt = n
+        setPause(true)
+        // 숨김이 한도를 넘기면 돌아오지 않아도 건너뛰기로 끝낸다.
+        hideTimer = window.setTimeout(doSkip, Math.max(0, MINI_HIDDEN_LIMIT_MS - clockRef.current.hiddenMs) + 1)
       } else if (hiddenAt !== null) {
-        clock = tickClock(clock, now - hiddenAt, true)
+        window.clearTimeout(hideTimer)
+        clockRef.current = tickClock(clockRef.current, n - hiddenAt, true)
         hiddenAt = null
-        last = now
-        if (clock.skipped) { finish(); skipRef.current() }
+        last = n
+        if (clockRef.current.skipped) doSkip()
       }
     }
+    resumeRef.current = () => { last = performance.now(); setPause(false) }
     document.addEventListener('visibilitychange', onVis)
     raf = requestAnimationFrame(tick)
-    return () => { finish(); document.removeEventListener('visibilitychange', onVis) }
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(hideTimer); document.removeEventListener('visibilitychange', onVis) }
   }, [playing, show])
-
 
   const round = useCallback((n: number, total: number) => { if (total > 1) show('round', t('minigame.flow.round', { n, total }), 'plain', 800) }, [show])
   const roundResult = useCallback((ok: boolean) => show(ok ? 'ok' : 'fail', ok ? '⭕' : '❌', ok ? 'good' : 'bad', 550), [show])
@@ -87,7 +103,8 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
     ended.current = true
     if (!expiredRef.current) show('end', success ? t('minigame.flow.success') : t('minigame.flow.fail'), success ? 'good' : 'plain', 1400)
   }, [show])
-  const value = useMemo<MiniFx>(() => ({ expired, round, roundResult, end }), [expired, round, roundResult, end])
+  const now = useCallback(() => clockRef.current.activeMs, [])
+  const value = useMemo<MiniFx>(() => ({ expired, round, roundResult, end, now, paused }), [expired, round, roundResult, end, now, paused])
 
   return (
     <MiniFxContext.Provider value={value}>
@@ -98,6 +115,12 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
         </div>
       )}
       {playing ? children : <div className="mini-intro-hold" aria-label={title} />}
+      {paused && playing && !expired && (
+        <button type="button" className="mini-pause" onClick={() => resumeRef.current()}>
+          <strong>{t('minigame.flow.paused')}</strong>
+          <span>{t('minigame.flow.resume')}</span>
+        </button>
+      )}
       <div className="mini-fx" aria-hidden="true">
         {cues.map((c) => <div key={c.id} className={`mini-cue ${c.kind} ${c.tone ?? 'plain'}`}>{c.kind === 'intro' && c.tone === 'plain' ? <small>{title}</small> : null}{c.text}</div>)}
       </div>
