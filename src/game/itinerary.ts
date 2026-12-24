@@ -607,6 +607,13 @@ export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: 
   return null
 }
 
+// 자동 배치의 이동수단. 걸어서 20분 이내이면 도보이고 더 멀면 대중교통이다. 도보는 10분에 체력 3이 들어 먼 거리를 걷게 두면 체력이 바닥난다.
+// 대중교통은 같은 거리를 항상 더 빨리 가므로 일정이 겹치지 않는다.
+export const AUTO_WALK_MAX_MINUTES = 20
+export function autoMode(from: { zoneId: string; id: string }, to: { zoneId: string; id: string }): string {
+  return legMinutes(from as never, to as never, DEFAULT_MODE) <= AUTO_WALK_MAX_MINUTES ? DEFAULT_MODE : 'transit'
+}
+
 // 시간표 구간(아침과 정오와 오후와 저녁과 밤) 단위 자동 배치 자리. 그날 마지막 장소 뒤에서 찾되 방문이 시작 구간을 넘어가면 다음 구간의 시작으로 옮긴다.
 // 어느 구간에도 구간 안에 들어가는 자리가 없으면 구간을 넘더라도 가장 이른 빈 자리를 쓴다.
 export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, places: Place[]): number | null {

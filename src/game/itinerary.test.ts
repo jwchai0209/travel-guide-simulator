@@ -3,10 +3,11 @@ import { cities } from '../data/cities'
 import { createGuest, guestDefs } from '../data/guests'
 import { places as allPlaces } from '../data/places'
 import { seedRandom } from '../test/seed'
+import { legMinutes } from './travel'
 import { DAY_BANDS } from '../data/dayParts'
 import {
   DAY_END, DAY_START, arrivalStamina, sortedPlacements, staminaTimeline, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
-  missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
+  AUTO_WALK_MAX_MINUTES, autoMode, missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
 } from './itinerary'
 
 const places = allPlaces.filter((p) => p.cityId === cities[0].id)
@@ -125,5 +126,26 @@ describe('구간 단위 자동 배치', () => {
   it('구간 안에 들어가지 못하는 마지막 자리는 기존 자리로 대신한다', () => {
     const p = places[0]
     expect(nextBandSlot(createItinerary(), 1, p, places)).not.toBeNull()
+  })
+})
+
+describe('자동 배치 이동수단', () => {
+  it('가까우면 도보이고 멀면 대중교통이다', () => {
+    const near = places.find((p) => p.id === 'fish-market')!
+    const far = places.find((p) => p.id === 'lighthouse')!
+    // 자기 자신과의 거리는 최소 시간이라 도보이다.
+    expect(autoMode(near, near)).toBe('walk')
+    const modes = places.flatMap((a) => places.map((b) => ({ a, b, m: autoMode(a, b) })))
+    expect(modes.some((x) => x.m === 'transit')).toBe(true)
+    expect(modes.some((x) => x.m === 'walk')).toBe(true)
+    expect(autoMode(near, far) === 'walk' || autoMode(near, far) === 'transit').toBe(true)
+  })
+
+  it('고른 이동수단은 도보보다 빠르거나 같고 걸리는 분이 20분을 넘는 도보는 없다', () => {
+    for (const a of places) for (const b of places) {
+      const m = autoMode(a, b)
+      if (m === 'walk') expect(legMinutes(a, b, 'walk')).toBeLessThanOrEqual(AUTO_WALK_MAX_MINUTES)
+      else expect(legMinutes(a, b, m)).toBeLessThanOrEqual(legMinutes(a, b, 'walk'))
+    }
   })
 })

@@ -15,7 +15,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, checkPlacement, nextBandSlot, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, autoMode, checkPlacement, nextBandSlot, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -321,7 +321,15 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
     const withPick = { ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, picks: [...pickedIds(d), id] } : d)) }
     const slot = nextBandSlot(withPick, dayIndex, place, places)
     if (slot !== null && checkPlacement(withPick, dayIndex, id, slot, places) === 'ok') {
-      onChange({ ...withPick, days: withPick.days.map((d, i) => (i === dayIndex ? { ...d, placements: [...d.placements, newPlacement(id, slot, places)] } : d)) })
+      const added = { ...withPick, days: withPick.days.map((d, i) => (i === dayIndex ? { ...d, placements: [...d.placements, newPlacement(id, slot, places)] } : d)) }
+      // 이동수단은 멀면 대중교통으로 정한다. 걸어서 먼 길을 가게 두면 체력이 바닥난다.
+      const legs0 = dayLegs(added, dayIndex, places)
+      const into = legs0.find((l) => l.to?.placeId === id)
+      const withMode = into && !rental
+        ? { ...added, days: added.days.map((d, i) => (i === dayIndex ? { ...d, placements: d.placements.map((pl) => (pl.placeId === id ? { ...pl, travelMode: autoMode(into.fromPlace, into.toPlace) } : pl)) } : d)) }
+        : added
+      const ret = dayLegs(withMode, dayIndex, places).find((l) => l.kind === 'return')
+      onChange(ret && !rental ? { ...withMode, days: withMode.days.map((d, i) => (i === dayIndex ? { ...d, returnMode: autoMode(ret.fromPlace, ret.toPlace) } : d)) } : withMode)
       setNotice('')
     } else {
       onChange(withPick)
