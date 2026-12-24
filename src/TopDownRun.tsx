@@ -114,6 +114,10 @@ export default function TopDownRun({ theme, guestId, rule, onDone, onSkip }: Pro
         aria-label={t('minigame.run.field_label')}
         style={{ backgroundColor: FLOOR_COLOR[th.floor], ...(floorUrl ? { backgroundImage: `url(${floorUrl})`, backgroundSize: '100% auto', backgroundPositionY: `${(s.p * 3000).toFixed(0)}px` } : { backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 6px, transparent 6px 44px)', backgroundPositionY: `${(s.p * 3000).toFixed(0)}px` }) }}
       >
+        {['left', 'right'].map((side) => {
+          const url = art(`floor/${th.floor}-${side}`)
+          return url ? <span key={side} className={`run-edge ${side}`} style={{ backgroundImage: `url(${url})`, backgroundPositionY: `${(s.p * 3000).toFixed(0)}px` }} aria-hidden="true" /> : null
+        })}
         <div className="run-lanes" aria-hidden="true">{[1, 2].map((i) => <span key={i} style={{ left: `${laneW * i}%` }} />)}</div>
         {course.map((row, i) => row.blocked.map((lane, k) => {
           const y = yOf(row.at)

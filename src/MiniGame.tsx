@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { MINIGAME_ATTEMPTS, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
 import { t } from './strings'
+import PhotoView from './PhotoView'
+import { boxClear, makeWalkers } from './game/photoShoot'
 import type { MiniGame as Def, Round, SwipeDir } from './game/minigames'
 
 interface Props {
   game: Def
   onDone: (score: number) => void
   onSkip: () => void
+  guestId?: string
 }
 
 // 판정 뒤 다음 라운드까지 남기는 시간이다.
@@ -24,13 +27,14 @@ const MAX_BLUR = 10
 const ARROW: Record<SwipeDir, string> = { left: '⬅️', up: '⬆️', right: '➡️' }
 
 // 장소 미니게임. 시도 5번을 고정 시간으로 연다. 시도마다 첫 입력만 판정한다.
-export default function MiniGame({ game, onDone, onSkip }: Props) {
+export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
   const fx = useMiniFx()
   const [attempt, setAttempt] = useState(0)
   const [rounds] = useState<Round[]>(() => Array.from({ length: MINIGAME_ATTEMPTS }, () => makeRound(game)))
   // 시도별 결과이다. 입력이 없으면 아직 undefined이다.
   const [results, setResults] = useState<boolean[]>([])
   const [pos, setPos] = useState(0)
+  const [elapsedMs, setElapsedMs] = useState(0)
   const [left, setLeft] = useState(game.secs)
   const startAt = useRef(0)
   const posRef = useRef(0)
@@ -57,6 +61,7 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
     const tick = () => {
       const el = fx.now() - startAt.current
       elapsedRef.current = el
+      setElapsedMs(el)
       // 판정이 내려지면 움직이던 이미지는 그 자리에 멈춘다.
       if (!judged.current) {
         posRef.current = shutterPos(el, round.phase)
@@ -78,8 +83,11 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt, finished, game.secs, round.phase])
 
+  const [shot, setShot] = useState(false)
   const judge = (ok: boolean) => {
     if (finished || answered) return
+    setShot(true)
+    window.setTimeout(() => setShot(false), 180)
     judged.current = true
     deadline.current = Math.min(deadline.current, elapsedRef.current + JUDGED_REMAIN_MS)
     setResults((r) => [...r, ok])
@@ -132,12 +140,16 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
       ) : game.kind === 'shutter' ? (
         <>
           {/* 초점형. 대상이 또렷해졌다 흐려졌다 한다. 또렷할 때 탭한다. */}
-          <div className="mini-view" aria-hidden="true">
-            <span className="mini-scene">{game.scene}</span>
-            {frameOf(game.placeId) ? <img className="mini-frame-art" src={frameOf(game.placeId)} alt="" /> : <span className="mini-frame" />}
-            <span className="mini-subject focus" style={{ filter: `blur(${(Math.abs(pos - 0.5) * 2 * MAX_BLUR).toFixed(1)}px)` }}>{game.subject}</span>
-          </div>
-          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
+          {game.photo ? (
+            <PhotoView variant={game.photo} placeId={game.placeId} guestId={guestId} scene={game.scene} subject={game.subject} pos={pos} elapsedMs={elapsedMs} phase={round.phase} shot={shot} />
+          ) : (
+            <div className="mini-view" aria-hidden="true">
+              <span className="mini-scene">{game.scene}</span>
+              {frameOf(game.placeId) ? <img className="mini-frame-art" src={frameOf(game.placeId)} alt="" /> : <span className="mini-frame" />}
+              <span className="mini-subject focus" style={{ filter: `blur(${(Math.abs(pos - 0.5) * 2 * MAX_BLUR).toFixed(1)}px)` }}>{game.subject}</span>
+            </div>
+          )}
+          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(game.photo === 'passerby' ? boxClear(makeWalkers(round.phase), elapsedRef.current / 1000) : shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
         </>
       ) : (
         <>

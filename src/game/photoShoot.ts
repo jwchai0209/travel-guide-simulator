@@ -1,0 +1,38 @@
+// 사진찍기. 세 변형이다. 손님 초점(guest)과 랜드마크 초점(landmark)과 지나가는 사람 피하기(passerby). 순수 계산이다.
+export type PhotoVariant = 'guest' | 'landmark' | 'passerby'
+
+// 촬영 영역의 가로 범위이다. 화면 폭을 1로 본다.
+export const BOX_FROM = 0.3
+export const BOX_TO = 0.7
+
+export interface Walker {
+  // 가로 이동 속도(초당 화면 폭)이다. 부호가 방향이다.
+  speed: number
+  // 시작 위치이다.
+  start: number
+  // 세로 줄이다. 0이 위이고 1이 아래이다.
+  row: number
+  kind: number
+}
+
+// 한 시도의 행인 둘이다. 시드는 시도의 위상값이다. 같은 값은 같은 행인을 낸다.
+export function makeWalkers(seed: number): Walker[] {
+  let s = Math.floor(seed * 1e9) % 2147483647 || 1
+  const rnd = () => { s = (s * 48271) % 2147483647; return s / 2147483647 }
+  const a: Walker = { speed: 0.3 + rnd() * 0.1, start: -0.15, row: 0.15, kind: Math.floor(rnd() * 4) }
+  // 둘째는 반대 방향에서 온다. 처음 몇 초는 겹치지 않게 시작 위치를 둔다.
+  const b: Walker = { speed: -(0.28 + rnd() * 0.1), start: 1.15 + rnd() * 0.5, row: 0.6, kind: Math.floor(rnd() * 4) }
+  return [a, b]
+}
+
+// 시간 t초에서 행인의 가로 위치이다.
+export const walkerX = (w: Walker, t: number): number => w.start + w.speed * t
+
+// 촬영 영역 안에 행인이 있는가. margin은 몸 폭의 절반이다.
+export function inBox(w: Walker, t: number, margin = 0.06): boolean {
+  const x = walkerX(w, t)
+  return x > BOX_FROM - margin && x < BOX_TO + margin
+}
+
+// 영역에 행인이 없을 때 찍어야 성공이다.
+export const boxClear = (ws: Walker[], t: number): boolean => ws.every((w) => !inBox(w, t))

@@ -134,3 +134,24 @@ html.mini-lock, html.mini-lock body { overflow: hidden; overscroll-behavior: non
 .run-dir { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 4rem; animation: dir-pop 0.35s ease-out forwards; pointer-events: none; }
 @keyframes run-hit { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(-60%, -50%) rotate(-10deg); } 75% { transform: translate(-40%, -50%) rotate(10deg); } }
 @media (max-height: 460px) { .run-field { width: min(100%, 240px); } }
+/* 사진찍기 */
+.photo-view { position: relative; flex: 1; min-height: 0; max-height: 62dvh; width: min(100%, 360px); margin: 0 auto; border-radius: 16px; border: 3px solid #f5d98b; overflow: hidden; background: linear-gradient(#7fc4e0, #b8dde8 55%, #e6d9b8) center / cover no-repeat; }
+.photo-scene { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-size: 4.5rem; opacity: 0.55; }
+.photo-box { position: absolute; top: 6%; bottom: 6%; border-radius: 8px; pointer-events: none; z-index: 3; }
+.photo-finder { width: 100%; height: 100%; object-fit: fill; }
+.photo-finder-css { position: absolute; inset: 0; border: 3px solid #fff; border-radius: 8px; box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.18); }
+.photo-subject { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); width: 46%; display: grid; place-items: center; font-size: 4rem; transition: filter 60ms linear; z-index: 2; }
+.photo-subject img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+.photo-subject.landmark { top: 30%; bottom: auto; width: 40%; }
+.photo-walker { position: absolute; transform: translate(-50%, -50%); width: 20%; font-size: 2.6rem; display: grid; place-items: center; z-index: 4; pointer-events: none; }
+.photo-walker.back { transform: translate(-50%, -50%) scaleX(-1); }
+.photo-walker img { width: 100%; height: auto; }
+.photo-flash { position: absolute; inset: 0; background: #fff; opacity: 0.9; animation: photo-flash 0.18s ease-out forwards; z-index: 6; }
+@keyframes photo-flash { to { opacity: 0; } }
+@media (max-height: 460px) { .photo-view { width: min(100%, 260px); } }
+.run-edge { position: absolute; top: 0; bottom: 0; width: 9%; background-size: 100% auto; background-repeat: repeat-y; pointer-events: none; z-index: 1; }
+.run-edge.left { left: 0; }
+.run-edge.right { right: 0; }
+.photo-box { border: 2px dashed rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.06); }
+.photo-finder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 5; }
+.photo-finder-css { position: absolute; inset: 6px; border: 3px solid #fff; border-radius: 8px; z-index: 5; pointer-events: none; }

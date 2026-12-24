@@ -39,7 +39,7 @@ export default function MiniHost({ game, note, guestId, onDone, onSkip }: Props)
               ? <OrderMemory game={game} rule={game.rule} onDone={onDone} onSkip={onSkip} />
               : game.kind === 'sequence'
                 ? <SequenceTap lamps={game.pool ?? []} rule={game.rule} onDone={onDone} onSkip={onSkip} />
-                : <MiniGame game={game} onDone={onDone} onSkip={onSkip} />}
+                : <MiniGame game={game} guestId={guestId} onDone={onDone} onSkip={onSkip} />}
       </MiniFlow>
     </MiniStage>
   )

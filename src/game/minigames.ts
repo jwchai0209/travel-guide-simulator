@@ -1,6 +1,7 @@
 import { balance } from '../data/balance'
 import type { Place } from '../data/types'
 import { t } from '../strings'
+import type { PhotoVariant } from './photoShoot'
 
 // 장소별 미니게임 정의이다. 새 그림 없이 이모지로 표현한다. 시간과 점수는 임시값이다.
 // 한 판은 같은 길이의 시도 5번이고 성공당 20점이다. 시도마다 첫 입력만 판정한다.
@@ -24,6 +25,8 @@ export interface MiniGame {
   scene?: string
   // 탑뷰 달리기의 바닥과 장애물 묶음이다.
   theme?: string
+  // 사진찍기 변형이다. 손님 초점과 랜드마크 초점과 지나가는 사람 피하기이다.
+  photo?: PhotoVariant
 }
 
 // 이름과 규칙 문구는 스트링 파일에서 가져온다. 키는 minigame.<장소 식별자>.name 과 minigame.<장소 식별자>.rule 이다.
@@ -34,25 +37,25 @@ const ORDER_SECS = Math.ceil(balance.memoryGames.order.rounds * (balance.memoryG
 
 export const MINIGAMES: MiniGame[] = [
   g('fish-market', 'puzzle', balance.puzzle.secs, {}),
-  g('lighthouse', 'shutter', 4, { subject: '⛵', scene: '🗼' }),
-  g('wave-beach-promenade', 'shutter', 3, { subject: '🐚', scene: '🌊' }),
+  g('lighthouse', 'shutter', 4, { subject: '⛵', scene: '🗼', photo: 'guest' }),
+  g('wave-beach-promenade', 'shutter', 4, { subject: '🐚', scene: '🌊', photo: 'passerby' }),
   g('old-town-cafe-street', 'order', ORDER_SECS, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
   g('history-museum', 'card', balance.memoryGames.card.secs, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
   g('harbor-cruise', 'run', balance.runner.secs, { theme: 'pier' }),
   g('dawn-fish-tour', 'puzzle', balance.puzzle.secs, {}),
-  g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️' }),
+  g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️', photo: 'guest' }),
   g('traditional-market-food-alley', 'order', ORDER_SECS, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
   g('coastal-bike-path', 'run', balance.runner.secs, { theme: 'coast' }),
   g('kids-ocean-center', 'puzzle', balance.puzzle.secs, {}),
   g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
   g('seafood-street', 'find', balance.seafood.secs, {}),
-  g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
+  g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓', photo: 'landmark' }),
   g('old-town-alley-tour', 'run', balance.runner.secs, { theme: 'alley' }),
   g('beach-cafe', 'merge', 30, { rule: t('minigame.beach-cafe.rule', { drops: balance.fruitMerge.drops, target: balance.fruitMerge.target }) }),
-  g('scenic-train', 'shutter', 4, { subject: '🏔️', scene: '🚂' }),
-  g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️' }),
+  g('scenic-train', 'shutter', 4, { subject: '🚂', scene: '🏔️', photo: 'landmark' }),
+  g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️', photo: 'landmark' }),
   g('salt-warehouse-gallery', 'card', balance.memoryGames.card.secs, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
-  g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙' }),
+  g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙', photo: 'guest' }),
 ]
 
 // 미니게임은 횟수 제한이 없고 체력으로 막지도 않는다. 장소 도착 시 체력 비율에 따라 점수 계수를 단계로 정한다.
