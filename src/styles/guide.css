@@ -129,10 +129,6 @@
 .find-board { position: relative; width: 100%; max-width: 480px; margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; touch-action: manipulation; user-select: none; cursor: pointer; border: 2px solid var(--ink); }
 .find-board img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 .find-board.wrong { outline: 4px solid #c0392b; }
-.find-hint { position: absolute; transform: translate(-50%, -50%); border: 4px solid #ffd23f; border-radius: 50%; pointer-events: none; animation: find-blink 0.4s ease-in-out 3; }
-@media (prefers-reduced-motion: reduce) {
-  .find-hint { animation: none; }
-}
 .guide .guide-modal, .guide .guide-modal.event {
   inset: auto; left: 50%; right: auto; bottom: auto;
   top: calc(var(--guide-top-offset) + 10px);

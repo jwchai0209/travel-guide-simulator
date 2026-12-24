@@ -49,6 +49,12 @@ export const cellOf = (x: number, y: number): [number, number] => [bin(COL_EDGES
 // 칸의 사각형이다. 그림 크기 기준 0에서 1이다.
 export const cellRect = (col: number, row: number) => ({ x: COL_EDGES[col], y: ROW_EDGES[row], w: COL_EDGES[col + 1] - COL_EDGES[col], h: ROW_EDGES[row + 1] - ROW_EDGES[row] })
 
+// 정답 표시 사각형이다. 판정 칸과 같은 사각형이고 왼쪽 위 기준 비율(0에서 1)이다.
+export function foundRect(s: Seafood) {
+  const [c, r] = cellOf(s.x, s.y)
+  return cellRect(c, r)
+}
+
 // 누른 칸이 아직 못 찾은 대상의 칸이면 그 대상의 번호를 돌려준다. 없으면 -1이다.
 export function hitIndex(targets: Seafood[], found: boolean[], px: number, py: number, width: number, height: number): number {
   if (width <= 0 || height <= 0) return -1

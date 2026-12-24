@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { FIND_COUNT, FIND_PREVIEW_SECS, FIND_SECS, SEAFOOD, cellOf, cellRect, findScore, hitIndex, pickTargets } from './seafoodFind'
+import { FIND_COUNT, FIND_PREVIEW_SECS, FIND_SECS, SEAFOOD, cellOf, cellRect, findScore, foundRect, hitIndex, pickTargets } from './seafoodFind'
 
 describe('해산물 찾기', () => {
   it('대상은 서로 다른 5종이다', () => {
@@ -40,6 +40,23 @@ describe('해산물 찾기', () => {
       expect(s.y).toBeGreaterThan(q.y)
       expect(s.y).toBeLessThan(q.y + q.h)
     }
+  })
+
+  it('정답 표시 사각형은 판정 칸과 같고 서로 겹치지 않으며 그림 안에 있다', () => {
+    const seen: string[] = []
+    for (const s of SEAFOOD) {
+      const r = foundRect(s)
+      const [c, row] = cellOf(s.x, s.y)
+      expect(r).toEqual(cellRect(c, row))
+      expect(r.x).toBeGreaterThanOrEqual(0)
+      expect(r.y).toBeGreaterThanOrEqual(0)
+      expect(r.x + r.w).toBeLessThanOrEqual(1 + 1e-9)
+      expect(r.y + r.h).toBeLessThanOrEqual(1 + 1e-9)
+      // 칸 안 어디를 눌러도 이 어종이 맞는다.
+      for (const [fx, fy] of [[0.02, 0.02], [0.98, 0.98], [0.5, 0.5]]) expect(hitIndex([s], [false], (r.x + r.w * fx) * 100, (r.y + r.h * fy) * 100, 100, 100)).toBe(0)
+      seen.push(`${c},${row}`)
+    }
+    expect(new Set(seen).size).toBe(SEAFOOD.length)
   })
 
   it('점수는 찾은 개수와 모두 찾았을 때 남은 시간으로 정한다', () => {

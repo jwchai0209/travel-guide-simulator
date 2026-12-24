@@ -600,3 +600,9 @@ html, body { overscroll-behavior: none; }
 /* 브라우저 자체 확대를 막는다. 한 손가락 이동만 허용한다. 지도는 아래에서 직접 처리한다. */
 html, body { touch-action: pan-x pan-y; }
 .puzzle-map { touch-action: none; }
+
+/* 제목 화면 손님. 스프라이트 그림에 낡은 사진 틀(종이 배경과 테두리)이 씌워지지 않게 하고 낮은 화면에서는 높이에 맞춰 줄인다. */
+.title-guests .sprite img { background: none; border: 0; border-radius: 0; height: auto; max-width: none; }
+.title-guests { height: min(calc(var(--sprite-unit) * 1.2 + 8px), 34dvh); }
+.title-party { --u: min(var(--sprite-unit), calc(var(--party-fit, 96vw) * 1.2 / var(--sum, 1)), 27dvh); }
+@media (max-height: 460px) { .title-tag { display: none; } }

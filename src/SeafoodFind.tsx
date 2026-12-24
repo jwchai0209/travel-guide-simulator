@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
-import { FIND_COUNT, cellOf, cellRect, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
+import { FIND_COUNT, foundRect, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
 import type { Seafood } from './game/seafoodFind'
 import { useMiniFx } from './miniFxContext'
 import { t } from './strings'
@@ -21,8 +21,7 @@ function iconStyle(s: Seafood): CSSProperties {
 
 // 찾은 칸의 사각 표시이다.
 function foundStyle(s: Seafood): CSSProperties {
-  const [c, r] = cellOf(s.x, s.y)
-  const q = cellRect(c, r)
+  const q = foundRect(s)
   return { left: `${q.x * 100}%`, top: `${q.y * 100}%`, width: `${q.w * 100}%`, height: `${q.h * 100}%` }
 }
 
