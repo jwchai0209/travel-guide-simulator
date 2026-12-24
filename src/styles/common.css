@@ -606,3 +606,22 @@ html, body { touch-action: pan-x pan-y; }
 .title-guests { height: min(calc(var(--sprite-unit) * 1.2 + 8px), 34dvh); }
 .title-party { --u: min(var(--sprite-unit), calc(var(--party-fit, 96vw) * 1.2 / var(--sum, 1)), 27dvh); }
 @media (max-height: 460px) { .title-tag { display: none; } }
+
+/* 상단 정보 칩. 날짜와 예산과 체력을 한 줄 아이콘으로 줄인다. */
+.hud { display: flex; align-items: center; gap: 6px; min-height: 0; padding: 4px 8px; }
+.hud-chip { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--ok); background: rgba(255, 255, 255, 0.06); color: var(--led); font-weight: 900; box-shadow: none; touch-action: manipulation; }
+.hud-chip[data-state='low'] { border-color: var(--low); }
+.hud-chip[data-state='danger'] { border-color: var(--danger); }
+.hud-chip[data-chip='day'] { border-color: var(--sea-300); }
+.hud-icon { font-size: 1rem; line-height: 1; }
+.hud-chip .hud-val { font-size: 0.95rem; text-align: left; }
+.hud-chip .hud-flag { position: static; min-height: 0; margin: 0; padding: 0 5px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.7rem; }
+.hud-chip[data-state='low'] .hud-flag { background: var(--low); color: #3a2408; }
+.hud-pop { position: absolute; left: 8px; right: 8px; top: calc(100% + 4px); z-index: 12; padding: 6px 10px; border-radius: 10px; background: #fdf6e9; color: var(--ink); border: 2px solid #c9b78a; font-size: 0.85rem; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.pref-bar { position: relative; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: rgba(8, 28, 41, 0.7); border-bottom: 2px solid var(--glass-line); }
+.pref-title { font-size: 0.72rem; font-weight: 800; color: var(--sea-300); margin-right: 2px; }
+.pref-slot { width: 34px; height: 34px; padding: 3px; display: grid; place-items: center; border-radius: 10px; border: 2px solid #c9b78a; background: #fdf6e9; box-shadow: none; touch-action: manipulation; }
+.pref-slot.unknown { opacity: 0.65; border-style: dashed; }
+.pref-slot img { width: 100%; height: 100%; object-fit: contain; }
+.pref-pop { position: absolute; left: 8px; right: 8px; top: calc(100% + 4px); z-index: 12; padding: 6px 10px; border-radius: 10px; background: #fdf6e9; color: var(--ink); border: 2px solid #c9b78a; font-size: 0.85rem; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+.hud-pop, .pref-pop { pointer-events: none; }

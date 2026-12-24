@@ -530,5 +530,11 @@
   "ui.save.step.talk": "손님과 대화",
   "ui.planner.ticket_go": "이 항공권으로",
   "ui.planner.ticket_go_aria": "{name} 항공권으로 정하고 숙소 고르기로 넘어갑니다",
-  "ui.planner.lodging_go_aria": "{name}으로 정하고 장소 고르기로 넘어갑니다"
+  "ui.planner.lodging_go_aria": "{name}으로 정하고 장소 고르기로 넘어갑니다",
+  "ui.prefbar.label": "손님 선호",
+  "ui.prefbar.title": "선호",
+  "ui.prefbar.known": "{name}. 대화로 알게 된 선호",
+  "ui.prefbar.unknown": "아직 모르는 선호",
+  "ui.prefbar.unknown_tip": "아직 모르는 선호입니다. 대화에서 묻지 않았습니다.",
+  "ui.prefbar.place": "추천 장소 {place}"
 }

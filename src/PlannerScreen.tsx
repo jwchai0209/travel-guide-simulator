@@ -26,6 +26,7 @@ import type { BudgetLevel, Guest, Place, TicketGrade } from './data/types'
 import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
+import PrefBar from './ui/PrefBar'
 import Face from './ui/Face'
 import runwayLoop from '../assets/mihang/runway-loop.webp?url'
 import { formatMan } from './ui/hudState'
@@ -79,13 +80,15 @@ const shortName = (name: string) => name.replace(/^미항 /, '')
 
 interface Props {
   guest: Guest
+  // 대화에서 물어본 화제이다. 알게 된 선호를 아이콘으로 보인다.
+  asked?: string[]
   places: Place[]
   itinerary: Itinerary
   onChange: (it: Itinerary) => void
   onConfirm: (bonus: ProposalBonus) => void
 }
 
-export default function PlannerScreen({ guest, places, itinerary, onChange, onConfirm }: Props) {
+export default function PlannerScreen({ guest, asked = [], places, itinerary, onChange, onConfirm }: Props) {
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
@@ -756,6 +759,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         stamina={sta.end}
         staminaMax={guest.stamina}
       />
+      <PrefBar guest={guest} asked={asked} />
       <div className="planner-head">
         <img className="step-stamp" src={STEP_STAMP[step]} alt="" />
         <div className="step-title">

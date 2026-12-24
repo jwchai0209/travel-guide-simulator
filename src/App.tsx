@@ -170,6 +170,7 @@ export default function App() {
     body = (
       <PlannerScreen
           guest={guest}
+          asked={asked}
           places={places.filter((p) => p.cityId === city.id)}
           itinerary={itinerary}
           onChange={setItinerary}
