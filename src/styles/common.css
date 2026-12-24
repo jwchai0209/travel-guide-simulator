@@ -596,3 +596,7 @@ html, body { overscroll-behavior: none; }
 /* 가이드 진행의 대화상자. 위쪽 고정바 아래에서 시작하고 안의 내용 높이만큼만 차지한다.
    화면보다 길면 안에서 스크롤한다. 아래 안내 카드와 겹치지 않게 최대 높이를 둔다. */
 :root { --guide-top-offset: 56px; --guide-bottom-offset: 170px; }
+
+/* 브라우저 자체 확대를 막는다. 한 손가락 이동만 허용한다. 지도는 아래에서 직접 처리한다. */
+html, body { touch-action: pan-x pan-y; }
+.puzzle-map { touch-action: none; }

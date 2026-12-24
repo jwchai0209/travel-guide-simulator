@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
-import { FIND_COLS, FIND_COUNT, FIND_ROWS, cellOf, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
+import { FIND_COUNT, cellOf, cellRect, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
 import type { Seafood } from './game/seafoodFind'
 import { useMiniFx } from './miniFxContext'
 import { t } from './strings'
@@ -17,6 +17,13 @@ const ICON = 40
 function iconStyle(s: Seafood): CSSProperties {
   const size = ICON / (s.radius * 2.6)
   return { backgroundImage: `url(${displayUrl})`, backgroundSize: `${size}px ${size}px`, backgroundPosition: `${ICON / 2 - s.x * size}px ${ICON / 2 - s.y * size}px` }
+}
+
+// 찾은 칸의 사각 표시이다.
+function foundStyle(s: Seafood): CSSProperties {
+  const [c, r] = cellOf(s.x, s.y)
+  const q = cellRect(c, r)
+  return { left: `${q.x * 100}%`, top: `${q.y * 100}%`, width: `${q.w * 100}%`, height: `${q.h * 100}%` }
 }
 
 // 해산물 찾기. 대상 5종의 이름을 그림 위에 잠깐 보여 준다. 가린 뒤 기억해서 그림에서 찾는다. 순서는 상관없다.
@@ -115,7 +122,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
             {targets.map((s, i) => <li key={s.name} className={found[i] ? 'done' : ''}><span className="find-icon" style={iconStyle(s)} aria-hidden="true" />{s.name}</li>)}
           </ul>
         )}
-        {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={{ left: `${(cellOf(targets[i].x, targets[i].y)[0] / FIND_COLS) * 100}%`, top: `${(cellOf(targets[i].x, targets[i].y)[1] / FIND_ROWS) * 100}%`, width: `${100 / FIND_COLS}%`, height: `${100 / FIND_ROWS}%` }} />)}
+        {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={foundStyle(targets[i])} />)}
       </div>
       {finished && (
         <>

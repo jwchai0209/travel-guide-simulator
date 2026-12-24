@@ -8,6 +8,7 @@ import CrashProbe from './ui/CrashProbe.tsx'
 import ErrorBoundary from './ui/ErrorBoundary.tsx'
 import { installErrorLog } from './game/errorLog'
 import { installScrollGuard } from './game/scrollGuard'
+import { installZoomGuard } from './game/zoomGuard'
 import ViewportProbe from './ui/ViewportProbe.tsx'
 import { TEST_TOOLS } from './game/testMode'
 import { currentScreenName, installClickRecorder } from './game/playLog'
@@ -24,6 +25,7 @@ const probe = TEST_TOOLS && params.get('viewport') === '1'
 installClickRecorder()
 installErrorLog(currentScreenName)
 installScrollGuard()
+installZoomGuard()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
