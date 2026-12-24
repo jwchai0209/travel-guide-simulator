@@ -243,3 +243,20 @@ describe('저장 버전 4 이전', () => {
     expect(parseSave(JSON.stringify({ ...save, guest: { ...save.guest, lodgingPref: 3 } }))).toBeNull()
   })
 })
+
+describe('대화 단계 저장', () => {
+  it('대화 단계와 물어본 화제를 저장하고 읽는다', () => {
+    const save = buildSave({ ...sample('city'), screen: 'talk', asked: ['food', 'lodging'] } as never)!
+    expect(save.screen).toBe('talk')
+    const back = parseSave(JSON.stringify(save))!
+    expect(back.asked).toEqual(['food', 'lodging'])
+  })
+
+  it('화제 목록이 없는 저장은 빈 목록으로 읽고 모양이 틀리면 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    const noAsked = JSON.parse(JSON.stringify(save))
+    delete noAsked.asked
+    expect(parseSave(JSON.stringify(noAsked))!.asked).toEqual([])
+    expect(parseSave(JSON.stringify({ ...save, asked: [3] }))).toBeNull()
+  })
+})

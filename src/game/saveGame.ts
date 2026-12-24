@@ -13,7 +13,7 @@ import type { MiniPick, PickRecord } from './runEffects'
 export const SAVE_KEY = 'travel-guide-simulator.save'
 // 버전 4는 체크인 시각이 카드 위치(null은 자동)로 바뀌었다. 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
 export const SAVE_VERSION = 5
-export const SAVE_SCREENS = ['guest', 'city', 'plan', 'guide', 'summary'] as const
+export const SAVE_SCREENS = ['guest', 'city', 'talk', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 
 export interface SavedGame {
@@ -31,6 +31,8 @@ export interface SavedGame {
   seed: number
   picks: PickRecord[]
   minis: MiniPick[]
+  // 손님과의 대화에서 물어본 화제이다.
+  asked: string[]
 }
 
 export interface SaveInput {
@@ -44,6 +46,7 @@ export interface SaveInput {
   seed: number
   picks: PickRecord[]
   minis: MiniPick[]
+  asked?: string[]
 }
 
 export interface SaveContext {
@@ -81,6 +84,7 @@ export function buildSave(input: SaveInput, now = new Date()): SavedGame | null 
     seed: input.seed,
     picks: input.picks,
     minis: input.minis,
+    asked: input.asked ?? [],
   }
 }
 
@@ -160,7 +164,11 @@ export function parseSave(raw: string | null, ctx: SaveContext = defaultContext(
   for (const day of g.mustVisit) if (!isStrArray(day) || !day.every((id) => ctx.placeIds.has(id))) return null
   if (!isStr(g.lodgingPref) || !isStr(g.hiddenPlace) || (g.hiddenPlace !== '' && !ctx.placeIds.has(g.hiddenPlace))) return null
   if (!g.prefPlaces || typeof g.prefPlaces !== 'object' || !Object.values(g.prefPlaces).every((id) => isStr(id) && ctx.placeIds.has(id))) return null
+  // 대화 단계 저장은 화제만 기억한다. 없으면 빈 목록이다.
+  if (s.asked === undefined) s = { ...s, asked: [] }
+  if (!isStrArray(s.asked)) return null
   const needsPlan = s.screen === 'plan' || s.screen === 'guide' || s.screen === 'summary'
+  if (s.screen === 'talk' && (!s.cityId || !ctx.cityIds.has(s.cityId))) return null
   if (needsPlan && (!s.cityId || !ctx.cityIds.has(s.cityId) || !itineraryOk(s.itinerary, ctx))) return null
   if (!s.bonus || !isNum(s.bonus.stamina) || !isNum(s.bonus.budget)) return null
   if (!rolledOk(s.rolled)) return null

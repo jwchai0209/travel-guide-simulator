@@ -106,6 +106,10 @@
     "order": { "rounds": 3, "showSecs": 2, "answerSecs": 5, "judgedMs": 800 },
     "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
   },
+  "talk": {
+    "maxAsks": 4,
+    "clueAt": 2
+  },
   "fruitMerge": {
     "drops": 15,
     "target": 5,

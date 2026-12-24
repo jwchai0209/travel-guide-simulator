@@ -7,9 +7,9 @@
 
 | 화면 | 문구 수 | 글자 수 | 키 묶음 | 주요 파일 |
 |---|---:|---:|---|---|
-| 제목 | 17 | 238 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
+| 제목 | 18 | 244 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
 | 사무실 | 12 | 88 | ui.office | src/OfficeScreen.tsx |
-| 손님 등장과 의뢰서 | 33 | 551 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
+| 손님 등장과 의뢰서 | 32 | 538 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
 | 도시 고르기 | 13 | 150 | ui.city | src/App.tsx |
 | 일정 설계 | 182 | 3688 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
 | 가이드 진행 | 119 | 2349 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
@@ -17,11 +17,11 @@
 | 비교 | 7 | 127 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
 | 개발용 시험 화면 | 55 | 960 | ui.test | src/TestPage.tsx |
-| 분류 안 됨 | 25 | 548 | ui.hint ui.growth | |
-| 미니게임 (minigame.json) | 63 | 972 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
-| 대화 (dialogue.json) | 17 | 373 | dialogue | src/GuideScreen.tsx |
+| 분류 안 됨 | 56 | 811 | ui.hint ui.growth ui.flow ui.talk | |
+| 미니게임 (minigame.json) | 100 | 1629 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
+| 대화 (dialogue.json) | 98 | 2296 | dialogue | src/GuideScreen.tsx |
 
-합계는 ui 499개와 minigame 63개와 dialogue 17개이다.
+합계는 ui 530개와 minigame 100개와 dialogue 98개이다.
 
 ### 긴 문구 상위 10
 
@@ -42,7 +42,7 @@
 
 ## 2. 간격과 스타일
 
-스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1173줄이다. 변수 50개를 정의했고 var() 사용은 508번이다. 색 글자값(#...)은 69종이다.
+스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1177줄이다. 변수 50개를 정의했고 var() 사용은 508번이다. 색 글자값(#...)은 69종이다.
 간격과 크기는 대부분 CSS 안에 값이 그대로 적혀 있다. 표로 뺀 것은 변수로 정의된 값뿐이다.
 
 | 항목 | 많이 쓰는 값 (횟수) |

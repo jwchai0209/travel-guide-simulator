@@ -1,0 +1,187 @@
+import { useMemo, useRef, useState } from 'react'
+import { lodgingTypeById } from './data/lodgings'
+import { places } from './data/places'
+import { tagLabel } from './data/tags'
+import { zoneName } from './data/zones'
+import type { Guest, Tag } from './data/types'
+import { TALK_MAX_ASKS, TOPICS, clueDue, hiddenClue, knownPrefs, recommended, revealFor, talkGroup, variantOf } from './game/talk'
+import { t } from './strings'
+import StepBar from './ui/StepBar'
+import { Party } from './ui/Sprite'
+import * as playLog from './game/playLog'
+
+// 화제 카드 이름이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
+const CARD_KEY: Record<string, string> = {
+  food: 'ui.talk.card.food',
+  scenery: 'ui.talk.card.scenery',
+  rest: 'ui.talk.card.rest',
+  culture: 'ui.talk.card.culture',
+  activity: 'ui.talk.card.activity',
+  lodging: 'ui.talk.card.lodging',
+}
+
+interface Props {
+  guest: Guest
+  // 이미 물어본 화제이다. 이어하기로 들어올 때 쓴다.
+  initialAsked?: string[]
+  onChange?: (asked: string[]) => void
+  onDone: (asked: string[]) => void
+}
+
+interface Line {
+  who: 'guest' | 'guide'
+  text: string
+  // 이 대사가 나올 때 수첩에 적히는 것이다.
+  note?: { tag?: Tag; lodging?: boolean }
+  mood?: 'neutral' | 'happy'
+}
+
+// 화제 한 번의 대사 묶음을 만든다. 가이드의 질문과 손님의 답과 필요하면 숨은 장소 단서이다.
+function linesFor(guest: Guest, topicId: string, askedCount: number): Line[] {
+  const grp = talkGroup(guest)
+  const out: Line[] = [{ who: 'guide', text: t(`dialogue.talk.ask.${topicId}`) }]
+  const r = revealFor(guest, topicId)
+  if (topicId === 'lodging') {
+    out.push({ who: 'guest', text: t(`dialogue.talk.lodging.${guest.lodgingPref}.${variantOf(guest, guest.lodgingPref)}`), note: { lodging: true }, mood: 'happy' })
+  } else if (r.tags.length === 0) {
+    out.push({ who: 'guest', text: t(`dialogue.talk.none.${topicId}.${variantOf(guest, topicId)}`), mood: 'neutral' })
+  } else {
+    for (const tag of r.tags) out.push({ who: 'guest', text: t(`dialogue.talk.ans.${grp}.${tag}.${variantOf(guest, tag)}`), note: { tag }, mood: 'happy' })
+  }
+  const clue = clueDue(askedCount) ? hiddenClue(guest) : null
+  if (clue) out.push({ who: 'guest', text: t('dialogue.talk.clue', { zone: zoneName(clue.zoneId), tag: tagLabel(clue.tag) }), mood: 'neutral' })
+  return out
+}
+
+// 손님과의 대화와 선호 확인이다. 화제 카드를 골라 묻고 손님이 답하면 수첩에 적힌다. 질문은 정해진 횟수까지이다.
+export default function TalkScreen({ guest, initialAsked = [], onChange, onDone }: Props) {
+  const [asked, setAsked] = useState<string[]>(initialAsked)
+  const [phase, setPhase] = useState<'talk' | 'ask' | 'review'>(initialAsked.length > 0 ? 'ask' : 'talk')
+  // 지금 말하는 줄과 대기 줄이다.
+  const greet = useMemo<Line>(() => ({ who: 'guest', text: t(`dialogue.talk.greet.${talkGroup(guest)}.${variantOf(guest, 'greet')}`), mood: 'neutral' }), [guest])
+  const [queue, setQueue] = useState<Line[]>(initialAsked.length > 0 ? [] : [greet])
+  const [idx, setIdx] = useState(0)
+  // 이번 접속에서 대사로 알게 된 것이다. 이어하기로 들어오면 이미 물은 화제로 채운다.
+  const [seen, setSeen] = useState(() => knownPrefs(guest, initialAsked))
+  const [fresh, setFresh] = useState<string | null>(null)
+  const [mood, setMood] = useState<'neutral' | 'happy'>('neutral')
+  const bodyRef = useRef<HTMLDivElement>(null)
+
+  const line = queue[idx]
+  const left = TALK_MAX_ASKS - asked.length
+
+  // 대사가 나오면 그 대사가 알려 주는 것을 수첩에 적는다.
+  const applyLine = (l: Line | undefined) => {
+    if (!l) return
+    if (l.mood) setMood(l.mood)
+    const n = l.note
+    if (n?.tag) { setSeen((s) => (s.tags.includes(n.tag as Tag) ? s : { ...s, tags: [...s.tags, n.tag as Tag] })); setFresh(`tag-${n.tag}`) }
+    if (n?.lodging) { setSeen((s) => ({ ...s, lodging: true })); setFresh('lodging') }
+  }
+
+  const advance = () => {
+    if (phase !== 'talk') return
+    if (idx + 1 < queue.length) { applyLine(queue[idx + 1]); setIdx(idx + 1); return }
+    setPhase(asked.length >= TALK_MAX_ASKS ? 'review' : 'ask')
+  }
+
+  const ask = (topicId: string) => {
+    if (phase !== 'ask' || asked.includes(topicId) || left <= 0) return
+    const next = [...asked, topicId]
+    playLog.track(`talk.ask.${topicId}`, 'talk')
+    setAsked(next)
+    onChange?.(next)
+    const lines = linesFor(guest, topicId, next.length)
+    if (next.length >= TALK_MAX_ASKS) lines.push({ who: 'guest', text: t('dialogue.talk.outro'), mood: 'happy' })
+    setQueue(lines)
+    setIdx(0)
+    setFresh(null)
+    applyLine(lines[0])
+    setPhase('talk')
+  }
+
+  const review = knownPrefs(guest, asked)
+  const recs = recommended(guest, asked)
+  const clueSeen = asked.length >= 2
+  const clue = clueSeen ? hiddenClue(guest) : null
+
+  const slots: { key: string; name: string; known: boolean }[] = [
+    ...guest.preferredTags.map((tag) => ({ key: `tag-${tag}`, name: tagLabel(tag), known: seen.tags.includes(tag) })),
+    { key: 'lodging', name: t('ui.talk.slot_lodging'), known: seen.lodging },
+  ]
+
+  return (
+    <main className="talk-screen" ref={bodyRef}>
+      <StepBar current={phase === 'review' ? 'prefs' : 'talk'} />
+      <div className="talk-stage">
+        <div className={`talk-guest mood-${mood}`} aria-hidden="true">
+          {guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="talk-icon">{guest.icon}</span>}
+        </div>
+        <section className="talk-notebook" aria-label={t('ui.talk.notebook')}>
+          <h2>{t('ui.talk.notebook')}</h2>
+          <ul>
+            {slots.map((s) => (
+              <li key={s.key} className={`${s.known ? 'known' : 'unknown'} ${fresh === s.key ? 'fresh' : ''}`} aria-label={t('ui.talk.slot_label', { name: s.name, state: s.known ? '' : t('ui.talk.slot_unknown') })}>
+                <span className="slot-name">{s.known ? <span className="ink">{s.name}</span> : '?'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {phase === 'review' ? (
+        <section className="talk-review" aria-label={t('ui.talk.review_title')}>
+          <h2>{t('ui.talk.review_title')}</h2>
+          <p className="talk-line">{t('dialogue.talk.review_line')}</p>
+          <ul className="review-list">
+            {guest.preferredTags.map((tag) => {
+              const rec = recs.find((r) => r.tag === tag)
+              const place = rec ? places.find((p) => p.id === rec.placeId) : undefined
+              return (
+                <li key={tag} className={review.tags.includes(tag) ? 'known' : 'unknown'}>
+                  <strong>{review.tags.includes(tag) ? tagLabel(tag) : '?'}</strong>
+                  <span>{place ? t('ui.talk.review_place', { place: `${place.icon} ${place.name}` }) : t('ui.talk.slot_unknown')}</span>
+                </li>
+              )
+            })}
+            <li className={review.lodging ? 'known' : 'unknown'}>
+              <strong>{review.lodging ? t('ui.talk.slot_lodging') : '?'}</strong>
+              <span>{review.lodging ? (() => { const l = lodgingTypeById(guest.lodgingPref); return l ? `${l.icon} ${t('ui.talk.review_lodging', { name: l.name })}` : guest.lodgingPref })() : t('ui.talk.slot_unknown')}</span>
+            </li>
+          </ul>
+          {clue && <p className="review-clue">{t('ui.talk.review_clue', { zone: zoneName(clue.zoneId), tag: tagLabel(clue.tag) })}</p>}
+          {(review.tags.length < guest.preferredTags.length || !review.lodging) && <p className="field-note">{t('ui.talk.review_unknown_note')}</p>}
+          <button type="button" className="cta talk-confirm" data-boundary="true" onClick={() => onDone(asked)}>{t('ui.talk.review_confirm')}</button>
+        </section>
+      ) : (
+        <>
+          <section className="talk-dialog" onClick={advance} role="button" tabIndex={0} aria-label={t('ui.talk.next')} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') advance() }} data-phase={phase}>
+            {phase === 'talk' && line ? (
+              <>
+                <p className="talk-name">{line.who === 'guest' ? guest.name : t('ui.talk.guide_name')}</p>
+                <p className="talk-line" data-who={line.who} aria-live="polite">{line.text}</p>
+                <p className="talk-tap">{t('ui.talk.tap_hint')}</p>
+              </>
+            ) : (
+              <p className="talk-line ask-prompt">{t('ui.talk.ask_prompt', { left })}</p>
+            )}
+          </section>
+          {phase === 'ask' && (
+            <div className="talk-cards" role="group" aria-label={t('ui.talk.cards_label')}>
+              {TOPICS.map((topic) => {
+                const done = asked.includes(topic.id)
+                return (
+                  <button key={topic.id} type="button" className={`talk-card ${done ? 'asked' : ''}`} disabled={done} data-track={`talk.card.${topic.id}`} onClick={() => ask(topic.id)}>
+                    <span className="card-title">{t(CARD_KEY[topic.id])}</span>
+                    {done && <span className="card-state">{t('ui.talk.card_asked')}</span>}
+                  </button>
+                )
+              })}
+              {asked.length >= 1 && <button type="button" className="ghost talk-finish" onClick={() => setPhase('review')}>{t('ui.talk.finish_early')}</button>}
+            </div>
+          )}
+        </>
+      )}
+    </main>
+  )
+}

@@ -9,7 +9,7 @@ import { createItinerary, formatWon } from './game/itinerary'
 import { emptyProfile, levelOf, reputationAvg } from './game/growth'
 import { loadProfile } from './game/profile'
 import { guestPortraits } from './data/characters'
-import { tagLabel } from './data/tags'
+import TalkScreen from './TalkScreen'
 import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
 import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
@@ -41,13 +41,14 @@ const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 
 const SAVE_STEP_KEY: Record<SavedGame['screen'], string> = {
   guest: 'ui.save.step.guest',
   city: 'ui.save.step.city',
+  talk: 'ui.save.step.talk',
   plan: 'ui.save.step.plan',
   guide: 'ui.save.step.guide',
   summary: 'ui.save.step.summary',
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<'title' | 'office' | 'guest' | 'city' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
+  const [screen, setScreen] = useState<'title' | 'office' | 'guest' | 'city' | 'talk' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
   const [guest, setGuest] = useState<Guest | null>(null)
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -58,6 +59,8 @@ export default function App() {
   const [seed, setSeed] = useState(0)
   const [picks, setPicks] = useState<PickRecord[]>([])
   const [minis, setMinis] = useState<MiniPick[]>([])
+  // 손님과의 대화에서 물어본 화제이다.
+  const [asked, setAsked] = useState<string[]>([])
   // 지난 접속에서 저장된 판이다. 제목 화면에서 이어할 수 있다.
   const [saved, setSaved] = useState<SavedGame | null>(() => loadSave())
 
@@ -73,9 +76,9 @@ export default function App() {
 
   // 판이 바뀔 때마다 저장한다. 제목 화면과 비교 화면은 저장하지 않는다. 저장은 정산 뒤 다시 하기를 누를 때 지운다.
   useEffect(() => {
-    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled, seed, picks, minis })
+    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled, seed, picks, minis, asked })
     if (s) writeSave(s)
-  }, [screen, round, guest, city, itinerary, bonus, rolled, seed, picks, minis])
+  }, [screen, round, guest, city, itinerary, bonus, rolled, seed, picks, minis, asked])
 
   // 저장된 판을 이어 한다. 가이드 진행 중이던 판은 가이드 진행을 처음부터 다시 한다.
   const resumeGame = (s: SavedGame) => {
@@ -89,6 +92,7 @@ export default function App() {
     setSeed(s.seed)
     setPicks(s.picks)
     setMinis(s.minis)
+    setAsked(s.asked)
     setScreen(s.screen)
     setSaved(null)
   }
@@ -112,7 +116,6 @@ export default function App() {
             <div className="request-text">
             <h3 className="request-name">{guest.name}</h3>
             <p>{t('ui.guest.party', { party: guest.party })}</p>
-            <p>{t('ui.guest.tags', { tags: guest.preferredTags.map(tagLabel).join(', ') })}</p>
             <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
             <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
             <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
@@ -144,7 +147,7 @@ export default function App() {
             <RequestPanel key={c.id} title={c.name}>
               <CityReel places={places.filter((p) => p.cityId === c.id)} />
               <p>{c.description}</p>
-              <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setScreen('plan') }}>{t('ui.city.pick')}</button>
+              <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setAsked([]); setScreen('talk') }}>{t('ui.city.pick')}</button>
             </RequestPanel>
           ))}
           {candidates.map((c) => (
@@ -161,6 +164,8 @@ export default function App() {
         </div>
       </main>
     )
+  } else if (screen === 'talk' && guest && city) {
+    body = <TalkScreen key={`${seed}-${round}`} guest={guest} initialAsked={asked} onChange={setAsked} onDone={(a) => { setAsked(a); setScreen('plan') }} />
   } else if (screen === 'plan' && guest && city && itinerary) {
     body = (
       <PlannerScreen
