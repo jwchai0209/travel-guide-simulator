@@ -220,7 +220,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
     const m = icon / 2
     return x >= vx - m && x <= vx + vw + m && y >= vy - m && y <= vy + vh + m
   }
-  const activeTip = zoomed ? tipId : null
+  const activeTip = zoomed || variant === 'lodging' ? tipId : null
   const tip = activeTip && tips?.[activeTip] ? { ...tips[activeTip], at: displayOf(activeTip) } : null
   const outlineIds = zoomed ? [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))] : []
   const quadZone = (q: Quadrant) => zoneName(places.find((p) => quadrantOf(p.id) === q)?.zoneId ?? '')
@@ -279,13 +279,14 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
           const [x, y] = displayOf(l.id)
           const used = homeIds.has(l.id)
           const marks = (stayMarks ?? []).filter((m) => m.lodgingId === l.id)
-          const interactive = !!onLodgingClick && variant === 'lodging' && zoomed
+          // 숙소 고르기 지도에서는 확대하지 않아도 숙소 아이콘을 눌러 고를 수 있다.
+          const interactive = !!onLodgingClick && variant === 'lodging'
           return (
             <g
               key={l.id}
               className={`map-lodging ${used ? 'used' : ''} ${marks.length > 0 ? 'chosen' : ''} ${marks.some((m) => m.selected) ? 'selected' : ''}`}
               aria-label={interactive ? t('ui.map.lodging_pick', { name: l.name }) : undefined}
-              {...(zoomed ? activate(l.id, interactive ? () => pickLodging(l.id) : undefined) : {})}
+              {...(zoomed || interactive ? activate(l.id, interactive ? () => pickLodging(l.id) : undefined) : {})}
             >
               <title>{t('ui.map.lodging_title', { name: l.name, area: t(l.area === 'downtown' ? 'ui.map.area_downtown' : 'ui.map.area_outskirts') })}</title>
               <rect x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} className="hit-box" />
@@ -356,7 +357,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
         })}
 
         {/* 전체 지도에서는 네 구역을 누를 수 있다. 눌러서 구역을 확대한다. */}
-        {!zoomed && QUADRANTS.map((q) => {
+        {!zoomed && variant !== 'lodging' && QUADRANTS.map((q) => {
           const [x, y, w, h] = quadrantRect(q)
           const name = quadZone(q)
           return (
@@ -386,7 +387,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
           </g>
         )}
       </svg>
-      {tip && zoomed && variant === 'lodging' && activeTip && (() => {
+      {tip && variant === 'lodging' && activeTip && (() => {
         // 숙소 말풍선은 아이콘 옆에 뜬다. 지도 아래로 내려가 스크롤이 생기지 않는다. 아이콘이 지도 아래쪽이면 위에 뜬다.
         const [ax, ay] = tip.at
         const left = Math.min(74, Math.max(26, ((ax - vx) / vw) * 100))

@@ -15,7 +15,7 @@ import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
-  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, checkPlacement, nextSlot, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
+  autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, checkPlacement, nextBandSlot, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
   endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
   rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
   travelMinutes,
@@ -319,7 +319,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
     if (isUsedElsewhere(itinerary, dayIndex, id, places)) return setNotice(t(NOTICE_KEY.used))
     // 누른 순서대로 그날 일정표 뒤에 자동 배치한다. 들어갈 자리가 없으면 후보로만 남기고 알린다.
     const withPick = { ...itinerary, days: itinerary.days.map((d, i) => (i === dayIndex ? { ...d, picks: [...pickedIds(d), id] } : d)) }
-    const slot = nextSlot(withPick, dayIndex, place, places)
+    const slot = nextBandSlot(withPick, dayIndex, place, places)
     if (slot !== null && checkPlacement(withPick, dayIndex, id, slot, places) === 'ok') {
       onChange({ ...withPick, days: withPick.days.map((d, i) => (i === dayIndex ? { ...d, placements: [...d.placements, newPlacement(id, slot, places)] } : d)) })
       setNotice('')
@@ -551,26 +551,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
               {t('ui.planner.night_n', { night: n + 1 })} {stayLodging(itinerary, n).name}
             </button>
           ))}
-        </div>
-        {/* 숙소 카드. 카드를 누르면 정해지고 카드 위에 선택 아이콘이 나온다. 그 아이콘을 누르면 장소 고르기로 간다. */}
-        <div className="lodging-cards" role="radiogroup" aria-label={t('ui.planner.night_lodging', { night: lodgeNight + 1 })}>
-          {fixedLodgings.map((l) => {
-            const on = lodgingId(itinerary.stays[lodgeNight].typeId, itinerary.stays[lodgeNight].zoneId) === l.id
-            return (
-              <div key={l.id} className={`lodging-card-wrap ${on ? 'on' : ''}`}>
-                <button type="button" role="radio" aria-checked={on} className="lodging-card" data-track={`lodging.card.${l.id}`} onClick={() => pickLodging(lodgeNight, l.id)}>
-                  <span className="lodging-card-icon" aria-hidden="true">{l.icon}</span>
-                  <span className="lodging-card-name">{l.name}</span>
-                  <span className="lodging-card-cost">{formatWon(nightCost(l))}</span>
-                </button>
-                {on && (
-                  <button type="button" className="ticket-go lodging-go" aria-label={t('ui.planner.lodging_go_aria', { name: l.name })} data-track="lodging.go" onClick={() => goStep(STEP_PLACES)}>
-                    <span aria-hidden="true">➜</span>
-                  </button>
-                )}
-              </div>
-            )
-          })}
         </div>
         <p className="field-note">{t('ui.planner.lodging_step_note', { night: lodgeNight + 1, nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)) })}</p>
       </section>

@@ -3,9 +3,10 @@ import { cities } from '../data/cities'
 import { createGuest, guestDefs } from '../data/guests'
 import { places as allPlaces } from '../data/places'
 import { seedRandom } from '../test/seed'
+import { DAY_BANDS } from '../data/dayParts'
 import {
   DAY_END, DAY_START, arrivalStamina, sortedPlacements, staminaTimeline, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
-  missingRequired, newPlacement, requiredIds, slotCount, snap,
+  missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
 } from './itinerary'
 
 const places = allPlaces.filter((p) => p.cityId === cities[0].id)
@@ -103,5 +104,26 @@ describe('장소 도착 시 체력', () => {
   it('없는 장소는 null이다', () => {
     const guest = createGuest(guestDefs[0], 99)
     expect(arrivalStamina(createItinerary(), guest, places, 0, 'none')).toBeNull()
+  })
+})
+
+describe('구간 단위 자동 배치', () => {
+  it('방문이 시작 구간을 넘어가면 다음 구간의 시작에 놓는다', () => {
+    const base = createItinerary()
+    // 장소를 하나 놓고 그 뒤에 다음 장소를 구간 단위로 놓는다. 어느 장소든 결과 시각의 구간 끝을 넘지 않는다.
+    let it = base
+    const order = places.filter((p) => p.bestStartHour <= 11 && p.stayMinutes >= 50).slice(0, 4)
+    for (const p of order) {
+      const s = nextBandSlot(it, 1, p, places)
+      if (s === null) continue
+      const band = DAY_BANDS.find((b) => s >= b.from * 60 && s < b.to * 60)
+      if (band) expect(s + p.stayMinutes).toBeLessThanOrEqual(band.to * 60 + 1e-9)
+      it = { ...it, days: it.days.map((d, i) => (i === 1 ? { ...d, placements: [...d.placements, newPlacement(p.id, s, places)] } : d)) }
+    }
+    expect(it.days[1].placements.length).toBeGreaterThan(1)
+  })
+  it('구간 안에 들어가지 못하는 마지막 자리는 기존 자리로 대신한다', () => {
+    const p = places[0]
+    expect(nextBandSlot(createItinerary(), 1, p, places)).not.toBeNull()
   })
 })

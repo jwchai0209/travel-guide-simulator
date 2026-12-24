@@ -6,6 +6,7 @@ import { t } from '../strings'
 import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
 import { airportMinutes, legCost, legFatigue, legMinutes } from './travel'
 import { AIRPORT } from '../data/zones'
+import { DAY_BANDS } from '../data/dayParts'
 
 // 시작 분은 0시 기준 분 단위이다. 배치 길이는 최소 체류 시간 이상이다.
 // travelMode는 앞 장소에서 이 장소로 올 때 쓰는 이동 수단이다. 그날 첫 장소에서는 숙소에서 오는 수단이다. 없으면 기본 수단이다.
@@ -604,6 +605,25 @@ export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: 
     if (checkPlacement(it, dayIndex, place.id, s, places) === 'ok') return s
   }
   return null
+}
+
+// 시간표 구간(아침과 정오와 오후와 저녁과 밤) 단위 자동 배치 자리. 그날 마지막 장소 뒤에서 찾되 방문이 시작 구간을 넘어가면 다음 구간의 시작으로 옮긴다.
+// 어느 구간에도 구간 안에 들어가는 자리가 없으면 구간을 넘더라도 가장 이른 빈 자리를 쓴다.
+export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, places: Place[]): number | null {
+  const bounds = dayBounds(it, dayIndex)
+  const last = dayFrame(it, dayIndex, places).stops.reduce((m, pl) => Math.max(m, endMinute(pl)), bounds.from)
+  for (let s = Math.ceil(last / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= bounds.to; s += SNAP_MINUTES) {
+    const band = DAY_BANDS.find((b) => s >= b.from * 60 && s < b.to * 60)
+    if (band && s + place.stayMinutes > band.to * 60) {
+      // 이 구간에 다 들어가지 않는다. 다음 구간의 시작으로 건너뛴다.
+      const next = DAY_BANDS.find((b) => b.from * 60 >= band.to * 60)
+      if (!next) break
+      s = next.from * 60 - SNAP_MINUTES
+      continue
+    }
+    if (checkPlacement(it, dayIndex, place.id, s, places) === 'ok') return s
+  }
+  return nextSlot(it, dayIndex, place, places)
 }
 
 // 테스트용 자동 완성. 기존 배치를 지우고 필수 장소와 선호 태그가 겹치는 장소부터 하루 3곳까지 채운다.

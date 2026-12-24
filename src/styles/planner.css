@@ -392,15 +392,6 @@
 .tabs .tab-next { margin-left: auto; font-weight: 900; background: var(--orange); color: var(--orange-ink); border-color: var(--orange); }
 @media (prefers-reduced-motion: reduce) { .ticket-go { animation: none; } }
 
-.lodging-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
-.lodging-card-wrap { position: relative; }
-.lodging-card { width: 100%; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; border-radius: 12px; border: 2px solid var(--paper-line); background: var(--cream); color: var(--ink); font-weight: 800; touch-action: manipulation; }
-.lodging-card-icon { font-size: 1.7rem; line-height: 1; }
-.lodging-card-name { font-size: 0.68rem; text-align: center; line-height: 1.15; word-break: keep-all; }
-.lodging-card-cost { font-size: 0.68rem; color: var(--ink-soft); }
-.lodging-card-wrap.on .lodging-card { border-color: var(--orange); background: #fff3cc; box-shadow: 0 0 0 2px var(--orange); }
-.lodging-go { right: -4px; top: -8px; bottom: auto; min-height: 36px; width: 36px; padding: 0; justify-content: center; }
-.lodging-go span { font-size: 1.1rem; }
 
 /* 시간대가 맞지 않는 장소와 이동수단 강조 */
 .tl-card.unfit-card { border-color: #e8890c; box-shadow: 0 0 0 2px rgba(232, 137, 12, 0.45); }
