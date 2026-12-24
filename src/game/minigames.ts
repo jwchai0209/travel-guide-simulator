@@ -7,7 +7,7 @@ import { t } from '../strings'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'order' | 'sequence'
+export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'order' | 'sequence' | 'puzzle'
 
 export interface MiniGame {
   placeId: string
@@ -31,17 +31,17 @@ const g = (placeId: string, kind: MiniKind, secs: number, extra: Partial<MiniGam
 const ORDER_SECS = Math.ceil(balance.memoryGames.order.rounds * (balance.memoryGames.order.showSecs + balance.memoryGames.order.answerSecs + balance.memoryGames.order.judgedMs / 1000))
 
 export const MINIGAMES: MiniGame[] = [
-  g('fish-market', 'pick', 4, { pool: ['🐟', '🦐', '🦑', '🐙', '🦀', '🐠'] }),
+  g('fish-market', 'puzzle', balance.puzzle.secs, {}),
   g('lighthouse', 'shutter', 4, { subject: '⛵', scene: '🗼' }),
   g('wave-beach-promenade', 'shutter', 3, { subject: '🐚', scene: '🌊' }),
   g('old-town-cafe-street', 'order', ORDER_SECS, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
   g('history-museum', 'card', balance.memoryGames.card.secs, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
   g('harbor-cruise', 'swipe', 4, { pool: ['⚓', '🌊', '🐋', '🦭', '🐧'] }),
-  g('dawn-fish-tour', 'pick', 4, { pool: ['🐟', '🐡', '🐠', '🦈', '🐙', '🦑'] }),
+  g('dawn-fish-tour', 'puzzle', balance.puzzle.secs, {}),
   g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️' }),
   g('traditional-market-food-alley', 'order', ORDER_SECS, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
   g('coastal-bike-path', 'swipe', 3, { pool: ['🌊'] }),
-  g('kids-ocean-center', 'pick', 4, { pool: ['🐢', '🐬', '🐙', '🦀', '🐠', '🦭'] }),
+  g('kids-ocean-center', 'puzzle', balance.puzzle.secs, {}),
   g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
   g('seafood-street', 'find', balance.seafood.secs, {}),
   g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),

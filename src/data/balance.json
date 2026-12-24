@@ -106,6 +106,13 @@
     "order": { "rounds": 3, "showSecs": 2, "answerSecs": 5, "judgedMs": 800 },
     "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
   },
+  "puzzle": {
+    "cols": 4,
+    "rows": 2,
+    "secs": 25,
+    "foundShare": 0.6,
+    "maxFixed": 1
+  },
   "talk": {
     "maxAsks": 4,
     "clueAt": 2

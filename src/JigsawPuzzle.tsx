@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
+import { PUZZLE_COLS, PUZZLE_PIECES, PUZZLE_ROWS, PUZZLE_SECS, correctCount, isSolved, puzzleScore, shufflePerm, swapPieces } from './game/jigsaw'
+import { SEAFOOD, cellOf, cellRect } from './game/seafoodFind'
+import { useMiniFx } from './miniFxContext'
+import { t } from './strings'
+
+interface Props {
+  rule: string
+  onDone: (score: number) => void
+  onSkip: () => void
+}
+
+// 그림 원본은 해산물 진열 그림의 한 칸이다. 칸 안 그림을 여덟 조각으로 자른다.
+const IMG_PX = 1254
+const rectOf = (i: number) => {
+  const s = SEAFOOD[i]
+  const [c, r] = cellOf(s.x, s.y)
+  return cellRect(c, r)
+}
+
+// 조각 하나의 배경 위치이다. 컨테이너 폭(cqw) 기준으로 계산해 어떤 크기에서도 같은 그림이 잘린다.
+function pieceStyle(q: ReturnType<typeof rectOf>, piece: number): CSSProperties {
+  const col = piece % PUZZLE_COLS
+  const row = Math.floor(piece / PUZZLE_COLS)
+  const aspect = (q.w * IMG_PX) / (q.h * IMG_PX)
+  const W = 100 / q.w
+  const H = 100 / aspect / q.h
+  return {
+    backgroundImage: `url(${displayUrl})`,
+    backgroundSize: `${W}cqw ${H}cqw`,
+    backgroundPosition: `${(-(q.x + (col * q.w) / PUZZLE_COLS) * W).toFixed(3)}cqw ${(-(q.y + (row * q.h) / PUZZLE_ROWS) * H).toFixed(3)}cqw`,
+  }
+}
+
+// 조각 퍼즐. 흩어진 여덟 조각을 두 번 눌러 자리를 바꿔 그림을 맞춘다. 위의 작은 그림이 완성 모습이다.
+export default function JigsawPuzzle({ rule, onDone, onSkip }: Props) {
+  const fx = useMiniFx()
+  const nowOf = fx.now
+  const [species] = useState(() => Math.floor(Math.random() * SEAFOOD.length))
+  const q = useMemo(() => rectOf(species), [species])
+  const aspect = q.w / q.h
+  const [perm, setPerm] = useState(() => shufflePerm())
+  const [picked, setPicked] = useState<number | null>(null)
+  const [left, setLeft] = useState(PUZZLE_SECS)
+  const start = useRef(-1)
+  const solved = isSolved(perm)
+  const finished = solved || left <= 0 || fx.expired
+  const correct = correctCount(perm)
+  const score = puzzleScore(correct, PUZZLE_PIECES, left)
+
+  useEffect(() => {
+    if (finished) return
+    if (start.current < 0) start.current = nowOf()
+    let raf = 0
+    const tick = () => {
+      const rest = Math.max(0, PUZZLE_SECS - (nowOf() - start.current) / 1000)
+      setLeft(rest)
+      if (rest > 0) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [finished, nowOf])
+
+  useEffect(() => { if (finished) fx.end(solved) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const tap = (at: number) => {
+    if (finished) return
+    if (picked === null) return setPicked(at)
+    if (picked === at) return setPicked(null)
+    const next = swapPieces(perm, picked, at)
+    const gain = correctCount(next) - correctCount(perm)
+    setPerm(next)
+    setPicked(null)
+    if (gain > 0) fx.roundResult(true)
+  }
+
+  return (
+    <div className="mini-game">
+      <p className="mini-rule">{rule}</p>
+      <p className="mini-marks" aria-label={t('minigame.puzzle.progress_label')}>{t('minigame.puzzle.progress', { correct, total: PUZZLE_PIECES })}</p>
+      <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / PUZZLE_SECS) * 100}%` }} /></div>
+      <div className="puzzle-ref" style={{ aspectRatio: `${aspect * (IMG_PX / IMG_PX)}` }} aria-label={t('minigame.puzzle.target_label')}>
+        <div className="puzzle-ref-img" style={{ ...pieceStyleFull(q) }} />
+      </div>
+      <div className="puzzle-board" role="group" aria-label={t('minigame.puzzle.board_label')} style={{ aspectRatio: `${aspect}` }}>
+        {perm.map((piece, at) => (
+          <button
+            key={at}
+            type="button"
+            className={`puzzle-piece ${picked === at ? 'picked' : ''} ${piece === at ? 'right' : ''}`}
+            style={pieceStyle(q, piece)}
+            disabled={finished}
+            aria-label={t('minigame.puzzle.piece_label', { n: at + 1 })}
+            aria-pressed={picked === at}
+            data-track={`puzzle.${at}`}
+            onClick={() => tap(at)}
+          />
+        ))}
+      </div>
+      {finished && (
+        <>
+          <p className="mini-result">{solved ? t('minigame.puzzle.success', { score }) : t('minigame.puzzle.fail', { correct, score })}</p>
+          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
+        </>
+      )}
+      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
+    </div>
+  )
+}
+
+// 완성 모습 작은 그림의 배경이다. 칸 전체를 상자에 맞춘다.
+function pieceStyleFull(q: ReturnType<typeof rectOf>): CSSProperties {
+  return {
+    backgroundImage: `url(${displayUrl})`,
+    backgroundSize: `${100 / q.w}% ${100 / q.h}%`,
+    backgroundPosition: `${(q.x / (1 - q.w)) * 100}% ${(q.y / (1 - q.h)) * 100}%`,
+  }
+}
