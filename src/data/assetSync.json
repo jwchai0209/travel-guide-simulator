@@ -1,5 +1,11 @@
 {
   "rules": [
+    { "from": "assets/dialogue/portraits", "to": "src/assets/dialogue/portraits", "maxWidth": 1024 },
+    { "from": "assets/dialogue/cards", "to": "src/assets/dialogue/cards", "maxWidth": 1024 },
+    { "from": "assets/dialogue/steps", "to": "src/assets/dialogue/steps", "maxWidth": 1024 },
+    { "from": "assets/dialogue/ui", "to": "src/assets/dialogue/ui", "maxWidth": 1024 },
+    { "from": "assets/dialogue/notebook", "to": "src/assets/dialogue/notebook", "maxWidth": 1024 },
+    { "from": "assets/dialogue/bg", "to": "src/assets/dialogue/bg", "maxWidth": 1024 },
     { "from": "assets/office", "to": "src/assets/office", "maxWidth": 1024 }
   ]
 }
