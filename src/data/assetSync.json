@@ -12,6 +12,7 @@
     { "from": "assets/minigame/runner/floor", "to": "src/assets/minigame/runner/floor" },
     { "from": "assets/minigame/runner/obstacles", "to": "src/assets/minigame/runner/obstacles" },
     { "from": "assets/minigame/runner/goal", "to": "src/assets/minigame/runner/goal" },
+    { "from": "assets/minigame/menu/foods", "to": "src/assets/minigame/menu/foods" },
     { "from": "assets/minigame/photo", "to": "src/assets/minigame/photo" },
     { "from": "assets/minigame/photo/ui", "to": "src/assets/minigame/photo/ui" },
     { "from": "assets/minigame/photo/bg", "to": "src/assets/minigame/photo/bg" },
