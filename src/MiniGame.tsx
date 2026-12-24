@@ -1,4 +1,5 @@
 import * as playLog from './game/playLog'
+import { useMiniFx } from './miniFxContext'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { MINIGAME_ATTEMPTS, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
@@ -24,6 +25,7 @@ const ARROW: Record<SwipeDir, string> = { left: '⬅️', up: '⬆️', right: '
 
 // 장소 미니게임. 시도 5번을 고정 시간으로 연다. 시도마다 첫 입력만 판정한다.
 export default function MiniGame({ game, onDone, onSkip }: Props) {
+  const fx = useMiniFx()
   const [attempt, setAttempt] = useState(0)
   const [rounds] = useState<Round[]>(() => Array.from({ length: MINIGAME_ATTEMPTS }, () => makeRound(game)))
   // 시도별 결과이다. 입력이 없으면 아직 undefined이다.
@@ -42,7 +44,7 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   const judged = useRef(false)
   const deadline = useRef(game.secs * 1000)
   const elapsedRef = useRef(0)
-  const finished = attempt >= MINIGAME_ATTEMPTS
+  const finished = attempt >= MINIGAME_ATTEMPTS || fx.expired
   const answered = results.length > attempt
   const round = rounds[Math.min(attempt, MINIGAME_ATTEMPTS - 1)]
 
@@ -64,6 +66,7 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
       if (el >= deadline.current) {
         // 시간이 끝나면 입력이 없는 시도는 0점으로 두고 다음 시도를 연다.
         setResults((r) => (r.length > attempt ? r : [...r, false]))
+        if (!judged.current) fx.roundResult(false)
         setAttempt((a) => a + 1)
         return
       }
@@ -71,6 +74,8 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
+    // fx의 함수는 바뀌지 않는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt, finished, game.secs, round.phase])
 
   const judge = (ok: boolean) => {
@@ -78,6 +83,7 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
     judged.current = true
     deadline.current = Math.min(deadline.current, elapsedRef.current + JUDGED_REMAIN_MS)
     setResults((r) => [...r, ok])
+    fx.roundResult(ok)
   }
   const onSwipeEnd = (e: PointerEvent) => {
     const s = swipeStart.current
@@ -99,6 +105,9 @@ export default function MiniGame({ game, onDone, onSkip }: Props) {
   }
 
   const hits = results.filter(Boolean).length
+  // 라운드는 시도 한 번이다. 시작과 끝 연출을 낸다.
+  useEffect(() => { if (!finished) fx.round(attempt + 1, MINIGAME_ATTEMPTS) }, [attempt, finished]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (finished) fx.end(hits >= 3) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   const mark = (i: number) => (i < results.length ? (results[i] ? '⭕' : '❌') : i === attempt ? '▶' : '⚪')
 
   return (

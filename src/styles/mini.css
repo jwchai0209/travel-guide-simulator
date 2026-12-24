@@ -85,3 +85,25 @@ html.mini-lock, html.mini-lock body { overflow: hidden; overscroll-behavior: non
 .seq-scene::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(#fff 1px, transparent 1.5px); background-size: 46px 46px; opacity: 0.25; }
 .seq-scene .seq-lamp { position: absolute; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); font-size: clamp(2rem, 11dvw, 3.2rem); border-radius: 50%; border-width: 3px; padding: 0; }
 .seq-scene .seq-lamp.lit { transform: translate(-50%, -50%) scale(1.12); }
+/* 전체 시계와 연출 */
+.mini-total { flex: none; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.mini-total-bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+.mini-total-bar span { display: block; height: 100%; background: linear-gradient(#9be7ff, #3a8fd0); }
+.mini-total-text { font-size: 0.78rem; font-weight: 800; min-width: 5.5em; text-align: right; }
+.mini-intro-hold { flex: 1; }
+.mini-fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: grid; place-items: center; }
+.mini-cue { grid-area: 1 / 1; font-weight: 900; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.55); animation: cue-pop 0.35s ease-out; text-align: center; }
+.mini-cue small { display: block; font-size: 1.1rem; margin-bottom: 6px; opacity: 0.9; }
+.mini-cue.intro { font-size: 3.4rem; padding: 24px 40px; border-radius: 24px; background: rgba(8, 28, 41, 0.78); border: 3px solid #f5d98b; }
+.mini-cue.intro.good { color: #ffd479; font-size: 4rem; }
+.mini-cue.round { align-self: start; margin-top: 18dvh; font-size: 1.6rem; padding: 6px 22px; border-radius: 999px; background: rgba(8, 28, 41, 0.8); border: 2px solid #f5d98b; animation: cue-slide 0.8s ease-out forwards; }
+.mini-cue.ok, .mini-cue.fail { font-size: 5rem; animation: cue-result 0.55s ease-out forwards; }
+.mini-cue.end { font-size: 3rem; padding: 18px 36px; border-radius: 22px; background: rgba(8, 28, 41, 0.82); border: 3px solid #f5d98b; animation: cue-pop 0.35s ease-out, cue-fade 1.4s ease-in forwards; }
+.mini-cue.end.good { color: #7dffa0; }
+.mini-cue.end.bad { color: #ff9a8a; }
+@keyframes cue-pop { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes cue-slide { 0% { transform: translateY(-14px); opacity: 0; } 20% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cue-result { 0% { transform: scale(0.4); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes cue-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mini-cue { animation: none; } }
+@media (max-height: 460px) { .mini-cue.intro { font-size: 2rem; padding: 10px 24px; } .mini-cue.intro.good { font-size: 2.4rem; } .mini-cue.round { margin-top: 8dvh; } .mini-total { margin-bottom: 2px; } }

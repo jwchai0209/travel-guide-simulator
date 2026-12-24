@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CARD_MISMATCH_MS, CARD_PAIRS, CARD_SECS, cardScore, isPair, makeDeck } from './game/memoryGames'
+import { useMiniFx } from './miniFxContext'
 import { t } from './strings'
 
 interface Props {
@@ -11,20 +12,22 @@ interface Props {
 
 // 카드 짝 맞추기. 카드 8장을 두 장씩 뒤집어 같은 그림 짝을 찾는다.
 export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
+  const fx = useMiniFx()
   const [deck] = useState(() => makeDeck(pool))
   const [open, setOpen] = useState<number[]>([])
   const [done, setDone] = useState<boolean[]>(() => deck.map(() => false))
   const [left, setLeft] = useState(CARD_SECS)
-  const [started, setStarted] = useState(false)
   const start = useRef(0)
   const lock = useRef(false)
   const timer = useRef(0)
   const pairs = done.filter(Boolean).length / 2
   const success = pairs >= CARD_PAIRS
-  const finished = success || left <= 0
+  const finished = success || left <= 0 || fx.expired
+  useEffect(() => { if (finished) fx.end(success) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!started || finished) return
+    // 시계는 놀이가 올라온 때부터 간다. 첫 입력을 기다리지 않는다.
+    if (finished) return
     if (start.current === 0) start.current = performance.now()
     let raf = 0
     const tick = () => {
@@ -34,13 +37,12 @@ export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [started, finished])
+  }, [finished])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const flip = (i: number) => {
     if (finished || lock.current || done[i] || open.includes(i)) return
-    setStarted(true)
     const next = [...open, i]
     setOpen(next)
     if (next.length < 2) return

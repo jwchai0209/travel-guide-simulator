@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MERGE_COLS, MERGE_DROPS, MERGE_TARGET, columnsOpen, dropFruit, emptyBoard, highest, landingRow, mergeScore, nextLevel } from './game/fruitMerge'
 import type { Board } from './game/fruitMerge'
+import { useMiniFx } from './miniFxContext'
 import { t } from './strings'
 
 interface Props {
@@ -23,6 +24,7 @@ function Fruit({ level }: { level: number }) {
 
 // 과일 합치기. 칸을 눌러 과일을 떨어뜨린다. 정해진 횟수 안에 목표 단계를 만든다.
 export default function FruitMerge({ rule, onDone, onSkip }: Props) {
+  const fx = useMiniFx()
   const [board, setBoard] = useState<Board>(emptyBoard)
   const [next, setNext] = useState(() => nextLevel())
   const [left, setLeft] = useState(MERGE_DROPS)
@@ -31,7 +33,8 @@ export default function FruitMerge({ rule, onDone, onSkip }: Props) {
   const top = highest(board)
   const success = top >= MERGE_TARGET
   const stuck = columnsOpen(board).length === 0
-  const finished = success || left <= 0 || stuck
+  const finished = success || left <= 0 || stuck || fx.expired
+  useEffect(() => { if (finished) fx.end(success) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   const score = mergeScore(top, left)
 
   const drop = (col: number) => {
@@ -39,6 +42,7 @@ export default function FruitMerge({ rule, onDone, onSkip }: Props) {
     const res = dropFruit(board, col, next)
     if (!res.ok) return
     setBoard(res.board)
+    if (res.chain > 0) fx.roundResult(true)
     setLeft((n) => n - 1)
     setNext(nextLevel())
     setPulse((p) => p + 1)

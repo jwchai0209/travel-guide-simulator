@@ -90,5 +90,13 @@
   "minigame.sequence.perfect": "끝까지 맞췄습니다",
   "minigame.sequence.board_label": "등불",
   "minigame.sequence.lamp_label": "{n}번째 등",
-  "minigame.sequence.result": "맞춘 길이 {cleared}. {score}점"
+  "minigame.sequence.result": "맞춘 길이 {cleared}. {score}점",
+  "minigame.flow.ready": "준비",
+  "minigame.flow.go": "시작!",
+  "minigame.flow.round": "라운드 {n}/{total}",
+  "minigame.flow.success": "성공!",
+  "minigame.flow.fail": "종료",
+  "minigame.flow.timeout": "시간 종료",
+  "minigame.flow.total": "남은 시간 {secs}초",
+  "minigame.flow.total_label": "전체 남은 시간"
 }

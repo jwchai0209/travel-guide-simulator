@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent } from 'react'
 import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
 import { FIND_COLS, FIND_COUNT, FIND_ROWS, cellOf, FIND_HINT_AFTER, FIND_HINT_SHOW_SECS, FIND_PREVIEW_SECS, FIND_SECS, FIND_WRONG_PENALTY, findScore, hitIndex, pickTargets } from './game/seafoodFind'
 import type { Seafood } from './game/seafoodFind'
+import { useMiniFx } from './miniFxContext'
 import { t } from './strings'
 
 interface Props {
@@ -20,6 +21,7 @@ function iconStyle(s: Seafood): CSSProperties {
 
 // 해산물 찾기. 대상 5종의 이름을 그림 위에 잠깐 보여 준다. 가린 뒤 기억해서 그림에서 찾는다. 순서는 상관없다.
 export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
+  const fx = useMiniFx()
   const [targets] = useState(() => pickTargets())
   const [found, setFound] = useState<boolean[]>(() => Array.from({ length: FIND_COUNT }, () => false))
   const [phase, setPhase] = useState<'preview' | 'play'>('preview')
@@ -34,7 +36,8 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   const hintTimer = useRef(0)
   const count = found.filter(Boolean).length
   const success = count >= FIND_COUNT
-  const finished = success || (phase === 'play' && left <= 0)
+  const finished = success || (phase === 'play' && left <= 0) || fx.expired
+  useEffect(() => { if (finished) fx.end(success) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 미리보기. 시간이 지나거나 화면을 누르면 시작한다.
   useEffect(() => {

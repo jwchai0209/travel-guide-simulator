@@ -90,6 +90,7 @@
   },
   "minigames": {
     "maxSecs": 30,
+    "hiddenLimitSecs": 60,
     "attempts": 5,
     "points": 20,
     "fullRatio": 0.6,
@@ -103,7 +104,7 @@
   "memoryGames": {
     "card": { "pairs": 6, "secs": 25, "mismatchMs": 700, "foundShare": 0.6 },
     "order": { "rounds": 3, "showSecs": 2, "answerSecs": 5, "judgedMs": 800 },
-    "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 350, "gapMs": 100 }
+    "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
   },
   "fruitMerge": {
     "drops": 15,
