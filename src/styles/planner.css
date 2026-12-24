@@ -416,3 +416,14 @@
 .tl-modes .mode-icon { min-width: 64px; min-height: 64px; }
 .tl-modes .mode-icon img { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { .unfit-icon, .tl-next:not(.open) { animation: none; } }
+
+/* 정산 화면. 성장 패널을 스크롤 영역 안에 두고 넓은 화면에서는 두 열로 나눈다. */
+.summary-receipt { display: grid; gap: var(--space); min-width: 0; align-content: start; }
+.summary-grid .growth-panel { align-self: start; }
+@media (min-width: 640px) {
+  .summary-screen { max-width: 980px; }
+  .summary-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+  .summary-grid .growth-panel { position: sticky; top: 0; }
+}
+.paper.receipt-panel > * { margin-inline: 9%; }
+.paper.receipt-panel > .paper-title { margin-top: 0; }

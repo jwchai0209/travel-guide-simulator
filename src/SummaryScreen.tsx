@@ -48,8 +48,9 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
   }, [city.id, guest.id, itinerary, result, run])
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   return (
-    <main className="desk-screen">
-      <div className="desk-scroll">
+    <main className="desk-screen summary-screen">
+      <div className="desk-scroll summary-grid">
+        <div className="summary-receipt">
         <ReceiptPanel title={t('ui.summary.receipt_title')}>
           <div className="grade-stamp" data-grade={result.grade} role="img" aria-label={t('ui.summary.final', { grade: result.grade, score: result.score })}>
             <img src={gradeBadge[result.grade]} alt="" />
@@ -96,8 +97,9 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
             })}
           </ReceiptPanel>
         </details>
+        </div>
+        <GrowthPanel profile={growth.profile} last={growth.last} />
       </div>
-      <GrowthPanel profile={growth.profile} last={growth.last} />
       <Cta boundary onClick={onRestart}>{t('ui.summary.next_guest')}</Cta>
     </main>
   )
