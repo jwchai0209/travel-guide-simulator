@@ -8,7 +8,7 @@ import type { PhotoVariant } from './photoShoot'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'order' | 'sequence' | 'puzzle' | 'run'
+export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'menu' | 'sequence' | 'puzzle' | 'run'
 
 export interface MiniGame {
   placeId: string
@@ -32,30 +32,27 @@ export interface MiniGame {
 // 이름과 규칙 문구는 스트링 파일에서 가져온다. 키는 minigame.<장소 식별자>.name 과 minigame.<장소 식별자>.rule 이다.
 const g = (placeId: string, kind: MiniKind, secs: number, extra: Partial<MiniGame>): MiniGame => ({ placeId, name: t(`minigame.${placeId}.name`), rule: t(`minigame.${placeId}.rule`), kind, secs, ...extra })
 
-// 주문 기억의 한 판 길이(초)이다. 세 번 이어서 하며 한 번에 보기와 고르기와 판정이 있다.
-const ORDER_SECS = Math.ceil(balance.memoryGames.order.rounds * (balance.memoryGames.order.showSecs + balance.memoryGames.order.answerSecs + balance.memoryGames.order.judgedMs / 1000))
-
 export const MINIGAMES: MiniGame[] = [
   g('fish-market', 'puzzle', balance.puzzle.secs, {}),
-  g('lighthouse', 'shutter', 4, { subject: '⛵', scene: '🗼', photo: 'guest' }),
-  g('wave-beach-promenade', 'shutter', 4, { subject: '🐚', scene: '🌊', photo: 'passerby' }),
-  g('old-town-cafe-street', 'order', ORDER_SECS, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
+  g('lighthouse', 'shutter', 5, { subject: '🐈', scene: '🗼', photo: 'landmark' }),
+  g('wave-beach-promenade', 'shutter', 5, { subject: '🐚', scene: '🌊', photo: 'passerby' }),
+  g('old-town-cafe-street', 'menu', balance.menu.secs, {}),
   g('history-museum', 'card', balance.memoryGames.card.secs, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
   g('harbor-cruise', 'run', balance.runner.secs, { theme: 'pier' }),
   g('dawn-fish-tour', 'puzzle', balance.puzzle.secs, {}),
-  g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️', photo: 'guest' }),
-  g('traditional-market-food-alley', 'order', ORDER_SECS, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
+  g('hill-view-cafe', 'shutter', 5, { subject: '🌇', scene: '🏞️', photo: 'guest' }),
+  g('traditional-market-food-alley', 'menu', balance.menu.secs, {}),
   g('coastal-bike-path', 'run', balance.runner.secs, { theme: 'coast' }),
   g('kids-ocean-center', 'puzzle', balance.puzzle.secs, {}),
   g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
   g('seafood-street', 'find', balance.seafood.secs, {}),
-  g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓', photo: 'landmark' }),
+  g('yacht-pier', 'shutter', 5, { subject: '⛵', scene: '⚓', photo: 'landmark' }),
   g('old-town-alley-tour', 'run', balance.runner.secs, { theme: 'alley' }),
   g('beach-cafe', 'merge', 30, { rule: t('minigame.beach-cafe.rule', { drops: balance.fruitMerge.drops, target: balance.fruitMerge.target }) }),
-  g('scenic-train', 'shutter', 4, { subject: '🚂', scene: '🏔️', photo: 'landmark' }),
-  g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️', photo: 'landmark' }),
+  g('scenic-train', 'shutter', 5, { subject: '🚂', scene: '🏔️', photo: 'passing' }),
+  g('fishing-village-walk', 'shutter', 5, { subject: '🛟', scene: '🏘️', photo: 'landmark' }),
   g('salt-warehouse-gallery', 'card', balance.memoryGames.card.secs, { pool: ['🔶', '🔷', '⭐', '🌀', '❤️', '🔱'] }),
-  g('night-sea-promenade', 'shutter', 4, { subject: '💡', scene: '🌙', photo: 'guest' }),
+  g('night-sea-promenade', 'shutter', 5, { subject: '💡', scene: '🌙', photo: 'guest' }),
 ]
 
 // 미니게임은 횟수 제한이 없고 체력으로 막지도 않는다. 장소 도착 시 체력 비율에 따라 점수 계수를 단계로 정한다.

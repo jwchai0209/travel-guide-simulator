@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
+import { RUN_THEMES } from './game/runThemes'
 import { RUN_LANES, RUN_SECS, RUN_VIEW, arrived, makeCourse, moveLane, runScore, startRun, stepRun } from './game/runner'
 import type { RunState } from './game/runner'
 import { useMiniFx } from './miniFxContext'
@@ -10,20 +11,12 @@ interface Props {
   theme: string
   guestId?: string
   rule: string
-  onDone: (score: number) => void
-  onSkip: () => void
 }
 
 // 장소 그림이 있으면 쓰고 없으면 이모지로 대신한다. 그림은 assets/minigame/runner 에서 자동 반영된다.
 const files = import.meta.glob('../assets/minigame/runner/**/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const art = (path: string): string | undefined => files[`../assets/minigame/runner/${path}.webp`] ?? files[`../assets/minigame/runner/${path}.png`]
 
-interface Theme { obstacles: { id: string; emoji: string }[]; goal: string; goalEmoji: string; floor: string }
-const THEMES: Record<string, Theme> = {
-  pier: { obstacles: [{ id: 'rope-coil', emoji: '🪢' }, { id: 'barrel', emoji: '🛢️' }, { id: 'gull', emoji: '🐦' }], goal: 'pier-goal', goalEmoji: '🚢', floor: 'pier' },
-  coast: { obstacles: [{ id: 'cone', emoji: '🚧' }, { id: 'bike', emoji: '🚲' }, { id: 'sand', emoji: '🏖️' }], goal: 'coast-goal', goalEmoji: '🛖', floor: 'coast' },
-  alley: { obstacles: [{ id: 'pot', emoji: '🪴' }, { id: 'moped', emoji: '🛵' }, { id: 'cat', emoji: '🐈' }], goal: 'alley-goal', goalEmoji: '🏪', floor: 'alley' },
-}
 const FLOOR_COLOR: Record<string, string> = { pier: '#8a6a45', coast: '#5b6068', alley: '#8c8577' }
 
 // 플레이어 줄이 화면 아래에서 차지하는 높이 비율이다.
@@ -31,10 +24,10 @@ const PLAYER_AT = 0.82
 const SWIPE_MIN = 30
 
 // 탑뷰 달리기. 손님이 제자리에서 걷고 바닥이 위에서 아래로 흐른다. 좌우로 쓸어 줄을 바꿔 장애물을 피해 목적지까지 간다.
-export default function TopDownRun({ theme, guestId, rule, onDone, onSkip }: Props) {
+export default function TopDownRun({ theme, guestId, rule }: Props) {
   const fx = useMiniFx()
   const nowOf = fx.now
-  const th = THEMES[theme] ?? THEMES.pier
+  const th = RUN_THEMES[theme] ?? RUN_THEMES.pier
   const course = useMemo(() => makeCourse(), [])
   // 줄마다 장애물 그림을 고정해 둔다. 같은 줄은 항상 같은 그림이다.
   const looks = useMemo(() => course.map((r) => r.blocked.map(() => th.obstacles[Math.floor(Math.random() * th.obstacles.length)])), [course, th])
@@ -67,7 +60,7 @@ export default function TopDownRun({ theme, guestId, rule, onDone, onSkip }: Pro
     return () => cancelAnimationFrame(raf)
   }, [finished, nowOf, course]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (finished) fx.end(arrived(s)) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (finished) fx.end(arrived(s), { text: arrived(s) ? t('minigame.run.success', { hits: s.hits, score }) : t('minigame.run.fail', { percent: Math.round(s.p * 100), score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (dir: -1 | 1) => {
     if (finished) return
@@ -127,18 +120,11 @@ export default function TopDownRun({ theme, guestId, rule, onDone, onSkip }: Pro
           return <span key={`${i}-${lane}`} className="run-ob" style={{ left: `${laneW * lane + laneW / 2}%`, top: `${y}%` }}>{url ? <img src={url} alt="" draggable={false} /> : ob.emoji}</span>
         }))}
         {(() => { const y = yOf(1); return y > -30 && y < 112 ? <span className="run-goal" style={{ top: `${y}%` }}>{art(`goal/${th.goal}`) ? <img src={art(`goal/${th.goal}`)} alt="" draggable={false} /> : th.goalEmoji}</span> : null })()}
-        <span className={`run-player ${s.hitNow ? 'hit' : ''}`} style={{ left: `${laneW * s.lane + laneW / 2}%`, top: `${PLAYER_AT * 100}%` }}>
+        <span className={`run-player ${s.hitNow ? 'hit' : ''}`} style={{ left: `${laneW * s.x + laneW / 2}%`, top: `${PLAYER_AT * 100}%` }}>
           {walker ? <img src={walker} alt="" draggable={false} /> : <span className={`run-walker f${Math.floor(s.p * 40) % 2}`}>🚶</span>}
         </span>
         {flash && <span className="run-dir" aria-live="polite">{flash === 'left' ? '⬅️' : '➡️'}</span>}
       </div>
-      {finished && (
-        <>
-          <p className="mini-result">{arrived(s) ? t('minigame.run.success', { hits: s.hits, score }) : t('minigame.run.fail', { percent: Math.round(s.p * 100), score })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
-        </>
-      )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

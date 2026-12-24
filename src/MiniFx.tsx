@@ -14,9 +14,21 @@ interface Cue {
 }
 
 const INTRO_READY_MS = 700
+const LOAD_LIMIT_MS = 6000
+
+// 그림 주소를 모두 불러온다. 실패해도 이모지 대체가 있으므로 막히지 않는다. 한도 시간이 지나면 끝낸다.
+function loadAll(urls: string[], limitMs: number): Promise<void> {
+  const jobs = urls.map((u) => new Promise<void>((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve()
+    img.onerror = () => resolve()
+    img.src = u
+  }))
+  return Promise.race([Promise.all(jobs).then(() => undefined), new Promise<void>((r) => window.setTimeout(r, limitMs))])
+}
 const INTRO_GO_MS = 600
 
-export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: () => void; children: ReactNode }) {
+export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { title: string; preload?: string[]; onDone: (score: number) => void; onSkip: () => void; children: ReactNode }) {
   const [playing, setPlaying] = useState(false)
   const [cues, setCues] = useState<Cue[]>([])
   const [expired, setExpired] = useState(false)
@@ -38,12 +50,21 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
     window.setTimeout(() => setCues((c) => c.filter((x) => x.id !== id)), ms)
   }, [])
 
-  // 시작 연출. 준비와 시작을 보이고 놀이를 올린다. 시계는 놀이가 올라온 뒤부터 간다.
+  // 시작 연출. 준비를 보이는 동안 그림을 모두 불러오고 다 불러온 뒤에 시작을 보인다. 불러오기가 길어져도 한도 시간 뒤에는 시작한다.
   useEffect(() => {
-    show('intro', t('minigame.flow.ready'), 'plain', INTRO_READY_MS)
-    const a = window.setTimeout(() => show('intro', t('minigame.flow.go'), 'good', INTRO_GO_MS), INTRO_READY_MS)
-    const b = window.setTimeout(() => setPlaying(true), INTRO_READY_MS + INTRO_GO_MS)
-    return () => { window.clearTimeout(a); window.clearTimeout(b) }
+    let cancelled = false
+    show('intro', t('minigame.flow.ready'), 'plain', 60000)
+    const minWait = new Promise<void>((r) => window.setTimeout(r, INTRO_READY_MS))
+    loadAll(preload, LOAD_LIMIT_MS).then(async () => {
+      await minWait
+      if (cancelled) return
+      setCues((c) => c.filter((x) => x.kind !== 'intro'))
+      show('intro', t('minigame.flow.go'), 'good', INTRO_GO_MS)
+      window.setTimeout(() => { if (!cancelled) setPlaying(true) }, INTRO_GO_MS)
+    })
+    return () => { cancelled = true }
+    // 불러올 목록은 놀이가 열릴 때 한 번만 쓴다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show])
 
   // 전체 시계. 놀이가 끝나면 멈춘다. 화면이 숨겨진 시간은 세지 않는다.
@@ -70,7 +91,7 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
       if (c.expired) {
         expiredRef.current = true
         setExpired(true)
-        show('end', t('minigame.flow.timeout'), 'bad', 1400)
+        show('end', t('minigame.flow.timeout'), 'bad', 900)
         return
       }
       raf = requestAnimationFrame(tick)
@@ -98,10 +119,13 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
 
   const round = useCallback((n: number, total: number) => { if (total > 1) show('round', t('minigame.flow.round', { n, total }), 'plain', 800) }, [show])
   const roundResult = useCallback((ok: boolean) => show(ok ? 'ok' : 'fail', ok ? '⭕' : '❌', ok ? 'good' : 'bad', 550), [show])
-  const end = useCallback((success: boolean) => {
+  const [result, setResult] = useState<{ text: string; score: number } | null>(null)
+  const [applied, setApplied] = useState(false)
+  const end = useCallback((success: boolean, res?: { text: string; score: number }) => {
     if (ended.current) return
     ended.current = true
-    if (!expiredRef.current) show('end', success ? t('minigame.flow.success') : t('minigame.flow.fail'), success ? 'good' : 'plain', 1400)
+    if (res) setResult(res)
+    if (!expiredRef.current) show('end', success ? t('minigame.flow.success') : t('minigame.flow.fail'), success ? 'good' : 'plain', 900)
   }, [show])
   const now = useCallback(() => clockRef.current.activeMs, [])
   const value = useMemo<MiniFx>(() => ({ expired, round, roundResult, end, now, paused }), [expired, round, roundResult, end, now, paused])
@@ -120,6 +144,18 @@ export function MiniFlow({ title, onSkip, children }: { title: string; onSkip: (
           <strong>{t('minigame.flow.paused')}</strong>
           <span>{t('minigame.flow.resume')}</span>
         </button>
+      )}
+      {playing && !result && !expired && (
+        <button type="button" className="mini-skip" aria-label={t('minigame.common.skip')} title={t('minigame.common.skip')} data-track="mini.skip" onClick={() => onSkip()}>⏭</button>
+      )}
+      {result && (
+        <div className="mini-modal" role="dialog" aria-modal="true" aria-label={title}>
+          <div className="mini-modal-card">
+            <p className="mini-result">{result.text}</p>
+            <strong className="mini-modal-score">{result.score}</strong>
+            <button type="button" className="cta photo-tap" disabled={applied} data-boundary="true" onClick={() => { if (applied) return; setApplied(true); onDone(result.score) }}>{t('minigame.common.apply')}</button>
+          </div>
+        </div>
       )}
       <div className="mini-fx" aria-hidden="true">
         {cues.map((c) => <div key={c.id} className={`mini-cue ${c.kind} ${c.tone ?? 'plain'}`}>{c.kind === 'intro' && c.tone === 'plain' ? <small>{title}</small> : null}{c.text}</div>)}

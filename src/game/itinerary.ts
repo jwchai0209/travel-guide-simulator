@@ -876,9 +876,7 @@ export function dayWarningList(it: Itinerary, dayIndex: number, guest: Guest, pl
   const warnings: DayWarning[] = []
   const s = staminaTimeline(it, guest, places)[dayIndex]
   if (s.end < 0) warnings.push({ kind: 'stamina', text: t('ui.warn.stamina_out', { start: Math.round(s.start), loss: Math.round(-s.end) }) })
-  if (dayIndex === it.days.length - 1) for (const id of missingRequired(it, guest)) {
-    warnings.push({ kind: 'required', text: t('ui.warn.must_missing', { place: placeOf(places, id)?.name ?? id }) })
-  }
+  // 손님이 꼭 가고 싶은 숨은 장소가 빠진 것은 경고로 알리지 않는다. 장소 이름이 드러나기 때문이다. 최종 점검의 분야 힌트로만 알린다.
   return [...warnings, ...conflictWarnings(it, dayIndex, places).map((text): DayWarning => ({ kind: 'conflict', text }))]
 }
 

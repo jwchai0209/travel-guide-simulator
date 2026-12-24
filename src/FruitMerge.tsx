@@ -6,8 +6,6 @@ import { t } from './strings'
 
 interface Props {
   rule: string
-  onDone: (score: number) => void
-  onSkip: () => void
 }
 
 const FRUIT = '🍊'
@@ -23,7 +21,7 @@ function Fruit({ level }: { level: number }) {
 }
 
 // 과일 합치기. 칸을 눌러 과일을 떨어뜨린다. 정해진 횟수 안에 목표 단계를 만든다.
-export default function FruitMerge({ rule, onDone, onSkip }: Props) {
+export default function FruitMerge({ rule }: Props) {
   const fx = useMiniFx()
   const [board, setBoard] = useState<Board>(emptyBoard)
   const [next, setNext] = useState(() => nextLevel())
@@ -34,8 +32,8 @@ export default function FruitMerge({ rule, onDone, onSkip }: Props) {
   const success = top >= MERGE_TARGET
   const stuck = columnsOpen(board).length === 0
   const finished = success || left <= 0 || stuck || fx.expired
-  useEffect(() => { if (finished) fx.end(success) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   const score = mergeScore(top, left)
+  useEffect(() => { if (finished) fx.end(success, { text: success ? t('minigame.merge.success', { score }) : t('minigame.merge.fail', { top, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const drop = (col: number) => {
     if (finished) return
@@ -74,13 +72,6 @@ export default function FruitMerge({ rule, onDone, onSkip }: Props) {
           </button>
         ))}
       </div>
-      {finished && (
-        <>
-          <p className="mini-result">{success ? t('minigame.merge.success', { score }) : t('minigame.merge.fail', { top, score })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
-        </>
-      )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

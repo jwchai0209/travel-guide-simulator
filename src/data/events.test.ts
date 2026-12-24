@@ -36,14 +36,15 @@ describe('이벤트 이름', () => {
 })
 
 describe('하루 경고', () => {
-  it('마지막날에 필수 장소가 빠지면 필수 종류의 경고가 나온다', () => {
+  it('마지막날에 숨은 장소가 빠져도 경고로 이름을 드러내지 않는다', () => {
     seedRandom(9)
     const guest = createGuest(guestDefs[0], 99)
     const it = createItinerary()
     const last = it.days.length - 1
     const list = dayWarningList(it, last, guest, places)
-    expect(list.some((w) => w.kind === 'required')).toBe(true)
-    expect(list.filter((w) => w.kind === 'required').every((w) => w.text.length > 0)).toBe(true)
+    expect(list.some((w) => w.kind === 'required')).toBe(false)
+    const hidden = places.find((p) => p.id === guest.hiddenPlace)?.name ?? ''
+    expect(list.every((w) => !w.text.includes(hidden))).toBe(true)
   })
 
   it('첫날에는 필수 장소 경고가 나오지 않는다', () => {

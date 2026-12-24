@@ -66,7 +66,7 @@ export default function TestPage() {
           <div className="desk-scroll">
             <h1 className="desk-title">{game.name}</h1>
             {score === undefined ? (
-              <MiniHost key={playKey} guestId={guest.id} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
+              <MiniHost key={playKey} guestId={guest.id} guestSheets={guest.sprites} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
             ) : (
               <p>{fx ? t('ui.test.mini_result', { score: score ?? 0, satisfaction: fx.satisfaction, stamina: fx.stamina, cost: fx.cost }) : t('ui.test.mini_skipped')}</p>
             )}

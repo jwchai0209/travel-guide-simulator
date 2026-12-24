@@ -7,7 +7,8 @@ export interface MiniFx {
   expired: boolean
   round: (n: number, total: number) => void
   roundResult: (ok: boolean) => void
-  end: (success: boolean) => void
+  // 놀이가 끝났다. 결과 문구와 점수를 함께 넘기면 모달로 보인다. 모달의 버튼이 점수를 반영한다.
+  end: (success: boolean, result?: { text: string; score: number }) => void
   // 놀이 시계이다. 놀이가 올라온 뒤 켜져 있던 시간(밀리초)이고 화면이 숨겨졌거나 일시 정지 중에는 흐르지 않는다.
   now: () => number
   // 일시 정지 중이다. 화면이 숨겨졌다 돌아온 뒤 한 번 누를 때까지 참이다.

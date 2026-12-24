@@ -2,17 +2,15 @@ import * as playLog from './game/playLog'
 import { useMiniFx } from './miniFxContext'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { MINIGAME_ATTEMPTS, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
+import { MINIGAME_ATTEMPTS, SHUTTER_HALF, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
 import { t } from './strings'
 import PhotoView from './PhotoView'
-import { boxClear, makeWalkers } from './game/photoShoot'
+import { boxClear, makeWalkers, trainInFrame } from './game/photoShoot'
 import type { MiniGame as Def, Round, SwipeDir } from './game/minigames'
 
 interface Props {
   game: Def
-  onDone: (score: number) => void
-  onSkip: () => void
-  guestId?: string
+  sheets?: string[]
 }
 
 // 판정 뒤 다음 라운드까지 남기는 시간이다.
@@ -27,7 +25,7 @@ const MAX_BLUR = 10
 const ARROW: Record<SwipeDir, string> = { left: '⬅️', up: '⬆️', right: '➡️' }
 
 // 장소 미니게임. 시도 5번을 고정 시간으로 연다. 시도마다 첫 입력만 판정한다.
-export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
+export default function MiniGame({ game, sheets }: Props) {
   const fx = useMiniFx()
   const [attempt, setAttempt] = useState(0)
   const [rounds] = useState<Round[]>(() => Array.from({ length: MINIGAME_ATTEMPTS }, () => makeRound(game)))
@@ -115,7 +113,7 @@ export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
   const hits = results.filter(Boolean).length
   // 라운드는 시도 한 번이다. 시작과 끝 연출을 낸다.
   useEffect(() => { if (!finished) fx.round(attempt + 1, MINIGAME_ATTEMPTS) }, [attempt, finished]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (finished) fx.end(hits >= 3) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (finished) fx.end(hits >= 3, { text: t('minigame.common.result', { hits, score: miniScore(hits) }), score: miniScore(hits) }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   const mark = (i: number) => (i < results.length ? (results[i] ? '⭕' : '❌') : i === attempt ? '▶' : '⚪')
 
   return (
@@ -123,12 +121,7 @@ export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
       <p className="mini-rule">{game.rule}</p>
       <p className="mini-marks" aria-label={t('minigame.common.marks_label')}>{Array.from({ length: MINIGAME_ATTEMPTS }, (_, i) => mark(i)).join(' ')}</p>
       {!finished && <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / game.secs) * 100}%` }} /></div>}
-      {finished ? (
-        <>
-          <p className="mini-result">{t('minigame.common.result', { hits, score: miniScore(hits) })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(miniScore(hits))}>{t('minigame.common.apply')}</button>
-        </>
-      ) : game.kind === 'pick' ? (
+      {finished ? null : game.kind === 'pick' ? (
         <>
           <p className="mini-target" aria-label={t('minigame.common.target_label')}>{round.target.join(' ')}</p>
           <div className="mini-options">
@@ -141,7 +134,7 @@ export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
         <>
           {/* 초점형. 대상이 또렷해졌다 흐려졌다 한다. 또렷할 때 탭한다. */}
           {game.photo ? (
-            <PhotoView variant={game.photo} placeId={game.placeId} guestId={guestId} scene={game.scene} subject={game.subject} pos={pos} elapsedMs={elapsedMs} phase={round.phase} shot={shot} />
+            <PhotoView variant={game.photo} placeId={game.placeId} sheets={sheets} half={SHUTTER_HALF} scene={game.scene} subject={game.subject} pos={pos} elapsedMs={elapsedMs} phase={round.phase} shot={shot} />
           ) : (
             <div className="mini-view" aria-hidden="true">
               <span className="mini-scene">{game.scene}</span>
@@ -149,7 +142,7 @@ export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
               <span className="mini-subject focus" style={{ filter: `blur(${(Math.abs(pos - 0.5) * 2 * MAX_BLUR).toFixed(1)}px)` }}>{game.subject}</span>
             </div>
           )}
-          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(game.photo === 'passerby' ? boxClear(makeWalkers(round.phase), elapsedRef.current / 1000) : shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
+          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(game.photo === 'passerby' ? boxClear(makeWalkers(round.phase), elapsedRef.current / 1000) : game.photo === 'passing' ? trainInFrame(elapsedRef.current / 1000, round.phase) : shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
         </>
       ) : (
         <>
@@ -178,7 +171,6 @@ export default function MiniGame({ game, onDone, onSkip, guestId }: Props) {
           </div>
         </>
       )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

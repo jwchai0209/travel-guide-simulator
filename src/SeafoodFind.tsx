@@ -8,8 +8,6 @@ import { t } from './strings'
 
 interface Props {
   rule: string
-  onDone: (score: number) => void
-  onSkip: () => void
 }
 
 // 진열 그림에서 대상 주변을 잘라 작은 그림으로 쓴다. 그림이 정사각형이라 비율로 자른다.
@@ -26,7 +24,7 @@ function foundStyle(s: Seafood): CSSProperties {
 }
 
 // 해산물 찾기. 대상 5종의 이름을 그림 위에 잠깐 보여 준다. 가린 뒤 기억해서 그림에서 찾는다. 순서는 상관없다.
-export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
+export default function SeafoodFind({ rule }: Props) {
   const fx = useMiniFx()
   const nowOf = fx.now
   const [targets] = useState(() => pickTargets())
@@ -44,7 +42,6 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   const count = found.filter(Boolean).length
   const success = count >= FIND_COUNT
   const finished = success || (phase === 'play' && left <= 0) || fx.expired
-  useEffect(() => { if (finished) fx.end(success) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 미리보기. 시간이 지나거나 화면을 누르면 시작한다.
   useEffect(() => {
@@ -103,6 +100,7 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
   }
 
   const score = findScore(count, FIND_COUNT, left)
+  useEffect(() => { if (finished) fx.end(success, { text: success ? t('minigame.find.success', { score }) : t('minigame.find.fail', { found: count, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   const secsShown = phase === 'preview' ? previewLeft : left
 
   return (
@@ -124,13 +122,6 @@ export default function SeafoodFind({ rule, onDone, onSkip }: Props) {
         )}
         {found.map((f, i) => f && <span key={targets[i].name} className="find-found" style={foundStyle(targets[i])} />)}
       </div>
-      {finished && (
-        <>
-          <p className="mini-result">{success ? t('minigame.find.success', { score }) : t('minigame.find.fail', { found: count, score })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
-        </>
-      )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

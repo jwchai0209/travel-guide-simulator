@@ -418,3 +418,11 @@
 }
 .paper.receipt-panel > * { margin-inline: 9%; }
 .paper.receipt-panel > .paper-title { margin-top: 0; }
+
+/* 날짜 이동 독. 화면 아래에 둥근 아이콘 칩으로 둔다. */
+.day-dock { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(8, 28, 41, 0.92); border-top: 2px solid var(--glass-line); }
+.dock-day { position: relative; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 3px solid var(--glass-line); background: rgba(255, 255, 255, 0.08); color: var(--cream); display: grid; place-items: center; box-shadow: none; touch-action: manipulation; }
+.dock-day.on { background: var(--orange); border-color: #fff; color: var(--orange-ink); transform: translateY(-4px); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4); }
+.dock-no { font-size: 1.2rem; font-weight: 900; line-height: 1; }
+.dock-badges { position: absolute; right: -6px; top: -8px; font-size: 0.8rem; line-height: 1; display: flex; }
+.dock-next { margin-left: auto; width: 54px; height: 48px; padding: 0; border-radius: 999px; background: var(--orange); border: 3px solid #fff; color: var(--orange-ink); font-size: 1.3rem; font-weight: 900; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); }

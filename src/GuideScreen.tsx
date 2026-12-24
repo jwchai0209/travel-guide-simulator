@@ -244,6 +244,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
                     <MiniHost
                       game={mg}
                       guestId={guest.id}
+                      guestSheets={guest.sprites}
                       note={penalty < 1 ? (penalty === 0 ? t('minigame.guide.zero') : t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })) : undefined}
                       onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)}
                       onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)}

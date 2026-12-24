@@ -497,24 +497,22 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const ctaLabel = step === STEP_REVIEW ? t(reaction ? 'ui.planner.depart' : 'ui.planner.confirm') : t((step === STEP_PLACES || step === STEP_TABLE) && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')
   const ctaAction = step === STEP_REVIEW ? (reaction ? () => onConfirm(reaction.bonus) : () => setReaction(rateProposal(itinerary, guest, places))) : goNext
 
-  const dayTabs = (
-    <div className="substep" aria-label={t('ui.planner.day_tabs')}>
-      <div className="tabs">
-        {itinerary.days.map((_d, i) => {
-          const warn = dayWarnings(itinerary, i, guest, places).length > 0
-          const clash = rules.conflicts.some((c) => c.day === i)
-          const on = i === dayIndex
-          return (
-            <button key={i} type="button" className={`${on ? 'active' : ''} ${warn ? 'warn' : ''} ${clash ? 'clash' : ''}`} aria-pressed={on} onClick={() => goDay(i)}>
-              {t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}{warn ? t('ui.planner.tab_warn') : ''}{clash ? t('ui.planner.tab_clash') : ''}
-            </button>
-          )
-        })}
-        {(step === STEP_PLACES || step === STEP_TABLE) && (
-          <button type="button" className="tab-next" data-track="planner.tab_next" onClick={goNext}>{ctaLabel}</button>
-        )}
-      </div>
-    </div>
+  // 날짜 이동은 화면 아래 독이다. 날짜는 둥근 아이콘 칩이고 경고와 충돌과 렌터카는 칩 위의 작은 표시이다. 끝의 화살표가 다음 날이나 다음 단계로 간다.
+  const dayDock = (
+    <nav className="day-dock" aria-label={t('ui.planner.day_tabs')}>
+      {itinerary.days.map((_d, i) => {
+        const warn = dayWarnings(itinerary, i, guest, places).length > 0
+        const clash = rules.conflicts.some((c) => c.day === i)
+        const on = i === dayIndex
+        return (
+          <button key={i} type="button" className={`dock-day ${on ? 'on' : ''}`} aria-pressed={on} aria-label={`${t('ui.common.day_n', { day: i + 1 })}${isRentalDay(itinerary, i) ? ' ' + t('ui.planner.dock_rental') : ''}${warn ? ' ' + t('ui.planner.dock_warn') : ''}${clash ? ' ' + t('ui.planner.dock_clash') : ''}`} onClick={() => goDay(i)}>
+            <span className="dock-no">{i + 1}</span>
+            <span className="dock-badges" aria-hidden="true">{isRentalDay(itinerary, i) ? '🚗' : ''}{warn ? '⚠️' : ''}{clash ? '⛔' : ''}</span>
+          </button>
+        )
+      })}
+      <button type="button" className="dock-next" data-track="planner.dock_next" aria-label={ctaLabel} onClick={goNext}>▶</button>
+    </nav>
   )
 
   // 1단계. 비행기 티켓. 티켓이 첫날 도착 시각과 마지막날 출발 시각을 정한다.
@@ -579,7 +577,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 3단계. 날짜별로 장소를 고른다. 숙소는 앞 단계에서 고른 그대로 고정이다.
   const placesStep = (
     <div className="planner-full">
-      {dayTabs}
       <section className="panel cream step-panel" aria-label={t('ui.planner.required_list')}>
         <h2 className="sub">{t('ui.planner.places_title', { day: dayIndex + 1 })}</h2>
         <p className="map-hint">{t('ui.planner.map_hint')}</p>
@@ -611,7 +608,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 4단계. 날짜별 표이다. 카드를 0.5초 이상 누르면 옮길 수 있다.
   const tableStep = (
     <div className="planner-full">
-      {dayTabs}
       {(rentalOpen || rental) && rentalPanel}
       {lodgingPanel}
       <div className="panel dark table-panel">
@@ -772,6 +768,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         {step === STEP_REVIEW && reviewStep}
         {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
       </div>
+      {(step === STEP_PLACES || step === STEP_TABLE) && dayDock}
       {step === STEP_REVIEW && blocked && <p className="cta-block-note" role="status">{t('ui.planner.cta_blocked', { count: rules.conflicts.length })}</p>}
       {step === STEP_REVIEW && <Cta onClick={ctaAction} disabled={blocked}>{ctaLabel}</Cta>}
     </main>

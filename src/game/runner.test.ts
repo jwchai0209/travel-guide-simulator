@@ -33,7 +33,7 @@ describe('탑뷰 달리기', () => {
     expect(s.lane).toBe(2)
   })
 
-  it('부딪히면 한 번 세고 느려지며 같은 줄을 두 번 세지 않는다', () => {
+  it('같은 줄에서 부딪히면 한 번만 세고 느려진다', () => {
     const course: Row[] = [{ at: 0.3, blocked: [1] }]
     let s = startRun()
     let hits = 0
@@ -43,9 +43,27 @@ describe('탑뷰 달리기', () => {
     expect(arrived(s)).toBe(true)
   })
 
+  it('줄 사이를 지나가는 중에 스치기만 해도 부딪힌다', () => {
+    const course: Row[] = [{ at: 0.3, blocked: [0] }]
+    // 가운데 줄에서 출발해 왼쪽으로 옮기면 장애물이 있는 줄에 닿기 전에 몸이 겹친다. 가운데 줄에 머물면 피한다.
+    const stay = (() => { let s = startRun(); while (!arrived(s)) s = stepRun(s, 0.02, course); return s })()
+    expect(stay.hits).toBe(0)
+    let s = startRun()
+    s = moveLane(s, -1)
+    let got = 0
+    while (!arrived(s)) { s = stepRun(s, 0.02, course); got = s.hits }
+    expect(got).toBe(1)
+    // 옆 줄로 옮겨 가는 도중(몸이 두 줄 사이)에 장애물 줄을 스치는 경우도 센다.
+    let t2 = startRun()
+    t2 = { ...t2, p: 0.29, x: 0.6, lane: 0 }
+    t2 = stepRun(t2, 0.1, course)
+    expect(t2.hits).toBe(1)
+  })
+
   it('피하면 부딪히지 않고 제한 시간 안에 도착한다', () => {
     const course: Row[] = [{ at: 0.3, blocked: [1] }, { at: 0.6, blocked: [0, 1] }]
     let s = moveLane(startRun(), 1)
+    s = { ...s, x: s.lane }
     let t = 0
     while (!arrived(s) && t < 60) { s = stepRun(s, 0.05, course); t += 0.05 }
     expect(s.hits).toBe(0)

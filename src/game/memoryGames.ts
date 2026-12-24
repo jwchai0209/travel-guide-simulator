@@ -33,13 +33,6 @@ export function cardScore(found: number, total: number, leftSecs: number): numbe
   return Math.max(0, Math.min(100, Math.round(((found / total) * share + time) * 100)))
 }
 
-// 주문 기억. 세 번 연속으로 주문을 잠깐 보고 쟁반에서 같은 세트를 고른다.
-export const ORDER_ROUNDS = B.order.rounds
-export const ORDER_SHOW_SECS = B.order.showSecs
-export const ORDER_ANSWER_SECS = B.order.answerSecs
-export const ORDER_JUDGED_MS = B.order.judgedMs
-export const orderScore = (correct: number, rounds = ORDER_ROUNDS): number => (rounds <= 0 ? 0 : Math.min(100, Math.round((correct / rounds) * 100)))
-
 // 순서 따라 하기. 등이 차례로 켜진다. 같은 순서로 탭한다. 길이가 1씩 늘고 틀리면 끝난다.
 export const SEQ_LAMPS = B.sequence.lamps
 export const SEQ_MAX_LEN = B.sequence.maxLen

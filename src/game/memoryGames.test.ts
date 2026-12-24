@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { CARD_PAIRS, CARD_SECS, ORDER_ANSWER_SECS, ORDER_JUDGED_MS, ORDER_ROUNDS, ORDER_SHOW_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, cardScore, isPair, makeDeck, makeSequence, orderScore, sequenceScore } from './memoryGames'
+import { CARD_PAIRS, CARD_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, cardScore, isPair, makeDeck, makeSequence, sequenceScore } from './memoryGames'
 
 describe('카드 짝 맞추기', () => {
   it('짝 수의 두 배 장이고 모든 그림이 정확히 두 장이다', () => {
@@ -21,17 +21,6 @@ describe('카드 짝 맞추기', () => {
     expect(cardScore(3, 4, CARD_SECS)).toBe(cardScore(3, 4, 0))
     expect(cardScore(4, 4, 0)).toBe(Math.round(share * 100))
     expect(cardScore(4, 4, CARD_SECS)).toBe(100)
-  })
-})
-
-describe('주문 기억', () => {
-  it('점수는 맞힌 수 비율이다', () => {
-    expect(orderScore(0)).toBe(0)
-    expect(orderScore(ORDER_ROUNDS)).toBe(100)
-    expect(orderScore(1)).toBe(Math.round(100 / ORDER_ROUNDS))
-  })
-  it('한 판 길이가 30초 안이다', () => {
-    expect(ORDER_ROUNDS * (ORDER_SHOW_SECS + ORDER_ANSWER_SECS + ORDER_JUDGED_MS / 1000)).toBeLessThanOrEqual(balance.minigames.maxSecs)
   })
 })
 

@@ -177,7 +177,6 @@
   "ui.planner.rental_note": "대여한 날의 모든 이동은 렌터카로 고정됩니다. 대여하지 않은 날은 도보와 대중교통과 택시 중에서 구간마다 고릅니다.",
   "ui.planner.rental_now": "현재 대여 {days}일, {cost}.",
   "ui.planner.day_tabs": "일정 단계 날짜",
-  "ui.planner.tab_warn": " (경고)",
   "ui.planner.day_score": "가점 +{bonus}, 감점 -{penalty}. 정산 점수에 반영됩니다.",
   "ui.planner.no_places": "배치한 장소가 없습니다.",
   "ui.planner.home_arrive": "숙소 도착 {time}",
@@ -204,7 +203,6 @@
   "ui.warn.span_checkout": "{place}으로 가려고 숙소를 나서는 시각이 체크아웃 {checkout}보다 늦습니다.",
   "ui.warn.span_day": "{place}이(가) 하루 안에 숙소 출발과 복귀를 마칠 수 없습니다.",
   "ui.warn.stamina_out": "체력이 바닥납니다. 그날 시작 체력 {start}보다 소모가 {loss}만큼 큽니다. 휴식을 늘리거나 장소를 줄여 주세요.",
-  "ui.warn.must_missing": "손님이 꼭 가고 싶은 {place}이(가) 빠졌습니다. 큰 감점입니다.",
   "ui.planner.step_flight": "항공권 발권",
   "ui.planner.step_places": "방문장소 선택",
   "ui.planner.step_review": "최종 제안서",
@@ -213,7 +211,7 @@
   "ui.planner.ticket_total": "{size}명 {total}",
   "ui.planner.places_title": "{day}일차 장소 선택",
   "ui.planner.table_title": "{day}일차 배치",
-  "ui.planner.table_hint": "장소는 고른 순서대로 이미 놓여 있습니다. 카드를 0.5초 누르고 끌어 시간을 옮기고 카드 사이의 이동수단 칩을 눌러 바꿉니다. 시계 표시가 붙은 카드는 추천 시간대가 아닙니다. 위쪽 날짜 탭 끝 화살표로 다음 날로 넘어갑니다.",
+  "ui.planner.table_hint": "장소는 고른 순서대로 이미 놓여 있습니다. 카드를 0.5초 누르고 끌어 시간을 옮기고 카드 사이의 이동수단 칩을 눌러 바꿉니다. 시계 표시가 붙은 카드는 추천 시간대가 아닙니다. 화면 아래 날짜 칩 끝의 화살표로 다음 날로 넘어갑니다.",
   "ui.planner.table_fit": "😊",
   "ui.planner.table_shorter": "{name} 체류 줄이기",
   "ui.planner.table_longer": "{name} 체류 늘리기",
@@ -450,7 +448,6 @@
   "ui.notice.move_failed": "{name}을(를) {day}일차로 옮길 수 없습니다. {notice}",
   "ui.notice.move_no_slot": "그날 들어갈 빈 시간이 없습니다.",
   "ui.notice.changed_conflict": "바꾼 뒤 시간이 맞지 않는 날이 생겼습니다. {days}. 해당 날짜에서 고치세요.",
-  "ui.planner.tab_clash": " ⛔",
   "ui.planner.cta_blocked": "시간이 맞지 않는 일정 {count}건을 고쳐야 출발할 수 있습니다.",
   "ui.planner.tl_move": "다른 날로 옮기기",
   "ui.planner.tl_move_pick": "날짜 고르기",
@@ -536,5 +533,8 @@
   "ui.prefbar.place": "추천 장소 {place}",
   "ui.notice.auto_no_slot": "{name}은 이날 일정에 들어갈 자리가 없어 후보로만 남겼습니다. 일정표에서 시간을 비우거나 다른 날로 옮겨 보세요.",
   "ui.planner.unfit_aria": "{name} 시간대가 맞지 않음. 누르면 이유를 봅니다",
-  "ui.planner.unfit_tip": "{name}을 이 시간에 가도 볼 게 있어요? 추천 시간은 {hours}입니다."
+  "ui.planner.unfit_tip": "{name}을 이 시간에 가도 볼 게 있어요? 추천 시간은 {hours}입니다.",
+  "ui.planner.dock_rental": "렌터카",
+  "ui.planner.dock_warn": "경고",
+  "ui.planner.dock_clash": "시간 충돌"
 }

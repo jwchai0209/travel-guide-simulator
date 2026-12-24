@@ -97,14 +97,21 @@
     "lowRatio": 0.3,
     "lowFactor": 0.8,
     "veryLowFactor": 0.5,
-    "shutterHalf": 0.12,
-    "shutterPeriodMs": 1800,
+    "shutterHalf": 0.2,
+    "shutterPeriodMs": 2400,
     "swipeMinDistance": 30
   },
   "memoryGames": {
     "card": { "pairs": 6, "secs": 25, "mismatchMs": 700, "foundShare": 0.6 },
-    "order": { "rounds": 3, "showSecs": 2, "answerSecs": 5, "judgedMs": 800 },
     "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
+  },
+  "menu": {
+    "secs": 20,
+    "pages": 3,
+    "perPage": 6,
+    "timeShare": 40,
+    "wrongPenalty": 10,
+    "floor": 30
   },
   "puzzle": {
     "cols": 4,
@@ -115,11 +122,16 @@
   },
   "runner": {
     "secs": 26,
-    "runSecs": 16,
-    "rows": 9,
+    "runSecs": 14,
+    "rows": 12,
     "view": 0.3,
     "courseEnd": 0.9,
-    "doubleChance": 0.35,
+    "doubleChance": 0.5,
+    "laneSpeed": 7,
+    "obsHalfY": 0.022,
+    "playerHalfY": 0.018,
+    "obsHalfW": 0.42,
+    "playerHalfW": 0.3,
     "slowFactor": 0.5,
     "slowSecs": 1,
     "hitPenalty": 15,

@@ -34,33 +34,39 @@ export interface RunState {
   hits: number
   // 부딪힌 뒤 느려지는 남은 시간(초)이다.
   slowLeft: number
-  // 이미 지난 줄의 개수이다. 같은 줄을 두 번 세지 않는다.
-  passed: number
+  // 몸의 가로 위치이다. 줄 번호 사이를 연속으로 움직인다. 두 줄 사이에 있으면 양쪽 장애물에 스친다.
+  x: number
+  // 이미 부딪힌 줄의 번호이다. 같은 줄을 두 번 세지 않는다.
+  hitRows: number[]
   // 방금 부딪혔다. 화면 효과용이다.
   hitNow: boolean
 }
 
-export const startRun = (): RunState => ({ p: 0, lane: 1, hits: 0, slowLeft: 0, passed: 0, hitNow: false })
+export const startRun = (): RunState => ({ p: 0, lane: 1, x: 1, hits: 0, slowLeft: 0, hitRows: [], hitNow: false })
 
 export const arrived = (s: RunState): boolean => s.p >= 1
 
-// 줄을 한 칸 옮긴다. 바깥은 막힌다.
+// 가려는 줄을 한 칸 옮긴다. 몸은 줄 사이를 연속으로 움직여 도착한다. 바깥은 막힌다.
 export const moveLane = (s: RunState, dir: -1 | 1): RunState => ({ ...s, lane: Math.min(RUN_LANES - 1, Math.max(0, s.lane + dir)) })
 
-// 시간이 dt초 흘렀다. 느려진 동안은 속도가 줄고 지나가는 줄에 내 줄이 막혀 있으면 부딪힌다.
+// 시간이 dt초 흘렀다. 몸이 가려는 줄로 움직이고 장애물과 겹치면 부딪힌다.
+// 장애물과 몸은 각각 가로와 세로 폭이 있다. 스치기만 해도 겹치면 부딪힌 것이다. 한 줄은 한 번만 센다.
 export function stepRun(s: RunState, dt: number, course: Row[]): RunState {
   if (arrived(s) || dt <= 0) return { ...s, hitNow: false }
   const speed = (1 / RUN_FREE_SECS) * (s.slowLeft > 0 ? B.slowFactor : 1)
   const p = Math.min(1, s.p + speed * dt)
+  const dx = s.lane - s.x
+  const move = B.laneSpeed * dt
+  const x = Math.abs(dx) <= move ? s.lane : s.x + Math.sign(dx) * move
   let hits = s.hits
-  let passed = s.passed
+  const hitRows = [...s.hitRows]
   let hitNow = false
-  while (passed < course.length && course[passed].at <= p) {
-    if (course[passed].blocked.includes(s.lane)) { hits++; hitNow = true }
-    passed++
+  for (let i = 0; i < course.length; i++) {
+    if (hitRows.includes(i) || Math.abs(course[i].at - p) >= B.obsHalfY + B.playerHalfY) continue
+    if (course[i].blocked.some((l) => Math.abs(l - x) < B.obsHalfW + B.playerHalfW)) { hits++; hitNow = true; hitRows.push(i) }
   }
   const slowLeft = hitNow ? B.slowSecs : Math.max(0, s.slowLeft - dt)
-  return { ...s, p, hits, passed, slowLeft, hitNow }
+  return { ...s, p, x, hits, hitRows, slowLeft, hitNow }
 }
 
 // 점수(0에서 100). 도착하면 100에서 부딪힌 횟수만큼 깎고 못 도착하면 간 거리 비율에 일정 값을 곱한다.

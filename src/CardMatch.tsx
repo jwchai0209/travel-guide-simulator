@@ -6,12 +6,10 @@ import { t } from './strings'
 interface Props {
   pool: string[]
   rule: string
-  onDone: (score: number) => void
-  onSkip: () => void
 }
 
 // 카드 짝 맞추기. 카드 8장을 두 장씩 뒤집어 같은 그림 짝을 찾는다.
-export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
+export default function CardMatch({ pool, rule }: Props) {
   const fx = useMiniFx()
   const nowOf = fx.now
   const [deck] = useState(() => makeDeck(pool))
@@ -24,7 +22,6 @@ export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
   const pairs = done.filter(Boolean).length / 2
   const success = pairs >= CARD_PAIRS
   const finished = success || left <= 0 || fx.expired
-  useEffect(() => { if (finished) fx.end(success) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     // 시계는 놀이가 올라온 때부터 간다. 첫 입력을 기다리지 않는다.
@@ -57,6 +54,7 @@ export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
   }
 
   const score = cardScore(pairs, CARD_PAIRS, left)
+  useEffect(() => { if (finished) fx.end(success, { text: success ? t('minigame.card.success', { score }) : t('minigame.card.fail', { found: pairs, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="mini-game">
       <p className="mini-rule">{rule}</p>
@@ -72,13 +70,6 @@ export default function CardMatch({ pool, rule, onDone, onSkip }: Props) {
           )
         })}
       </div>
-      {finished && (
-        <>
-          <p className="mini-result">{success ? t('minigame.card.success', { score }) : t('minigame.card.fail', { found: pairs, score })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
-        </>
-      )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

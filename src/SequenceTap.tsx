@@ -6,8 +6,6 @@ import { t } from './strings'
 interface Props {
   lamps: string[]
   rule: string
-  onDone: (score: number) => void
-  onSkip: () => void
 }
 
 type Phase = 'watch' | 'input' | 'over'
@@ -16,7 +14,7 @@ type Phase = 'watch' | 'input' | 'over'
 const SPOTS: [number, number][] = [[20, 18], [52, 12], [82, 20], [26, 50], [58, 46], [84, 58], [18, 82], [50, 78], [80, 86]]
 
 // 순서 따라 하기. 야시장 배경에 놓인 등이 차례로 켜진다. 같은 순서로 탭한다. 길이가 늘고 두 번 틀리면 끝난다.
-export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
+export default function SequenceTap({ lamps, rule }: Props) {
   const fx = useMiniFx()
   const [seq] = useState(() => makeSequence())
   const [len, setLen] = useState(SEQ_START_LEN)
@@ -28,7 +26,6 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
   const [replay, setReplay] = useState(0)
   const finished = phase === 'over' || fx.expired
   useEffect(() => { if (!finished && phase === 'watch') fx.round(len - SEQ_START_LEN + 1, SEQ_MAX_LEN - SEQ_START_LEN + 1) }, [len, replay, finished]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (finished) fx.end(cleared >= SEQ_MAX_LEN) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 지금 길이만큼 등을 차례로 켠다. 틀린 뒤에도 같은 길이를 다시 보여 준다.
   useEffect(() => {
@@ -67,6 +64,7 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
   }
 
   const score = sequenceScore(cleared)
+  useEffect(() => { if (finished) fx.end(cleared >= SEQ_MAX_LEN, { text: t('minigame.sequence.result', { cleared, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="mini-game">
       <p className="mini-rule">{rule}</p>
@@ -77,13 +75,6 @@ export default function SequenceTap({ lamps, rule, onDone, onSkip }: Props) {
           <button key={i} type="button" className={`seq-lamp ${lit === i ? 'lit' : ''}`} style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%` }} disabled={phase !== 'input' || finished} aria-label={t('minigame.sequence.lamp_label', { n: i + 1 })} data-track={`seq.${i}`} onClick={() => tap(i)}>{lamps[i % lamps.length]}</button>
         ))}
       </div>
-      {finished && (
-        <>
-          <p className="mini-result">{t('minigame.sequence.result', { cleared, score })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
-        </>
-      )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }

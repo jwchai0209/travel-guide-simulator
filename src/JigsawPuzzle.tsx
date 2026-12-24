@@ -8,8 +8,6 @@ import { t } from './strings'
 
 interface Props {
   rule: string
-  onDone: (score: number) => void
-  onSkip: () => void
 }
 
 // 그림 원본은 해산물 진열 그림의 한 칸이다. 칸 안 그림을 여덟 조각으로 자른다.
@@ -35,7 +33,7 @@ function pieceStyle(q: ReturnType<typeof rectOf>, piece: number): CSSProperties 
 }
 
 // 조각 퍼즐. 흩어진 여덟 조각을 두 번 눌러 자리를 바꿔 그림을 맞춘다. 위의 작은 그림이 완성 모습이다.
-export default function JigsawPuzzle({ rule, onDone, onSkip }: Props) {
+export default function JigsawPuzzle({ rule }: Props) {
   const fx = useMiniFx()
   const nowOf = fx.now
   const [species] = useState(() => Math.floor(Math.random() * SEAFOOD.length))
@@ -63,7 +61,7 @@ export default function JigsawPuzzle({ rule, onDone, onSkip }: Props) {
     return () => cancelAnimationFrame(raf)
   }, [finished, nowOf])
 
-  useEffect(() => { if (finished) fx.end(solved) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (finished) fx.end(solved, { text: solved ? t('minigame.puzzle.success', { score }) : t('minigame.puzzle.fail', { correct, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const tap = (at: number) => {
     if (finished) return
@@ -99,13 +97,6 @@ export default function JigsawPuzzle({ rule, onDone, onSkip }: Props) {
           />
         ))}
       </div>
-      {finished && (
-        <>
-          <p className="mini-result">{solved ? t('minigame.puzzle.success', { score }) : t('minigame.puzzle.fail', { correct, score })}</p>
-          <button type="button" className="cta photo-tap" onClick={() => onDone(score)}>{t('minigame.common.apply')}</button>
-        </>
-      )}
-      {!finished && <button type="button" className="ghost" onClick={onSkip}>{t('minigame.common.skip')}</button>}
     </div>
   )
 }
