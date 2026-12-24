@@ -399,7 +399,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
             <ul className="pop-rows">
               {(tip.rows ?? []).map((r) => <li key={r.icon}><span aria-hidden="true">{r.icon}</span> {r.text}</li>)}
             </ul>
-            {onLodgingClick && <button type="button" className="pop-pick" disabled={chosen} onClick={() => onLodgingClick(activeTip)}>{t(chosen ? 'ui.map.lodging_chosen' : 'ui.map.lodging_select')}</button>}
+            {onLodgingClick && <button type="button" className="pop-pick" onClick={() => onLodgingClick(activeTip)}>{t(chosen ? 'ui.map.lodging_chosen' : 'ui.map.lodging_select')}</button>}
           </div>
         )
       })()}

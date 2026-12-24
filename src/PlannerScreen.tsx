@@ -373,15 +373,6 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
     const l = fixedLodgings.find((x) => x.id === id)
     if (l) setLodging(night, { typeId: l.typeId, zoneId: l.zoneId })
   }
-  const lodgeSelect = (night: number) => (
-    <select aria-label={t('ui.planner.night_lodging', { night: night + 1 })} value={lodgingId(itinerary.stays[night].typeId, itinerary.stays[night].zoneId)} onChange={(e) => pickLodging(night, e.target.value)}>
-      {(['downtown', 'outskirts'] as const).map((area) => (
-        <optgroup key={area} label={AREA_LABEL[area]}>
-          {fixedLodgings.filter((l) => l.area === area).map((l) => <option key={l.id} value={l.id}>{t('ui.planner.lodging_option', { icon: l.icon, name: l.name, cost: formatWon(nightCost(l)) })}</option>)}
-        </optgroup>
-      ))}
-    </select>
-  )
   const timeOptions = (min: number, max: number) => {
     const out: number[] = []
     for (let m = min; m <= max; m += 30) out.push(m)
@@ -492,7 +483,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
   }
   // 주요 버튼은 화면 아래에 하나만 둔다. 마지막 단계에서만 일정 설계를 마친다. 이전 단계는 위쪽 작은 버튼이다.
   // 마지막 단계에서는 최종 제안서를 먼저 내고 손님 반응을 본다. 한 번 더 누르면 출발한다.
-  const ctaLabel = step === STEP_REVIEW ? t(reaction ? 'ui.planner.depart' : 'ui.planner.confirm') : t(step === STEP_PLACES && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')
+  const ctaLabel = step === STEP_REVIEW ? t(reaction ? 'ui.planner.depart' : 'ui.planner.confirm') : t((step === STEP_PLACES || step === STEP_TABLE) && !lastPlaceDay ? 'ui.planner.next_day' : 'ui.planner.next_step')
   const ctaAction = step === STEP_REVIEW ? (reaction ? () => onConfirm(reaction.bonus) : () => setReaction(rateProposal(itinerary, guest, places))) : goNext
 
   const dayTabs = (
@@ -508,6 +499,9 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             </button>
           )
         })}
+        {(step === STEP_PLACES || step === STEP_TABLE) && (
+          <button type="button" className="tab-next" data-track="planner.tab_next" onClick={goNext}>{ctaLabel}</button>
+        )}
       </div>
     </div>
   )
@@ -520,7 +514,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
       </div>
       <div className="ticket-list">
         {tickets.map((tk) => (
-          <TicketCard key={tk.grade} ticket={tk} size={guest.partySize} selected={tk.grade === itinerary.ticket} onPick={() => changeTicket(tk.grade)} />
+          <TicketCard key={tk.grade} ticket={tk} size={guest.partySize} selected={tk.grade === itinerary.ticket} onPick={() => changeTicket(tk.grade)} onConfirm={() => goStep(STEP_LODGING)} />
         ))}
       </div>
       <p className="field-note">{t('ui.planner.ticket_note', { arrival: clock(ticket.arrivalMinute), departure: clock(ticket.departureMinute), price: formatWon(ticket.pricePerPerson), size: guest.partySize, total: formatWon(flightCost(itinerary, guest)) })}</p>
@@ -547,7 +541,26 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
             </button>
           ))}
         </div>
-        {itinerary.stays.map((_s, n) => (n === lodgeNight ? <div key={n} className="stay-row picked">{lodgeSelect(n)}</div> : null))}
+        {/* 숙소 카드. 카드를 누르면 정해지고 카드 위에 선택 아이콘이 나온다. 그 아이콘을 누르면 장소 고르기로 간다. */}
+        <div className="lodging-cards" role="radiogroup" aria-label={t('ui.planner.night_lodging', { night: lodgeNight + 1 })}>
+          {fixedLodgings.map((l) => {
+            const on = lodgingId(itinerary.stays[lodgeNight].typeId, itinerary.stays[lodgeNight].zoneId) === l.id
+            return (
+              <div key={l.id} className={`lodging-card-wrap ${on ? 'on' : ''}`}>
+                <button type="button" role="radio" aria-checked={on} className="lodging-card" data-track={`lodging.card.${l.id}`} onClick={() => pickLodging(lodgeNight, l.id)}>
+                  <span className="lodging-card-icon" aria-hidden="true">{l.icon}</span>
+                  <span className="lodging-card-name">{l.name}</span>
+                  <span className="lodging-card-cost">{formatWon(nightCost(l))}</span>
+                </button>
+                {on && (
+                  <button type="button" className="ticket-go lodging-go" aria-label={t('ui.planner.lodging_go_aria', { name: l.name })} data-track="lodging.go" onClick={() => goStep(STEP_PLACES)}>
+                    <span aria-hidden="true">➜</span>
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
         <p className="field-note">{t('ui.planner.lodging_step_note', { night: lodgeNight + 1, nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)) })}</p>
       </section>
       <div className="panel dark map-panel big">
@@ -561,7 +574,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
           routes={[]}
           homes={null}
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
-          onLodgingClick={(id) => pickLodging(lodgeNight, id)}
+          onLodgingClick={(id) => { pickLodging(lodgeNight, id); if (lodgeNight === 0) goStep(STEP_PLACES) }}
           tips={lodgingTips}
           quadrant={lodgeQuad}
           onQuadrant={setLodgeQuad}
@@ -768,7 +781,7 @@ export default function PlannerScreen({ guest, places, itinerary, onChange, onCo
         {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
       </div>
       {step === STEP_REVIEW && blocked && <p className="cta-block-note" role="status">{t('ui.planner.cta_blocked', { count: rules.conflicts.length })}</p>}
-      <Cta onClick={ctaAction} disabled={step === STEP_REVIEW && blocked}>{ctaLabel}</Cta>
+      {step === STEP_REVIEW && <Cta onClick={ctaAction} disabled={blocked}>{ctaLabel}</Cta>}
     </main>
   )
 }

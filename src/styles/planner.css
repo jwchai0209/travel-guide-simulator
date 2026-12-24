@@ -382,3 +382,22 @@
 .growth-levelup { font-weight: 900; color: var(--stamp); }
 .growth-achv { font-weight: 800; }
 .title-profile { margin: 4px 0 0; color: var(--cream); font-weight: 700; text-align: center; }
+
+/* 선택이 곧 진행. 항공권 선택 아이콘과 날짜 탭 끝의 진행 화살표 */
+.ticket-wrap { position: relative; }
+.ticket-go { position: absolute; right: 3%; bottom: 8%; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px 4px 10px; border-radius: 999px; border: 3px solid #fff; background: var(--orange); color: var(--orange-ink); font-weight: 900; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); animation: ticket-go-pop 0.3s ease-out; }
+.ticket-go span { font-size: 1.4rem; line-height: 1; }
+.ticket-go em { font-style: normal; font-size: 0.85rem; }
+@keyframes ticket-go-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.tabs .tab-next { margin-left: auto; font-weight: 900; background: var(--orange); color: var(--orange-ink); border-color: var(--orange); }
+@media (prefers-reduced-motion: reduce) { .ticket-go { animation: none; } }
+
+.lodging-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+.lodging-card-wrap { position: relative; }
+.lodging-card { width: 100%; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; border-radius: 12px; border: 2px solid var(--paper-line); background: var(--cream); color: var(--ink); font-weight: 800; touch-action: manipulation; }
+.lodging-card-icon { font-size: 1.7rem; line-height: 1; }
+.lodging-card-name { font-size: 0.68rem; text-align: center; line-height: 1.15; word-break: keep-all; }
+.lodging-card-cost { font-size: 0.68rem; color: var(--ink-soft); }
+.lodging-card-wrap.on .lodging-card { border-color: var(--orange); background: #fff3cc; box-shadow: 0 0 0 2px var(--orange); }
+.lodging-go { right: -4px; top: -8px; bottom: auto; min-height: 36px; width: 36px; padding: 0; justify-content: center; }
+.lodging-go span { font-size: 1.1rem; }

@@ -1,6 +1,5 @@
 import officeData from './data/office.json'
 import { t } from './strings'
-import Cta from './ui/Cta'
 import './office.css'
 
 // 사무실 그림은 src/assets/office 아래에 두면 파일 이름으로 찾아 쓴다. 파일이 없으면 영역 상자만 보인다.
@@ -64,7 +63,6 @@ export default function OfficeScreen({ onStart, onBack }: Props) {
         })}
       </div>
       </div>
-      <Cta onClick={onStart}>{t('ui.office.start')}</Cta>
       <button type="button" className="ghost" onClick={onBack}>{t('ui.office.back')}</button>
     </main>
   )
