@@ -1,3 +1,4 @@
+import { STEP_ART, dialogueArt } from '../data/dialogueArt'
 import { t } from '../strings'
 import { FLOW_STEPS } from './flowSteps'
 import type { FlowStep } from './flowSteps'
@@ -19,7 +20,7 @@ export default function StepBar({ current }: { current: FlowStep }) {
     <ol className="step-bar" aria-label={t('ui.flow.steps_label')}>
       {FLOW_STEPS.map((s, i) => (
         <li key={s} className={i < at ? 'done' : i === at ? 'now' : 'next'} aria-current={i === at ? 'step' : undefined} title={t(KEY[s])}>
-          <span className="step-dot" aria-hidden="true">{i < at ? '✓' : i + 1}</span>
+          <span className="step-dot" aria-hidden="true">{dialogueArt(STEP_ART[s]) ? <img src={dialogueArt(STEP_ART[s])} alt="" draggable={false} /> : i < at ? '✓' : i + 1}{i < at && <b className="step-check">✓</b>}</span>
           <span className="step-name">{t(KEY[s])}</span>
         </li>
       ))}

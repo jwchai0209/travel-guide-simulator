@@ -1,14 +1,22 @@
 import { useMemo, useRef, useState } from 'react'
+import { dialogueArt, portraitArt } from './data/dialogueArt'
 import { lodgingTypeById } from './data/lodgings'
 import { places } from './data/places'
 import { tagLabel } from './data/tags'
 import { zoneName } from './data/zones'
+import type { Mood } from './data/dialogueArt'
 import type { Guest, Tag } from './data/types'
 import { TALK_MAX_ASKS, TOPICS, clueDue, hiddenClue, knownPrefs, recommended, revealFor, talkGroup, variantOf } from './game/talk'
 import { t } from './strings'
 import StepBar from './ui/StepBar'
 import { Party } from './ui/Sprite'
 import * as playLog from './game/playLog'
+
+// 수첩 칸의 아이콘이다. 선호 태그나 숙소 종류의 그림이다.
+const noteIcon = (key: string, guest: Guest): string | undefined => dialogueArt(`notebook/${key === 'lodging' ? guest.lodgingPref : key.replace('tag-', '')}`)
+
+// 화제 카드 그림 이름이다. 가족과 체험 카드의 그림 이름은 family 이다.
+const CARD_ART: Record<string, string> = { food: 'food', scenery: 'scenery', rest: 'rest', culture: 'culture', activity: 'family', lodging: 'lodging' }
 
 // 화제 카드 이름이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
 const CARD_KEY: Record<string, string> = {
@@ -33,7 +41,7 @@ interface Line {
   text: string
   // 이 대사가 나올 때 수첩에 적히는 것이다.
   note?: { tag?: Tag; lodging?: boolean }
-  mood?: 'neutral' | 'happy'
+  mood?: Mood
 }
 
 // 화제 한 번의 대사 묶음을 만든다. 가이드의 질문과 손님의 답과 필요하면 숨은 장소 단서이다.
@@ -64,7 +72,7 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
   // 이번 접속에서 대사로 알게 된 것이다. 이어하기로 들어오면 이미 물은 화제로 채운다.
   const [seen, setSeen] = useState(() => knownPrefs(guest, initialAsked))
   const [fresh, setFresh] = useState<string | null>(null)
-  const [mood, setMood] = useState<'neutral' | 'happy'>('neutral')
+  const [mood, setMood] = useState<Mood>('neutral')
   const bodyRef = useRef<HTMLDivElement>(null)
 
   const line = queue[idx]
@@ -115,14 +123,16 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
       <StepBar current={phase === 'review' ? 'prefs' : 'talk'} />
       <div className="talk-stage">
         <div className={`talk-guest mood-${mood}`} aria-hidden="true">
-          {guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="talk-icon">{guest.icon}</span>}
+          {portraitArt(guest.id, mood) ? <img key={mood} className="talk-portrait" src={portraitArt(guest.id, mood)} alt="" draggable={false} /> : guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="talk-icon">{guest.icon}</span>}
         </div>
         <section className="talk-notebook" aria-label={t('ui.talk.notebook')}>
           <h2>{t('ui.talk.notebook')}</h2>
           <ul>
             {slots.map((s) => (
               <li key={s.key} className={`${s.known ? 'known' : 'unknown'} ${fresh === s.key ? 'fresh' : ''}`} aria-label={t('ui.talk.slot_label', { name: s.name, state: s.known ? '' : t('ui.talk.slot_unknown') })}>
-                <span className="slot-name">{s.known ? <span className="ink">{s.name}</span> : '?'}</span>
+                {noteIcon(s.key, guest) ? <img className="slot-icon" src={s.known ? noteIcon(s.key, guest) : dialogueArt('notebook/unknown')} alt="" draggable={false} /> : null}
+                <span className="slot-name">{s.known ? <span className="ink">{s.name}</span> : noteIcon(s.key, guest) ? '' : '?'}</span>
+                {fresh === s.key && dialogueArt('notebook/stamp') && <img className="slot-stamp" src={dialogueArt('notebook/stamp')} alt="" draggable={false} />}
               </li>
             ))}
           </ul>
@@ -172,6 +182,7 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
                 const done = asked.includes(topic.id)
                 return (
                   <button key={topic.id} type="button" className={`talk-card ${done ? 'asked' : ''}`} disabled={done} data-track={`talk.card.${topic.id}`} onClick={() => ask(topic.id)}>
+                    {dialogueArt(`cards/${CARD_ART[topic.id]}`) ? <img className="card-art" src={dialogueArt(`cards/${CARD_ART[topic.id]}`)} alt="" draggable={false} /> : null}
                     <span className="card-title">{t(CARD_KEY[topic.id])}</span>
                     {done && <span className="card-state">{t('ui.talk.card_asked')}</span>}
                   </button>
