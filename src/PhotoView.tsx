@@ -9,6 +9,13 @@ const art = (path: string): string | undefined => files[`../assets/minigame/phot
 
 const WALKERS = ['a', 'b', 'c', 'd']
 const MAX_BLUR = 12
+// 촬영 사각형의 세로 위치이다. 피사체가 서는 높이에 맞춘다. 판정은 가로만 쓴다.
+const BOX_Y: Record<PhotoVariant, { top: string; height: string }> = {
+  guest: { top: '50%', height: '46%' },
+  passerby: { top: '50%', height: '46%' },
+  landmark: { top: '14%', height: '48%' },
+  passing: { top: '22%', height: '40%' },
+}
 
 interface Props {
   variant: PhotoVariant
@@ -31,7 +38,8 @@ interface Props {
 // 사진찍기 화면. 배경 위에 촬영 영역이 있고 영역 안의 대상이 또렷해졌다 흐려지거나 행인이 지나간다.
 export default function PhotoView({ variant, placeId, sheets, half, scene, subject, pos, elapsedMs, phase, shot }: Props) {
   const bg = art(`bg/${PHOTO_BG_OF[placeId] ?? placeId}`)
-  const finder = art('ui/viewfinder')
+  const finder = art('ui/phone-overlay') ?? art('ui/viewfinder')
+  const focusSquare = art('ui/focus-square')
   const blur = ((Math.max(0, Math.abs(pos - 0.5) - half) / (0.5 - half)) * MAX_BLUR).toFixed(1)
   const landmark = art(`landmark/${PHOTO_LANDMARK_OF[placeId] ?? ''}`)
   const walkers = variant === 'passerby' ? makeWalkers(phase) : []
@@ -41,7 +49,9 @@ export default function PhotoView({ variant, placeId, sheets, half, scene, subje
     <div className="photo-view" aria-hidden="true" style={bg ? { backgroundImage: `url(${bg})` } : undefined}>
       {!bg && <span className="photo-scene">{scene}</span>}
       {/* 촬영 영역은 가는 점선으로 보이고 카메라 틀 그림은 화면 전체를 덮는다. */}
-      <div className="photo-box" style={{ left: `${BOX_FROM * 100}%`, width: `${(BOX_TO - BOX_FROM) * 100}%` }} />
+      <div className={`photo-box ${focusSquare ? 'art' : ''}`} style={{ left: `${BOX_FROM * 100}%`, width: `${(BOX_TO - BOX_FROM) * 100}%`, ...BOX_Y[variant] }}>
+        {focusSquare && <img src={focusSquare} alt="" draggable={false} />}
+      </div>
       {finder ? <img className="photo-finder" src={finder} alt="" draggable={false} /> : <span className="photo-finder-css" />}
       {variant === 'passing' ? (
         <span className="photo-train" style={{ left: `${trainPos * 100}%` }}>{landmark ? <img src={landmark} alt="" draggable={false} /> : subject}</span>

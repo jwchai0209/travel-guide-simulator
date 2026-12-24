@@ -2,8 +2,8 @@
 export type PhotoVariant = 'guest' | 'landmark' | 'passerby' | 'passing'
 
 // 촬영 영역의 가로 범위이다. 화면 폭을 1로 본다.
-export const BOX_FROM = 0.3
-export const BOX_TO = 0.7
+export const BOX_FROM = 0.34
+export const BOX_TO = 0.66
 
 export interface Walker {
   // 가로 이동 속도(초당 화면 폭)이다. 부호가 방향이다.
@@ -38,10 +38,11 @@ export function inBox(w: Walker, t: number, margin = 0.03): boolean {
 export const boxClear = (ws: Walker[], t: number): boolean => ws.every((w) => !inBox(w, t))
 
 // 지나가는 기차. 왼쪽 바깥에서 들어와 오른쪽으로 빠진다. 기차 중심이 촬영 영역 안에 있을 때 찍으면 성공이다.
-export const TRAIN_SPEED = 0.34
-export const trainX = (t: number, phase: number): number => -0.45 - phase * 0.25 + TRAIN_SPEED * t
-export const TRAIN_FROM = 0.28
-export const TRAIN_TO = 0.72
+export const TRAIN_SPEED = 0.27
+export const trainX = (t: number, phase: number): number => -0.3 - phase * 0.15 + TRAIN_SPEED * t
+// 판정 구간은 화면에 보이는 촬영 사각형과 같다.
+export const TRAIN_FROM = BOX_FROM
+export const TRAIN_TO = BOX_TO
 export const trainInFrame = (t: number, phase: number): boolean => {
   const x = trainX(t, phase)
   return x >= TRAIN_FROM && x <= TRAIN_TO

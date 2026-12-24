@@ -121,6 +121,8 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
   const roundResult = useCallback((ok: boolean) => show(ok ? 'ok' : 'fail', ok ? '⭕' : '❌', ok ? 'good' : 'bad', 550), [show])
   const [result, setResult] = useState<{ text: string; score: number } | null>(null)
   const [applied, setApplied] = useState(false)
+  // 같은 순간에 두 번 눌려도 한 번만 반영한다.
+  const applyRef = useRef(false)
   const end = useCallback((success: boolean, res?: { text: string; score: number }) => {
     if (ended.current) return
     ended.current = true
@@ -153,7 +155,7 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
           <div className="mini-modal-card">
             <p className="mini-result">{result.text}</p>
             <strong className="mini-modal-score">{result.score}</strong>
-            <button type="button" className="cta photo-tap" disabled={applied} data-boundary="true" onClick={() => { if (applied) return; setApplied(true); onDone(result.score) }}>{t('minigame.common.apply')}</button>
+            <button type="button" className="cta photo-tap" disabled={applied} data-boundary="true" onClick={() => { if (applyRef.current) return; applyRef.current = true; setApplied(true); onDone(result.score) }}>{t('minigame.common.apply')}</button>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOX_FROM, BOX_TO, boxClear, inBox, makeWalkers, trainInFrame, walkerX } from './photoShoot'
+import { BOX_FROM, BOX_TO, boxClear, inBox, makeWalkers, trainInFrame, walkerX, TRAIN_FROM, TRAIN_TO } from './photoShoot'
 
 describe('사진찍기 지나가는 사람', () => {
   it('같은 시드는 같은 행인이고 둘이 반대 방향에서 온다', () => {
@@ -31,6 +31,17 @@ describe('사진찍기 지나가는 사람', () => {
       expect(clear * 0.05, `seed ${s}`).toBeGreaterThanOrEqual(1.0)
       expect(blocked, `seed ${s}`).toBeGreaterThan(0)
     }
+  })
+
+  it('열차 판정 구간은 촬영 사각형과 같다', () => {
+    expect(TRAIN_FROM).toBe(BOX_FROM)
+    expect(TRAIN_TO).toBe(BOX_TO)
+    // 사각형 경계 바로 안은 성공이고 바로 밖은 실패이다.
+    const at = (x: number) => (x + 0.3 + 0.15 * 0.5) / 0.27
+    expect(trainInFrame(at(BOX_FROM + 0.005), 0.5)).toBe(true)
+    expect(trainInFrame(at(BOX_FROM - 0.005), 0.5)).toBe(false)
+    expect(trainInFrame(at(BOX_TO - 0.005), 0.5)).toBe(true)
+    expect(trainInFrame(at(BOX_TO + 0.005), 0.5)).toBe(false)
   })
 
   it('지나가는 기차는 한 시도 안에 촬영 영역을 지나고 머무는 시간이 충분하다', () => {

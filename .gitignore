@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# API 키 파일. 커밋하지 않는다.
+.env
+.env.local

@@ -61,3 +61,21 @@ describe('미니게임 한 판 길이', () => {
     }
   })
 })
+
+describe('사진찍기 안내와 변형', () => {
+  it('안내와 이름이 실제 변형과 맞는다', () => {
+    for (const m of MINIGAMES.filter((x) => x.kind === 'shutter')) {
+      expect(m.photo, m.placeId).toBeDefined()
+      // 손님이라고 하는 놀이는 손님 초점뿐이다.
+      if (m.rule.includes('손님')) expect(m.photo, m.placeId).toBe('guest')
+      if (m.photo === 'guest') expect(m.rule, m.placeId).toContain('손님')
+      if (m.photo === 'passing') expect(m.rule).toContain('기차 중심')
+      if (m.photo === 'passerby') expect(m.rule).toContain('지나가는 사람')
+    }
+    const by = (id: string) => MINIGAMES.find((m) => m.placeId === id)!
+    expect(by('lighthouse').rule).toContain('고양이')
+    expect(by('lighthouse').name).toContain('고양이')
+    expect(by('yacht-pier').rule).toContain('요트')
+    expect(by('fishing-village-walk').rule).toContain('부표')
+  })
+})
