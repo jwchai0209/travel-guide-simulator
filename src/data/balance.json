@@ -113,6 +113,19 @@
     "foundShare": 0.6,
     "maxFixed": 1
   },
+  "runner": {
+    "secs": 26,
+    "runSecs": 16,
+    "rows": 9,
+    "view": 0.3,
+    "courseEnd": 0.9,
+    "doubleChance": 0.35,
+    "slowFactor": 0.5,
+    "slowSecs": 1,
+    "hitPenalty": 15,
+    "arrivedFloor": 40,
+    "partialMax": 70
+  },
   "talk": {
     "maxAsks": 4,
     "clueAt": 2

@@ -118,3 +118,19 @@ html.mini-lock, html.mini-lock body { overflow: hidden; overscroll-behavior: non
 .puzzle-piece.right { border-color: #5ad07a; }
 .puzzle-piece.picked { border-color: #ffd23f; outline: 3px solid #ffd23f; transform: scale(0.94); }
 @media (max-height: 460px) { .puzzle-ref { display: none; } .puzzle-board { width: min(100%, calc((100dvh - 150px) * 1.3)); } }
+/* 탑뷰 달리기 */
+.run-field { position: relative; flex: 1; min-height: 0; max-height: 64dvh; width: min(100%, 360px); margin: 0 auto; border-radius: 14px; border: 3px solid #f5d98b; overflow: hidden; touch-action: none; user-select: none; }
+.run-field.slow { box-shadow: inset 0 0 0 4px rgba(192, 57, 43, 0.5); }
+.run-lanes span { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dashed rgba(255, 255, 255, 0.35); }
+.run-ob, .run-player, .run-goal { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; pointer-events: none; }
+.run-ob { width: 26%; font-size: 2.2rem; }
+.run-ob img { width: 100%; height: auto; }
+.run-goal { left: 50%; width: 100%; font-size: 3.4rem; }
+.run-goal img { width: 100%; height: auto; }
+.run-player { width: 28%; font-size: 2.6rem; transition: left 0.12s ease-out; }
+.run-player img { width: 100%; height: auto; }
+.run-player.hit { animation: run-hit 0.3s ease-out; }
+.run-walker.f1 { transform: translateY(-3px) rotate(4deg); }
+.run-dir { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 4rem; animation: dir-pop 0.35s ease-out forwards; pointer-events: none; }
+@keyframes run-hit { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(-60%, -50%) rotate(-10deg); } 75% { transform: translate(-40%, -50%) rotate(10deg); } }
+@media (max-height: 460px) { .run-field { width: min(100%, 240px); } }

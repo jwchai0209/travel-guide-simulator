@@ -49,7 +49,7 @@ describe('미니게임 등록', () => {
 
   it('종류별 곳 수가 확정표와 같다', () => {
     const count = (k: string) => MINIGAMES.filter((m) => m.kind === k).length
-    expect([count('pick'), count('shutter'), count('swipe'), count('find'), count('merge'), count('card'), count('order'), count('sequence'), count('puzzle')]).toEqual([0, 7, 3, 1, 1, 2, 2, 1, 3])
+    expect([count('pick'), count('shutter'), count('swipe'), count('find'), count('merge'), count('card'), count('order'), count('sequence'), count('puzzle'), count('run')]).toEqual([0, 7, 0, 1, 1, 2, 2, 1, 3, 3])
   })
 })
 

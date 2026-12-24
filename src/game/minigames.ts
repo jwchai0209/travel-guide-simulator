@@ -7,7 +7,7 @@ import { t } from '../strings'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'order' | 'sequence' | 'puzzle'
+export type MiniKind = 'pick' | 'shutter' | 'swipe' | 'find' | 'merge' | 'card' | 'order' | 'sequence' | 'puzzle' | 'run'
 
 export interface MiniGame {
   placeId: string
@@ -22,6 +22,8 @@ export interface MiniGame {
   // shutter의 움직이는 대상과 고정 배경 그림이다.
   subject?: string
   scene?: string
+  // 탑뷰 달리기의 바닥과 장애물 묶음이다.
+  theme?: string
 }
 
 // 이름과 규칙 문구는 스트링 파일에서 가져온다. 키는 minigame.<장소 식별자>.name 과 minigame.<장소 식별자>.rule 이다.
@@ -36,16 +38,16 @@ export const MINIGAMES: MiniGame[] = [
   g('wave-beach-promenade', 'shutter', 3, { subject: '🐚', scene: '🌊' }),
   g('old-town-cafe-street', 'order', ORDER_SECS, { pool: ['☕', '🧋', '🍰', '🥐', '🍪', '🍩'], pair: true }),
   g('history-museum', 'card', balance.memoryGames.card.secs, { pool: ['⛵', '🚢', '🛶', '⛴️', '🚤', '🛥️'] }),
-  g('harbor-cruise', 'swipe', 4, { pool: ['⚓', '🌊', '🐋', '🦭', '🐧'] }),
+  g('harbor-cruise', 'run', balance.runner.secs, { theme: 'pier' }),
   g('dawn-fish-tour', 'puzzle', balance.puzzle.secs, {}),
   g('hill-view-cafe', 'shutter', 4, { subject: '🌇', scene: '🏞️' }),
   g('traditional-market-food-alley', 'order', ORDER_SECS, { pool: ['🍢', '🥟', '🍡', '🍘', '🥠', '🌭'], pair: true }),
-  g('coastal-bike-path', 'swipe', 3, { pool: ['🌊'] }),
+  g('coastal-bike-path', 'run', balance.runner.secs, { theme: 'coast' }),
   g('kids-ocean-center', 'puzzle', balance.puzzle.secs, {}),
   g('night-market', 'sequence', 30, { pool: ['🏮', '🎐', '🪭', '🧧', '🎎', '🪔'] }),
   g('seafood-street', 'find', balance.seafood.secs, {}),
   g('yacht-pier', 'shutter', 4, { subject: '⛵', scene: '⚓' }),
-  g('old-town-alley-tour', 'swipe', 4, { pool: ['🟥', '🟦', '🟩', '🟨', '🟪'] }),
+  g('old-town-alley-tour', 'run', balance.runner.secs, { theme: 'alley' }),
   g('beach-cafe', 'merge', 30, { rule: t('minigame.beach-cafe.rule', { drops: balance.fruitMerge.drops, target: balance.fruitMerge.target }) }),
   g('scenic-train', 'shutter', 4, { subject: '🏔️', scene: '🚂' }),
   g('fishing-village-walk', 'shutter', 4, { subject: '🛟', scene: '🏘️' }),
