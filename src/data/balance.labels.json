@@ -155,9 +155,5 @@
   },
   "rounds": {
     "generousRounds": "손님 예산이 넉넉하게 나오는 회차 수"
-  },
-  "guests": {
-    "mustPerDay": "날마다 뽑는 필수 장소 수",
-    "mustDays": "필수 장소를 뽑는 날 수"
   }
 }

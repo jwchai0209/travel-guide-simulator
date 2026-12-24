@@ -90,13 +90,15 @@ describe('장소 도착 시 체력', () => {
     const guest = createGuest(guestDefs[0], 99)
     const plan = autoFill(createItinerary(), guest, places)
     const timeline = staminaTimeline(plan, guest, places)
-    const sorted = sortedPlacements(plan.days[1])
-    expect(sorted.length).toBeGreaterThan(1)
-    const first = arrivalStamina(plan, guest, places, 1, sorted[0].placeId) as number
-    const last = arrivalStamina(plan, guest, places, 1, sorted[sorted.length - 1].placeId) as number
-    expect(first).toBeLessThanOrEqual(timeline[1].start)
+    // 장소가 둘 이상인 날을 고른다.
+    const day = plan.days.findIndex((d) => d.placements.length > 1)
+    expect(day).toBeGreaterThanOrEqual(0)
+    const sorted = sortedPlacements(plan.days[day])
+    const first = arrivalStamina(plan, guest, places, day, sorted[0].placeId) as number
+    const last = arrivalStamina(plan, guest, places, day, sorted[sorted.length - 1].placeId) as number
+    expect(first).toBeLessThanOrEqual(timeline[day].start)
     expect(last).toBeLessThan(first)
-    expect(last).toBeGreaterThanOrEqual(timeline[1].end - timeline[1].outside - 1e-6)
+    expect(last).toBeGreaterThanOrEqual(timeline[day].end - timeline[day].outside - 1e-6)
   })
   it('없는 장소는 null이다', () => {
     const guest = createGuest(guestDefs[0], 99)

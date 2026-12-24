@@ -12,7 +12,7 @@ import type { MiniPick, PickRecord } from './runEffects'
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
 export const SAVE_KEY = 'travel-guide-simulator.save'
 // 버전 4는 체크인 시각이 카드 위치(null은 자동)로 바뀌었다. 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 export const SAVE_SCREENS = ['guest', 'city', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 
@@ -123,7 +123,7 @@ function migrateTags(v: unknown): unknown {
 }
 export function migrateSave(s: unknown): unknown {
   if (!s || typeof s !== 'object') return s
-  let cur = s as { v?: unknown; savedAt?: unknown; guest?: { id?: unknown }; [k: string]: unknown }
+  let cur = s as { v?: unknown; savedAt?: unknown; guest?: { id?: unknown; mustVisit?: unknown; [k: string]: unknown }; [k: string]: unknown }
   if (cur.v === 1) cur = { ...(migrateTags(cur) as object), v: 2 }
   // 버전 2에는 시드가 없다. 저장 시각과 손님으로 정해서 같은 저장이 늘 같은 시드를 갖게 한다.
   if (cur.v === 2) cur = { ...cur, v: 3, seed: hashSeed(`${String(cur.savedAt)}:${String(cur.guest?.id)}`), picks: [], minis: [] }
@@ -131,6 +131,12 @@ export function migrateSave(s: unknown): unknown {
   if (cur.v === 3) {
     const it = cur.itinerary as { stays?: { checkIn?: unknown }[] } | null | undefined
     cur = { ...cur, v: 4, itinerary: it && Array.isArray(it.stays) ? { ...it, stays: it.stays.map((s) => ({ ...s, checkIn: null })) } : it }
+  }
+  // 버전 4의 손님에는 숙소 선호와 추천 장소와 숨은 장소가 없다. 필수 장소 첫 칸을 숨은 장소로 옮기고 나머지는 비운다.
+  if (cur.v === 4) {
+    const g = cur.guest as { mustVisit?: unknown } | undefined
+    const must = g && Array.isArray(g.mustVisit) ? (g.mustVisit as unknown[][]).flat().filter((x): x is string => typeof x === 'string') : []
+    cur = { ...cur, v: 5, guest: g ? { ...g, mustVisit: must.length ? [[must[0]]] : [[]], lodgingPref: 'hotel', prefPlaces: {}, hiddenPlace: must[0] ?? '' } : g }
   }
   return cur
 }
@@ -152,6 +158,8 @@ export function parseSave(raw: string | null, ctx: SaveContext = defaultContext(
   if (!g || !isStr(g.id) || !ctx.guestIds.has(g.id) || !isStr(g.name) || !isNum(g.stamina) || !isStrArray(g.preferredTags)) return null
   if (!isStrArray(g.sprites) || !Array.isArray(g.mustVisit)) return null
   for (const day of g.mustVisit) if (!isStrArray(day) || !day.every((id) => ctx.placeIds.has(id))) return null
+  if (!isStr(g.lodgingPref) || !isStr(g.hiddenPlace) || (g.hiddenPlace !== '' && !ctx.placeIds.has(g.hiddenPlace))) return null
+  if (!g.prefPlaces || typeof g.prefPlaces !== 'object' || !Object.values(g.prefPlaces).every((id) => isStr(id) && ctx.placeIds.has(id))) return null
   const needsPlan = s.screen === 'plan' || s.screen === 'guide' || s.screen === 'summary'
   if (needsPlan && (!s.cityId || !ctx.cityIds.has(s.cityId) || !itineraryOk(s.itinerary, ctx))) return null
   if (!s.bonus || !isNum(s.bonus.stamina) || !isNum(s.bonus.budget)) return null

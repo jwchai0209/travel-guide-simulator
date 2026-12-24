@@ -38,8 +38,14 @@ export interface Guest {
   portraits: string[]
   // 스프라이트 시트 이름이다. 가족과 커플은 구성원 수만큼 있다. 손님을 배정할 때 정한다.
   sprites: string[]
-  // 날짜마다 손님이 꼭 가고 싶은 장소 id이다. 손님을 배정할 때 정하고, 인덱스는 일차이다.
+  // 손님이 꼭 가고 싶은 장소이다. 숨은 장소 하나만 들어 있다. 인덱스는 이전 구조의 일차이고 지금은 첫 칸에만 있다.
   mustVisit: string[][]
+  // 숙소 선호이다. 숙소 종류 id이다. 장소 선호 셋에 이은 네 번째 선호이다.
+  lodgingPref: string
+  // 선호 태그마다 추천하는 장소 한 곳이다. 대화로 선호를 알면 이 장소를 보여 준다.
+  prefPlaces: Record<string, string>
+  // 손님이 꼭 가고 싶은 숨은 장소이다. 대화 중 단서로만 나온다.
+  hiddenPlace: string
 }
 
 export interface City {
@@ -60,6 +66,8 @@ export interface GuestDef {
   fixedTags: Tag[]
   tagPool: Tag[]
   pickCount: number
+  // 숙소 종류별 선호 가중치이다. 배정할 때 숙소 선호를 하나 뽑는다.
+  lodgingWeights: Record<string, number>
   budgetWeights: Record<BudgetLevel, number>
   stamina: [number, number]
   // 랜덤 배정 가중치이다. 전체 합 대비 비율이 배정 확률이 된다.

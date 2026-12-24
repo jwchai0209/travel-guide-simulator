@@ -152,9 +152,5 @@
   },
   "rounds": {
     "generousRounds": 3
-  },
-  "guests": {
-    "mustPerDay": 1,
-    "mustDays": 6
   }
 }

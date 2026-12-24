@@ -1,5 +1,4 @@
 import type { Rng } from '../game/rng'
-import { balance } from './balance'
 import raw from './guests.json'
 import { isGenerousRound } from '../game/rounds'
 import { places } from './places'
@@ -26,6 +25,8 @@ function validate(list: GuestDef[]): GuestDef[] {
     if (d.stamina[0] > d.stamina[1]) throw new Error(`${at} 체력 범위 역전`)
     for (const b of Object.keys(d.budgetWeights)) if (!BUDGETS.includes(b as BudgetLevel)) throw new Error(`${at} 알 수 없는 예산 ${b}`)
     if (!(sum(Object.values(d.budgetWeights)) > 0)) throw new Error(`${at} 예산 가중치 합이 0`)
+    if (!(sum(Object.values(d.lodgingWeights ?? {})) > 0)) throw new Error(`${at} 숙소 선호 가중치 합이 0`)
+    if (d.fixedTags.length + d.pickCount !== 3) throw new Error(`${at} 장소 선호는 고정 태그와 뽑는 태그를 합쳐 3개여야 함`)
   }
   return list
 }
@@ -50,35 +51,38 @@ function pickTags(pool: Tag[], count: number, rnd: Rng): Tag[] {
   return picked
 }
 
-// 날마다 손님이 꼭 가고 싶은 장소 수와 후보 조건이다. 후보는 낮 시간에 갈 수 있는 장소이다. 새벽이나 밤 전용 장소는 빼서 비행기 시각과 겹치지 않게 한다.
-export const MUST_PER_DAY = balance.guests.mustPerDay
-export const MUST_DAYS = balance.guests.mustDays
+// 숨은 장소의 후보 조건이다. 낮 시간에 갈 수 있는 장소이다. 새벽이나 밤 전용 장소는 빼서 비행기 시각과 겹치지 않게 한다.
 const mustCandidate = (p: Place) => p.bestStartHour <= 11 && p.bestEndHour >= 16
 
-// 날짜마다 서로 다른 장소를 고른다. 손님 선호 태그와 겹치는 장소가 더 잘 뽑힌다.
-// 이미 뽑힌 구역의 장소는 가중치를 나눠서 필수 장소가 한 구역에 몰리지 않게 한다.
-function pickMustVisit(preferred: Tag[], rnd: Rng): string[][] {
-  const pool = places.filter(mustCandidate)
+// 선호 태그마다 그 태그를 가진 장소를 한 곳씩 고른다. 서로 다른 장소이고 이미 뽑힌 구역의 장소는 가중치를 나눠 한 구역에 몰리지 않게 한다.
+function pickPrefPlaces(prefs: Tag[], rnd: Rng): Record<string, string> {
+  const out: Record<string, string> = {}
+  const used = new Set<string>()
   const zoneCount: Record<string, number> = {}
-  const days: string[][] = []
-  for (let d = 0; d < MUST_DAYS; d++) {
-    const picked: string[] = []
-    for (let k = 0; k < MUST_PER_DAY && pool.length > 0; k++) {
-      const weights = Object.fromEntries(pool.map((p) => [p.id, (1 + 2 * p.tags.filter((t) => preferred.includes(t)).length) / (1 + (zoneCount[p.zoneId] ?? 0))]))
-      const id = weightedPick(weights, rnd)
-      const at = pool.findIndex((p) => p.id === id)
-      zoneCount[pool[at].zoneId] = (zoneCount[pool[at].zoneId] ?? 0) + 1
-      pool.splice(at, 1)
-      picked.push(id)
-    }
-    days.push(picked)
+  for (const tag of prefs) {
+    const pool = places.filter((p) => p.tags.includes(tag) && !used.has(p.id))
+    if (pool.length === 0) continue
+    const id = weightedPick(Object.fromEntries(pool.map((p) => [p.id, 1 / (1 + (zoneCount[p.zoneId] ?? 0))])), rnd)
+    const p = pool.find((x) => x.id === id)!
+    out[tag] = p.id
+    used.add(p.id)
+    zoneCount[p.zoneId] = (zoneCount[p.zoneId] ?? 0) + 1
   }
-  return days
+  return out
+}
+
+// 숨은 장소를 하나 고른다. 추천 장소와 겹치지 않고 선호 태그와 겹치는 장소가 더 잘 뽑힌다.
+function pickHiddenPlace(prefs: Tag[], taken: string[], rnd: Rng): string {
+  const pool = places.filter((p) => mustCandidate(p) && !taken.includes(p.id))
+  const list = pool.length > 0 ? pool : places.filter((p) => !taken.includes(p.id))
+  return weightedPick(Object.fromEntries(list.map((p) => [p.id, 1 + 2 * p.tags.filter((t) => prefs.includes(t)).length])), rnd)
 }
 
 // round는 회차이다. 3회차까지는 넉넉한 예산이 나온다.
 export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER, rnd: Rng = Math.random): Guest {
   const preferredTags = [...d.fixedTags, ...pickTags(d.tagPool, d.pickCount, rnd)]
+  const prefPlaces = pickPrefPlaces(preferredTags, rnd)
+  const hiddenPlace = pickHiddenPlace(preferredTags, Object.values(prefPlaces), rnd)
   return {
     id: d.id,
     name: d.name,
@@ -90,7 +94,10 @@ export function createGuest(d: GuestDef, round = Number.MAX_SAFE_INTEGER, rnd: R
     preferredTags,
     budgetLevel: isGenerousRound(round) ? 'high' : weightedPick(d.budgetWeights, rnd),
     stamina: randInt(d.stamina[0], d.stamina[1], rnd),
-    mustVisit: pickMustVisit(preferredTags, rnd),
+    mustVisit: [[hiddenPlace]],
+    lodgingPref: weightedPick(d.lodgingWeights, rnd),
+    prefPlaces,
+    hiddenPlace,
   }
 }
 

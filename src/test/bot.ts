@@ -16,12 +16,14 @@ interface Plan {
   perDay: number[]
   respectHours: boolean
   staminaFloor: number
+  // 장소마다 적합 시간대를 지키는 확률이다. 없으면 respectHours를 그대로 따른다.
+  hoursShare?: number
 }
 
 const PLANS: Record<Skill, Plan> = {
   good: { mustShare: 1, perDay: [2, 3, 3, 2], respectHours: true, staminaFloor: 0.15 },
-  average: { mustShare: 0.7, perDay: [2, 3, 3, 3], respectHours: true, staminaFloor: 0 },
-  sloppy: { mustShare: 0.3, perDay: [3, 4, 4, 3], respectHours: false, staminaFloor: -1 },
+  average: { mustShare: 0.5, perDay: [2, 3, 3, 3], respectHours: true, hoursShare: 0.5, staminaFloor: 0 },
+  sloppy: { mustShare: 0, perDay: [4, 4, 4, 4], respectHours: false, staminaFloor: -1 },
 }
 
 export function botItinerary(guest: Guest, places: Place[], skill: Skill, seed: number): Itinerary {
@@ -45,7 +47,7 @@ export function botItinerary(guest: Guest, places: Place[], skill: Skill, seed: 
     for (const place of candidates()) {
       if (count >= plan.perDay[d]) break
       if (skill !== 'sloppy' && !mustSet.has(place.id) && matchedTags(place, guest).length === 0 && rnd() < 0.7) continue
-      const slot = plan.respectHours ? findSlot(it, d, place, guest, places) : nextSlot(it, d, place, places)
+      const slot = plan.respectHours && (plan.hoursShare === undefined || rnd() < plan.hoursShare) ? findSlot(it, d, place, guest, places) : nextSlot(it, d, place, places)
       if (slot === null) continue
       const mode = skill === 'good' ? 'transit' : skill === 'average' && rnd() < 0.5 ? 'transit' : undefined
       const next: Itinerary = { ...it, days: it.days.map((x, i) => (i === d ? { ...x, placements: [...x.placements, { ...newPlacement(place.id, slot, places), travelMode: mode }], returnMode: skill === 'good' ? 'transit' : x.returnMode } : x)) }

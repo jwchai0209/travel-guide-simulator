@@ -218,3 +218,28 @@ describe('저장 버전 3 이전', () => {
     expect(back.itinerary!.stays.every((s) => s.checkIn === null)).toBe(true)
   })
 })
+
+describe('저장 버전 4 이전', () => {
+  it('버전 4 저장은 숙소 선호와 추천 장소와 숨은 장소를 채워 읽는다', () => {
+    const save = buildSave(sample('plan'))!
+    const old = JSON.parse(JSON.stringify({ ...save, v: 4 }))
+    const must = (old.guest.mustVisit as string[][]).flat()
+    delete old.guest.lodgingPref
+    delete old.guest.prefPlaces
+    delete old.guest.hiddenPlace
+    old.guest.mustVisit = [must, must.slice(0, 0), ['x']].map((d, i) => (i === 2 ? [] : d))
+    const back = parseSave(JSON.stringify(old))!
+    expect(back.v).toBe(SAVE_VERSION)
+    expect(back.guest.lodgingPref).toBe('hotel')
+    expect(back.guest.prefPlaces).toEqual({})
+    expect(back.guest.hiddenPlace).toBe(must[0] ?? '')
+    expect(back.guest.mustVisit.flat().length).toBeLessThanOrEqual(1)
+  })
+
+  it('새 선호 필드가 없거나 모르는 장소를 가리키면 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    expect(parseSave(JSON.stringify({ ...save, guest: { ...save.guest, hiddenPlace: 'nowhere' } }))).toBeNull()
+    expect(parseSave(JSON.stringify({ ...save, guest: { ...save.guest, prefPlaces: { food: 'nowhere' } } }))).toBeNull()
+    expect(parseSave(JSON.stringify({ ...save, guest: { ...save.guest, lodgingPref: 3 } }))).toBeNull()
+  })
+})

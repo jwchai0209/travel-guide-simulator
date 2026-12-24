@@ -13,7 +13,7 @@
       "nature",
       "food"
     ],
-    "pickCount": 3,
+    "pickCount": 2,
     "budgetWeights": {
       "low": 2,
       "medium": 7,
@@ -24,7 +24,13 @@
       70
     ],
     "icon": "👨‍👩‍👦",
-    "spawnWeight": 32
+    "spawnWeight": 32,
+    "lodgingWeights": {
+      "hotel": 2,
+      "resort": 3,
+      "pension": 4,
+      "guesthouse": 1
+    }
   },
   {
     "id": "couple",
@@ -51,7 +57,13 @@
       90
     ],
     "icon": "💑",
-    "spawnWeight": 32
+    "spawnWeight": 32,
+    "lodgingWeights": {
+      "hotel": 3,
+      "resort": 4,
+      "pension": 1,
+      "guesthouse": 2
+    }
   },
   {
     "id": "solo-m",
@@ -77,7 +89,13 @@
       110
     ],
     "icon": "🧳",
-    "spawnWeight": 16.5
+    "spawnWeight": 16.5,
+    "lodgingWeights": {
+      "hotel": 2,
+      "resort": 0.5,
+      "pension": 0.5,
+      "guesthouse": 4
+    }
   },
   {
     "id": "solo-f",
@@ -103,7 +121,13 @@
       110
     ],
     "icon": "👜",
-    "spawnWeight": 16.5
+    "spawnWeight": 16.5,
+    "lodgingWeights": {
+      "hotel": 2,
+      "resort": 0.5,
+      "pension": 0.5,
+      "guesthouse": 4
+    }
   },
   {
     "id": "riddle",
@@ -131,7 +155,13 @@
     ],
     "icon": "🎭",
     "spawnWeight": 1.5,
-    "hidden": true
+    "hidden": true,
+    "lodgingWeights": {
+      "hotel": 2,
+      "resort": 1,
+      "pension": 1,
+      "guesthouse": 3
+    }
   },
   {
     "id": "fickle",
@@ -158,6 +188,12 @@
     ],
     "icon": "🌀",
     "spawnWeight": 1.5,
-    "hidden": true
+    "hidden": true,
+    "lodgingWeights": {
+      "hotel": 2,
+      "resort": 2,
+      "pension": 2,
+      "guesthouse": 2
+    }
   }
 ]

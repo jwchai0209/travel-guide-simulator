@@ -44,7 +44,7 @@ function playRun(seed: number, perDay = 3, round = 5) {
 function midRuns(n: number) {
   const found: ReturnType<typeof playRun>[] = []
   for (let seed = 1; seed <= 400 && found.length < n; seed++) {
-    for (const perDay of [1, 2, 3, 4]) {
+    for (const perDay of [3, 2, 4, 1]) {
       const run = playRun(seed, perDay)
       if (run.settlement.score > 0 && run.settlement.score < 100) { found.push(run); break }
     }
@@ -196,7 +196,7 @@ describe('판 검증과 일정 합법 검사', () => {
   })
 
   it('시간이 겹치는 기록은 충돌로 거절한다', () => {
-    const run = midRuns(12).find((r) => r.record.itinerary.days.some((x) => x.placements.length >= 2))!
+    const run = midRuns(40).find((r) => r.record.itinerary.days.some((x) => x.placements.length >= 2))!
     expect(run).toBeDefined()
     const d = run.record.itinerary.days.findIndex((x) => x.placements.length >= 2)
     const days = run.record.itinerary.days.map((x, i) => (i === d ? { ...x, placements: x.placements.map((pl, k) => (k === 1 ? { ...pl, startMinute: x.placements[0].startMinute } : pl)) } : x))
