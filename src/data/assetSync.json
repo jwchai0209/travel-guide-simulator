@@ -6,6 +6,16 @@
     { "from": "assets/dialogue/ui", "to": "src/assets/dialogue/ui", "maxWidth": 1024 },
     { "from": "assets/dialogue/notebook", "to": "src/assets/dialogue/notebook", "maxWidth": 1024 },
     { "from": "assets/dialogue/bg", "to": "src/assets/dialogue/bg", "maxWidth": 1024 },
-    { "from": "assets/office", "to": "src/assets/office", "maxWidth": 1024 }
+    { "from": "assets/office", "to": "src/assets/office", "maxWidth": 1024 },
+    { "from": "assets/minigame/runner", "to": "src/assets/minigame/runner" },
+    { "from": "assets/minigame/runner/walker", "to": "src/assets/minigame/runner/walker" },
+    { "from": "assets/minigame/runner/floor", "to": "src/assets/minigame/runner/floor" },
+    { "from": "assets/minigame/runner/obstacles", "to": "src/assets/minigame/runner/obstacles" },
+    { "from": "assets/minigame/runner/goal", "to": "src/assets/minigame/runner/goal" },
+    { "from": "assets/minigame/photo", "to": "src/assets/minigame/photo" },
+    { "from": "assets/minigame/photo/ui", "to": "src/assets/minigame/photo/ui" },
+    { "from": "assets/minigame/photo/bg", "to": "src/assets/minigame/photo/bg" },
+    { "from": "assets/minigame/photo/landmark", "to": "src/assets/minigame/photo/landmark" },
+    { "from": "assets/minigame/photo/passerby", "to": "src/assets/minigame/photo/passerby" }
   ]
 }
