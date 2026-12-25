@@ -7,7 +7,7 @@ import { legMinutes } from './travel'
 import { DAY_BANDS } from '../data/dayParts'
 import {
   DAY_END, DAY_START, arrivalStamina, sortedPlacements, staminaTimeline, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
-  AUTO_WALK_MAX_MINUTES, autoMode, missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
+  AUTO_WALK_MAX_MINUTES, autoMode, checkPlacement, missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
 } from './itinerary'
 
 const places = allPlaces.filter((p) => p.cityId === cities[0].id)
@@ -147,5 +147,28 @@ describe('자동 배치 이동수단', () => {
       if (m === 'walk') expect(legMinutes(a, b, 'walk')).toBeLessThanOrEqual(AUTO_WALK_MAX_MINUTES)
       else expect(legMinutes(a, b, m)).toBeLessThanOrEqual(legMinutes(a, b, 'walk'))
     }
+  })
+})
+
+describe('추천 시간대 자동 배치', () => {
+  it('추천 시간대 안에 들어갈 자리가 있으면 항상 그 안에 놓는다', () => {
+    const it0 = createItinerary()
+    for (const p of places) {
+      const s = nextBandSlot(it0, 1, p, places)
+      if (s === null) continue
+      const inBest = s >= p.bestStartHour * 60 && s + p.stayMinutes <= p.bestEndHour * 60
+      if (inBest) continue
+      // 추천 시간대 밖에 놓였다면 그 안에는 놓을 수 있는 자리가 정말 없어야 한다.
+      let possible = false
+      for (let m = p.bestStartHour * 60; m + p.stayMinutes <= p.bestEndHour * 60; m += SNAP_MINUTES) if (checkPlacement(it0, 1, p.id, m, places) === 'ok') possible = true
+      expect(possible, p.id).toBe(false)
+    }
+  })
+
+  it('이른 아침에 열지 않는 장소를 연달아 넣어도 추천 시작 시각 전에 놓지 않는다', () => {
+    const gallery = places.find((p) => p.id === 'salt-warehouse-gallery')!
+    const s = nextBandSlot(createItinerary(), 1, gallery, places)
+    expect(s).not.toBeNull()
+    expect(s!).toBeGreaterThanOrEqual(gallery.bestStartHour * 60)
   })
 })

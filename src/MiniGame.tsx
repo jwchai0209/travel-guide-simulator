@@ -5,6 +5,7 @@ import type { PointerEvent } from 'react'
 import { MINIGAME_ATTEMPTS, SHUTTER_HALF, SWIPE_DIRS, makeRound, miniScore, shutterHit, shutterPos, swipeDir } from './game/minigames'
 import { t } from './strings'
 import PhotoView from './PhotoView'
+import { photoArt } from './game/photoUrls'
 import { boxClear, makeWalkers, trainInFrame } from './game/photoShoot'
 import type { MiniGame as Def, Round, SwipeDir } from './game/minigames'
 
@@ -142,7 +143,11 @@ export default function MiniGame({ game, sheets }: Props) {
               <span className="mini-subject focus" style={{ filter: `blur(${(Math.abs(pos - 0.5) * 2 * MAX_BLUR).toFixed(1)}px)` }}>{game.subject}</span>
             </div>
           )}
-          <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(game.photo === 'passerby' ? boxClear(makeWalkers(round.phase), elapsedRef.current / 1000) : game.photo === 'passing' ? trainInFrame(elapsedRef.current / 1000, round.phase) : shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>
+          {photoArt('ui/shutter-button') ? (
+            <button type="button" className="shutter-round" disabled={answered} aria-label={t('minigame.common.shutter')} data-track="photo.shutter" onClick={() => judge(game.photo === 'passerby' ? boxClear(makeWalkers(round.phase), elapsedRef.current / 1000) : game.photo === 'passing' ? trainInFrame(elapsedRef.current / 1000, round.phase) : shutterHit(posRef.current))}>
+              <img src={shot ? photoArt('ui/shutter-button-pressed') ?? photoArt('ui/shutter-button') : photoArt('ui/shutter-button')} alt="" draggable={false} />
+            </button>
+          ) : <button type="button" className="cta photo-tap" disabled={answered} onClick={() => judge(game.photo === 'passerby' ? boxClear(makeWalkers(round.phase), elapsedRef.current / 1000) : game.photo === 'passing' ? trainInFrame(elapsedRef.current / 1000, round.phase) : shutterHit(posRef.current))}>{t('minigame.common.shutter')}</button>}
         </>
       ) : (
         <>

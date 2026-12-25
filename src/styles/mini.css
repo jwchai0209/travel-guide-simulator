@@ -206,3 +206,7 @@ html.mini-lock, html.mini-lock body { overflow: hidden; overscroll-behavior: non
 .photo-box { border: 3px solid #ffd23f; border-radius: 6px; background: transparent; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); z-index: 4; }
 .photo-box.art { border: 0; box-shadow: none; }
 .photo-box.art img { width: 100%; height: 100%; object-fit: fill; }
+.shutter-round { flex: none; align-self: center; width: 84px; height: 84px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; touch-action: manipulation; }
+.shutter-round img { width: 100%; height: 100%; object-fit: contain; }
+.shutter-round:disabled { opacity: 0.6; }
+.photo-flash-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 6; animation: photo-flash 0.18s ease-out forwards; pointer-events: none; }

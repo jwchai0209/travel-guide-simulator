@@ -614,23 +614,28 @@ export function autoMode(from: { zoneId: string; id: string }, to: { zoneId: str
   return legMinutes(from as never, to as never, DEFAULT_MODE) <= AUTO_WALK_MAX_MINUTES ? DEFAULT_MODE : 'transit'
 }
 
-// 시간표 구간(아침과 정오와 오후와 저녁과 밤) 단위 자동 배치 자리. 그날 마지막 장소 뒤에서 찾되 방문이 시작 구간을 넘어가면 다음 구간의 시작으로 옮긴다.
-// 어느 구간에도 구간 안에 들어가는 자리가 없으면 구간을 넘더라도 가장 이른 빈 자리를 쓴다.
+// 자동 배치 자리. 그날 마지막 장소 뒤에서 찾는다. 먼저 장소의 추천 시간대 안에 방문이 다 들어가는 가장 이른 자리를 찾는다.
+// 추천 시간대 안에 자리가 없으면 추천 시간대와 상관없이 가장 이른 빈 자리를 쓴다(그때는 시계 경고가 붙는다).
+// 어느 쪽이든 방문이 시간표 구간(아침과 정오와 오후와 저녁과 밤)의 끝을 넘으면 다음 구간의 시작으로 옮긴다.
 export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, places: Place[]): number | null {
   const bounds = dayBounds(it, dayIndex)
   const last = dayFrame(it, dayIndex, places).stops.reduce((m, pl) => Math.max(m, endMinute(pl)), bounds.from)
-  for (let s = Math.ceil(last / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= bounds.to; s += SNAP_MINUTES) {
-    const band = DAY_BANDS.find((b) => s >= b.from * 60 && s < b.to * 60)
-    if (band && s + place.stayMinutes > band.to * 60) {
-      // 이 구간에 다 들어가지 않는다. 다음 구간의 시작으로 건너뛴다.
-      const next = DAY_BANDS.find((b) => b.from * 60 >= band.to * 60)
-      if (!next) break
-      s = next.from * 60 - SNAP_MINUTES
-      continue
+  const snap = (m: number) => Math.ceil(m / SNAP_MINUTES) * SNAP_MINUTES
+  const scan = (from: number, to: number): number | null => {
+    for (let s = snap(from); s + place.stayMinutes <= to; s += SNAP_MINUTES) {
+      const band = DAY_BANDS.find((b) => s >= b.from * 60 && s < b.to * 60)
+      if (band && s + place.stayMinutes > band.to * 60) {
+        // 이 구간에 다 들어가지 않는다. 다음 구간의 시작으로 건너뛴다.
+        const next = DAY_BANDS.find((b) => b.from * 60 >= band.to * 60)
+        if (!next) break
+        s = next.from * 60 - SNAP_MINUTES
+        continue
+      }
+      if (checkPlacement(it, dayIndex, place.id, s, places) === 'ok') return s
     }
-    if (checkPlacement(it, dayIndex, place.id, s, places) === 'ok') return s
+    return null
   }
-  return nextSlot(it, dayIndex, place, places)
+  return scan(Math.max(last, place.bestStartHour * 60), Math.min(bounds.to, place.bestEndHour * 60)) ?? scan(last, bounds.to) ?? nextSlot(it, dayIndex, place, places)
 }
 
 // 테스트용 자동 완성. 기존 배치를 지우고 필수 장소와 선호 태그가 겹치는 장소부터 하루 3곳까지 채운다.

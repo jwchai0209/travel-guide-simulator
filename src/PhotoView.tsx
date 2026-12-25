@@ -1,11 +1,10 @@
 import { Party } from './ui/Sprite'
+import { photoArt } from './game/photoUrls'
 import { PHOTO_BG_OF, PHOTO_LANDMARK_OF } from './game/photoArt'
 import { BOX_FROM, BOX_TO, makeWalkers, trainX, walkerX } from './game/photoShoot'
 import type { PhotoVariant } from './game/photoShoot'
 
-// 장소 그림이 있으면 쓰고 없으면 이모지와 색으로 대신한다. 그림은 assets/minigame/photo 에서 자동 반영된다.
-const files = import.meta.glob('../assets/minigame/photo/**/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const art = (path: string): string | undefined => files[`../assets/minigame/photo/${path}.webp`] ?? files[`../assets/minigame/photo/${path}.png`]
+const art = photoArt
 
 const WALKERS = ['a', 'b', 'c', 'd']
 const MAX_BLUR = 12
@@ -66,7 +65,7 @@ export default function PhotoView({ variant, placeId, sheets, half, scene, subje
         const url = art(`passerby/walker-${WALKERS[w.kind]}-${(Math.floor(t * 4) % 2) + 1}`)
         return <span key={i} className={`photo-walker ${w.speed < 0 ? 'back' : ''}`} style={{ left: `${x * 100}%`, bottom: `${w.row < 0.4 ? 5 : 1}%` }}>{url ? <img src={url} alt="" draggable={false} /> : '🚶'}</span>
       })}
-      {shot && <span className="photo-flash" />}
+      {shot && (art('ui/shutter-flash') ? <img className="photo-flash-art" src={art('ui/shutter-flash')} alt="" draggable={false} /> : <span className="photo-flash" />)}
     </div>
   )
 }
