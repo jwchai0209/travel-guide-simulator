@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { endMinute, formatMinute, isInBestHours, sortedPlacements, SLOT_MINUTES } from './game/itinerary'
 import type { DayBounds, Leg, Placement } from './game/itinerary'
 import type { Place } from './data/types'
-import { DAY_BANDS, bestHoursText } from './data/dayParts'
+import { DAY_BANDS, bestHoursText, bestPartsName } from './data/dayParts'
 import { modeIcons } from './ui/transportIcons'
 import { pickableModes, RENTAL_MODE, modeById } from './data/transport'
 import { t } from './strings'
@@ -233,7 +233,7 @@ export default function DayTimeline({ placements, candidates, places, legs, boun
         )}
         </div>
         {pl && !fit && unfitTip === id && (
-          <p className="unfit-tip" role="status" onPointerDown={(e) => e.stopPropagation()}>{t('ui.planner.unfit_tip', { name: shortName(p.name), from: p.bestStartHour, to: p.bestEndHour })}</p>
+          <p className="unfit-tip" role="status" onPointerDown={(e) => e.stopPropagation()}>{t('ui.planner.unfit_tip', { name: shortName(p.name), part: bestPartsName(p.bestStartHour, p.bestEndHour) })}</p>
         )}
         {next && legRow(next)}
         {pl && id === activeId && (

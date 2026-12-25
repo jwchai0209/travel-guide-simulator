@@ -6,7 +6,7 @@ import { t } from '../strings'
 import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, TicketGrade } from '../data/types'
 import { airportMinutes, legCost, legFatigue, legMinutes } from './travel'
 import { AIRPORT } from '../data/zones'
-import { DAY_BANDS } from '../data/dayParts'
+import { DAY_BANDS, partRange } from '../data/dayParts'
 
 // 시작 분은 0시 기준 분 단위이다. 배치 길이는 최소 체류 시간 이상이다.
 // travelMode는 앞 장소에서 이 장소로 올 때 쓰는 이동 수단이다. 그날 첫 장소에서는 숙소에서 오는 수단이다. 없으면 기본 수단이다.
@@ -574,7 +574,7 @@ export function recommendFor(it: Itinerary, dayIndex: number, startMinute: numbe
     .filter((p) => checkPlacement(it, dayIndex, p.id, startMinute, places) === 'ok')
     .map((place) => ({
       place,
-      inBest: place.bestStartHour * 60 <= startMinute && startMinute < place.bestEndHour * 60,
+      inBest: startMinute >= partRange(place.bestStartHour, place.bestEndHour).from && startMinute < partRange(place.bestStartHour, place.bestEndHour).to,
       matched: matchedTags(place, guest),
       required: requiredIds(guest).includes(place.id),
     }))
@@ -594,7 +594,8 @@ export function findSlot(it: Itinerary, dayIndex: number, place: Place, guest: G
     for (let s = Math.ceil(from / SNAP_MINUTES) * SNAP_MINUTES; s + place.stayMinutes <= to; s += SNAP_MINUTES) if (ok(s)) return s
     return null
   }
-  return search(place.bestStartHour * 60, place.bestEndHour * 60) ?? search(bounds.from, bounds.to)
+  const r = partRange(place.bestStartHour, place.bestEndHour)
+  return search(r.from, r.to + place.stayMinutes) ?? search(bounds.from, bounds.to)
 }
 
 // 지도에서 순서를 지정할 때 쓰는 자리. 그날 마지막 장소 뒤의 가장 이른 빈 자리이다. 장소가 없으면 하루 시작부터 찾는다.
@@ -614,7 +615,7 @@ export function autoMode(from: { zoneId: string; id: string }, to: { zoneId: str
   return legMinutes(from as never, to as never, DEFAULT_MODE) <= AUTO_WALK_MAX_MINUTES ? DEFAULT_MODE : 'transit'
 }
 
-// 자동 배치 자리. 그날 마지막 장소 뒤에서 찾는다. 먼저 장소의 추천 시간대 안에 방문이 다 들어가는 가장 이른 자리를 찾는다.
+// 자동 배치 자리. 그날 마지막 장소 뒤에서 찾는다. 먼저 장소의 추천 구간 안에서 시작하는 가장 이른 자리를 찾는다.
 // 추천 시간대 안에 자리가 없으면 추천 시간대와 상관없이 가장 이른 빈 자리를 쓴다(그때는 시계 경고가 붙는다).
 // 어느 쪽이든 방문이 시간표 구간(아침과 정오와 오후와 저녁과 밤)의 끝을 넘으면 다음 구간의 시작으로 옮긴다.
 export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, places: Place[]): number | null {
@@ -626,8 +627,8 @@ export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, plac
   const lastStop = stops.length > 0 ? stops.reduce((a, b) => (endMinute(b) > endMinute(a) ? b : a)) : null
   const prevEnd = lastStop ? (placeOf(places, lastStop.placeId) ?? destOf(it, dayIndex)) : originOf(it, dayIndex)
   const mode = isRentalDay(it, dayIndex) ? undefined : autoMode(prevEnd, place)
-  const scan = (from: number, to: number): number | null => {
-    for (let s = snap(from); s + place.stayMinutes <= to; s += SNAP_MINUTES) {
+  const scan = (from: number, maxStart: number): number | null => {
+    for (let s = snap(from); s <= maxStart && s + place.stayMinutes <= bounds.to; s += SNAP_MINUTES) {
       const band = DAY_BANDS.find((b) => s >= b.from * 60 && s < b.to * 60)
       if (band && s + place.stayMinutes > band.to * 60) {
         // 이 구간에 다 들어가지 않는다. 다음 구간의 시작으로 건너뛴다.
@@ -640,7 +641,9 @@ export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, plac
     }
     return null
   }
-  return scan(Math.max(last, place.bestStartHour * 60), Math.min(bounds.to, place.bestEndHour * 60)) ?? scan(last, bounds.to) ?? nextSlot(it, dayIndex, place, places)
+  const r = partRange(place.bestStartHour, place.bestEndHour)
+  // 추천 시각 이후의 구간 안을 먼저 보고, 없으면 구간 시작부터, 그래도 없으면 하루 어디든 쓴다.
+  return scan(Math.max(last, place.bestStartHour * 60), r.to - 1) ?? scan(Math.max(last, r.from), r.to - 1) ?? scan(last, bounds.to) ?? nextSlot(it, dayIndex, place, places)
 }
 
 // 테스트용 자동 완성. 기존 배치를 지우고 필수 장소와 선호 태그가 겹치는 장소부터 하루 3곳까지 채운다.
@@ -695,11 +698,12 @@ export function resizeSpan(
   return start >= lower ? { startMinute: start, durationMinutes: dur } : keep
 }
 
-// 배치 구간이 적합 시간대 안에 완전히 들어가면 적합이다.
+// 시작 시각이 적합 시간대가 걸치는 구간(아침과 정오 같은 구간) 안이면 적합이다. 방문이 구간 끝을 넘어도 괜찮다.
 export function isInBestHours(pl: Placement, places: Place[]): boolean {
   const p = placeOf(places, pl.placeId)
   if (!p) return true
-  return pl.startMinute >= p.bestStartHour * 60 && endMinute(pl) <= p.bestEndHour * 60
+  const r = partRange(p.bestStartHour, p.bestEndHour)
+  return pl.startMinute >= r.from && pl.startMinute < r.to
 }
 
 // 시간대 감점. 적합 시간대 밖이면 장소마다 감점이다. 만족도에 반영된다.

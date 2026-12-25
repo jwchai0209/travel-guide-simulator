@@ -4,7 +4,7 @@ import { createGuest, guestDefs } from '../data/guests'
 import { places as allPlaces } from '../data/places'
 import { seedRandom } from '../test/seed'
 import { legMinutes } from './travel'
-import { DAY_BANDS } from '../data/dayParts'
+import { DAY_BANDS, partRange } from '../data/dayParts'
 import {
   DAY_END, DAY_START, arrivalStamina, sortedPlacements, staminaTimeline, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
   AUTO_WALK_MAX_MINUTES, autoMode, checkPlacement, missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
@@ -151,16 +151,16 @@ describe('자동 배치 이동수단', () => {
 })
 
 describe('추천 시간대 자동 배치', () => {
-  it('추천 시간대 안에 들어갈 자리가 있으면 항상 그 안에 놓는다', () => {
+  it('추천 구간 안에서 시작할 자리가 있으면 항상 그 안에 놓는다', () => {
     const it0 = createItinerary()
     for (const p of places) {
       const s = nextBandSlot(it0, 1, p, places)
       if (s === null) continue
-      const inBest = s >= p.bestStartHour * 60 && s + p.stayMinutes <= p.bestEndHour * 60
-      if (inBest) continue
-      // 추천 시간대 밖에 놓였다면 그 안에는 놓을 수 있는 자리가 정말 없어야 한다.
+      const r = partRange(p.bestStartHour, p.bestEndHour)
+      if (s >= r.from && s < r.to) continue
+      // 추천 구간 밖에 놓였다면 그 안에서 시작할 수 있는 자리가 정말 없어야 한다.
       let possible = false
-      for (let m = p.bestStartHour * 60; m + p.stayMinutes <= p.bestEndHour * 60; m += SNAP_MINUTES) if (checkPlacement(it0, 1, p.id, m, places) === 'ok') possible = true
+      for (let m = r.from; m < r.to; m += SNAP_MINUTES) if (checkPlacement(it0, 1, p.id, m, places) === 'ok') possible = true
       expect(possible, p.id).toBe(false)
     }
   })

@@ -533,7 +533,7 @@
   "ui.prefbar.place": "추천 장소 {place}",
   "ui.notice.auto_no_slot": "{name}은 이날 일정에 들어갈 자리가 없어 후보로만 남겼습니다. 일정표에서 시간을 비우거나 다른 날로 옮겨 보세요.",
   "ui.planner.unfit_aria": "{name} 시간대가 맞지 않음. 누르면 이유를 봅니다",
-  "ui.planner.unfit_tip": "{name}을 이 시간에 가도 볼 게 있어요? 추천 시간은 {from}시부터 {to}시까지입니다.",
+  "ui.planner.unfit_tip": "{name}을 이 시간에 가도 볼 게 있어요? 추천 시간은 {part}입니다.",
   "ui.planner.dock_rental": "렌터카",
   "ui.planner.dock_warn": "경고",
   "ui.planner.dock_clash": "시간 충돌"

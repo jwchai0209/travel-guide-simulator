@@ -43,8 +43,8 @@
 | itinerary.slotMinutes | 30 | 체류 시간을 늘리고 줄이는 칸 하나의 길이(분) |
 | itinerary.dayStartMinute | 360 | 하루 일정이 시작하는 시각(0시부터 분) |
 | itinerary.dayEndMinute | 1380 | 하루 일정이 끝나는 시각(0시부터 분) |
-| itinerary.outOfHoursPenalty | 5 | 적합 시간대 밖 장소마다 만족도에서 빼는 값 |
-| itinerary.inBestHoursBonus | 3 | 적합 시간대 안 장소마다 만족도에 더하는 값 |
+| itinerary.outOfHoursPenalty | 12 | 적합 구간 밖 장소마다 만족도에서 빼는 값 |
+| itinerary.inBestHoursBonus | 2 | 적합 구간 안 장소마다 만족도에 더하는 값 |
 | itinerary.requiredMissingPenalty | 20 | 빠진 필수 장소마다 만족도에서 빼는 값 |
 | itinerary.luggagePenalty | 2 | 짐을 든 채 도착한 장소마다 만족도에서 빼는 기본값. 이동 수단 계수를 곱한다 |
 | itinerary.earlyCheckInAdvance | 120 | 얼리 체크인으로 보는 기준 시간(분) |
