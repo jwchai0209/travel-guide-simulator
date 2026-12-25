@@ -621,6 +621,11 @@ export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, plac
   const bounds = dayBounds(it, dayIndex)
   const last = dayFrame(it, dayIndex, places).stops.reduce((m, pl) => Math.max(m, endMinute(pl)), bounds.from)
   const snap = (m: number) => Math.ceil(m / SNAP_MINUTES) * SNAP_MINUTES
+  // 새 장소로 가는 이동수단은 화면이 정하는 것과 같게 본다(멀면 대중교통). 같은 수단으로 시각을 재야 일정이 어긋나지 않는다.
+  const stops = dayFrame(it, dayIndex, places).stops
+  const lastStop = stops.length > 0 ? stops.reduce((a, b) => (endMinute(b) > endMinute(a) ? b : a)) : null
+  const prevEnd = lastStop ? (placeOf(places, lastStop.placeId) ?? destOf(it, dayIndex)) : originOf(it, dayIndex)
+  const mode = isRentalDay(it, dayIndex) ? undefined : autoMode(prevEnd, place)
   const scan = (from: number, to: number): number | null => {
     for (let s = snap(from); s + place.stayMinutes <= to; s += SNAP_MINUTES) {
       const band = DAY_BANDS.find((b) => s >= b.from * 60 && s < b.to * 60)
@@ -631,7 +636,7 @@ export function nextBandSlot(it: Itinerary, dayIndex: number, place: Place, plac
         s = next.from * 60 - SNAP_MINUTES
         continue
       }
-      if (checkPlacement(it, dayIndex, place.id, s, places) === 'ok') return s
+      if (checkPlacement(it, dayIndex, place.id, s, places, mode) === 'ok') return s
     }
     return null
   }
