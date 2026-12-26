@@ -850,6 +850,21 @@ export function staminaTimeline(it: Itinerary, guest: Guest, places: Place[]): D
   return out
 }
 
+// 날짜별 이벤트 체력 변화를 넣은 체력이다. perDay[d]는 d일차에 생긴 이벤트와 선택과 미니게임의 체력 변화 합이다.
+// 전날의 이벤트 손실은 그날 밤 회복을 거쳐 다음 날 시작 체력에 반영된다. 다음 날로 그대로 쌓이지 않는다.
+export function staminaWithEvents(it: Itinerary, guest: Guest, places: Place[], perDay: number[]): { start: number; end: number }[] {
+  const base = staminaTimeline(it, guest, places)
+  const out: { start: number; end: number }[] = []
+  let start = base[0]?.start ?? guest.stamina
+  for (let d = 0; d < base.length; d++) {
+    // 기본 계산과 시작 체력이 다른 만큼 하루 끝 체력도 같은 양만큼 달라진다.
+    const end = base[d].end + (start - base[d].start) + (perDay[d] ?? 0)
+    out.push({ start, end })
+    start = Math.min(guest.stamina, Math.max(0, end) + base[d].night)
+  }
+  return out
+}
+
 // 장소에 도착한 순간의 예상 체력이다. 그날 시작 체력에서 앞선 장소의 체류 소모와 도착까지의 이동 소모와 배치 수 부담을 뺀다.
 // 숙소 밖 휴식과 이벤트 효과는 넣지 않는다. 장소가 없으면 null이다.
 export function arrivalStamina(it: Itinerary, guest: Guest, places: Place[], dayIndex: number, placeId: string): number | null {

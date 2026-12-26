@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, makeSequence, sequenceScore } from './game/memoryGames'
+import { SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, SEQ_SUCCESS_LEN, makeSequence, sequenceScore } from './game/memoryGames'
 import { useMiniFx } from './miniFxContext'
 import { t } from './strings'
 
@@ -64,7 +64,7 @@ export default function SequenceTap({ lamps, rule }: Props) {
   }
 
   const score = sequenceScore(cleared)
-  useEffect(() => { if (finished) fx.end(cleared >= SEQ_MAX_LEN, { text: t('minigame.sequence.result', { cleared, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (finished) fx.end(cleared >= SEQ_SUCCESS_LEN, { text: t('minigame.sequence.result', { cleared, score }), score: score }) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="mini-game">
       <p className="mini-rule">{rule}</p>

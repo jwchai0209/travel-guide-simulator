@@ -1,7 +1,7 @@
 import { balance } from '../data/balance'
 import type { GameEvent } from '../data/events'
 import type { City, Guest, Place } from '../data/types'
-import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaTimeline, totalBonus, totalPenalty } from './itinerary'
+import { budgetTotal, dayCost, itineraryCost, satisfactionTimeline, staminaWithEvents, totalBonus, totalPenalty } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { eventKey } from './events'
 import type { Rng } from './rng'
@@ -65,19 +65,18 @@ export function pickReview(guest: Guest, grade: Grade, rnd: Rng = Math.random): 
 export const gradeOf = (score: number): Grade => GRADE_CUTS.find(([, cut]) => score >= cut)?.[0] ?? 'F'
 
 export function settle(it: Itinerary, guest: Guest, city: City, places: Place[], rolled: Record<string, GameEvent[]>, rnd: Rng = Math.random): Settlement {
-  const stamina = staminaTimeline(it, guest, places)
   const satisfaction = satisfactionTimeline(it, guest, places)
-  let evStamina = 0
   let evSat = 0
+  const dayEv = it.days.map((day, d) => day.placements.flatMap((pl) => rolled[eventKey(d, pl.placeId)] ?? []).reduce((a, e) => a + e.stamina, 0))
+  const withEv = staminaWithEvents(it, guest, places, dayEv)
   const days = it.days.map((day, d): DaySettlement => {
     const events = day.placements.flatMap((pl) => rolled[eventKey(d, pl.placeId)] ?? [])
-    evStamina += events.reduce((a, e) => a + e.stamina, 0)
     evSat += events.reduce((a, e) => a + e.satisfaction, 0)
     const eventCost = events.reduce((a, e) => a + e.cost, 0)
     return {
       events,
       eventScore: events.reduce((a, e) => a + e.satisfaction, 0),
-      stamina: Math.max(0, Math.round(stamina[d].end + evStamina)),
+      stamina: Math.max(0, Math.round(withEv[d].end)),
       satisfaction: Math.min(100, Math.max(0, Math.round(satisfaction[d].end + evSat))),
       cost: dayCost(it, d, guest, places) + eventCost,
       eventCost,

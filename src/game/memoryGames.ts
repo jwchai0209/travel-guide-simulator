@@ -36,6 +36,8 @@ export function cardScore(found: number, total: number, leftSecs: number): numbe
 // 순서 따라 하기. 등이 차례로 켜진다. 같은 순서로 탭한다. 길이가 1씩 늘고 틀리면 끝난다.
 export const SEQ_LAMPS = B.sequence.lamps
 export const SEQ_MAX_LEN = B.sequence.maxLen
+// 이 길이까지 맞히면 성공이다. 점수는 끝까지 간 길이로 낸다.
+export const SEQ_SUCCESS_LEN = B.sequence.successLen
 export const SEQ_START_LEN = B.sequence.startLen
 export const SEQ_MAX_MISTAKES = B.sequence.maxMistakes
 export const SEQ_FLASH_MS = B.sequence.flashMs

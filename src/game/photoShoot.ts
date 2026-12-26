@@ -19,9 +19,10 @@ export interface Walker {
 export function makeWalkers(seed: number): Walker[] {
   let s = Math.floor(seed * 1e9) % 2147483647 || 1
   const rnd = () => { s = (s * 48271) % 2147483647; return s / 2147483647 }
-  const a: Walker = { speed: 0.22 + rnd() * 0.06, start: -0.15, row: 0.15, kind: Math.floor(rnd() * 4) }
-  // 둘째는 반대 방향에서 온다. 처음 몇 초는 겹치지 않게 시작 위치를 둔다.
-  const b: Walker = { speed: -(0.2 + rnd() * 0.06), start: 1.15 + rnd() * 0.5, row: 0.6, kind: Math.floor(rnd() * 4) }
+  // 첫 행인은 촬영 영역 안에서 시작한다. 시작하자마자 누르면 실패이고 지나가기를 기다려야 한다.
+  const a: Walker = { speed: 0.22 + rnd() * 0.06, start: 0.44 + rnd() * 0.06, row: 0.15, kind: Math.floor(rnd() * 4) }
+  // 둘째는 반대 방향에서 온다. 첫 행인이 빠진 뒤에 영역이 잠깐 비고 둘째가 들어온다.
+  const b: Walker = { speed: -(0.2 + rnd() * 0.06), start: 1.1 + rnd() * 0.25, row: 0.6, kind: Math.floor(rnd() * 4) }
   return [a, b]
 }
 

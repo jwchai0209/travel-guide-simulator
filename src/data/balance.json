@@ -103,7 +103,7 @@
   },
   "memoryGames": {
     "card": { "pairs": 6, "secs": 25, "mismatchMs": 700, "foundShare": 0.6 },
-    "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
+    "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "successLen": 6, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
   },
   "menu": {
     "secs": 20,

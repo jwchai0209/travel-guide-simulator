@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { CARD_PAIRS, CARD_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, cardScore, isPair, makeDeck, makeSequence, sequenceScore } from './memoryGames'
+import { CARD_PAIRS, CARD_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, SEQ_SUCCESS_LEN, cardScore, isPair, makeDeck, makeSequence, sequenceScore } from './memoryGames'
 
 describe('카드 짝 맞추기', () => {
   it('짝 수의 두 배 장이고 모든 그림이 정확히 두 장이다', () => {
@@ -39,6 +39,10 @@ describe('순서 따라 하기', () => {
     }
   })
   it('점수는 맞춘 길이 비율이다', () => {
+    // 30초 한도 안에 성공 길이에 닿을 수 있어야 한다. 보여 주는 시간과 탭 시간을 함께 센다(탭은 한 번에 0.6초로 넉넉히 본다).
+    let secs = 0
+    for (let len = SEQ_START_LEN; len <= SEQ_SUCCESS_LEN; len++) secs += 0.6 + (len * (SEQ_FLASH_MS + SEQ_GAP_MS)) / 1000 + len * 0.6
+    expect(secs).toBeLessThanOrEqual(30)
     expect(sequenceScore(0)).toBe(0)
     expect(sequenceScore(SEQ_MAX_LEN)).toBe(100)
   })

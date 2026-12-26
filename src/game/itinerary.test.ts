@@ -172,3 +172,20 @@ describe('추천 시간대 자동 배치', () => {
     expect(s!).toBeGreaterThanOrEqual(gallery.bestStartHour * 60)
   })
 })
+
+describe('이벤트 체력 변화의 날짜별 계산', () => {
+  it('전날 이벤트 손실은 밤 휴식으로 회복되어 다음 날로 쌓이지 않는다', async () => {
+    const { staminaWithEvents, staminaTimeline } = await import('./itinerary')
+    const g = createGuest(guestDefs[0])
+    const it0 = createItinerary()
+    const base = staminaTimeline(it0, g, places)
+    const withLoss = staminaWithEvents(it0, g, places, [-5, 0, 0, 0])
+    // 첫날 끝은 5만큼 낮다. 밤 회복이 충분하면 둘째 날 시작은 기본과 같다.
+    expect(withLoss[0].end).toBeCloseTo(base[0].end - 5)
+    expect(withLoss[1].start).toBeCloseTo(base[1].start)
+    expect(withLoss[1].end).toBeCloseTo(base[1].end)
+    // 이벤트가 없으면 기본 계산과 같다.
+    const none = staminaWithEvents(it0, g, places, [0, 0, 0, 0])
+    expect(none.map((s) => s.end)).toEqual(base.map((s) => s.end))
+  })
+})

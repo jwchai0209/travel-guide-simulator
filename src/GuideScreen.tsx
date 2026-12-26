@@ -12,7 +12,7 @@ import { applyRunEffects } from './game/runEffects'
 import type { MiniPick, PickRecord } from './game/runEffects'
 import { STREAM } from './game/runRecord'
 import { modeById } from './data/transport'
-import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, staminaTimeline } from './game/itinerary'
+import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, staminaTimeline, staminaWithEvents } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
@@ -152,18 +152,23 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
   const card = done ? undefined : cards[cursor]
   const choiceOf = (e: GameEvent | undefined, k: string | undefined): EventChoice | undefined => e?.choices.find((c) => c.id === (k ? chosen[k] : undefined))
   // 지금까지 드러난 이벤트와 선택 효과를 모은다. 현재 카드의 이벤트도 포함한다.
-  const shown: { e: GameEvent; k: string }[] = []
+  const shown: { e: GameEvent; k: string; d: number }[] = []
   for (let d = 0; d <= day; d++) {
     cardsOf(d).forEach((c, i) => {
-      if (c.event && c.eventKey && (d < day || i <= cursor)) shown.push({ e: c.event, k: c.eventKey })
+      if (c.event && c.eventKey && (d < day || i <= cursor)) shown.push({ e: c.event, k: c.eventKey, d })
     })
   }
   // 지금까지 끝낸 미니게임 효과이다. 점수가 있는 것만 반영한다.
   const photoSum = (k: 'stamina' | 'satisfaction' | 'cost') => photoKeys.reduce((a, pk) => (photos[pk] == null ? a : a + photoEffect(photos[pk], guest)[k]), 0)
   const sumOf = (k: 'stamina' | 'satisfaction' | 'cost') => shown.reduce((a, x) => a + x.e[k] + (choiceOf(x.e, x.k)?.[k] ?? 0), 0) + photoSum(k)
   // 미니게임은 상한 횟수를 넘지 않을 때 발동한다. 체력은 막지 않고 장소 도착 시 체력으로 점수 계수를 정한다. 이미 끝낸 것은 결과를 계속 보여 준다.
+  // 날짜별 체력 변화이다. 전날 손실은 밤 휴식을 거치므로 다음 날로 그대로 쌓지 않는다. 제안서 보너스는 첫 장소가 있는 날에 넣는다.
+  const dayStaminaEv = itinerary.days.map((_d, i) => shown.filter((x) => x.d === i).reduce((a, x) => a + x.e.stamina + (choiceOf(x.e, x.k)?.stamina ?? 0), 0) + photoKeys.filter((pk) => Number(pk.split('-')[0]) === i).reduce((a, pk) => (photos[pk] == null ? a : a + photoEffect(photos[pk], guest).stamina), 0))
+  const bonusDay = Math.max(0, itinerary.days.findIndex((x) => x.placements.length > 0))
+  dayStaminaEv[bonusDay] += bonus.stamina
+  const stNow = staminaWithEvents(itinerary, guest, places, dayStaminaEv)[day]
   const arrival = card?.photoKey && card.step.placeId ? arrivalStamina(itinerary, guest, places, day, card.step.placeId) : null
-  const arrivalNow = (arrival ?? guest.stamina) + sumOf('stamina') + bonus.stamina
+  const arrivalNow = (arrival ?? guest.stamina) + (stNow.start - st.start) + dayStaminaEv[day]
   const penalty = staminaPenalty(arrivalNow, guest.stamina)
   const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
 
@@ -219,7 +224,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
 
   return (
     <main className="places guide">
-      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1 })} totalDays={itinerary.days.length} budget={budgetTotal(guest) - costTotal - sumOf('cost') + bonus.budget} budgetLimit={budgetTotal(guest)} stamina={st.end + sumOf('stamina') + bonus.stamina} staminaMax={guest.stamina} />
+      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1 })} totalDays={itinerary.days.length} budget={budgetTotal(guest) - costTotal - sumOf('cost') + bonus.budget} budgetLimit={budgetTotal(guest)} stamina={stNow.end} staminaMax={guest.stamina} />
       <section className="guide-art" aria-label={t('ui.guide.art_label')}>
         {mapWalk && card ? (
           <GuideMapWalk key={`mw-${day}-${cursor}`} fromId={card.step.fromId ?? ''} toId={card.step.toId ?? ''} party={guest.sprites} vehicle={vehicleSheet} passerby={vehicle === 'walk' ? npcSheet('passerby', card.step.key) : null} />
@@ -305,7 +310,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
       <details className="guide-status-box">
       <summary>{t('ui.guide.status_toggle')}</summary>
       <section className="guide-status" aria-label={t('ui.guide.status_label')}>
-        <p>{t('ui.guide.status_event', { stamina: Math.max(0, Math.round(st.end + sumOf('stamina'))), score: Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction')))), cost: formatWon(sumOf('cost')) })}</p>
+        <p>{t('ui.guide.status_event', { stamina: Math.max(0, Math.round(stNow.end)), score: Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction')))), cost: formatWon(sumOf('cost')) })}</p>
         <p>{t('ui.guide.status_stamina', { start: Math.round(st.start), end: Math.round(st.end), change: delta(st.end - st.start) })}{st.night > 0 ? t('ui.guide.status_night', { night: delta(st.night) }) : ''}</p>
         <p>{t('ui.guide.status_satisfaction', { start: Math.round(sa.start), end: Math.round(sa.end), change: delta(sa.end - sa.start), match: delta(sa.match), bonus: delta(sa.bonus), penalty: delta(-sa.penalty) })}</p>
         <p>{t('ui.guide.status_cost', { today: formatWon(costs[day]), total: formatWon(costTotal) })}</p>

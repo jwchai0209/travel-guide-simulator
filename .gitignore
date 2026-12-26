@@ -28,3 +28,4 @@ dist-ssr
 # API 키 파일. 커밋하지 않는다.
 .env
 .env.local
+e2e/out

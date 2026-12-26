@@ -11,12 +11,20 @@ describe('사진찍기 지나가는 사람', () => {
 
   it('행인은 시간이 가면서 촬영 영역을 지난다', () => {
     const [a] = makeWalkers(0.5)
-    expect(inBox(a, 0)).toBe(false)
+    // 시작할 때는 영역 안에 있어서 바로 누를 수 없다.
+    expect(inBox(a, 0)).toBe(true)
     let seen = false
     for (let t = 0; t < 6; t += 0.05) if (inBox(a, t)) seen = true
     expect(seen).toBe(true)
     expect(walkerX(a, 6)).toBeGreaterThan(BOX_TO)
     expect(BOX_FROM).toBeLessThan(BOX_TO)
+  })
+
+  it('시작하자마자 누르면 항상 실패이다', () => {
+    for (let s = 1; s <= 200; s++) {
+      const ws = makeWalkers(s / 211)
+      for (let t = 0; t <= 0.6; t += 0.05) expect(boxClear(ws, t), `seed ${s} t ${t}`).toBe(false)
+    }
   })
 
   it('한 시도 4초 안에 영역이 비는 구간과 막히는 구간이 모두 있다', () => {
@@ -28,7 +36,7 @@ describe('사진찍기 지나가는 사람', () => {
         if (boxClear(ws, t)) clear++
         else blocked++
       }
-      expect(clear * 0.05, `seed ${s}`).toBeGreaterThanOrEqual(1.0)
+      expect(clear * 0.05, `seed ${s}`).toBeGreaterThanOrEqual(0.8)
       expect(blocked, `seed ${s}`).toBeGreaterThan(0)
     }
   })

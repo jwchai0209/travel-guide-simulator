@@ -3,6 +3,7 @@ import { photoArt } from './game/photoUrls'
 import { PHOTO_BG_OF, PHOTO_LANDMARK_OF } from './game/photoArt'
 import { BOX_FROM, BOX_TO, makeWalkers, trainX, walkerX } from './game/photoShoot'
 import type { PhotoVariant } from './game/photoShoot'
+import { BOX_H_CQW, boxTopCss, trainTopCss } from './game/photoLayout'
 
 const art = photoArt
 
@@ -13,7 +14,7 @@ const BOX_Y: Record<PhotoVariant, { top: string; height: string }> = {
   guest: { top: '50%', height: '46%' },
   passerby: { top: '50%', height: '46%' },
   landmark: { top: '14%', height: '48%' },
-  passing: { top: '22%', height: '40%' },
+  passing: { top: '0', height: '0' },
 }
 
 interface Props {
@@ -48,12 +49,20 @@ export default function PhotoView({ variant, placeId, sheets, half, scene, subje
     <div className="photo-view" aria-hidden="true" style={bg ? { backgroundImage: `url(${bg})` } : undefined}>
       {!bg && <span className="photo-scene">{scene}</span>}
       {/* 촬영 영역은 가는 점선으로 보이고 카메라 틀 그림은 화면 전체를 덮는다. */}
-      <div className={`photo-box ${focusSquare ? 'art' : ''}`} style={{ left: `${BOX_FROM * 100}%`, width: `${(BOX_TO - BOX_FROM) * 100}%`, ...BOX_Y[variant] }}>
-        {focusSquare && <img src={focusSquare} alt="" draggable={false} />}
-      </div>
+      {variant !== 'passing' && (
+        <div className={`photo-box ${focusSquare ? 'art' : ''}`} style={{ left: `${BOX_FROM * 100}%`, width: `${(BOX_TO - BOX_FROM) * 100}%`, ...BOX_Y[variant] }}>
+          {focusSquare && <img src={focusSquare} alt="" draggable={false} />}
+        </div>
+      )}
       {finder ? <img className="photo-finder" src={finder} alt="" draggable={false} /> : <span className="photo-finder-css" />}
       {variant === 'passing' ? (
-        <span className="photo-train" style={{ left: `${trainPos * 100}%` }}>{landmark ? <img src={landmark} alt="" draggable={false} /> : subject}</span>
+        // 지면 층은 배경 그림과 같은 크기와 위치이다. 열차와 사각형을 이 안에 두어 어느 화면 비에서도 선로에 맞는다.
+        <div className="photo-ground">
+          <div className={`photo-box ${focusSquare ? 'art' : ''}`} style={{ left: `${BOX_FROM * 100}%`, width: `${(BOX_TO - BOX_FROM) * 100}%`, top: boxTopCss, height: `${BOX_H_CQW}cqw`, bottom: 'auto' }}>
+            {focusSquare && <img src={focusSquare} alt="" draggable={false} />}
+          </div>
+          <span className="photo-train" style={{ left: `${trainPos * 100}%`, top: trainTopCss }}>{landmark ? <img src={landmark} alt="" draggable={false} /> : subject}</span>
+        </div>
       ) : variant === 'landmark' ? (
         <span className="photo-subject landmark" style={{ filter: `blur(${blur}px)` }}>{landmark ? <img src={landmark} alt="" draggable={false} /> : subject}</span>
       ) : (
