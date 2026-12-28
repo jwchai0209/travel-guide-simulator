@@ -1,6 +1,6 @@
 # 개발 현황 대시보드
 
-보고서 151건. 마지막 보고서 날짜는 2026-12-29이다.
+보고서 152건. 마지막 보고서 날짜는 2026-12-29이다.
 이 파일은 scripts/build-dashboard.mjs 가 생성한다. 손으로 고치지 않는다.
 
 ## 요약
@@ -8,7 +8,7 @@
 - 세션 보고서: 119건
 - 최신 세션: 121 (2026-12-29) 미분류
 - 최신 세션의 미해결 항목: 5건
-- 작업 보고서(Codex 등): 32건
+- 작업 보고서(Codex 등): 33건
 
 ## 최근 세션 15건
 
@@ -34,6 +34,7 @@
 
 | 보고서 | 날짜 | 분류 | 결론 |
 | --- | --- | --- | --- |
+| [plan-quiz-research-2026-12-29](../.report/plan-quiz-research-2026-12-29.md) | 2026-12-29 | 미분류 | 첫날에는 짐과 목적을 함께 읽고, 둘째 날에는 동행의 양보를 읽고, 셋째 날에는 어제의 경험을 바꾸고, 마지막 날에는 첫날 배운 방식으로 귀가 조건을 풀도록 권한다. 어려움은 짧은 말 두 줄을 연결하는 데서 만든다. **어느 한 줄만 가려도 그럴듯한 제안이 두 개 남는지** 먼저 검사한다. |
 | [minigame-menu-cat-train-art-2026-12-25](../.report/minigame-menu-cat-train-art-2026-12-25.md) | 2026-12-25 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#minigame-menu-cat-train-art-2026-12-25) · 워크플로 푸시 후 갱신 |
 | [minigame-phone-camera-art-2026-12-25](../.report/minigame-phone-camera-art-2026-12-25.md) | 2026-12-25 | 미분류 | [모바일 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#minigame-phone-camera-art-2026-12-25) · 워크플로 푸시 후 갱신 |
 | [minigame-runner-photo-art-2026-12-24](../.report/minigame-runner-photo-art-2026-12-24.md) | 2026-12-24 | 미분류 | [모바일 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#minigame-runner-photo-art-2026-12-24) · 워크플로 푸시 후 갱신 |
@@ -48,6 +49,5 @@
 | [seafood-find-resources-2026-12-20](../.report/seafood-find-resources-2026-12-20.md) | 2026-12-20 | 미분류 |  |
 | [slot-check-2026-12-20](../.report/slot-check-2026-12-20.md) | 2026-12-20 | 미분류 |  |
 | [lodging-redraw-2026-12-19](../.report/lodging-redraw-2026-12-19.md) | 2026-12-19 | 미분류 | Git 추가 이력 기준 최신 작업은 8dd98fc의 `.codex_task/lodging-redraw-2026-12-19.md`이다. 원격 갱신 권한 요청이 거절되어 로컬 main과 origin/main이 일치하는 시점에서 작업했다. |
-| [looping-imagegen-retry-2026-12-19](../.report/looping-imagegen-retry-2026-12-19.md) | 2026-12-19 | 미분류 | 95abee1에서 추가된 .codex_task/looping-imagegen-retry-2026-12-19.md를 수행했다. Git FETCH_HEAD 쓰기 제한과 자동 승인 거절로 원격 갱신을 확인하지 못해 로컬 main과 origin/main이 일치하는 체크아웃을 사용했다. 사용자 지시에 따라 커밋과 푸시는 생략했다. |
 
 분류는 결론 첫 문장의 단어로 나눈다. 대조표 남은 항목은 결과가 부분, 미적용, 하지 못함 등인 항목 수이다. 정확한 판정은 보고서 본문을 본다.
