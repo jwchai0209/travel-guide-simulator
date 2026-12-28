@@ -1,7 +1,7 @@
 import { AIRPORT, zoneName } from './data/zones'
 import { fixedLodgings, nightCost } from './data/lodgings'
 import { MAP_SIZE, displayOf } from './data/puzzleMap'
-import { HALF_H, HALF_W, QUADRANTS, fullMapUrl, mapIconUrl, mapMaskUrl, quadrantMapUrl, quadrantOf, quadrantOfPoint, quadrantRect } from './data/mapAssets'
+import { QUADRANTS, fullMapUrl, mapIconUrl, mapMaskUrl, quadrantMapUrl, quadrantOf, quadrantOfPoint, quadrantRect } from './data/mapAssets'
 import type { Quadrant } from './data/mapAssets'
 import type { Lodging, Place, Point } from './data/types'
 
@@ -70,9 +70,6 @@ interface Props {
   // 숙소 선택 지도에서 고른 숙소 옆에 서는 손님 스프라이트이다.
   standSheets?: string[]
   variant?: MapVariant
-  // 확대한 구역이다. null이면 전체 지도이다. 부모가 들고 있어서 장소 칩으로도 확대할 수 있다.
-  quadrant: Quadrant | null
-  onQuadrant: (q: Quadrant | null) => void
 }
 
 // 확대하면 같은 크기의 글자도 화면에서 커진다. 그래서 확대한 화면의 글자와 표식은 배율에 따라 줄여 그린다.
@@ -81,13 +78,24 @@ const ZOOM_TEXT = 0.8
 const ICON_FULL = 40
 const ICON_ZOOM = 56
 // 최대 확대 배율이다. 지금 지도 그림(1792 곱하기 1344)이 선명한 한계이다. 새 지도를 더 크게 그리면 올린다.
-export const MAX_ZOOM = 2.5
-// 이 배율보다 크면 확대한 것으로 본다. 아이콘 이름과 말풍선과 눌러서 고르기가 켜진다.
+export const MAX_ZOOM = 3
+// 지도 창은 세로로 긴 3 대 4 비율이다. 가로를 세로로 나눈 값이다. CSS의 aspect-ratio와 같아야 한다.
+const VIEW_ASPECT = 3 / 4
+// 처음에는 지도 가운데를 이 배율로 확대해서 보여 준다. 배율은 지도 가로를 보이는 가로로 나눈 값이다.
+export const START_ZOOM = 2
+// 이 배율보다 크면 확대한 것으로 본다. 아이콘 이름과 말풍선과 눌러서 고르기가 켜진다. 세로 창은 가장 멀리 봐도 이 배율보다 크다.
 const ZOOMED_AT = 1.08
 // 이 배율 위에서는 네 구역의 더 선명한 그림을 전체 그림 위에 겹친다.
 const SHARP_AT = 1.3
 
 type View = [number, number, number, number]
+
+// 지도 가운데에서 시작하는 보이는 영역이다. 가로를 지도 가로의 1 나누기 배율로 잡고 세로는 창 비율에 맞춘다.
+function centeredView(width: number, height: number, zoom: number): View {
+  const vw = width / zoom
+  const vh = vw / VIEW_ASPECT
+  return [(width - vw) / 2, (height - vh) / 2, vw, vh]
+}
 
 function Label({ text, x, y, ts }: { text: string; x: number; y: number; ts: number }) {
   const rows = lines(text)
@@ -99,27 +107,23 @@ function Label({ text, x, y, ts }: { text: string; x: number; y: number; ts: num
   )
 }
 
-export default function PuzzleMap({ places, focusId, markers, requiredIds, otherDays, routes, homes, stayMarks, onLodgingClick, tips, onPlaceClick, standSheets, variant = 'places', quadrant, onQuadrant }: Props) {
+export default function PuzzleMap({ places, focusId, markers, requiredIds, otherDays, routes, homes, stayMarks, onLodgingClick, tips, onPlaceClick, standSheets, variant = 'places' }: Props) {
   // 마우스를 올린 곳과 마지막으로 누른 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | null>(null)
   const [tipId, setTipId] = useState<string | null>(null)
   const [width, height] = MAP_SIZE
-  // 보이는 영역이다. 연속으로 확대하고 끌어서 옮긴다. quadrant는 구역 바로 가기이고 바뀌면 그 구역으로 맞춘다.
-  const [view, setView] = useState<View>(() => (quadrant ? quadrantRect(quadrant) : [0, 0, width, height]))
+  // 보이는 영역이다. 지도 가운데를 확대한 모습에서 시작하고 연속으로 확대하고 끌어서 옮긴다.
+  const [view, setView] = useState<View>(() => centeredView(width, height, START_ZOOM))
   const [vx, vy, vw, vh] = view
   const zoomLevel = width / vw
+  // 가장 멀리 볼 때의 배율이다. 지도 세로 전체가 창에 들어온다.
+  const minZoom = width / (height * VIEW_ASPECT)
   const zoomed = zoomLevel > ZOOMED_AT
   const octaves = Math.log2(Math.max(1, zoomLevel))
   const ts = ZOOM_TEXT ** octaves
   const icon = ICON_FULL * (ICON_ZOOM / ICON_FULL) ** octaves
   const centerQuad = quadrantOfPoint([vx + vw / 2, vy + vh / 2])
-  const prevQuad = useRef(quadrant)
-  useEffect(() => {
-    if (quadrant === prevQuad.current) return
-    prevQuad.current = quadrant
-    setView(quadrant ? quadrantRect(quadrant) : [0, 0, width, height])
-  }, [quadrant, width, height])
   const svgRef = useRef<SVGSVGElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -132,14 +136,15 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
     return [v[0] + (cx - r.left - (r.width - v[2] * s) / 2) / s, v[1] + (cy - r.top - (r.height - v[3] * s) / 2) / s]
   }
   const clampView = (x: number, y: number, w: number): View => {
-    const cw = Math.min(width, Math.max(width / MAX_ZOOM, w))
-    const ch = (cw * height) / width
+    // 가장 멀리 볼 때는 지도 세로 전체가 보이는 크기이다.
+    const cw = Math.min(height * VIEW_ASPECT, Math.max(width / MAX_ZOOM, w))
+    const ch = cw / VIEW_ASPECT
     return [Math.min(width - cw, Math.max(0, x)), Math.min(height - ch, Math.max(0, y)), cw, ch]
   }
   // 한 점(지도 좌표)을 고정하고 배율을 바꾼다.
   const zoomAt = (factor: number, mx: number, my: number) => {
     setView((v) => {
-      const nw = Math.min(width, Math.max(width / MAX_ZOOM, v[2] / factor))
+      const nw = Math.min(height * VIEW_ASPECT, Math.max(width / MAX_ZOOM, v[2] / factor))
       const k = nw / v[2]
       return clampView(mx - (mx - v[0]) * k, my - (my - v[1]) * k, nw)
     })
@@ -150,8 +155,8 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
     const el = wrapRef.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
-      // 전체 지도에서 더 줄이려는 휠은 페이지 스크롤에 넘긴다.
-      if (zoomLevel <= 1.001 && e.deltaY > 0) return
+      // 가장 멀리 본 상태에서 더 줄이려는 휠은 페이지 스크롤에 넘긴다.
+      if (zoomLevel <= minZoom + 0.001 && e.deltaY > 0) return
       e.preventDefault()
       const [mx, my] = toMap(e.clientX, e.clientY)
       zoomAt(Math.exp(-e.deltaY * 0.002), mx, my)
@@ -184,7 +189,6 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
       return
     }
     if (!g.moved && Math.hypot(e.clientX - g.startX, e.clientY - g.startY) < 6) return
-    if (zoomLevel <= 1.001) return
     if (!g.moved) {
       g.moved = true
       ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
@@ -224,7 +228,10 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
   const tip = activeTip && tips?.[activeTip] ? { ...tips[activeTip], at: displayOf(activeTip) } : null
   const outlineIds = zoomed ? [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))] : []
   const quadZone = (q: Quadrant) => zoneName(places.find((p) => quadrantOf(p.id) === q)?.zoneId ?? '')
-  const zoom = (q: Quadrant | null) => { setTipId(null); setHover(null); setView(q ? quadrantRect(q) : [0, 0, width, height]); prevQuad.current = q; onQuadrant(q) }
+  // 처음 위치에서 벗어났을 때만 되돌리기 단추를 보인다.
+  const start = centeredView(width, height, START_ZOOM)
+  const atStart = view.every((v, i) => Math.abs(v - start[i]) < 1)
+  const resetView = () => { setTipId(null); setHover(null); setView(centeredView(width, height, START_ZOOM)) }
   const spot = (id: string) => ({
     onPointerEnter: () => setHover(id),
     onPointerLeave: () => setHover((h) => (h === id ? null : h)),
@@ -256,7 +263,7 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
 
   return (
     <div ref={wrapRef} className={`map-wrap ${zoomed ? 'zoomed' : 'full'}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-      <svg ref={svgRef} className={`puzzle-map ${variant}`} onClick={guarded(() => setTipId(null))} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="group" aria-label={t(zoomed ? 'ui.map.aria_zoom' : 'ui.map.aria', { zone: quadrant ? quadZone(centerQuad) : '' })}>
+      <svg ref={svgRef} className={`puzzle-map ${variant}`} onClick={guarded(() => setTipId(null))} viewBox={`${vx} ${vy} ${vw} ${vh}`} role="group" aria-label={t('ui.map.aria_zoom', { zone: quadZone(centerQuad) })}>
         <image href={mapUrl} x={0} y={0} width={width} height={height} preserveAspectRatio="none" />
         {zoomLevel > SHARP_AT && QUADRANTS.map((q) => {
           const [qx, qy, qw, qh] = quadrantRect(q)
@@ -355,37 +362,6 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
             </g>
           )
         })}
-
-        {/* 전체 지도에서는 네 구역을 누를 수 있다. 눌러서 구역을 확대한다. */}
-        {!zoomed && variant !== 'lodging' && QUADRANTS.map((q) => {
-          const [x, y, w, h] = quadrantRect(q)
-          const name = quadZone(q)
-          return (
-            <g
-              key={q}
-              className="quad-hit"
-              role="button"
-              tabIndex={0}
-              aria-label={t('ui.map.zoom_zone', { zone: name })}
-              onClick={() => zoom(q)}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(q) } }}
-            >
-              <rect x={x + 3} y={y + 3} width={w - 6} height={h - 6} rx={10} />
-              <g className="quad-label">
-                <rect x={x + w / 2 - 70} y={y + h / 2 - 20} width={140} height={40} rx={20} />
-                <text x={x + w / 2} y={y + h / 2 + 1} textAnchor="middle" dominantBaseline="central">{t('ui.map.zoom_label', { zone: name })}</text>
-              </g>
-            </g>
-          )
-        })}
-
-        {/* 가운데 선은 네 구역의 경계를 보여 준다. */}
-        {!zoomed && (
-          <g className="quad-grid" aria-hidden="true">
-            <line x1={HALF_W} y1={0} x2={HALF_W} y2={height} />
-            <line x1={0} y1={HALF_H} x2={width} y2={HALF_H} />
-          </g>
-        )}
       </svg>
       {tip && variant === 'lodging' && activeTip && (() => {
         // 숙소 말풍선은 아이콘 옆에 뜬다. 지도 아래로 내려가 스크롤이 생기지 않는다. 아이콘이 지도 아래쪽이면 위에 뜬다.
@@ -415,15 +391,15 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
           </div>
         )
       })()}
-      {zoomed && (
+      {!atStart && (
         <div className="map-zoom-bar">
-          <button type="button" className="ghost small" onClick={() => zoom(null)}>{t('ui.map.zoom_out')}</button>
+          <button type="button" className="ghost small" onClick={resetView}>{t('ui.map.zoom_out')}</button>
           <span className="map-zone-title">{quadZone(centerQuad)}</span>
         </div>
       )}
       <div className="map-zoom-btns">
         <button type="button" className="ghost small" aria-label={t('ui.map.zoom_in_aria')} disabled={zoomLevel >= MAX_ZOOM - 0.01} onClick={() => zoomBy(1.4)}>＋</button>
-        <button type="button" className="ghost small" aria-label={t('ui.map.zoom_minus_aria')} disabled={zoomLevel <= 1.001} onClick={() => zoomBy(1 / 1.4)}>－</button>
+        <button type="button" className="ghost small" aria-label={t('ui.map.zoom_minus_aria')} disabled={zoomLevel <= minZoom + 0.01} onClick={() => zoomBy(1 / 1.4)}>－</button>
       </div>
     </div>
   )

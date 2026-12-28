@@ -9,7 +9,6 @@ import TicketCard from './TicketCard'
 import { tickets } from './data/flights'
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount } from './data/puzzleMap'
-import type { Quadrant } from './data/mapAssets'
 import { lodgingArtUrl, lodgingLightAt } from './data/placeImages'
 import { bestHoursText } from './data/dayParts'
 import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
@@ -102,8 +101,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 시간표에서 렌터카 대여기간 선택을 연 상태이다.
   const [rentalOpen, setRentalOpen] = useState(false)
   // 지도에서 확대한 구역이다. 숙소 단계와 장소 단계가 따로 기억한다. null이면 전체 지도이다.
-  const [lodgeQuad, setLodgeQuad] = useState<Quadrant | null>(null)
-  const [placeQuad, setPlaceQuad] = useState<Quadrant | null>(null)
 
   const bodyRef = useRef<HTMLDivElement>(null)
   // 손님 반응이 뜨면 맨 위로 올려 보여 준다.
@@ -236,8 +233,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
     setNotice('')
   }
   const goDay = (i: number) => {
-    // 날짜를 바꾸면 전체 지도로 돌아간다.
-    setPlaceQuad(null)
     setSelected(i)
     setNotice('')
     setLegPick(null)
@@ -573,8 +568,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === lodgeNight }))}
           onLodgingClick={(id) => { pickLodging(lodgeNight, id); if (lodgeNight === 0) goStep(STEP_PLACES) }}
           tips={lodgingTips}
-          quadrant={lodgeQuad}
-          onQuadrant={setLodgeQuad}
           standSheets={guest.sprites}
         />
         <p className="map-legend">{t('ui.planner.map_lodging_legend', { night: lodgeNight + 1 })}</p>
@@ -604,8 +597,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
           homes={null}
           onPlaceClick={pickOnMap}
           tips={placeTips}
-          quadrant={placeQuad}
-          onQuadrant={setPlaceQuad}
           stayMarks={itinerary.stays.map((s, n) => ({ night: n + 1, lodgingId: lodgingId(s.typeId, s.zoneId), selected: n === dayIndex || n === dayIndex - 1 }))}
         />
         <p className="map-legend">{t('ui.planner.map_legend')} {focusId ? t('ui.planner.map_focus', { name: nameOf(focusId) }) : t('ui.planner.map_focus_none')}</p>

@@ -29,6 +29,7 @@ import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
 import Cta from './ui/Cta'
 import { RequestPanel } from './ui/Panels'
+import GameFrame from './ui/GameFrame'
 import Stage from './ui/Stage'
 import { Party } from './ui/Sprite'
 import MotionImg from './ui/MotionImg'
@@ -46,6 +47,9 @@ const SAVE_STEP_KEY: Record<SavedGame['screen'], string> = {
   guide: 'ui.save.step.guide',
   summary: 'ui.save.step.summary',
 }
+
+// 상단바와 하단독을 유지하는 화면이다.
+const FRAMED_SCREENS: readonly string[] = ['office', 'guest', 'city', 'talk', 'plan', 'guide']
 
 export default function App() {
   const [screen, setScreen] = useState<'title' | 'office' | 'guest' | 'city' | 'talk' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
@@ -213,5 +217,8 @@ export default function App() {
     )
   }
 
-  return <div className="game-shell"><Stage screenKey={screen}>{body}</Stage></div>
+  // 첫 화면과 정산과 비교 화면을 뺀 화면은 상단바와 하단독 틀 안에 둔다.
+  const framed = FRAMED_SCREENS.includes(screen)
+  const stage = <Stage screenKey={screen}>{body}</Stage>
+  return <div className="game-shell">{framed ? <GameFrame>{stage}</GameFrame> : stage}</div>
 }
