@@ -102,16 +102,7 @@
     "swipeMinDistance": 30
   },
   "memoryGames": {
-    "card": { "pairs": 6, "secs": 25, "mismatchMs": 700, "foundShare": 0.6 },
     "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "successLen": 6, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
-  },
-  "menu": {
-    "secs": 20,
-    "pages": 3,
-    "perPage": 6,
-    "timeShare": 40,
-    "wrongPenalty": 10,
-    "floor": 30
   },
   "puzzle": {
     "cols": 4,

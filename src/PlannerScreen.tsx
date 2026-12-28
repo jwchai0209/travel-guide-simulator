@@ -25,6 +25,7 @@ import type { BudgetLevel, Guest, Place, TicketGrade } from './data/types'
 import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
+import { highlightOf, withHighlights } from './game/highlight'
 import PrefBar from './ui/PrefBar'
 import Face from './ui/Face'
 import runwayLoop from '../assets/mihang/runway-loop.webp?url'
@@ -582,6 +583,14 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         <h2 className="sub">{t('ui.planner.places_title', { day: dayIndex + 1 })}</h2>
         <p className="map-hint">{t('ui.planner.map_hint')}</p>
         <p className="field-note">{pickedIds(day).map((id) => shortName(nameOf(id))).join(' > ') || t('ui.planner.no_places')}</p>
+        {pickedIds(day).length > 0 && (
+          <div className="highlight-pick" role="group" aria-label={t('ui.planner.highlight_label')}>
+            <p className="field-note">{t('ui.planner.highlight_hint')}</p>
+            {pickedIds(day).map((id) => (
+              <button key={id} type="button" className={`ghost small ${highlightOf(itinerary, dayIndex) === id ? 'on' : ''}`} aria-pressed={highlightOf(itinerary, dayIndex) === id} data-track={`highlight.${id}`} onClick={() => setDay({ highlight: highlightOf(itinerary, dayIndex) === id ? undefined : id })}>⭐ {shortName(nameOf(id))}</button>
+            ))}
+          </div>
+        )}
         {notice && <p className="warn notice" role="alert">{notice}</p>}
       </section>
       <div className="panel dark map-panel big">
@@ -765,7 +774,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         {step === STEP_PLACES && placesStep}
         {step === STEP_TABLE && tableStep}
         {step === STEP_REVIEW && reviewStep}
-        {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(autoFill(itinerary, guest, places)); setNotice('') }}>{t('ui.planner.autofill')}</button>}
+        {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(withHighlights(autoFill(itinerary, guest, places))); setNotice('') }}>{t('ui.planner.autofill')}</button>}
       </div>
       {(step === STEP_PLACES || step === STEP_TABLE) && dayDock}
       {step === STEP_REVIEW && blocked && <p className="cta-block-note" role="status">{t('ui.planner.cta_blocked', { count: rules.conflicts.length })}</p>}

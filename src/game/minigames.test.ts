@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { MINIGAMES, minigameOf, penalizedScore, staminaPenalty } from './minigames'
+import { MINI_ENGINES, miniGameFor, penalizedScore, skinOf, staminaPenalty } from './minigames'
+import { highlightEngines, highlightGame, highlightOf, withHighlights } from './highlight'
+import { autoFill, createItinerary } from './itinerary'
+import { createGuest, guestDefs } from '../data/guests'
 import { places } from '../data/places'
 
 describe('체력 불이익 계수', () => {
@@ -40,42 +43,100 @@ describe('체력 불이익 계수', () => {
   })
 })
 
-describe('미니게임 등록', () => {
-  it('장소 20곳 모두 미니게임이 있다', () => {
-    const ids = places.map((p) => p.id)
-    expect(MINIGAMES).toHaveLength(ids.length)
-    for (const p of places) expect(minigameOf(p)).toBeDefined()
+describe('미니게임 엔진', () => {
+  it('엔진은 여섯 종이고 카드 짝 맞추기와 메뉴판은 없다', () => {
+    expect([...MINI_ENGINES].sort()).toEqual(['find', 'merge', 'puzzle', 'run', 'sequence', 'shutter'])
   })
-
-  it('종류별 곳 수가 확정표와 같다', () => {
-    const count = (k: string) => MINIGAMES.filter((m) => m.kind === k).length
-    expect([count('pick'), count('shutter'), count('swipe'), count('find'), count('merge'), count('card'), count('menu'), count('sequence'), count('puzzle'), count('run')]).toEqual([0, 7, 0, 1, 1, 2, 2, 1, 3, 3])
-  })
-})
-
-describe('미니게임 한 판 길이', () => {
-  it('한 판은 목표 최대 시간 30초를 넘지 않는다', () => {
-    for (const m of MINIGAMES) {
-      const total = m.kind === 'find' ? m.secs + balance.seafood.previewSecs : ['pick', 'shutter', 'swipe'].includes(m.kind) ? m.secs * balance.minigames.attempts : m.secs
-      expect(total, m.placeId).toBeLessThanOrEqual(balance.minigames.maxSecs)
+  it('모든 장소가 모든 엔진의 스킨이 된다', () => {
+    for (const p of places) {
+      expect(skinOf(p.id).scene, p.id).toBeTruthy()
+      for (const k of MINI_ENGINES) {
+        const g = miniGameFor(k, p)
+        expect(g.name, `${p.id} ${k}`).toBeTruthy()
+        expect(g.rule, `${p.id} ${k}`).toBeTruthy()
+        expect(g.rule).not.toContain('minigame.')
+        expect(g.placeId).toBe(p.id)
+      }
     }
   })
-})
-
-describe('사진찍기 안내와 변형', () => {
-  it('안내와 이름이 실제 변형과 맞는다', () => {
-    for (const m of MINIGAMES.filter((x) => x.kind === 'shutter')) {
-      expect(m.photo, m.placeId).toBeDefined()
-      // 손님이라고 하는 놀이는 손님 초점뿐이다.
-      if (m.rule.includes('손님')) expect(m.photo, m.placeId).toBe('guest')
-      if (m.photo === 'guest') expect(m.rule, m.placeId).toContain('손님')
+  it('한 판은 목표 최대 시간 30초를 넘지 않는다', () => {
+    const p = places[0]
+    for (const k of MINI_ENGINES) {
+      const m = miniGameFor(k, p)
+      const total = m.kind === 'find' ? m.secs + balance.seafood.previewSecs : m.kind === 'shutter' ? m.secs * balance.minigames.attempts : m.secs
+      expect(total, k).toBeLessThanOrEqual(balance.minigames.maxSecs)
+    }
+  })
+  it('사진찍기 안내가 스킨의 변형과 맞는다', () => {
+    for (const p of places) {
+      const m = miniGameFor('shutter', p)
+      expect(m.photo, p.id).toBeDefined()
+      if (m.photo === 'guest') expect(m.rule, p.id).toContain('손님')
+      else expect(m.rule, p.id).not.toContain('손님')
       if (m.photo === 'passing') expect(m.rule).toContain('기차 중심')
       if (m.photo === 'passerby') expect(m.rule).toContain('지나가는 사람')
     }
-    const by = (id: string) => MINIGAMES.find((m) => m.placeId === id)!
-    expect(by('lighthouse').rule).toContain('고양이')
-    expect(by('lighthouse').name).toContain('고양이')
-    expect(by('yacht-pier').rule).toContain('요트')
-    expect(by('fishing-village-walk').rule).toContain('부표')
+  })
+})
+
+describe('하이라이트 엔진 뽑기', () => {
+  it('같은 시드는 같은 순서를 낸다', () => {
+    expect(highlightEngines(12345, 4)).toEqual(highlightEngines(12345, 4))
+  })
+  it('날이 엔진 수 이하이면 한 판에 같은 엔진이 두 번 나오지 않는다', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      for (const days of [1, 4, 6]) {
+        const e = highlightEngines(seed, days)
+        expect(e).toHaveLength(days)
+        expect(new Set(e).size, `seed ${seed} days ${days}`).toBe(days)
+      }
+    }
+  })
+  it('날이 엔진 수보다 많으면 한 묶음씩 다시 섞는다', () => {
+    const e = highlightEngines(7, MINI_ENGINES.length * 2)
+    expect(new Set(e.slice(0, MINI_ENGINES.length)).size).toBe(MINI_ENGINES.length)
+    expect(new Set(e.slice(MINI_ENGINES.length)).size).toBe(MINI_ENGINES.length)
+  })
+  it('시드마다 순서가 달라진다', () => {
+    const firsts = new Set<string>()
+    for (let seed = 1; seed <= 100; seed++) firsts.add(highlightEngines(seed, 4).join())
+    expect(firsts.size).toBeGreaterThan(20)
+  })
+  it('모든 엔진이 골고루 첫 날에 나온다', () => {
+    const count = new Map<string, number>()
+    for (let seed = 1; seed <= 600; seed++) count.set(highlightEngines(seed, 1)[0], (count.get(highlightEngines(seed, 1)[0]) ?? 0) + 1)
+    for (const k of MINI_ENGINES) expect(count.get(k) ?? 0, k).toBeGreaterThan(40)
+  })
+})
+
+describe('하이라이트 장소', () => {
+  const guest = createGuest(guestDefs[0])
+  const filled = autoFill(createItinerary(), guest, places, { perDay: 2 })
+  it('하이라이트를 정하지 않으면 미니게임이 없다', () => {
+    for (let d = 0; d < filled.days.length; d++) {
+      expect(highlightOf(filled, d)).toBeNull()
+      expect(highlightGame(1, filled, d, places)).toBeNull()
+    }
+  })
+  it('날마다 가장 이른 장소가 하이라이트가 된다', () => {
+    const it = withHighlights(filled)
+    for (let d = 0; d < it.days.length; d++) {
+      if (it.days[d].placements.length === 0) continue
+      const id = highlightOf(it, d)
+      expect(id).not.toBeNull()
+      expect(highlightGame(1, it, d, places)?.placeId).toBe(id)
+    }
+  })
+  it('일정에서 빠진 장소는 하이라이트가 아니다', () => {
+    const it = withHighlights(filled)
+    const d = it.days.findIndex((x) => x.placements.length > 0)
+    const gone = { ...it, days: it.days.map((x, i) => (i === d ? { ...x, placements: [] } : x)) }
+    expect(highlightOf(gone, d)).toBeNull()
+  })
+  it('같은 시드와 같은 일정은 같은 엔진을 낸다', () => {
+    const it = withHighlights(filled)
+    const d = it.days.findIndex((x) => x.placements.length > 0)
+    expect(highlightGame(9, it, d, places)?.kind).toBe(highlightGame(9, it, d, places)?.kind)
+    expect(highlightGame(9, it, d, places)?.kind).toBe(highlightEngines(9, it.days.length)[d])
   })
 })

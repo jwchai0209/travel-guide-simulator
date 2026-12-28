@@ -70,7 +70,7 @@ export default function LogViewer() {
             <li>{t('ui.test.log_screens', { list: screenSeconds(s).map((x) => `${x.screen} ${x.seconds}초`).join(', ') || none })}</li>
             <li>{t('ui.test.log_clicks_by', { list: clicksByScreen(s).map((x) => `${x.screen} ${x.clicks}`).join(', ') || none })}</li>
             <li>{t('ui.test.log_picks', { list: s.eventPicks.map((p) => `${p.day + 1}일 ${p.eventId}:${p.choiceId}`).join(', ') || none })}</li>
-            <li>{t('ui.test.log_minis', { list: s.minigames.map((m) => `${m.placeId} ${m.score ?? none}`).join(', ') || none })}</li>
+            <li>{t('ui.test.log_minis', { list: s.minigames.map((m) => `${m.placeId}${m.engine ? ` ${m.engine}` : ''} ${m.score ?? none}`).join(', ') || none })}</li>
             {s.run && <li>{t('ui.test.log_run', { seed: s.run.seed, picks: s.run.picks.length, minis: s.run.minis.length, verdict: verifyRun(s.run).ok ? t('ui.test.log_run_ok') : t('ui.test.log_run_no') })}</li>}
             {s.result?.score !== undefined && <li>{t('ui.test.log_result', { score: s.result.score, grade: s.result.grade ?? '', fee: s.result.fee ?? 0 })}</li>}
           </ul>

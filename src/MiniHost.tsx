@@ -2,10 +2,8 @@ import MiniGame from './MiniGame'
 import MiniStage from './MiniStage'
 import { MiniFlow } from './MiniFx'
 import { preloadUrls } from './game/miniAssets'
-import CardMatch from './CardMatch'
 import FruitMerge from './FruitMerge'
 import JigsawPuzzle from './JigsawPuzzle'
-import MenuBook from './MenuBook'
 import SequenceTap from './SequenceTap'
 import TopDownRun from './TopDownRun'
 import SeafoodFind from './SeafoodFind'
@@ -32,15 +30,11 @@ export default function MiniHost({ game, note, guestId, guestSheets, onDone, onS
         ? <SeafoodFind rule={game.rule} />
         : game.kind === 'merge'
           ? <FruitMerge rule={game.rule} />
-          : game.kind === 'card'
-            ? <CardMatch pool={game.pool ?? []} rule={game.rule} />
-            : game.kind === 'run'
+          : game.kind === 'run'
               ? <TopDownRun theme={game.theme ?? 'pier'} guestId={guestId} rule={game.rule} />
             : game.kind === 'puzzle'
               ? <JigsawPuzzle rule={game.rule} />
-            : game.kind === 'menu'
-              ? <MenuBook rule={game.rule} />
-              : game.kind === 'sequence'
+            : game.kind === 'sequence'
                 ? <SequenceTap lamps={game.pool ?? []} rule={game.rule} />
                 : <MiniGame game={game} sheets={guestSheets} />}
       </MiniFlow>

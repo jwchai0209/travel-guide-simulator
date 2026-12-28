@@ -33,6 +33,8 @@ export interface EventPick {
 export interface MiniRecord {
   day: number
   placeId: string
+  // 뽑힌 엔진 이름이다. 옛 기록에는 없다.
+  engine?: string
   // 건너뛰면 null이다.
   score: number | null
 }

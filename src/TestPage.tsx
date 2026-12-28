@@ -4,7 +4,8 @@ import { createGuest, guestDefs } from './data/guests'
 import { places } from './data/places'
 import type { Guest } from './data/types'
 import { photoEffect } from './game/photo'
-import { MINIGAMES } from './game/minigames'
+import { MINI_ENGINES, miniGameFor } from './game/minigames'
+import type { MiniKind } from './game/minigames'
 import { TEST_PRESETS } from './game/testPresets'
 import type { Itinerary } from './game/itinerary'
 import GuideScreen from './GuideScreen'
@@ -20,7 +21,8 @@ type Mode = 'menu' | 'minigame' | 'guide'
 export default function TestPage() {
   const [defId, setDefId] = useState(guestDefs[0].id)
   const [guest, setGuest] = useState<Guest>(() => createGuest(guestDefs[0]))
-  const [placeId, setPlaceId] = useState(MINIGAMES[0].placeId)
+  const [engine, setEngine] = useState<MiniKind>(MINI_ENGINES[0])
+  const [placeId, setPlaceId] = useState(places[0].id)
   const [mode, setMode] = useState<Mode>('menu')
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
   const [playKey, setPlayKey] = useState(0)
@@ -28,7 +30,7 @@ export default function TestPage() {
   const [score, setScore] = useState<number | null | undefined>(undefined)
   const city = cities[0]
   const cityPlaces = useMemo(() => places.filter((p) => p.cityId === city.id), [city.id])
-  const game = MINIGAMES.find((m) => m.placeId === placeId)
+  const game = useMemo(() => { const p = places.find((x) => x.id === placeId); return p ? miniGameFor(engine, p) : undefined }, [engine, placeId])
   const back = () => { setMode('menu'); setScore(undefined) }
   useEffect(() => { playLog.setScreen(`test.${mode}`) }, [mode])
   // 미니게임이 끝나거나 건너뛰면 기록하고 테스트 세션을 완료한다.
@@ -97,7 +99,10 @@ export default function TestPage() {
           <h2>{t('ui.test.mini_heading')}</h2>
           <div className="dev-row">
             <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} aria-label={t('ui.test.mini_heading')}>
-              {MINIGAMES.map((m) => <option key={m.placeId} value={m.placeId}>{places.find((p) => p.id === m.placeId)?.name ?? m.placeId}. {m.name}</option>)}
+              {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <select value={engine} onChange={(e) => setEngine(e.target.value as MiniKind)} aria-label={t('ui.test.mini_engine')}>
+              {MINI_ENGINES.map((k) => <option key={k} value={k}>{miniGameFor(k, places[0]).name}</option>)}
             </select>
             <button type="button" data-boundary="true" onClick={startMini}>{t('ui.test.mini_start')}</button>
           </div>

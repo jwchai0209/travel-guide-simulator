@@ -420,3 +420,9 @@
 .dock-no { font-size: 1.2rem; font-weight: 900; line-height: 1; }
 .dock-badges { position: absolute; right: -6px; top: -8px; font-size: 0.8rem; line-height: 1; display: flex; }
 .dock-next { margin-left: auto; width: 54px; height: 48px; padding: 0; border-radius: 999px; background: var(--orange); border: 3px solid #fff; color: var(--orange-ink); font-size: 1.3rem; font-weight: 900; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); }
+
+/* 하이라이트 장소 고르기. 별 표시 단추가 한 줄로 이어진다. */
+.highlight-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
+.highlight-pick .field-note { flex: 1 1 100%; margin: 0; }
+.highlight-pick button { color: var(--ink); background: var(--cream-3); border: 2px solid var(--paper-line); box-shadow: none; }
+.highlight-pick button.on { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }

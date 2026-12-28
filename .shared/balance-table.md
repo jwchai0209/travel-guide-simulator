@@ -130,10 +130,6 @@
 
 | 키 | 값 | 설명 |
 |---|---|---|
-| memoryGames.card.pairs | 6 | 카드 짝 맞추기의 짝 수 |
-| memoryGames.card.secs | 25 | 카드 짝 맞추기 제한 시간(초) |
-| memoryGames.card.mismatchMs | 700 | 짝이 아닐 때 카드를 보여 주는 시간(ms) |
-| memoryGames.card.foundShare | 0.6 | 점수에서 찾은 짝이 차지하는 비율. 나머지는 모두 찾았을 때 남은 시간으로 받는다 |
 | memoryGames.sequence.lamps | 6 | 순서 따라 하기의 등 개수 |
 | memoryGames.sequence.startLen | 3 | 처음 보여 주는 순서의 길이 |
 | memoryGames.sequence.maxLen | 10 | 맞춰야 하는 가장 긴 순서 |
@@ -141,17 +137,6 @@
 | memoryGames.sequence.maxMistakes | 2 | 이 횟수만큼 틀리면 끝난다 |
 | memoryGames.sequence.flashMs | 300 | 등이 켜져 있는 시간(ms) |
 | memoryGames.sequence.gapMs | 80 | 등과 등 사이의 쉬는 시간(ms) |
-
-## menu
-
-| 키 | 값 | 설명 |
-|---|---|---|
-| menu.secs | 20 | 메뉴판 고르기 제한 시간(초) |
-| menu.pages | 3 | 메뉴판 쪽 수 |
-| menu.perPage | 6 | 한 쪽에 있는 음식 수 |
-| menu.timeShare | 40 | 점수에서 남은 시간이 차지하는 몫 |
-| menu.wrongPenalty | 10 | 틀린 음식을 누를 때마다 깎는 점수 |
-| menu.floor | 30 | 찾았을 때의 최저 점수 |
 
 ## puzzle
 

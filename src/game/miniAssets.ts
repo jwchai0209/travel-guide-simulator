@@ -22,6 +22,5 @@ export function preloadUrls(game: MiniGame, sheets: string[] = []): string[] {
       if (u) urls.push(u)
     }
   }
-  if (game.kind === 'menu') urls.push(...pick((p) => p.startsWith('menu/')))
   return [...new Set(urls)]
 }

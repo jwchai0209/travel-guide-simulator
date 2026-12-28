@@ -1,28 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { CARD_PAIRS, CARD_SECS, SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, SEQ_SUCCESS_LEN, cardScore, isPair, makeDeck, makeSequence, sequenceScore } from './memoryGames'
-
-describe('카드 짝 맞추기', () => {
-  it('짝 수의 두 배 장이고 모든 그림이 정확히 두 장이다', () => {
-    const deck = makeDeck(['a', 'b', 'c', 'd', 'e', 'f'])
-    expect(deck).toHaveLength(CARD_PAIRS * 2)
-    const count = new Map<string, number>()
-    for (const c of deck) count.set(c, (count.get(c) ?? 0) + 1)
-    expect([...count.values()].every((n) => n === 2)).toBe(true)
-  })
-  it('같은 카드를 두 번 누르면 짝이 아니다', () => {
-    expect(isPair(['a', 'a'], 0, 0)).toBe(false)
-    expect(isPair(['a', 'a'], 0, 1)).toBe(true)
-    expect(isPair(['a', 'b'], 0, 1)).toBe(false)
-  })
-  it('점수는 찾은 짝과 모두 찾았을 때 남은 시간으로 정한다', () => {
-    const share = balance.memoryGames.card.foundShare
-    expect(cardScore(0, 4, CARD_SECS)).toBe(0)
-    expect(cardScore(3, 4, CARD_SECS)).toBe(cardScore(3, 4, 0))
-    expect(cardScore(4, 4, 0)).toBe(Math.round(share * 100))
-    expect(cardScore(4, 4, CARD_SECS)).toBe(100)
-  })
-})
+import { SEQ_FLASH_MS, SEQ_GAP_MS, SEQ_LAMPS, SEQ_MAX_LEN, SEQ_MAX_MISTAKES, SEQ_START_LEN, SEQ_SUCCESS_LEN, makeSequence, sequenceScore } from './memoryGames'
 
 describe('순서 따라 하기', () => {
   it('순서는 정해진 길이이고 등 범위 안이며 같은 등이 세 번 이어지지 않는다', () => {

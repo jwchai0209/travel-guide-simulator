@@ -11,8 +11,8 @@ import type { MiniPick, PickRecord } from './runEffects'
 // 진행 중인 판을 이 브라우저에 저장한다. 새로 고쳐도 같은 자리에서 이어 한다.
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
 export const SAVE_KEY = 'travel-guide-simulator.save'
-// 버전 4는 체크인 시각이 카드 위치(null은 자동)로 바뀌었다. 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
-export const SAVE_VERSION = 5
+// 버전 6은 날마다 하이라이트 장소(highlight)를 더했다. 버전 5까지는 하이라이트가 없는 것으로 읽는다. 버전 4는 체크인 시각이 카드 위치(null은 자동)로 바뀌었다. 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
+export const SAVE_VERSION = 6
 export const SAVE_SCREENS = ['guest', 'city', 'talk', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 
@@ -98,6 +98,7 @@ function itineraryOk(it: unknown, ctx: SaveContext): it is Itinerary {
     for (const pl of day.placements) {
       if (!isStr(pl.placeId) || !ctx.placeIds.has(pl.placeId) || !isNum(pl.startMinute) || !isNum(pl.durationMinutes)) return false
     }
+    if (day.highlight !== undefined && !(isStr(day.highlight) && ctx.placeIds.has(day.highlight))) return false
     if (day.picks !== undefined && !(isStrArray(day.picks) && day.picks.every((id) => ctx.placeIds.has(id)))) return false
   }
   return true
@@ -142,6 +143,8 @@ export function migrateSave(s: unknown): unknown {
     const must = g && Array.isArray(g.mustVisit) ? (g.mustVisit as unknown[][]).flat().filter((x): x is string => typeof x === 'string') : []
     cur = { ...cur, v: 5, guest: g ? { ...g, mustVisit: must.length ? [[must[0]]] : [[]], lodgingPref: 'hotel', prefPlaces: {}, hiddenPlace: must[0] ?? '' } : g }
   }
+  // 버전 5에는 하이라이트가 없다. 그날 미니게임이 없는 일정으로 읽는다.
+  if (cur.v === 5) cur = { ...cur, v: 6 }
   return cur
 }
 

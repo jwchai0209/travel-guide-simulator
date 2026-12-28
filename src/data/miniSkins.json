@@ -1,0 +1,22 @@
+{
+  "fish-market": { "scene": "🐟", "subject": "🐟", "photo": "guest", "theme": "pier" },
+  "lighthouse": { "scene": "🗼", "subject": "🐈", "photo": "landmark", "theme": "coast" },
+  "wave-beach-promenade": { "scene": "🌊", "subject": "🐚", "photo": "passerby", "theme": "coast" },
+  "old-town-cafe-street": { "scene": "☕", "subject": "🍰", "photo": "guest", "theme": "alley" },
+  "history-museum": { "scene": "🏛️", "subject": "🗿", "photo": "guest", "theme": "alley" },
+  "harbor-cruise": { "scene": "🚢", "subject": "⛴️", "photo": "guest", "theme": "pier" },
+  "dawn-fish-tour": { "scene": "🌅", "subject": "🐟", "photo": "guest", "theme": "pier" },
+  "hill-view-cafe": { "scene": "🏞️", "subject": "🌇", "photo": "guest", "theme": "coast" },
+  "traditional-market-food-alley": { "scene": "🍢", "subject": "🍢", "photo": "guest", "theme": "alley" },
+  "coastal-bike-path": { "scene": "🌊", "subject": "🚲", "photo": "guest", "theme": "coast" },
+  "kids-ocean-center": { "scene": "🐠", "subject": "🐙", "photo": "guest", "theme": "coast" },
+  "night-market": { "scene": "🏮", "subject": "🎐", "photo": "guest", "theme": "alley" },
+  "seafood-street": { "scene": "🦀", "subject": "🦞", "photo": "guest", "theme": "pier" },
+  "yacht-pier": { "scene": "⚓", "subject": "⛵", "photo": "landmark", "theme": "pier" },
+  "old-town-alley-tour": { "scene": "🏘️", "subject": "🐈", "photo": "guest", "theme": "alley" },
+  "beach-cafe": { "scene": "🏖️", "subject": "🍹", "photo": "guest", "theme": "coast" },
+  "scenic-train": { "scene": "🏔️", "subject": "🚂", "photo": "passing", "theme": "coast" },
+  "fishing-village-walk": { "scene": "🏘️", "subject": "🛟", "photo": "landmark", "theme": "pier" },
+  "salt-warehouse-gallery": { "scene": "🏭", "subject": "🖼️", "photo": "guest", "theme": "alley" },
+  "night-sea-promenade": { "scene": "🌙", "subject": "💡", "photo": "guest", "theme": "coast" }
+}

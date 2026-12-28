@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { t } from '../strings'
 
@@ -17,14 +18,36 @@ const DOCK_SLOTS = [
 ] as const
 
 // CMP-FRAME-01. 첫 화면과 정산을 뺀 화면이 함께 쓰는 틀이다. 화면이 바뀌어도 상단바와 하단독은 그대로 있고 가운데만 바뀐다.
+// 상단바와 하단독의 실제 높이를 재서 문서 뿌리의 CSS 변수로 내려 준다. 미니게임 무대가 이 사이를 꽉 채우는 데 쓴다.
 export default function GameFrame({ children }: { children: ReactNode }) {
+  const top = useRef<HTMLElement>(null)
+  const dock = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const measure = () => {
+      root.style.setProperty('--frame-top-actual', `${top.current?.getBoundingClientRect().height ?? 0}px`)
+      root.style.setProperty('--frame-dock-actual', `${dock.current?.getBoundingClientRect().height ?? 0}px`)
+    }
+    measure()
+    root.classList.add('has-frame')
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    if (ro) for (const el of [top.current, dock.current]) if (el) ro.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', measure)
+      root.classList.remove('has-frame')
+      root.style.removeProperty('--frame-top-actual')
+      root.style.removeProperty('--frame-dock-actual')
+    }
+  }, [])
   return (
     <div className="game-frame">
-      <header className="frame-top" aria-label={t('ui.frame.top_label')}>
+      <header ref={top} className="frame-top" aria-label={t('ui.frame.top_label')}>
         {TOP_SLOTS.map((s) => <div key={s.id} className="frame-slot" data-slot={s.id}><span className="frame-slot-name">{t(s.label)}</span></div>)}
       </header>
       <div className="frame-body">{children}</div>
-      <nav className="frame-dock" aria-label={t('ui.frame.dock_label')}>
+      <nav ref={dock} className="frame-dock" aria-label={t('ui.frame.dock_label')}>
         {DOCK_SLOTS.map((s) => <div key={s.id} className="frame-slot" data-slot={s.id}><span className="frame-slot-name">{t(s.label)}</span></div>)}
       </nav>
     </div>

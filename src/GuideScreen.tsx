@@ -3,7 +3,8 @@ import type { CSSProperties } from 'react'
 import PlaceArt from './PlaceArt'
 import MiniHost from './MiniHost'
 import { photoEffect } from './game/photo'
-import { minigameOf, penalizedScore, staminaPenalty } from './game/minigames'
+import { penalizedScore, staminaPenalty } from './game/minigames'
+import { highlightGame, highlightOf } from './game/highlight'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary } from './game/events'
@@ -125,7 +126,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
   const [photos, setPhotos] = useState<Record<string, number | null>>({})
   // 미니게임이 있는 장소 체류이다. 실제로 발동하는지는 그 순간 손님 체력과 지금까지 한 횟수로 정한다.
-  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!minigameOf(places.find((p) => p.id === s.placeId))).map((s) => `${d}-${s.key}`))
+  const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!s.placeId && s.placeId === highlightOf(itinerary, d)).map((s) => `${d}-${s.key}`))
   const cardsOf = (d: number): Card[] =>
     (() => {
       const steps = buildSteps(itinerary, d, places)
@@ -174,7 +175,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
 
   const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null) => {
     const applied = score == null || penalty === 0 ? null : penalizedScore(score, arrivalNow, guest.stamina)
-    playLog.recordMini({ day, placeId: placeId ?? '', score: applied })
+    playLog.recordMini({ day, placeId: placeId ?? '', engine: highlightGame(seed, itinerary, day, places)?.kind, score: applied })
     setPhotos({ ...photos, [key ?? '']: applied })
   }
 
@@ -244,7 +245,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, onF
             {card.photoKey ? (
               <>
                 {(() => {
-                  const mg = minigameOf(places.find((p) => p.id === card.step.placeId))
+                  const mg = highlightGame(seed, itinerary, day, places)
                   return mg ? (
                     <MiniHost
                       game={mg}

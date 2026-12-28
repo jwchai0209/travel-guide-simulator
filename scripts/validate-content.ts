@@ -61,6 +61,21 @@ const fallbackPlaces: string[] = []
 for (const p of places) if (!existsSync(join(root, placeImageDir, p.image))) fallbackPlaces.push(p.id)
 if (fallbackPlaces.length) warnings.push(`장소 그림 파일이 없어 대체 이미지를 쓴다 ${fallbackPlaces.length}곳: ${fallbackPlaces.join(', ')}`)
 
+// 미니게임 장소 스킨. 모든 장소에 스킨이 있고 사진 변형과 달리기 바닥이 올바른 값이어야 한다.
+{
+  const skins = readJson('src/data/miniSkins.json')
+  const placeIds: string[] = readJson('src/data/places.json').map((p: any) => p.id)
+  const photoVariants = ['guest', 'landmark', 'passerby', 'passing']
+  const themes = ['pier', 'coast', 'alley']
+  for (const id of placeIds) if (!skins[id]) errors.push(`미니게임 스킨이 없는 장소 ${id} (miniSkins.json)`)
+  for (const [id, sk] of Object.entries<any>(skins)) {
+    if (!placeIds.includes(id)) errors.push(`miniSkins.json 에 없는 장소 ${id}`)
+    if (!sk.scene || !sk.subject) errors.push(`스킨 ${id} 의 scene 이나 subject 가 비었다`)
+    if (!photoVariants.includes(sk.photo)) errors.push(`스킨 ${id} 의 사진 변형 ${sk.photo}`)
+    if (!themes.includes(sk.theme)) errors.push(`스킨 ${id} 의 달리기 바닥 ${sk.theme}`)
+  }
+}
+
 // 스트링 키. 구조는 src/strings/<언어>/<분류>.json 이다. 분류는 ui와 minigame과 dialogue이다.
 // 언어마다 키가 서로 같아야 하고, 화면 코드가 쓰는 UI 스트링 키가 한국어 파일에 있어야 한다.
 const stringsDir = join(root, 'src/strings')
@@ -96,16 +111,6 @@ if (existsSync(stringsDir)) {
     for (const m of text.matchAll(/['"`]((?:ui|minigame)\.[a-z0-9_.-]+)['"`]/g)) {
       used.add(m[1])
       if (!koKeys.has(m[1])) errors.push(`빠진 ${m[1].split('.')[0] === 'ui' ? 'UI' : '미니게임'} 스트링 키 ${m[1]} (${f})`)
-    }
-    // 미니게임 정의는 장소 식별자로 이름과 규칙 키를 만든다.
-    if (f === 'src/game/minigames.ts') {
-      for (const m of text.matchAll(/^\s*g\('([a-z0-9-]+)'/gm)) {
-        for (const part of ['name', 'rule']) {
-          const key = `minigame.${m[1]}.${part}`
-          used.add(key)
-          if (!koKeys.has(key)) errors.push(`빠진 미니게임 스트링 키 ${key} (${f})`)
-        }
-      }
     }
   }
   for (const k of koKeys) if ((k.startsWith('ui.') || k.startsWith('minigame.')) && !used.has(k)) warnings.push(`쓰지 않는 스트링 키 ${k}`)

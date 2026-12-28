@@ -19,7 +19,7 @@ import type { Settlement } from './settlement'
 export const RUN_RECORD_VERSION = 1
 
 // 시드에서 갈라 쓰는 난수 수열의 이름이다. 서로의 뽑는 횟수에 영향을 받지 않는다.
-export const STREAM = { guest: 'guest', events: 'events', review: 'review' } as const
+export const STREAM = { guest: 'guest', events: 'events', review: 'review', minigame: 'minigame' } as const
 
 export interface RunResult {
   score: number

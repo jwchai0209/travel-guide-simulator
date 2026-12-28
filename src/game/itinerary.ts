@@ -25,6 +25,8 @@ export interface DayPlan {
   picks?: string[]
   returnMode?: string
   rental?: boolean
+  // 그날의 하이라이트 장소이다. 이 장소에 도착하면 미니게임이 한 번 열린다. 없으면 그날은 미니게임이 없다.
+  highlight?: string
 }
 
 // 하룻밤 숙소. 날짜마다 지도에 고정된 숙소(종류와 지역)와 체크아웃 시각을 따로 고른다. 시각은 0시 기준 분 단위이다.

@@ -260,3 +260,26 @@ describe('대화 단계 저장', () => {
     expect(parseSave(JSON.stringify({ ...save, asked: [3] }))).toBeNull()
   })
 })
+
+describe('저장 버전 5 이전과 하이라이트', () => {
+  it('버전 5 저장은 하이라이트 없는 일정으로 읽는다', () => {
+    const save = buildSave(sample('plan'))!
+    const old = JSON.parse(JSON.stringify({ ...save, v: 5 }))
+    const back = parseSave(JSON.stringify(old))!
+    expect(back.v).toBe(SAVE_VERSION)
+    expect(back.itinerary!.days.every((d) => d.highlight === undefined)).toBe(true)
+  })
+  it('하이라이트 장소는 저장했다 읽어도 같다', () => {
+    const save = buildSave(sample('plan'))!
+    const placeId = save.itinerary!.days.flatMap((d) => d.placements)[0]?.placeId
+    if (!placeId) return
+    const it = { ...save.itinerary!, days: save.itinerary!.days.map((d, i) => (i === 0 ? { ...d, highlight: placeId } : d)) }
+    const back = parseSave(JSON.stringify({ ...save, itinerary: it }))!
+    expect(back.itinerary!.days[0].highlight).toBe(placeId)
+  })
+  it('모르는 장소를 하이라이트로 가리키면 쓰지 않는다', () => {
+    const save = buildSave(sample('plan'))!
+    const it = { ...save.itinerary!, days: save.itinerary!.days.map((d, i) => (i === 0 ? { ...d, highlight: 'no-such-place' } : d)) }
+    expect(parseSave(JSON.stringify({ ...save, itinerary: it }))).toBeNull()
+  })
+})
