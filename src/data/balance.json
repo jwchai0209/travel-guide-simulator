@@ -104,6 +104,15 @@
   "memoryGames": {
     "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "successLen": 6, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
   },
+  "dialogue": {
+    "points": { "right": 2, "ok": 1, "wrong": 0 },
+    "paceCount": { "light": 1, "normal": 2, "packed": 3 },
+    "paceCuts": { "light": 70, "normal": 90 },
+    "luggageStamina": 70,
+    "tipPerTrust": 3000,
+    "unlockAt": 4,
+    "trustChoice": { "stamina": 2, "satisfaction": 2, "cost": 0 }
+  },
   "puzzle": {
     "cols": 4,
     "rows": 2,

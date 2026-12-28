@@ -3,7 +3,9 @@ import type { GameEvent } from '../data/events'
 import { pickGuest } from '../data/guests'
 import { places as allPlaces } from '../data/places'
 import type { Guest } from '../data/types'
-import { rollItinerary } from './events'
+import { rollItinerary, withTrustChoices } from './events'
+import { trustOf } from './planDialogue'
+import type { DialoguePick } from './planDialogue'
 import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 import type { Violation } from './itineraryRules'
@@ -38,6 +40,8 @@ export interface RunRecord {
   bonus: ProposalBonus
   picks: PickRecord[]
   minis: MiniPick[]
+  // 추리 대화의 선택 기록이다. 옛 기록에는 없다. 일정과 신뢰가 이 기록에서 나온다.
+  dialogue?: DialoguePick[]
   // 플레이어가 본 결과이다. 검증이 이 값과 다시 계산한 값을 비교한다.
   result: RunResult
 }
@@ -50,6 +54,7 @@ export interface RunInput {
   bonus: ProposalBonus
   picks: PickRecord[]
   minis: MiniPick[]
+  dialogue?: DialoguePick[]
 }
 
 const appVersion = () => (typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev')
@@ -68,9 +73,10 @@ export function replayRun(input: RunInput): Replay | null {
   if (!city) return null
   const places = allPlaces.filter((p) => p.cityId === city.id)
   const guest = pickGuest(undefined, input.round, streamRng(input.seed, STREAM.guest))
-  const rolled = rollItinerary(input.itinerary, guest, places, streamRng(input.seed, STREAM.events))
+  const trust = trustOf(guest, input.dialogue, input.itinerary.days.length)
+  const rolled = withTrustChoices(rollItinerary(input.itinerary, guest, places, streamRng(input.seed, STREAM.events)), trust)
   const out = applyRunEffects(rolled, input.itinerary, guest, input.bonus, input.picks, input.minis)
-  const settlement = settle(input.itinerary, guest, city, places, out, streamRng(input.seed, STREAM.review))
+  const settlement = settle(input.itinerary, guest, city, places, out, streamRng(input.seed, STREAM.review), trust)
   return { guest, rolled, settlement }
 }
 

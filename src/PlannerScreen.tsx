@@ -26,6 +26,9 @@ import { t } from './strings'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import { highlightOf, withHighlights } from './game/highlight'
+import PlanDialogue from './PlanDialogue'
+import { autoPicks, compileDialogue } from './game/planDialogue'
+import type { DialoguePick } from './game/planDialogue'
 import PrefBar from './ui/PrefBar'
 import Face from './ui/Face'
 import runwayLoop from '../assets/mihang/runway-loop.webp?url'
@@ -58,6 +61,8 @@ const CONFLICT_REASON: Record<string, string> = {
 
 const STEP_DESC = ['ui.planner.desc_flight', 'ui.planner.desc_lodging', 'ui.planner.desc_places', 'ui.planner.desc_table', 'ui.planner.desc_review'] as const
 const STEP_KEYS = ['ui.planner.step_flight', 'ui.planner.step_lodging', 'ui.planner.step_places', 'ui.planner.step_table', 'ui.planner.step_review'] as const
+// 일정을 추리 대화로 만든다. 끄면 지도에서 장소를 고르고 시간표를 짜는 직접 조작이 돌아온다(난이도 모드 후보).
+const DIALOGUE_MODE = true
 const STEP_FLIGHT = 0
 const STEP_LODGING = 1
 const STEP_PLACES = 2
@@ -86,9 +91,13 @@ interface Props {
   itinerary: Itinerary
   onChange: (it: Itinerary) => void
   onConfirm: (bonus: ProposalBonus) => void
+  // 판 시드와 추리 대화의 선택 기록이다. 단서는 시드로 정해진다.
+  seed?: number
+  dialogue?: DialoguePick[]
+  onDialogue?: (picks: DialoguePick[]) => void
 }
 
-export default function PlannerScreen({ guest, asked = [], places, itinerary, onChange, onConfirm }: Props) {
+export default function PlannerScreen({ guest, asked = [], places, itinerary, onChange, onConfirm, seed = 0, dialogue = [], onDialogue }: Props) {
   const [step, setStep] = useState(0)
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
@@ -233,6 +242,17 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
     onChange(res.itinerary)
     setNotice('')
   }
+  // 대화 모드에서는 항공권과 숙소와 렌터카가 바뀔 때마다 대화 선택으로 일정을 다시 만든다. 결과가 같으면 아무것도 하지 않는다.
+  const compiledRef = useRef('')
+  useEffect(() => {
+    if (!DIALOGUE_MODE) return
+    const next = compileDialogue(itinerary, dialogue, guest, places)
+    const sig = JSON.stringify(next)
+    if (sig === JSON.stringify(itinerary) || sig === compiledRef.current) return
+    compiledRef.current = sig
+    onChange(next)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itinerary, dialogue])
   const goDay = (i: number) => {
     setSelected(i)
     setNotice('')
@@ -480,19 +500,22 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   )
 
 
+  // 대화 모드에서 세 번째 단계의 이름은 일정 상담이다.
+  const stepKey = (i: number) => (DIALOGUE_MODE && i === STEP_PLACES ? 'ui.planner.step_dialogue' : STEP_KEYS[i])
   const stepBar = (
     <nav className="stepbar" aria-label={t('ui.planner.stepbar_label')}>
-      {STEP_KEYS.map((key, i) => (
-        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} aria-label={t(key)} onClick={() => goStep(i)}>
-          <span className="step-no">{i + 1}</span>
+      {STEP_KEYS.map((key, i) => (DIALOGUE_MODE && i === STEP_TABLE ? null : (
+        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} aria-label={t(stepKey(i))} onClick={() => goStep(i)}>
+          <span className="step-no">{DIALOGUE_MODE && i > STEP_TABLE ? i : i + 1}</span>
         </button>
-      ))}
+      )))}
     </nav>
   )
 
   // 장소 선택 단계에서는 다음 버튼이 다음 날로 넘어간다. 마지막 날에서 누르면 일자별 장소 배치로 간다.
   const lastPlaceDay = dayIndex >= itinerary.days.length - 1
   const goNext = () => {
+    if (DIALOGUE_MODE && step === STEP_PLACES) return goStep(STEP_REVIEW)
     if ((step === STEP_PLACES || step === STEP_TABLE) && !lastPlaceDay) return goDay(dayIndex + 1)
     goStep(step + 1)
   }
@@ -613,6 +636,11 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
     </div>
   )
 
+  // 3단계(대화 모드). 날짜마다 손님의 단서를 듣고 제안을 고른다. 제안이 그날 일정이 된다.
+  const dialogueStep = (
+    <PlanDialogue guest={guest} itinerary={itinerary} places={places} seed={seed} picks={dialogue} onPicks={(p, it) => { onDialogue?.(p); onChange(it) }} onDone={() => goStep(STEP_REVIEW)} />
+  )
+
   // 4단계. 날짜별 표이다. 카드를 0.5초 이상 누르면 옮길 수 있다.
   const tableStep = (
     <div className="planner-full">
@@ -706,7 +734,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
           <ul>
             {rules.conflicts.slice(0, 4).map((c, i) => <li key={`${c.day}-${c.placeId}-${c.code}-${i}`}>
               {t('ui.planner.conflict_item', { day: (c.day ?? 0) + 1, place: shortName(nameOf(c.placeId ?? '')), reason: t(CONFLICT_REASON[c.code] ?? 'ui.planner.conflict_other') })}{' '}
-              <button type="button" className="ghost small" onClick={() => { goStep(STEP_TABLE); goDay(c.day ?? 0) }}>{t('ui.planner.conflict_fix')}</button>
+              <button type="button" className="ghost small" onClick={() => { goStep(DIALOGUE_MODE ? STEP_PLACES : STEP_TABLE); goDay(c.day ?? 0) }}>{t('ui.planner.conflict_fix')}</button>
             </li>)}
           </ul>
         </div>
@@ -736,7 +764,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         )}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
       </div>
-      <button type="button" className="ghost" onClick={() => goStep(STEP_TABLE)}>{t('ui.proposal.edit')}</button>
+      <button type="button" className="ghost" onClick={() => goStep(DIALOGUE_MODE ? STEP_PLACES : STEP_TABLE)}>{t('ui.proposal.edit')}</button>
     </div>
   )
 
@@ -756,10 +784,10 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         <img className="step-stamp" src={STEP_STAMP[step]} alt="" />
         <div className="step-title">
           <div className="step-title-row">
-            <h1>{t(STEP_KEYS[step])}</h1>
+            <h1>{t(stepKey(step))}</h1>
             {stepBar}
           </div>
-          <p>{t(STEP_DESC[step])}</p>
+          <p>{t(DIALOGUE_MODE && step === STEP_PLACES ? 'ui.planner.desc_dialogue' : STEP_DESC[step])}</p>
         </div>
       </div>
       <div ref={bodyRef} className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
@@ -771,12 +799,12 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         {legPanel}
         {step === STEP_FLIGHT && flightStep}
         {step === STEP_LODGING && lodgingStepView}
-        {step === STEP_PLACES && placesStep}
-        {step === STEP_TABLE && tableStep}
+        {step === STEP_PLACES && (DIALOGUE_MODE ? dialogueStep : placesStep)}
+        {step === STEP_TABLE && !DIALOGUE_MODE && tableStep}
         {step === STEP_REVIEW && reviewStep}
-        {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { onChange(withHighlights(autoFill(itinerary, guest, places))); setNotice('') }}>{t('ui.planner.autofill')}</button>}
+        {TEST_TOOLS && step >= STEP_PLACES && <button type="button" className="ghost" title={t('ui.planner.autofill_title')} onClick={() => { if (DIALOGUE_MODE) { const picks = autoPicks(itinerary, guest, places, 'best'); onDialogue?.(picks); onChange(compileDialogue(itinerary, picks, guest, places)) } else onChange(withHighlights(autoFill(itinerary, guest, places))); setNotice('') }}>{t('ui.planner.autofill')}</button>}
       </div>
-      {(step === STEP_PLACES || step === STEP_TABLE) && dayDock}
+      {!DIALOGUE_MODE && (step === STEP_PLACES || step === STEP_TABLE) && dayDock}
       {step === STEP_REVIEW && blocked && <p className="cta-block-note" role="status">{t('ui.planner.cta_blocked', { count: rules.conflicts.length })}</p>}
       {step === STEP_REVIEW && <Cta onClick={ctaAction} disabled={blocked}>{ctaLabel}</Cta>}
     </main>

@@ -39,6 +39,8 @@ export interface Settlement {
   baseFee: number
   // 인원 곱하기 등급별 팁이다.
   tipFee: number
+  // 추리 대화에서 쌓은 신뢰가 더한 팁이다. 신뢰 1점마다 balance.json 의 dialogue.tipPerTrust 이다.
+  trustTip: number
   fee: number
   review: string
 }
@@ -64,7 +66,7 @@ export function pickReview(guest: Guest, grade: Grade, rnd: Rng = Math.random): 
 
 export const gradeOf = (score: number): Grade => GRADE_CUTS.find(([, cut]) => score >= cut)?.[0] ?? 'F'
 
-export function settle(it: Itinerary, guest: Guest, city: City, places: Place[], rolled: Record<string, GameEvent[]>, rnd: Rng = Math.random): Settlement {
+export function settle(it: Itinerary, guest: Guest, city: City, places: Place[], rolled: Record<string, GameEvent[]>, rnd: Rng = Math.random, trust = 0): Settlement {
   const satisfaction = satisfactionTimeline(it, guest, places)
   let evSat = 0
   const dayEv = it.days.map((day, d) => day.placements.flatMap((pl) => rolled[eventKey(d, pl.placeId)] ?? []).reduce((a, e) => a + e.stamina, 0))
@@ -93,9 +95,10 @@ export function settle(it: Itinerary, guest: Guest, city: City, places: Place[],
   const grade = gradeOf(score)
   const baseFee = Math.round(guest.partySize * FEE_PER_PERSON_FIXED * FEE_FIXED_RATE[grade])
   const tipFee = guest.partySize * FEE_TIP_PER_PERSON[grade]
+  const trustTip = Math.max(0, trust) * balance.dialogue.tipPerTrust
   // 궁합 계수는 정산에만 쓰고 화면에 공개하지 않는다.
   const unit = balance.settlement.feeRoundUnit
-  const rawFee = Math.round(((baseFee + tipFee) * (city.guestAffinity[guest.id] ?? 1)) / unit) * unit
+  const rawFee = Math.round(((baseFee + tipFee + trustTip) * (city.guestAffinity[guest.id] ?? 1)) / unit) * unit
   const fee = Math.min(rawFee, Math.floor((budgetTotal(guest) * balance.settlement.feeCapRatio) / unit) * unit)
-  return { days, score, grade, overBudget, planPenalty, planBonus, budgetPenalty, staminaPenalty, baseFee, tipFee, fee, review: pickReview(guest, grade, rnd) }
+  return { days, score, grade, overBudget, planPenalty, planBonus, budgetPenalty, staminaPenalty, baseFee, tipFee, trustTip, fee, review: pickReview(guest, grade, rnd) }
 }

@@ -138,6 +138,25 @@
 | memoryGames.sequence.flashMs | 300 | 등이 켜져 있는 시간(ms) |
 | memoryGames.sequence.gapMs | 80 | 등과 등 사이의 쉬는 시간(ms) |
 
+## dialogue
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| dialogue.points.right | 2 | 추리 대화에서 정답(취향과 체력 모두 맞음)을 고르면 쌓이는 신뢰 |
+| dialogue.points.ok | 1 | 무난한 답(취향이나 체력 중 하나만 맞음)을 고르면 쌓이는 신뢰 |
+| dialogue.points.wrong | 0 | 오답을 고르면 쌓이는 신뢰 |
+| dialogue.paceCount.light | 1 | 가볍게 다니는 제안이 하루에 넣는 장소 수 |
+| dialogue.paceCount.normal | 2 | 보통으로 다니는 제안이 하루에 넣는 장소 수 |
+| dialogue.paceCount.packed | 3 | 빡빡하게 다니는 제안이 하루에 넣는 장소 수 |
+| dialogue.paceCuts.light | 70 | 손님 체력이 이 값보다 낮으면 가볍게 다니는 것이 어울린다 |
+| dialogue.paceCuts.normal | 90 | 손님 체력이 이 값보다 낮으면 보통으로 다니는 것이 어울린다. 이 값 이상이면 빡빡하게 |
+| dialogue.luggageStamina | 70 | 손님 체력이 이 값보다 낮거나 세 명 이상이면 첫날 숙소에 짐부터 맡기는 것이 어울린다 |
+| dialogue.tipPerTrust | 3000 | 신뢰 1점마다 정산 팁에 더하는 금액(원) |
+| dialogue.unlockAt | 4 | 신뢰가 이 값 이상이면 부정 이벤트에 손님이 믿고 따라 주는 선택지가 열린다 |
+| dialogue.trustChoice.stamina | 2 | 손님이 믿고 따라 주는 선택지의 체력 변화 |
+| dialogue.trustChoice.satisfaction | 2 | 손님이 믿고 따라 주는 선택지의 만족도 변화 |
+| dialogue.trustChoice.cost | 0 | 손님이 믿고 따라 주는 선택지의 비용 변화 |
+
 ## puzzle
 
 | 키 | 값 | 설명 |

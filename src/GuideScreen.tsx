@@ -7,7 +7,9 @@ import { penalizedScore, staminaPenalty } from './game/minigames'
 import { highlightGame, highlightOf } from './game/highlight'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
-import { eventKey, rollItinerary } from './game/events'
+import { eventKey, rollItinerary, withTrustChoices } from './game/events'
+import { trustOf } from './game/planDialogue'
+import type { DialoguePick } from './game/planDialogue'
 import { streamRng } from './game/rng'
 import { applyRunEffects } from './game/runEffects'
 import type { MiniPick, PickRecord } from './game/runEffects'
@@ -38,6 +40,8 @@ interface Props {
   bonus: ProposalBonus
   // 판 시드이다. 이벤트를 이 시드로 굴려서 같은 시드는 같은 이벤트가 나온다.
   seed: number
+  // 추리 대화의 선택 기록이다. 없으면 신뢰는 0이다.
+  dialogue?: DialoguePick[]
   onFinish: (rolled: Record<string, GameEvent[]>, picks: PickRecord[], minis: MiniPick[]) => void
 }
 
@@ -117,10 +121,11 @@ function PickupParty({ sheets, label }: { sheets: string[]; label: string }) {
   )
 }
 
-export default function GuideScreen({ guest, places, itinerary, bonus, seed, onFinish }: Props) {
+export default function GuideScreen({ guest, places, itinerary, bonus, seed, dialogue, onFinish }: Props) {
   const [day, setDay] = useState(0)
   const [cursor, setCursor] = useState(0)
-  const [rolled] = useState(() => rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)))
+  const trust = trustOf(guest, dialogue, itinerary.days.length)
+  const [rolled] = useState(() => withTrustChoices(rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)), trust))
   // 선택 기록. 키는 이벤트 카드 키이고 값은 선택지 id이다.
   const [chosen, setChosen] = useState<Record<string, string>>({})
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.

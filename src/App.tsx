@@ -13,6 +13,7 @@ import TalkScreen from './TalkScreen'
 import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
 import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
+import type { DialoguePick } from './game/planDialogue'
 import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
 import { newSeed, streamRng } from './game/rng'
@@ -65,6 +66,8 @@ export default function App() {
   const [minis, setMinis] = useState<MiniPick[]>([])
   // 손님과의 대화에서 물어본 화제이다.
   const [asked, setAsked] = useState<string[]>([])
+  // 추리 대화에서 날짜마다 고른 제안이다. 일정과 신뢰가 이 기록에서 나온다.
+  const [dialogue, setDialogue] = useState<DialoguePick[]>([])
   // 지난 접속에서 저장된 판이다. 제목 화면에서 이어할 수 있다.
   const [saved, setSaved] = useState<SavedGame | null>(() => loadSave())
 
@@ -80,9 +83,9 @@ export default function App() {
 
   // 판이 바뀔 때마다 저장한다. 제목 화면과 비교 화면은 저장하지 않는다. 저장은 정산 뒤 다시 하기를 누를 때 지운다.
   useEffect(() => {
-    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled, seed, picks, minis, asked })
+    const s = buildSave({ screen, round, guest, cityId: city?.id ?? null, itinerary, bonus, rolled, seed, picks, minis, asked, dialogue })
     if (s) writeSave(s)
-  }, [screen, round, guest, city, itinerary, bonus, rolled, seed, picks, minis, asked])
+  }, [screen, round, guest, city, itinerary, bonus, rolled, seed, picks, minis, asked, dialogue])
 
   // 저장된 판을 이어 한다. 가이드 진행 중이던 판은 가이드 진행을 처음부터 다시 한다.
   const resumeGame = (s: SavedGame) => {
@@ -97,6 +100,7 @@ export default function App() {
     setPicks(s.picks)
     setMinis(s.minis)
     setAsked(s.asked)
+    setDialogue(s.dialogue)
     setScreen(s.screen)
     setSaved(null)
   }
@@ -151,7 +155,7 @@ export default function App() {
             <RequestPanel key={c.id} title={c.name}>
               <CityReel places={places.filter((p) => p.cityId === c.id)} />
               <p>{c.description}</p>
-              <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setAsked([]); setScreen('talk') }}>{t('ui.city.pick')}</button>
+              <button type="button" className="desk-pick" onClick={() => { setCity(c); setItinerary(createItinerary()); setAsked([]); setDialogue([]); setScreen('talk') }}>{t('ui.city.pick')}</button>
             </RequestPanel>
           ))}
           {candidates.map((c) => (
@@ -177,14 +181,17 @@ export default function App() {
           asked={asked}
           places={places.filter((p) => p.cityId === city.id)}
           itinerary={itinerary}
+          seed={seed}
+          dialogue={dialogue}
+          onDialogue={setDialogue}
           onChange={setItinerary}
           onConfirm={(b) => { setBonus(b); playLog.recordPlan(itinerary); setScreen('guide') }}
         />
     )
   } else if (screen === 'guide' && guest && city && itinerary) {
-    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} seed={seed} onFinish={(r, p, m) => { setRolled(r); setPicks(p); setMinis(m); setScreen('summary') }} />
+    body = <GuideScreen guest={guest} city={city} places={places.filter((p) => p.cityId === city.id)} itinerary={itinerary} bonus={bonus} seed={seed} dialogue={dialogue} onFinish={(r, p, m) => { setRolled(r); setPicks(p); setMinis(m); setScreen('summary') }} />
   } else if (screen === 'summary' && guest && city && itinerary) {
-    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} run={{ seed, round, cityId: city.id, itinerary, bonus, picks, minis }} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); clearSave(); setSaved(null); setScreen('title') }} />
+    body = <SummaryScreen guest={guest} city={city} places={places} itinerary={itinerary} rolled={rolled} run={{ seed, round, cityId: city.id, itinerary, bonus, picks, minis, dialogue }} onRestart={() => { playLog.begin('normal', 'summary.restart', { fromRestart: true }); clearSave(); setSaved(null); setScreen('title') }} />
   } else if (screen === 'compare') {
     body = <CompareScreen onBack={() => setScreen('title')} />
   } else {

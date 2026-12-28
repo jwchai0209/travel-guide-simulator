@@ -283,3 +283,18 @@ describe('저장 버전 5 이전과 하이라이트', () => {
     expect(parseSave(JSON.stringify({ ...save, itinerary: it }))).toBeNull()
   })
 })
+
+describe("추리 대화 선택 저장", () => {
+  it("대화 선택은 저장했다 읽어도 같고 옛 저장은 빈 목록으로 읽는다", () => {
+    const save = buildSave({ ...sample("plan"), dialogue: [{ day: 0, choice: "a1" }, { day: 1, choice: "ma2" }] })!
+    expect(parseSave(JSON.stringify(save))!.dialogue).toEqual([{ day: 0, choice: "a1" }, { day: 1, choice: "ma2" }])
+    const old = JSON.parse(JSON.stringify(save))
+    delete old.dialogue
+    expect(parseSave(JSON.stringify(old))!.dialogue).toEqual([])
+  })
+  it("모양이 틀린 대화 선택은 쓰지 않는다", () => {
+    const save = buildSave(sample("plan"))!
+    expect(parseSave(JSON.stringify({ ...save, dialogue: [{ day: "x", choice: 1 }] }))).toBeNull()
+    expect(parseSave(JSON.stringify({ ...save, dialogue: [{ day: 0, choice: "a1", highlight: "no-such" }] }))).toBeNull()
+  })
+})

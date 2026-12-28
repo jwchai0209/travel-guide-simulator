@@ -1,0 +1,40 @@
+{
+  "scenes": [
+    {
+      "id": "arrive",
+      "role": "arrive",
+      "groups": [
+        { "id": "a1", "tags": ["rest", "nature", "family"] },
+        { "id": "a2", "tags": ["food", "shopping", "experience"] },
+        { "id": "a3", "tags": ["photo", "history"] }
+      ]
+    },
+    {
+      "id": "mid_a",
+      "role": "mid",
+      "groups": [
+        { "id": "ma1", "tags": ["rest", "food", "family"] },
+        { "id": "ma2", "tags": ["photo", "nature", "experience"] },
+        { "id": "ma3", "tags": ["history", "shopping"] }
+      ]
+    },
+    {
+      "id": "mid_b",
+      "role": "mid",
+      "groups": [
+        { "id": "mb1", "tags": ["nature", "photo"] },
+        { "id": "mb2", "tags": ["food", "history", "family"] },
+        { "id": "mb3", "tags": ["experience", "shopping", "rest"] }
+      ]
+    },
+    {
+      "id": "last",
+      "role": "last",
+      "groups": [
+        { "id": "l1", "tags": ["rest", "family", "food"] },
+        { "id": "l2", "tags": ["photo", "shopping", "nature"] },
+        { "id": "l3", "tags": ["history", "experience"] }
+      ]
+    }
+  ]
+}

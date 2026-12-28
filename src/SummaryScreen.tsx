@@ -8,6 +8,7 @@ import * as playLog from './game/playLog'
 import type { City, Guest, Place } from './data/types'
 import { streamRng } from './game/rng'
 import { STREAM, buildRunRecord } from './game/runRecord'
+import { trustOf } from './game/planDialogue'
 import type { RunInput } from './game/runRecord'
 import { t } from './strings'
 import GrowthPanel from './GrowthPanel'
@@ -29,7 +30,7 @@ interface Props {
 
 export default function SummaryScreen({ guest, city, places, itinerary, rolled, run, onRestart }: Props) {
   const ticket = ticketOf(itinerary)
-  const [result] = useState(() => settle(itinerary, guest, city, places, rolled, streamRng(run.seed, STREAM.review)))
+  const [result] = useState(() => settle(itinerary, guest, city, places, rolled, streamRng(run.seed, STREAM.review), trustOf(guest, run.dialogue, itinerary.days.length)))
   // 정산에 도달하면 프로필에 한 번 반영한다. 같은 판은 한 번만 센다.
   const [growth] = useState(() => recordRun(buildRunFacts({ key: `${run.seed}:${run.round}`, at: new Date().toISOString(), guest, itinerary, result, minis: run.minis })))
   // 정산에 도달하면 게임 결과를 저장하고 세션을 완료로 표시한다.
@@ -59,6 +60,7 @@ export default function SummaryScreen({ guest, city, places, itinerary, rolled, 
           <ReceiptLine label={t('ui.summary.score_label')} value={String(result.score)} />
           <ReceiptLine label={t('ui.summary.base_label')} value={formatWon(result.baseFee)} />
           <ReceiptLine label={t('ui.summary.tip_label')} value={formatWon(result.tipFee)} />
+          {result.trustTip > 0 && <ReceiptLine label={t('ui.summary.trust_tip_label')} value={formatWon(result.trustTip)} />}
           {result.overBudget && <ReceiptLine label={t('ui.summary.budget_cut')} value={`-${result.budgetPenalty}`} />}
           {result.staminaPenalty > 0 && <ReceiptLine label={t('ui.summary.stamina_cut')} value={`-${result.staminaPenalty}`} />}
           <ReceiptLine strong label={t('ui.summary.fee_label')} value={formatWon(result.fee)} />

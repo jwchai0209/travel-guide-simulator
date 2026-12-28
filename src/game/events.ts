@@ -3,6 +3,7 @@ import { events, kindOf } from '../data/events'
 import type { EventKind, GameEvent } from '../data/events'
 import type { Guest, Place } from '../data/types'
 import type { Rng } from './rng'
+import { t } from '../strings'
 import { endMinute, extensionMinutes, sortedPlacements, staminaTimeline } from './itinerary'
 import type { Itinerary, Placement } from './itinerary'
 
@@ -105,3 +106,13 @@ export function rollItinerary(it: Itinerary, guest: Guest, places: Place[], rnd:
 }
 
 export const eventKey = (day: number, placeId: string) => `${day}-${placeId}`
+
+// 신뢰가 충분하면 부정 이벤트에 손님이 믿고 따라 주는 선택지가 하나 더 생긴다. 굴린 결과에 덧붙여서 저장과 재현이 같은 선택지를 본다.
+export const TRUST_CHOICE_ID = 'trust'
+export function withTrustChoices(rolled: Record<string, GameEvent[]>, trust: number): Record<string, GameEvent[]> {
+  if (trust < balance.dialogue.unlockAt) return rolled
+  const extra = { id: TRUST_CHOICE_ID, label: t('dialogue.plan.trust_choice'), ...balance.dialogue.trustChoice }
+  return Object.fromEntries(
+    Object.entries(rolled).map(([k, list]) => [k, list.map((e) => (kindOf(e.tier) === 'negative' && !e.choices.some((c) => c.id === TRUST_CHOICE_ID) ? { ...e, choices: [...e.choices, extra] } : e))]),
+  )
+}

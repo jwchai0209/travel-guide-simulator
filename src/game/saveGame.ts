@@ -7,6 +7,7 @@ import type { Itinerary } from './itinerary'
 import type { ProposalBonus } from './proposal'
 import { hashSeed } from './rng'
 import type { MiniPick, PickRecord } from './runEffects'
+import type { DialoguePick } from './planDialogue'
 
 // 진행 중인 판을 이 브라우저에 저장한다. 새로 고쳐도 같은 자리에서 이어 한다.
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
@@ -33,6 +34,8 @@ export interface SavedGame {
   minis: MiniPick[]
   // 손님과의 대화에서 물어본 화제이다.
   asked: string[]
+  // 추리 대화의 선택 기록이다. 옛 저장에는 없고 빈 목록으로 읽는다.
+  dialogue: DialoguePick[]
 }
 
 export interface SaveInput {
@@ -47,6 +50,7 @@ export interface SaveInput {
   picks: PickRecord[]
   minis: MiniPick[]
   asked?: string[]
+  dialogue?: DialoguePick[]
 }
 
 export interface SaveContext {
@@ -85,6 +89,7 @@ export function buildSave(input: SaveInput, now = new Date()): SavedGame | null 
     picks: input.picks,
     minis: input.minis,
     asked: input.asked ?? [],
+    dialogue: input.dialogue ?? [],
   }
 }
 
@@ -170,6 +175,8 @@ export function parseSave(raw: string | null, ctx: SaveContext = defaultContext(
   // 대화 단계 저장은 화제만 기억한다. 없으면 빈 목록이다.
   if (s.asked === undefined) s = { ...s, asked: [] }
   if (!isStrArray(s.asked)) return null
+  if (s.dialogue === undefined) s = { ...s, dialogue: [] }
+  if (!Array.isArray(s.dialogue) || !s.dialogue.every((p) => !!p && typeof p === 'object' && isNum(p.day) && isStr(p.choice) && (p.highlight === undefined || (isStr(p.highlight) && ctx.placeIds.has(p.highlight))))) return null
   const needsPlan = s.screen === 'plan' || s.screen === 'guide' || s.screen === 'summary'
   if (s.screen === 'talk' && (!s.cityId || !ctx.cityIds.has(s.cityId))) return null
   if (needsPlan && (!s.cityId || !ctx.cityIds.has(s.cityId) || !itineraryOk(s.itinerary, ctx))) return null

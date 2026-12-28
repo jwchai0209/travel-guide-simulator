@@ -426,3 +426,16 @@
 .highlight-pick .field-note { flex: 1 1 100%; margin: 0; }
 .highlight-pick button { color: var(--ink); background: var(--cream-3); border: 2px solid var(--paper-line); box-shadow: none; }
 .highlight-pick button.on { color: var(--orange-ink); background: var(--orange); border-color: var(--orange); }
+
+/* 추리 대화로 일정을 만드는 단계. 날짜마다 단서와 제안과 반응이 이어진다. */
+.plan-dialogue { display: grid; gap: 12px; }
+.pd-day { display: grid; gap: 8px; padding: 10px; border-radius: var(--radius); background: rgba(255, 255, 255, 0.06); border: 2px solid var(--glass-line); }
+.pd-day.current { border-color: var(--orange); background: rgba(255, 255, 255, 0.1); }
+.pd-day-title { margin: 0; font-size: 1.05rem; color: var(--led); }
+.pd-choices { display: grid; gap: 8px; }
+.pd-grade { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; background: var(--sea-700, #1f5870); color: var(--cream); }
+.pd-grade.right { background: var(--ok); }
+.pd-grade.ok { background: var(--low); color: #3a2408; }
+.pd-grade.wrong { background: var(--danger); }
+.pd-redo { justify-self: end; }
+.pd-trust { display: grid; gap: 8px; }
