@@ -200,3 +200,7 @@ Asset Sync 는 파일 시각이 아니라 내용을 비교해 반영한다. 체�
 ## 2026-12-23 아홉 번째 변경
 
 성장 1단계를 넣었다. 판이 끝나면 프로필(이 브라우저 저장, 키 travel-guide-simulator.profile)에 경험치와 평판과 가이드비와 업적이 쌓인다. 레벨은 최대 30이고 필요 경험치는 레벨 n에서 50 더하기 10 곱하기 n이다. 가이드비는 손님 한 명당 고정비 1만 원에 등급별 팁을 더한 값이다. 잔액에는 레벨별 상한이 있다. 업적 20개는 src/data/achievements.json 표로 관리한다. 값은 balance.json 의 growth 와 settlement.fee 에 있다. 정산 화면 아래에 성장 요약이 보이고 단추는 메인으로이다.
+
+## 2026-12-28 첫 번째 변경
+
+Claude Code 훅과 일관성 검사를 넣었다. `.claude/settings.json`에 훅 3종이 등록되어 있고 스크립트는 `.claude/hooks`에 있다. 세션을 시작하면 현재 상황을 요약하고 압축 전에 상태를 저장하며 `git commit` 전에 tsc와 lint와 validate와 consistency를 돌려 실패하면 커밋을 막는다. `npm run consistency` 는 결정 문서와 데이터와 생성 문서가 어긋나는지 본다. 문서와 보고서만 바뀐 커밋은 검사를 건너뛴다.

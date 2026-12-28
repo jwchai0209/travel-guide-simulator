@@ -13,7 +13,8 @@
     "test": "vitest run",
     "balance-doc": "node scripts/build-balance-doc.mjs",
     "screen-doc": "node scripts/build-screen-inventory.mjs",
-    "sync-assets": "node scripts/sync-assets.mjs"
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "consistency": "node scripts/check-consistency.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

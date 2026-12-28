@@ -43,8 +43,8 @@
 | itinerary.slotMinutes | 30 | 체류 시간을 늘리고 줄이는 칸 하나의 길이(분) |
 | itinerary.dayStartMinute | 360 | 하루 일정이 시작하는 시각(0시부터 분) |
 | itinerary.dayEndMinute | 1380 | 하루 일정이 끝나는 시각(0시부터 분) |
-| itinerary.outOfHoursPenalty | 12 | 적합 구간 밖 장소마다 만족도에서 빼는 값 |
-| itinerary.inBestHoursBonus | 2 | 적합 구간 안 장소마다 만족도에 더하는 값 |
+| itinerary.outOfHoursPenalty | 12 | 적합 시간대 밖 장소마다 만족도에서 빼는 값 |
+| itinerary.inBestHoursBonus | 2 | 적합 시간대 안 장소마다 만족도에 더하는 값 |
 | itinerary.requiredMissingPenalty | 20 | 빠진 필수 장소마다 만족도에서 빼는 값 |
 | itinerary.luggagePenalty | 2 | 짐을 든 채 도착한 장소마다 만족도에서 빼는 기본값. 이동 수단 계수를 곱한다 |
 | itinerary.earlyCheckInAdvance | 120 | 얼리 체크인으로 보는 기준 시간(분) |
@@ -114,24 +114,102 @@
 
 | 키 | 값 | 설명 |
 |---|---|---|
+| minigames.maxSecs | 30 | 미니게임 한 판의 시간 상한(초). 놀이가 올라온 뒤부터 세며 닿으면 현재 상태로 끝내고 부분 점수를 준다 |
+| minigames.hiddenLimitSecs | 60 | 화면이 숨겨진 시간이 이 값을 넘으면 건너뛰기로 처리한다(초) |
 | minigames.attempts | 5 | 미니게임 한 판의 시도 횟수 |
 | minigames.points | 20 | 성공 한 번의 점수 |
 | minigames.fullRatio | 0.6 | 점수 계수가 1인 체력 비율. 장소 도착 시 체력이 손님 체력의 이 비율 이상이다 |
 | minigames.lowRatio | 0.3 | 체력이 충분 비율 아래이고 이 비율 이상이면 낮음 계수를 쓴다 |
 | minigames.lowFactor | 0.8 | 체력이 낮을 때의 점수 계수 |
 | minigames.veryLowFactor | 0.5 | 체력이 낮음 비율 아래이고 0보다 클 때의 점수 계수. 체력이 0 이하이면 점수를 얻지 못한다 |
-| minigames.shutterHalf | 0.12 | 셔터형 성공 범위의 반폭. 화면 폭을 1로 본다 |
-| minigames.shutterPeriodMs | 1800 | 셔터형 대상이 한 번 왕복하는 시간(ms) |
+| minigames.shutterHalf | 0.2 | 셔터형 성공 범위의 반폭. 화면 폭을 1로 본다 |
+| minigames.shutterPeriodMs | 2400 | 셔터형 대상이 한 번 왕복하는 시간(ms) |
 | minigames.swipeMinDistance | 30 | 스와이프로 인정하는 최소 이동 거리(픽셀) |
+
+## memoryGames
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| memoryGames.card.pairs | 6 | 카드 짝 맞추기의 짝 수 |
+| memoryGames.card.secs | 25 | 카드 짝 맞추기 제한 시간(초) |
+| memoryGames.card.mismatchMs | 700 | 짝이 아닐 때 카드를 보여 주는 시간(ms) |
+| memoryGames.card.foundShare | 0.6 | 점수에서 찾은 짝이 차지하는 비율. 나머지는 모두 찾았을 때 남은 시간으로 받는다 |
+| memoryGames.sequence.lamps | 6 | 순서 따라 하기의 등 개수 |
+| memoryGames.sequence.startLen | 3 | 처음 보여 주는 순서의 길이 |
+| memoryGames.sequence.maxLen | 10 | 맞춰야 하는 가장 긴 순서 |
+| memoryGames.sequence.successLen | 6 | 성공으로 치는 순서 길이. 30초 안에 닿을 수 있는 길이로 둔다 |
+| memoryGames.sequence.maxMistakes | 2 | 이 횟수만큼 틀리면 끝난다 |
+| memoryGames.sequence.flashMs | 300 | 등이 켜져 있는 시간(ms) |
+| memoryGames.sequence.gapMs | 80 | 등과 등 사이의 쉬는 시간(ms) |
+
+## menu
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| menu.secs | 20 | 메뉴판 고르기 제한 시간(초) |
+| menu.pages | 3 | 메뉴판 쪽 수 |
+| menu.perPage | 6 | 한 쪽에 있는 음식 수 |
+| menu.timeShare | 40 | 점수에서 남은 시간이 차지하는 몫 |
+| menu.wrongPenalty | 10 | 틀린 음식을 누를 때마다 깎는 점수 |
+| menu.floor | 30 | 찾았을 때의 최저 점수 |
+
+## puzzle
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| puzzle.cols | 4 | 조각 퍼즐의 열 수 |
+| puzzle.rows | 2 | 조각 퍼즐의 행 수 |
+| puzzle.secs | 25 | 조각 퍼즐 제한 시간(초) |
+| puzzle.foundShare | 0.6 | 점수에서 제자리 조각이 차지하는 비율. 나머지는 모두 맞췄을 때 남은 시간으로 받는다 |
+| puzzle.maxFixed | 1 | 섞은 직후 제자리에 있어도 되는 조각의 최대 수 |
+
+## runner
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| runner.secs | 26 | 탑뷰 달리기 제한 시간(초) |
+| runner.runSecs | 14 | 한 번도 안 부딪히고 달릴 때 목적지까지 걸리는 시간(초) |
+| runner.rows | 12 | 장애물 줄 수 |
+| runner.view | 0.3 | 화면에 보이는 앞쪽 거리(진행 비율) |
+| runner.courseEnd | 0.9 | 마지막 장애물 줄의 위치(진행 비율) |
+| runner.doubleChance | 0.5 | 한 줄에 장애물이 두 개 나올 확률 |
+| runner.laneSpeed | 7 | 줄을 옮길 때 몸이 움직이는 속도(줄 수 초당) |
+| runner.obsHalfY | 0.022 | 장애물의 세로 반폭(진행 비율) |
+| runner.playerHalfY | 0.018 | 몸의 세로 반폭(진행 비율) |
+| runner.obsHalfW | 0.42 | 장애물의 가로 반폭(줄 폭 기준) |
+| runner.playerHalfW | 0.3 | 몸의 가로 반폭(줄 폭 기준) |
+| runner.slowFactor | 0.5 | 부딪힌 뒤 속도 배율 |
+| runner.slowSecs | 1 | 부딪힌 뒤 느려지는 시간(초) |
+| runner.hitPenalty | 15 | 부딪힌 횟수당 감점 |
+| runner.arrivedFloor | 40 | 도착했을 때 최저 점수 |
+| runner.partialMax | 70 | 도착하지 못했을 때 최대 점수(간 거리 비율에 곱함) |
+
+## talk
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| talk.maxAsks | 4 | 손님에게 물을 수 있는 화제 수 |
+| talk.clueAt | 2 | 숨은 장소 단서가 나오는 질문 순서 |
+
+## fruitMerge
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| fruitMerge.drops | 15 | 과일 합치기에서 떨어뜨릴 수 있는 횟수 |
+| fruitMerge.target | 5 | 만들어야 하는 목표 단계 |
+| fruitMerge.weights | [5,3,2] | 새로 나오는 과일이 1단계 2단계 3단계일 가중치 |
 
 ## 해산물 찾기
 
 | 키 | 값 | 설명 |
 |---|---|---|
-| seafood.count | 3 | 찾아야 하는 해산물 수 |
-| seafood.secs | 20 | 제한 시간(초) |
+| seafood.count | 5 | 찾아야 하는 해산물 수 |
+| seafood.secs | 24 | 찾는 시간(초). 미리보기 시간은 포함하지 않는다 |
+| seafood.previewSecs | 3 | 시작 전에 대상 해산물 이름을 보여 주는 시간(초) |
 | seafood.wrongPenalty | 3 | 틀렸을 때 깎이는 시간(초) |
-| seafood.hintAfter | 7 | 힌트가 나오기까지 걸리는 시간(초) |
+| seafood.hintAfter | 8 | 새로 찾지 못한 채 이 시간이 지나면 대상 이름을 다시 보여 준다(초) |
+| seafood.hintShowSecs | 1.5 | 다시 보여 주는 시간(초) |
+| seafood.foundShare | 0.6 | 점수에서 찾은 개수가 차지하는 비율. 나머지는 모두 찾았을 때 남은 시간으로 받는다 |
 
 ## 최종 제안서
 
@@ -148,10 +226,3 @@
 | 키 | 값 | 설명 |
 |---|---|---|
 | rounds.generousRounds | 3 | 손님 예산이 넉넉하게 나오는 회차 수 |
-
-## 손님
-
-| 키 | 값 | 설명 |
-|---|---|---|
-| guests.mustPerDay | 1 | 날마다 뽑는 필수 장소 수 |
-| guests.mustDays | 6 | 필수 장소를 뽑는 날 수 |

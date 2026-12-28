@@ -29,3 +29,6 @@ dist-ssr
 .env
 .env.local
 e2e/out
+
+# Claude Code 세션 상태. 압축 직전에 훅이 쓰고 읽은 뒤 지운다.
+.claude/session-state.json
