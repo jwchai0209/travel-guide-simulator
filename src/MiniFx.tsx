@@ -4,6 +4,7 @@ import { MINI_HIDDEN_LIMIT_MS, MINI_MAX_MS, newClock, remainingSecs, tickClock }
 import { MiniFxContext } from './miniFxContext'
 import type { MiniFx } from './miniFxContext'
 import { t } from './strings'
+import type { MiniEnd } from './game/playLog'
 
 
 interface Cue {
@@ -28,7 +29,7 @@ function loadAll(urls: string[], limitMs: number): Promise<void> {
 }
 const INTRO_GO_MS = 600
 
-export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { title: string; preload?: string[]; onDone: (score: number) => void; onSkip: () => void; children: ReactNode }) {
+export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { title: string; preload?: string[]; onDone: (score: number, info?: MiniEnd) => void; onSkip: () => void; children: ReactNode }) {
   const [playing, setPlaying] = useState(false)
   const [cues, setCues] = useState<Cue[]>([])
   const [expired, setExpired] = useState(false)
@@ -40,6 +41,7 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
   const resumeRef = useRef<() => void>(() => {})
   const [paused, setPaused] = useState(false)
   const expiredRef = useRef(false)
+  const successRef = useRef(false)
   const nextId = useRef(1)
   const skipRef = useRef(onSkip)
   useEffect(() => { skipRef.current = onSkip })
@@ -126,6 +128,7 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
   const end = useCallback((success: boolean, res?: { text: string; score: number }) => {
     if (ended.current) return
     ended.current = true
+    successRef.current = success
     if (res) setResult(res)
     if (!expiredRef.current) show('end', success ? t('minigame.flow.success') : t('minigame.flow.fail'), success ? 'good' : 'plain', 900)
   }, [show])
@@ -155,7 +158,7 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
           <div className="mini-modal-card">
             <p className="mini-result">{result.text}</p>
             <strong className="mini-modal-score">{result.score}</strong>
-            <button type="button" className="cta photo-tap" disabled={applied} data-boundary="true" onClick={() => { if (applyRef.current) return; applyRef.current = true; setApplied(true); onDone(result.score) }}>{t('minigame.common.apply')}</button>
+            <button type="button" className="cta photo-tap" disabled={applied} data-boundary="true" onClick={() => { if (applyRef.current) return; applyRef.current = true; setApplied(true); onDone(result.score, { reason: expiredRef.current ? 'timeout' : successRef.current ? 'clear' : 'partial', ms: Math.round(clockRef.current.activeMs) }) }}>{t('minigame.common.apply')}</button>
           </div>
         </div>
       )}

@@ -16,12 +16,12 @@
 | 정산 | 31 | 574 | ui.summary | src/SummaryScreen.tsx |
 | 비교 | 7 | 127 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
-| 개발용 시험 화면 | 56 | 977 | ui.test | src/TestPage.tsx |
+| 개발용 시험 화면 | 57 | 979 | ui.test | src/TestPage.tsx |
 | 분류 안 됨 | 72 | 920 | ui.frame ui.hint ui.growth ui.flow ui.talk ui.prefbar | |
-| 미니게임 (minigame.json) | 75 | 1333 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
+| 미니게임 (minigame.json) | 105 | 2166 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
 | 대화 (dialogue.json) | 164 | 3513 | dialogue | src/GuideScreen.tsx |
 
-합계는 ui 551개와 minigame 75개와 dialogue 164개이다.
+합계는 ui 552개와 minigame 105개와 dialogue 164개이다.
 
 ### 긴 문구 상위 10
 
@@ -37,8 +37,8 @@
 | ui.planner.last_day_note | 102 |
 | ui.planner.map_legend | 96 |
 | ui.planner.highlight_hint | 95 |
+| minigame.winding.rule | 85 |
 | ui.planner.map_lodging_legend | 84 |
-| ui.guide.status_satisfaction | 83 |
 
 ## 2. 간격과 스타일
 

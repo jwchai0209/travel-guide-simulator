@@ -1,8 +1,8 @@
 import type { Place } from '../data/types'
 import type { Itinerary } from './itinerary'
-import { MINI_ENGINES, miniGameFor } from './minigames'
+import { MINI_ENGINES, miniGameFor, variantFor } from './minigames'
 import type { MiniGame, MiniKind } from './minigames'
-import { streamRng } from './rng'
+import { hashSeed, mulberry32, streamRng } from './rng'
 import { STREAM } from './runRecord'
 
 // 날짜마다 뽑힌 엔진이다. 같은 시드는 같은 순서를 낸다. 하이라이트를 어느 날에 두는지와 상관없이 날짜 번호로 정해진다.
@@ -33,7 +33,9 @@ export function highlightGame(seed: number, it: Itinerary, day: number, places: 
   const id = highlightOf(it, day)
   const place = id ? places.find((p) => p.id === id) : undefined
   if (!place) return null
-  return miniGameFor(highlightEngines(seed, it.days.length)[day], place)
+  const kind = highlightEngines(seed, it.days.length)[day]
+  const roll = mulberry32(hashSeed(`${seed >>> 0}:variant:${day}`))()
+  return miniGameFor(kind, place, variantFor(kind, roll))
 }
 
 // 날마다 가장 이른 장소를 하이라이트로 정한다. 테스트 사전 설정과 자동 완성이 쓴다. 이미 정한 날은 그대로 둔다.

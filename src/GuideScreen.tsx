@@ -5,10 +5,12 @@ import MiniHost from './MiniHost'
 import { photoEffect } from './game/photo'
 import { penalizedScore, staminaPenalty } from './game/minigames'
 import { highlightGame, highlightOf } from './game/highlight'
+import { playSeed } from './game/stickGames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
 import { eventKey, rollItinerary, withTrustChoices } from './game/events'
 import { trustOf } from './game/planDialogue'
+import type { MiniEnd } from './game/playLog'
 import type { DialoguePick } from './game/planDialogue'
 import { streamRng } from './game/rng'
 import { applyRunEffects } from './game/runEffects'
@@ -178,9 +180,10 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const penalty = staminaPenalty(arrivalNow, guest.stamina)
   const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
 
-  const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null) => {
+  const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null, info?: MiniEnd) => {
     const applied = score == null || penalty === 0 ? null : penalizedScore(score, arrivalNow, guest.stamina)
-    playLog.recordMini({ day, placeId: placeId ?? '', engine: highlightGame(seed, itinerary, day, places)?.kind, score: applied })
+    const g = highlightGame(seed, itinerary, day, places)
+    playLog.recordMini({ day, placeId: placeId ?? '', engine: g ? (g.variant ? `${g.kind}.${g.variant}` : g.kind) : undefined, score: applied, reason: score == null ? 'skip' : info?.reason, ms: info?.ms })
     setPhotos({ ...photos, [key ?? '']: applied })
   }
 
@@ -257,7 +260,9 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                       guestId={guest.id}
                       guestSheets={guest.sprites}
                       note={penalty < 1 ? (penalty === 0 ? t('minigame.guide.zero') : t('minigame.guide.penalty', { percent: Math.round(penalty * 100) })) : undefined}
-                      onDone={(sc) => donePhoto(card.photoKey, card.step.placeId, sc)}
+                      trust={trust}
+                      playSeed={playSeed(seed, day, card.step.placeId ?? '')}
+                      onDone={(sc, info) => donePhoto(card.photoKey, card.step.placeId, sc, info)}
                       onSkip={() => donePhoto(card.photoKey, card.step.placeId, null)}
                     />
                   ) : null

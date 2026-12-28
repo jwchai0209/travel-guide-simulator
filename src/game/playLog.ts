@@ -30,11 +30,22 @@ export interface EventPick {
   cost: number
 }
 
+// 놀이가 어떻게 끝났는지이다. 완료와 부분 완료와 시간 종료와 건너뛰기이다. 실패 종료는 없다.
+export type MiniEndReason = 'clear' | 'partial' | 'timeout' | 'skip'
+export interface MiniEnd {
+  reason: Exclude<MiniEndReason, 'skip'>
+  // 놀이가 올라온 뒤 켜져 있던 시간(밀리초)이다.
+  ms: number
+}
+
 export interface MiniRecord {
   day: number
   placeId: string
   // 뽑힌 엔진 이름이다. 옛 기록에는 없다.
   engine?: string
+  // 끝난 이유와 걸린 시간이다. 옛 기록에는 없다. 건너뛰면 이유만 있다.
+  reason?: MiniEndReason
+  ms?: number
   // 건너뛰면 null이다.
   score: number | null
 }

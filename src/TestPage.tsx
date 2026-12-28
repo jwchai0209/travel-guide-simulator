@@ -4,8 +4,7 @@ import { createGuest, guestDefs } from './data/guests'
 import { places } from './data/places'
 import type { Guest } from './data/types'
 import { photoEffect } from './game/photo'
-import { MINI_ENGINES, miniGameFor } from './game/minigames'
-import type { MiniKind } from './game/minigames'
+import { MINI_ENTRIES, miniGameFor } from './game/minigames'
 import { TEST_PRESETS } from './game/testPresets'
 import type { Itinerary } from './game/itinerary'
 import GuideScreen from './GuideScreen'
@@ -21,7 +20,8 @@ type Mode = 'menu' | 'minigame' | 'guide'
 export default function TestPage() {
   const [defId, setDefId] = useState(guestDefs[0].id)
   const [guest, setGuest] = useState<Guest>(() => createGuest(guestDefs[0]))
-  const [engine, setEngine] = useState<MiniKind>(MINI_ENGINES[0])
+  const [entry, setEntry] = useState(0)
+  const [trust, setTrust] = useState(0)
   const [placeId, setPlaceId] = useState(places[0].id)
   const [mode, setMode] = useState<Mode>('menu')
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -30,7 +30,7 @@ export default function TestPage() {
   const [score, setScore] = useState<number | null | undefined>(undefined)
   const city = cities[0]
   const cityPlaces = useMemo(() => places.filter((p) => p.cityId === city.id), [city.id])
-  const game = useMemo(() => { const p = places.find((x) => x.id === placeId); return p ? miniGameFor(engine, p) : undefined }, [engine, placeId])
+  const game = useMemo(() => { const p = places.find((x) => x.id === placeId); const e = MINI_ENTRIES[entry]; return p ? miniGameFor(e.kind, p, e.variant) : undefined }, [entry, placeId])
   const back = () => { setMode('menu'); setScore(undefined) }
   useEffect(() => { playLog.setScreen(`test.${mode}`) }, [mode])
   // 미니게임이 끝나거나 건너뛰면 기록하고 테스트 세션을 완료한다.
@@ -68,7 +68,7 @@ export default function TestPage() {
           <div className="desk-scroll">
             <h1 className="desk-title">{game.name}</h1>
             {score === undefined ? (
-              <MiniHost key={playKey} guestId={guest.id} guestSheets={guest.sprites} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
+              <MiniHost key={playKey} guestId={guest.id} guestSheets={guest.sprites} trust={trust} playSeed={playKey + 1} game={game} onDone={finishMini} onSkip={() => finishMini(null)} />
             ) : (
               <p>{fx ? t('ui.test.mini_result', { score: score ?? 0, satisfaction: fx.satisfaction, stamina: fx.stamina, cost: fx.cost }) : t('ui.test.mini_skipped')}</p>
             )}
@@ -101,9 +101,10 @@ export default function TestPage() {
             <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} aria-label={t('ui.test.mini_heading')}>
               {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <select value={engine} onChange={(e) => setEngine(e.target.value as MiniKind)} aria-label={t('ui.test.mini_engine')}>
-              {MINI_ENGINES.map((k) => <option key={k} value={k}>{miniGameFor(k, places[0]).name}</option>)}
+            <select value={entry} onChange={(e) => setEntry(Number(e.target.value))} aria-label={t('ui.test.mini_engine')}>
+              {MINI_ENTRIES.map((en, i) => <option key={i} value={i}>{miniGameFor(en.kind, places[0], en.variant).name}</option>)}
             </select>
+            <label>{t('ui.test.mini_trust')} <input type="number" min={0} max={8} value={trust} onChange={(e) => setTrust(Number(e.target.value))} /></label>
             <button type="button" data-boundary="true" onClick={startMini}>{t('ui.test.mini_start')}</button>
           </div>
           <h2>{t('ui.test.preset_heading')}</h2>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balance } from '../data/balance'
-import { MINI_ENGINES, miniGameFor, penalizedScore, skinOf, staminaPenalty } from './minigames'
+import { MINI_ENGINES, MINI_ENTRIES, miniGameFor, penalizedScore, skinOf, staminaPenalty, variantFor } from './minigames'
 import { highlightEngines, highlightGame, highlightOf, withHighlights } from './highlight'
 import { autoFill, createItinerary } from './itinerary'
 import { createGuest, guestDefs } from '../data/guests'
@@ -44,14 +44,23 @@ describe('체력 불이익 계수', () => {
 })
 
 describe('미니게임 엔진', () => {
-  it('엔진은 여섯 종이고 카드 짝 맞추기와 메뉴판은 없다', () => {
-    expect([...MINI_ENGINES].sort()).toEqual(['find', 'merge', 'puzzle', 'run', 'sequence', 'shutter'])
+  it('핵심 풀은 일곱 종이다. 카드와 메뉴판은 없고 과일 합치기는 풀 밖이다', () => {
+    expect([...MINI_ENGINES].sort()).toEqual(['balance', 'find', 'puzzle', 'run', 'sequence', 'shutter', 'winding'])
+    expect(MINI_ENTRIES.some((e) => e.kind === 'merge')).toBe(true)
+  })
+  it('변형은 사진과 달리기에만 있고 시드 주사위로 정해진다', () => {
+    expect(variantFor('shutter', 0.1)).toBe('track')
+    expect(variantFor('run', 0.1)).toBe('steer')
+    expect(variantFor('shutter', 0.9)).toBeUndefined()
+    expect(variantFor('find', 0.1)).toBeUndefined()
+    expect(variantFor('balance', 0.1)).toBeUndefined()
   })
   it('모든 장소가 모든 엔진의 스킨이 된다', () => {
     for (const p of places) {
       expect(skinOf(p.id).scene, p.id).toBeTruthy()
-      for (const k of MINI_ENGINES) {
-        const g = miniGameFor(k, p)
+      for (const e of MINI_ENTRIES) {
+        const k = e.kind
+        const g = miniGameFor(k, p, e.variant)
         expect(g.name, `${p.id} ${k}`).toBeTruthy()
         expect(g.rule, `${p.id} ${k}`).toBeTruthy()
         expect(g.rule).not.toContain('minigame.')
@@ -61,16 +70,17 @@ describe('미니게임 엔진', () => {
   })
   it('한 판은 목표 최대 시간 30초를 넘지 않는다', () => {
     const p = places[0]
-    for (const k of MINI_ENGINES) {
-      const m = miniGameFor(k, p)
-      const total = m.kind === 'find' ? m.secs + balance.seafood.previewSecs : m.kind === 'shutter' ? m.secs * balance.minigames.attempts : m.secs
-      expect(total, k).toBeLessThanOrEqual(balance.minigames.maxSecs)
+    for (const e of MINI_ENTRIES) {
+      const m = miniGameFor(e.kind, p, e.variant)
+      const total = m.kind === 'find' ? m.secs + balance.seafood.previewSecs : m.kind === 'shutter' && !m.variant ? m.secs * balance.minigames.attempts : m.secs
+      expect(total, `${e.kind} ${e.variant ?? ''}`).toBeLessThanOrEqual(balance.minigames.maxSecs)
     }
   })
   it('사진찍기 안내가 스킨의 변형과 맞는다', () => {
     for (const p of places) {
       const m = miniGameFor('shutter', p)
       expect(m.photo, p.id).toBeDefined()
+      expect(m.variant).toBeUndefined()
       if (m.photo === 'guest') expect(m.rule, p.id).toContain('손님')
       else expect(m.rule, p.id).not.toContain('손님')
       if (m.photo === 'passing') expect(m.rule).toContain('기차 중심')
@@ -85,7 +95,7 @@ describe('하이라이트 엔진 뽑기', () => {
   })
   it('날이 엔진 수 이하이면 한 판에 같은 엔진이 두 번 나오지 않는다', () => {
     for (let seed = 1; seed <= 300; seed++) {
-      for (const days of [1, 4, 6]) {
+      for (const days of [1, 4, 7]) {
         const e = highlightEngines(seed, days)
         expect(e).toHaveLength(days)
         expect(new Set(e).size, `seed ${seed} days ${days}`).toBe(days)

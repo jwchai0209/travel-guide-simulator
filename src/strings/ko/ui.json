@@ -338,6 +338,7 @@
   "ui.test.guest_heading": "손님 종류",
   "ui.test.guest_info": "{name}. 선호 태그 {tags}. 체력 {stamina}.",
   "ui.test.guest_reroll": "같은 종류로 다시 배정",
+  "ui.test.mini_trust": "신뢰",
   "ui.test.mini_engine": "미니게임 엔진",
   "ui.test.mini_heading": "미니게임. 장소 스킨과 엔진",
   "ui.test.mini_start": "미니게임 시작",

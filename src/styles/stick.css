@@ -1,0 +1,55 @@
+/* 스틱 놀이 네 종(균형과 줄 감기와 추적 셔터와 연속 조향)의 화면. 임시 소품은 이모지와 색 블록이다. */
+.stick-game { gap: 8px; }
+.stick-scene { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 16px; border: 3px solid #f5d98b; background: linear-gradient(#143b52, #0b2433); touch-action: none; user-select: none; }
+
+/* 스틱 영역. 누른 자리에 고리가 뜨고 손잡이가 따라온다. */
+.stick-pad { flex: none; position: relative; display: grid; place-items: center; height: calc(var(--mini-vh) * 0.26); min-height: 110px; border: 3px dashed #f5d98b; border-radius: 16px; background: rgba(0, 0, 0, 0.25); touch-action: none; user-select: none; -webkit-user-select: none; }
+.stick-hint { font-size: 0.9rem; font-weight: 800; opacity: 0.85; pointer-events: none; text-align: center; padding: 0 10px; }
+.stick-ring { position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border: 3px solid rgba(245, 217, 139, 0.85); border-radius: 50%; pointer-events: none; }
+.stick-knob { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: #ffd479; box-shadow: 0 0 12px rgba(255, 212, 121, 0.7); pointer-events: none; }
+
+/* 균형 */
+.bal-gauge { position: absolute; left: 8%; right: 8%; top: 12px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.45); }
+.bal-safe { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); border-radius: 7px; background: #3a8f4f; opacity: 0.85; }
+.bal-mark { position: absolute; top: -3px; width: 6px; height: 20px; margin-left: -3px; border-radius: 3px; background: #fff; }
+.bal-mark[data-danger='true'] { background: #ff6b5e; }
+.bal-wind { position: absolute; right: 14px; top: 44px; font-size: 2rem; transition: opacity 0.2s; }
+.bal-plate { position: absolute; left: 50%; top: 52%; width: 62%; height: 16px; margin: -8px 0 0 -31%; display: flex; justify-content: space-around; border-radius: 8px; background: #c68b4f; box-shadow: 0 4px 0 #7a4f26; }
+.bal-plate[data-danger='true'] { background: #d9644a; }
+.bal-item { position: relative; top: -2.3rem; font-size: 2.2rem; line-height: 1; }
+.bal-hands { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); font-size: 3rem; }
+
+/* 줄 감기 */
+.wind-bars { flex: none; display: grid; gap: 6px; }
+.wind-bar { position: relative; height: 16px; overflow: hidden; border-radius: 8px; border: 2px solid #f5d98b; background: rgba(0, 0, 0, 0.45); }
+.wind-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ffd479, #e8833a); }
+.wind-bar.tension .wind-fill { background: linear-gradient(#7fd0e8, #3a8fc0); }
+.wind-bar.tension[data-danger='true'] .wind-fill { background: linear-gradient(#ff9a8a, #d6453d); }
+.wind-limit { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; }
+.wind-scene { display: grid; place-items: center; }
+.wind-reel { position: relative; display: grid; place-items: center; width: min(68%, 260px); aspect-ratio: 1; border-radius: 50%; border: 6px solid #f5d98b; background: radial-gradient(#37627a, #1a3646); touch-action: none; user-select: none; cursor: grab; }
+.wind-handle { position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 6%; font-size: 2.6rem; pointer-events: none; }
+.wind-hint { font-size: 0.9rem; font-weight: 800; opacity: 0.8; pointer-events: none; }
+
+/* 추적 셔터 */
+.trk-bg { position: absolute; inset: 0; display: grid; place-items: center; font-size: 9rem; opacity: 0.18; pointer-events: none; }
+.trk-subject, .trk-walker { position: absolute; transform: translate(-50%, -50%); font-size: 2.6rem; line-height: 1; pointer-events: none; }
+.trk-walker { font-size: 2.2rem; opacity: 0.9; }
+.trk-aim { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; pointer-events: none; }
+.trk-aim[data-locked='true'] { border-color: #5ad07a; }
+.trk-aim[data-blocked='true'] { border-style: dashed; }
+.trk-lock { position: absolute; inset: 18%; border-radius: 50%; background: rgba(90, 208, 122, 0.45); }
+.trk-flash { position: absolute; inset: 0; background: #fff; opacity: 0.8; pointer-events: none; }
+.trk-last { position: absolute; left: 10px; bottom: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(8, 28, 41, 0.8); font-size: 0.85rem; font-weight: 800; }
+
+/* 연속 조향 */
+.steer-scene { background-image: repeating-linear-gradient(90deg, transparent 0 32.5%, rgba(255, 255, 255, 0.18) 32.5% 33.2%); }
+.steer-walker { position: absolute; transform: translate(-50%, -50%); font-size: 2rem; line-height: 1; pointer-events: none; }
+.steer-walker.hit { opacity: 0.35; }
+.steer-goal { position: absolute; left: 50%; transform: translate(-50%, -50%); font-size: 2.6rem; pointer-events: none; }
+.steer-me { position: absolute; top: 82%; transform: translate(-50%, -50%); font-size: 2.2rem; line-height: 1; pointer-events: none; }
+.steer-me[data-slow='true'] { filter: grayscale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bal-wind { transition: none; }
+}
