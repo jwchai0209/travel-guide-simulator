@@ -80,7 +80,8 @@ const ICON_ZOOM = 56
 // 최대 확대 배율이다. 지금 지도 그림(1792 곱하기 1344)이 선명한 한계이다. 새 지도를 더 크게 그리면 올린다.
 export const MAX_ZOOM = 3
 // 지도 창은 세로로 긴 3 대 4 비율이다. 가로를 세로로 나눈 값이다. CSS의 aspect-ratio와 같아야 한다.
-const VIEW_ASPECT = 3 / 4
+// 창의 가로 세로 비율이다. 상자 크기를 재서 이 값을 맞춘다. 재기 전에는 3 대 4이다. 폭이 넓은 화면(폴드 펼침)에서도 지도가 가로를 꽉 채운다.
+const DEFAULT_ASPECT = 3 / 4
 // 처음에는 지도 가운데를 이 배율로 확대해서 보여 준다. 배율은 지도 가로를 보이는 가로로 나눈 값이다.
 export const START_ZOOM = 2
 // 이 배율보다 크면 확대한 것으로 본다. 아이콘 이름과 말풍선과 눌러서 고르기가 켜진다. 세로 창은 가장 멀리 봐도 이 배율보다 크다.
@@ -91,9 +92,9 @@ const SHARP_AT = 1.3
 type View = [number, number, number, number]
 
 // 지도 가운데에서 시작하는 보이는 영역이다. 가로를 지도 가로의 1 나누기 배율로 잡고 세로는 창 비율에 맞춘다.
-function centeredView(width: number, height: number, zoom: number): View {
+function centeredView(width: number, height: number, zoom: number, aspect: number): View {
   const vw = width / zoom
-  const vh = vw / VIEW_ASPECT
+  const vh = vw / aspect
   return [(width - vw) / 2, (height - vh) / 2, vw, vh]
 }
 
@@ -114,17 +115,34 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
   const [tipId, setTipId] = useState<string | null>(null)
   const [width, height] = MAP_SIZE
   // 보이는 영역이다. 지도 가운데를 확대한 모습에서 시작하고 연속으로 확대하고 끌어서 옮긴다.
-  const [view, setView] = useState<View>(() => centeredView(width, height, START_ZOOM))
+  const [aspect, setAspect] = useState(DEFAULT_ASPECT)
+  const [view, setView] = useState<View>(() => centeredView(width, height, START_ZOOM, DEFAULT_ASPECT))
   const [vx, vy, vw, vh] = view
   const zoomLevel = width / vw
   // 가장 멀리 볼 때의 배율이다. 지도 세로 전체가 창에 들어온다.
-  const minZoom = width / (height * VIEW_ASPECT)
+  const minZoom = width / (height * aspect)
   const zoomed = zoomLevel > ZOOMED_AT
   const octaves = Math.log2(Math.max(1, zoomLevel))
   const ts = ZOOM_TEXT ** octaves
   const icon = ICON_FULL * (ICON_ZOOM / ICON_FULL) ** octaves
   const centerQuad = quadrantOfPoint([vx + vw / 2, vy + vh / 2])
   const svgRef = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const el = svgRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect()
+      if (r.width < 10 || r.height < 10) return
+      const a = r.width / r.height
+      setAspect((cur) => {
+        if (Math.abs(cur - a) < 0.01) return cur
+        setView(centeredView(width, height, START_ZOOM, a))
+        return a
+      })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [width, height])
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef({ moved: false, lastDist: 0, startX: 0, startY: 0 })
@@ -137,14 +155,14 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
   }
   const clampView = (x: number, y: number, w: number): View => {
     // 가장 멀리 볼 때는 지도 세로 전체가 보이는 크기이다.
-    const cw = Math.min(height * VIEW_ASPECT, Math.max(width / MAX_ZOOM, w))
-    const ch = cw / VIEW_ASPECT
+    const cw = Math.min(height * aspect, Math.max(width / MAX_ZOOM, w))
+    const ch = cw / aspect
     return [Math.min(width - cw, Math.max(0, x)), Math.min(height - ch, Math.max(0, y)), cw, ch]
   }
   // 한 점(지도 좌표)을 고정하고 배율을 바꾼다.
   const zoomAt = (factor: number, mx: number, my: number) => {
     setView((v) => {
-      const nw = Math.min(height * VIEW_ASPECT, Math.max(width / MAX_ZOOM, v[2] / factor))
+      const nw = Math.min(height * aspect, Math.max(width / MAX_ZOOM, v[2] / factor))
       const k = nw / v[2]
       return clampView(mx - (mx - v[0]) * k, my - (my - v[1]) * k, nw)
     })
@@ -229,9 +247,9 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
   const outlineIds = zoomed ? [...new Set([hover, focusId ?? tapped].filter((x): x is string => !!x))] : []
   const quadZone = (q: Quadrant) => zoneName(places.find((p) => quadrantOf(p.id) === q)?.zoneId ?? '')
   // 처음 위치에서 벗어났을 때만 되돌리기 단추를 보인다.
-  const start = centeredView(width, height, START_ZOOM)
+  const start = centeredView(width, height, START_ZOOM, aspect)
   const atStart = view.every((v, i) => Math.abs(v - start[i]) < 1)
-  const resetView = () => { setTipId(null); setHover(null); setView(centeredView(width, height, START_ZOOM)) }
+  const resetView = () => { setTipId(null); setHover(null); setView(centeredView(width, height, START_ZOOM, aspect)) }
   const spot = (id: string) => ({
     onPointerEnter: () => setHover(id),
     onPointerLeave: () => setHover((h) => (h === id ? null : h)),

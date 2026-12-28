@@ -44,11 +44,11 @@ export default function MiniHost({ game, note, guestId, guestSheets, onDone, onS
       {game.kind === 'balance'
         ? <BalanceGame rule={game.rule} seed={playSeed} help={help} />
         : game.kind === 'winding'
-          ? <WindingGame rule={game.rule} help={help} />
+          ? <WindingGame rule={game.rule} seed={playSeed} help={help} />
           : game.variant === 'track'
             ? <TrackShot rule={game.rule} seed={playSeed} help={help} scene={game.scene} subject={game.subject} />
             : game.variant === 'steer'
-              ? <SteerRun rule={game.rule} seed={playSeed} help={help} theme={game.theme} />
+              ? <SteerRun rule={game.rule} seed={playSeed} help={help} theme={game.theme} guestId={guestId} />
               : game.kind === 'find'
         ? <SeafoodFind rule={game.rule} />
         : game.kind === 'merge'

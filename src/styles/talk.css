@@ -107,3 +107,37 @@
 @media (max-height: 640px) { .talk-notebook { margin-top: 4px; padding: 4px 6px; } .talk-notebook li { min-height: 44px; } .talk-notebook .slot-icon { width: 22px; height: 22px; } }
 @media (max-height: 460px) { .talk-notebook li { min-height: 34px; flex-direction: row; gap: 4px; } .talk-notebook .slot-icon { width: 20px; height: 20px; } }
 .talk-card { aspect-ratio: auto; height: clamp(72px, 15dvh, 130px); } @media (max-height: 460px) { .talk-card { height: 52px; } }
+
+/* 단계가 바뀔 때의 임시 연출. 도장처럼 찍히고 사라진다. */
+.chapter-cue { position: absolute; inset: 0; z-index: 25; display: grid; place-items: center; pointer-events: none; background: rgba(8, 28, 41, 0.35); animation: chapter-fade 1.4s ease-out forwards; }
+.chapter-card { display: grid; justify-items: center; gap: 6px; padding: 14px 28px; border-radius: 16px; border: 4px solid var(--stamp); background: rgba(253, 246, 233, 0.96); color: var(--stamp); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); transform: rotate(-4deg); animation: chapter-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.chapter-card img { width: 56px; height: 56px; object-fit: contain; }
+.chapter-card strong { font-size: 1.5rem; letter-spacing: 0.08em; }
+@keyframes chapter-stamp { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(-4deg); opacity: 1; } }
+@keyframes chapter-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.step-bar li.pickable { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .chapter-card, .chapter-cue { animation: none; } .chapter-cue { display: none; } }
+
+/* 질문 단계에서 손님 그림이 작아지지 않게 한다. 카드는 낮추고 안내 상자는 한 줄 높이로 줄인다. */
+.talk-stage { min-height: 28dvh; }
+.talk-dialog[data-phase='ask'] { min-height: 0; }
+@media (min-height: 461px) { .talk-card { height: clamp(52px, 9dvh, 96px); } }
+
+/* 선호 확인. 선호 칩과 퀴즈. */
+.review-chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.review-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.07); font-weight: 800; }
+.review-chips li.unknown { opacity: 0.55; }
+.review-chips img { width: 26px; height: 26px; object-fit: contain; }
+.review-chips strong { color: #1d3a8a; }
+.quiz { margin: 0; padding: 8px 10px; border: 2px solid #c9b78a; border-radius: 12px; display: grid; gap: 6px; }
+.quiz legend { padding: 0 6px; font-weight: 900; font-size: 0.9rem; }
+.quiz-options { display: grid; gap: 6px; }
+.quiz-opt { min-height: 44px; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px 12px; border-radius: 10px; border: 2px solid #d9bd7a; background: #fff; color: var(--ink); font-weight: 800; text-align: left; box-shadow: none; }
+.quiz-opt.right { border-color: #3a8f4f; background: #e3f4e5; }
+.quiz-opt.wrong { border-color: #c0392b; background: #fbe5e2; }
+.quiz-result { margin: 0; font-weight: 900; font-size: 0.9rem; }
+.quiz-result.right { color: #2a7a3a; }
+.quiz-result.wrong { color: #a33; }
+.talk-review { max-height: 62dvh; overflow-y: auto; }
+.quiz-opt:disabled { opacity: 1; color: var(--ink); }
+.quiz-opt:disabled:not(.right):not(.wrong) { opacity: 0.55; }

@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { t } from '../strings'
+import { FrameSlotsContext } from './frameSlotsContext'
 
 // 상단바와 하단독의 칸이다. 내용과 버튼은 비워 둔다. 사용자가 칸마다 채운다.
 // 칸 이름은 data-slot 값이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
@@ -20,6 +21,9 @@ const DOCK_SLOTS = [
 // CMP-FRAME-01. 첫 화면과 정산을 뺀 화면이 함께 쓰는 틀이다. 화면이 바뀌어도 상단바와 하단독은 그대로 있고 가운데만 바뀐다.
 // 상단바와 하단독의 실제 높이를 재서 문서 뿌리의 CSS 변수로 내려 준다. 미니게임 무대가 이 사이를 꽉 채우는 데 쓴다.
 export default function GameFrame({ children }: { children: ReactNode }) {
+  // 칸 요소를 모아 화면이 칸 안에 내용을 넣게 한다. 콜백 참조는 칸마다 한 번만 만든다.
+  const [slots, setSlots] = useState<Record<string, HTMLElement | null>>({})
+  const slotRef = useMemo(() => Object.fromEntries([...TOP_SLOTS, ...DOCK_SLOTS].map((s) => [s.id, (el: HTMLElement | null) => setSlots((cur) => (cur[s.id] === el ? cur : { ...cur, [s.id]: el }))])), [])
   const top = useRef<HTMLElement>(null)
   const dock = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -44,11 +48,11 @@ export default function GameFrame({ children }: { children: ReactNode }) {
   return (
     <div className="game-frame">
       <header ref={top} className="frame-top" aria-label={t('ui.frame.top_label')}>
-        {TOP_SLOTS.map((s) => <div key={s.id} className="frame-slot" data-slot={s.id}><span className="frame-slot-name">{t(s.label)}</span></div>)}
+        {TOP_SLOTS.map((s) => <div key={s.id} ref={slotRef[s.id]} className="frame-slot" data-slot={s.id}><span className="frame-slot-name">{t(s.label)}</span></div>)}
       </header>
-      <div className="frame-body">{children}</div>
+      <FrameSlotsContext.Provider value={slots}><div className="frame-body">{children}</div></FrameSlotsContext.Provider>
       <nav ref={dock} className="frame-dock" aria-label={t('ui.frame.dock_label')}>
-        {DOCK_SLOTS.map((s) => <div key={s.id} className="frame-slot" data-slot={s.id}><span className="frame-slot-name">{t(s.label)}</span></div>)}
+        {DOCK_SLOTS.map((s) => <div key={s.id} ref={slotRef[s.id]} className="frame-slot" data-slot={s.id}><span className="frame-slot-name">{t(s.label)}</span></div>)}
       </nav>
     </div>
   )

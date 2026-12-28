@@ -35,7 +35,7 @@ export default function Hud({ dayLabel, totalDays, budget, stamina, budgetLimit,
   const mark = (s: HudState) => (s === 'normal' ? '' : s === 'low' ? '!' : '‼')
   const chips: { id: ChipId; state: HudState; value: string; detail: string }[] = [
     { id: 'day', state: 'normal', value: dayLabel, detail: t('ui.hud.day_total', { total: totalDays }) },
-    { id: 'budget', state: bs, value: `${formatMan(used)}${budgetLimit !== undefined ? `/${formatMan(budgetLimit)}` : ''}`, detail: `${t('ui.hud.budget_value', { value: formatMan(used) })}${budgetLimit !== undefined ? `. ${t('ui.hud.budget_total', { value: formatMan(budgetLimit) })}` : ''}` },
+    { id: 'budget', state: bs, value: `${formatMan(used)}${budgetLimit !== undefined ? `/${formatMan(budgetLimit)}` : ''}${t('ui.hud.man')}`, detail: `${t('ui.hud.budget_value', { value: formatMan(used) })}${budgetLimit !== undefined ? `. ${t('ui.hud.budget_total', { value: formatMan(budgetLimit) })}` : ''}` },
     { id: 'stamina', state: ss, value: String(sta), detail: `${t('ui.hud.stamina_total', { value: Math.round(staminaMax) })}` },
   ]
   const name = { day: t('ui.hud.day'), budget: t('ui.hud.budget'), stamina: t('ui.hud.stamina') }

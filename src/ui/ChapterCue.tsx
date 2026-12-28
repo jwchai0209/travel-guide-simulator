@@ -1,0 +1,25 @@
+import { useEffect, useState } from 'react'
+import { STEP_ART, dialogueArt } from '../data/dialogueArt'
+import { t } from '../strings'
+import { FLOW_STEP_KEY } from './flowSteps'
+import type { FlowStep } from './flowSteps'
+
+// 단계가 바뀔 때 잠깐 보이는 임시 연출이다. 단계 그림과 이름이 도장처럼 찍히고 사라진다. 누르는 것은 막지 않는다.
+// 부르는 쪽이 key={step} 을 주면 단계가 바뀔 때마다 새로 나타난다.
+export default function ChapterCue({ step }: { step: FlowStep }) {
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(false), 1400)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (!shown) return null
+  const art = dialogueArt(STEP_ART[step])
+  return (
+    <div className="chapter-cue" role="status" aria-live="polite">
+      <div className="chapter-card">
+        {art && <img src={art} alt="" draggable={false} />}
+        <strong>{t(FLOW_STEP_KEY[step])}</strong>
+      </div>
+    </div>
+  )
+}

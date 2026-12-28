@@ -15,16 +15,25 @@ interface Props {
   help: Help | null
   // 장소 스킨의 바닥 색 이름이다. pier와 coast와 alley이다.
   theme?: string
+  // 찾아갈 손님이다. 길 끝에 손님 그림으로 서 있다.
+  guestId?: string
 }
 
 const B = balance.stick
 const FLOOR: Record<string, string> = { pier: '#8a6a45', coast: '#5b6068', alley: '#8c8577' }
-const WALKERS = ['🚶', '🧍', '🚶‍♀️', '🧑‍🦯']
+// 기존에 만들어 둔 위에서 본 걷기 그림이다. 가이드와 행인과 손님이 모두 여기서 나온다.
+const files = import.meta.glob('../assets/minigame/runner/walker/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const walkerArt = (id: string, frame: number | 'stand'): string | undefined => {
+  const name = frame === 'stand' ? `${id}-stand` : `${id}-walk-${frame}`
+  return files[`../assets/minigame/runner/walker/${name}.webp`] ?? files[`../assets/minigame/runner/walker/${name}.png`]
+}
+const CROWD = ['solo-f', 'couple', 'family', 'riddle', 'fickle', 'solo-m']
 // 화면 위쪽으로 보이는 거리이다. 손님은 이만큼 앞에 서 있다.
-const VIEW_AHEAD = 22
+const VIEW_AHEAD = 24
 
-// 연속 조향. 인파 속에서 떨어진 손님에게 간다. 앞으로는 저절로 가고 스틱 가로 값으로 옆으로 움직인다. 부딪히면 잠깐 느려질 뿐 끝나지 않는다.
-export default function SteerRun({ rule, seed, help, theme = 'pier' }: Props) {
+// 연속 조향. 가이드가 캐리어를 끌고 인파를 헤치며 길 끝에서 기다리는 손님에게 간다. 앞으로는 저절로 가고 스틱 가로 값으로 옆으로 움직인다.
+// 부딪히면 잠깐 느려질 뿐 끝나지 않는다. 바닥을 비스듬히 눕혀 멀리까지 보이게 했다.
+export default function SteerRun({ rule, seed, help, theme = 'pier', guestId = 'family' }: Props) {
   const fx = useMiniFx()
   const course = useMemo(() => makeSteerCourse(seed), [seed])
   const [init] = useState(() => newSteer(course))
@@ -40,21 +49,45 @@ export default function SteerRun({ rule, seed, help, theme = 'pier' }: Props) {
     if (!over) return
     fx.end(s.finishedAt !== null, { text: withHelp(t('minigame.steer.result', { percent: Math.round((s.d / B.steer.length) * 100), hits: s.hits, score }), help), score })
   }, [over]) // eslint-disable-line react-hooks/exhaustive-deps
-  // 화면에서 가로 위치는 비율이고 세로는 진행 거리 차이이다. 플레이어는 화면 아래쪽 82퍼센트 자리에 서 있다.
+  // 가이드는 손님과 다른 인물이다. 행인은 가이드와 손님을 뺀 인물에서 고른다.
+  const guide = guestId === 'solo-m' ? 'solo-f' : 'solo-m'
+  const crowd = CROWD.filter((id) => id !== guide && id !== guestId)
+  // 화면에서 가로 위치는 비율이고 세로는 진행 거리 차이이다. 가이드는 화면 아래쪽 82퍼센트 자리에 서 있다.
   const top = (y: number) => 82 - ((y - s.d) / VIEW_AHEAD) * 82
   const goalTop = top(B.steer.length)
+  const frame = 1 + (Math.floor(s.t * 9) % 4)
+  const meImg = walkerArt(guide, frame)
+  const goalImg = walkerArt(guestId, 'stand')
+  const leftM = Math.max(0, Math.round(B.steer.length - s.d))
   return (
     <div className="mini-game stick-game">
       <p className="mini-rule">{rule}</p>
-      <p className="mini-marks" aria-live="polite">{t('minigame.steer.status', { percent: Math.round((s.d / B.steer.length) * 100), hits: s.hits })}</p>
-      <div className="stick-scene steer-scene" style={{ background: FLOOR[theme] ?? FLOOR.pier }} role="img" aria-label={t('minigame.steer.scene_label')}>
-        {s.obstacles.map((o) => {
-          const y = top(o.y)
-          if (y < -10 || y > 110) return null
-          return <span key={o.id} className={`steer-walker ${o.hit ? 'hit' : ''}`} style={{ left: `${o.x * 100}%`, top: `${y}%` }} aria-hidden="true">{WALKERS[o.id % WALKERS.length]}</span>
-        })}
-        {goalTop > -10 && <span className="steer-goal" style={{ top: `${goalTop}%` }} aria-hidden="true">🧑‍🤝‍🧑</span>}
-        <span className="steer-me" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%` }} aria-hidden="true">🧳</span>
+      <p className="mini-marks" aria-live="polite">{t('minigame.steer.status', { left: leftM, hits: s.hits })}</p>
+      <div className="stick-scene steer-scene" role="img" aria-label={t('minigame.steer.scene_label')}>
+        <div className="steer-plane" style={{ background: FLOOR[theme] ?? FLOOR.pier }}>
+          {s.obstacles.map((o) => {
+            const y = top(o.y)
+            if (y < -12 || y > 112) return null
+            const id = crowd[o.id % crowd.length]
+            const img = walkerArt(id, 1 + ((Math.floor(s.t * 6) + o.id) % 4))
+            return (
+              <span key={o.id} className={`steer-walker ${o.hit ? 'hit' : ''}`} style={{ left: `${o.x * 100}%`, top: `${y}%` }} aria-hidden="true">
+                {img ? <img src={img} alt="" draggable={false} /> : '🚶'}
+              </span>
+            )
+          })}
+          {goalTop > -14 && (
+            <span className="steer-goal" style={{ top: `${goalTop}%` }} aria-hidden="true">
+              {goalImg ? <img src={goalImg} alt="" draggable={false} /> : '🧑‍🤝‍🧑'}
+              <b className="steer-tag">{t('minigame.steer.guest_tag')}</b>
+            </span>
+          )}
+          <span className="steer-case" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%`, transform: `translate(-50%, 0) rotate(${(-s.vx * 24).toFixed(1)}deg)` }} aria-hidden="true">🧳</span>
+          <span className="steer-me" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%` }} aria-hidden="true">
+            {meImg ? <img src={meImg} alt="" draggable={false} /> : '🧑'}
+          </span>
+        </div>
+        <span className="steer-dist" aria-hidden="true">{t('minigame.steer.dist', { left: leftM })}</span>
       </div>
       <StickArea padProps={stick.padProps} visual={stick.visual} hint={t('minigame.steer.hint')} />
     </div>

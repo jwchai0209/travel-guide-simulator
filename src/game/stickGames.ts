@@ -19,8 +19,14 @@ export interface Help {
 }
 export const HELP_OF = { balance: 'widen', winding: 'buffer', tracking: 'widen', steer: 'buffer' } as const
 export type StickGame = keyof typeof HELP_OF
-export const helpFor = (game: StickGame, trust: number): Help | null =>
-  trust >= B.helpTrust ? { kind: HELP_OF[game], key: `minigame.stick.help.${game}` } : null
+// 문구 키는 글자 그대로 적어야 검증기가 쓰는 키로 센다.
+const HELP_KEY: Record<StickGame, string> = {
+  balance: 'minigame.stick.help.balance',
+  winding: 'minigame.stick.help.winding',
+  tracking: 'minigame.stick.help.tracking',
+  steer: 'minigame.stick.help.steer',
+}
+export const helpFor = (game: StickGame, trust: number): Help | null => (trust >= B.helpTrust ? { kind: HELP_OF[game], key: HELP_KEY[game] } : null)
 
 export const playSeed = (seed: number, day: number, placeId: string): number => hashSeed(`${seed >>> 0}:${day}:${placeId}`)
 
@@ -38,24 +44,55 @@ export interface BalanceState {
 export const newBalance = (): BalanceState => ({ t: 0, theta: 0, omega: 0, drops: 0, safeTime: 0, streak: 0, bestStreak: 0, over: false })
 
 // 외란은 시드로 정한 위상의 사인파 합이다. 시간만 있으면 계산된다.
+export interface Gust {
+  at: number
+  // 1이면 오른쪽으로 분다. -1이면 왼쪽이다.
+  dir: 1 | -1
+}
 export interface BalanceCourse {
   p1: number
   p2: number
   p3: number
+  gusts: Gust[]
 }
 export const makeBalanceCourse = (seed: number): BalanceCourse => {
   const r = mulberry32(seed)
-  return { p1: r() * 6.28, p2: r() * 6.28, p3: r() * 6.28 }
+  const p1 = r() * 6.28
+  const p2 = r() * 6.28
+  const p3 = r() * 6.28
+  // 돌풍은 3초쯤 간격으로 방향을 바꿔 가며 분다. 한 번에 1.1초 동안 분다.
+  const gusts: Gust[] = []
+  let at = 2.2 + r() * 0.8
+  for (let i = 0; i < 6; i++) {
+    gusts.push({ at, dir: r() < 0.5 ? 1 : -1 })
+    at += 2.4 + r() * 1.2
+  }
+  return { p1, p2, p3, gusts }
 }
-export const windAt = (c: BalanceCourse, t: number): number =>
-  B.balance.disturbance * (0.55 * Math.sin(1.1 * t + c.p1) + 0.3 * Math.sin(2.3 * t + c.p2) + 0.15 * Math.sin(4.1 * t + c.p3))
+const GUST_SECS = 1.1
+// 바람. 잔잔한 흔들림에 돌풍이 더해진다. 양수는 오른쪽으로 민다.
+export const windAt = (c: BalanceCourse, t: number): number => {
+  const base = B.balance.disturbance * (0.55 * Math.sin(1.1 * t + c.p1) + 0.3 * Math.sin(2.3 * t + c.p2) + 0.15 * Math.sin(4.1 * t + c.p3))
+  let gust = 0
+  for (const g of c.gusts) {
+    const x = (t - g.at) / GUST_SECS
+    if (x > 0 && x < 1) gust += g.dir * B.balance.gustAmp * Math.sin(Math.PI * x)
+  }
+  return base + gust
+}
+// 곧 닿을 돌풍의 방향이다. 없으면 0이다. 화면이 미리 알리는 데 쓴다.
+export const gustAhead = (c: BalanceCourse, t: number): number => {
+  for (const g of c.gusts) if (g.at > t && g.at - t <= B.balance.gustWarn) return g.dir
+  return 0
+}
 export const balanceSafe = (help: Help | null) => B.balance.safe * (help?.kind === 'widen' ? 1 + B.balance.helpSafeBonus : 1)
 
-// u 는 스틱 가로 값(-1에서 1)이다. 쟁반은 가만히 두면 저절로 기울고 외란이 민다. 스틱 반대쪽으로 힘을 준다.
+// u 는 스틱 가로 값(-1에서 1)이다. 쟁반은 가만히 두면 저절로 기울고 바람이 민다. 스틱을 오른쪽으로 밀면 쟁반의 오른쪽이 내려가고 왼쪽으로 밀면 왼쪽이 내려간다.
+// 오른쪽으로 기운 쟁반은 스틱을 왼쪽으로 밀어 세운다.
 export function stepBalance(s: BalanceState, u: number, c: BalanceCourse, help: Help | null, dt = STEP_SECS): BalanceState {
   if (s.over) return s
   const k = B.balance
-  const alpha = k.unstable * s.theta + windAt(c, s.t) - k.gain * clamp(u, -1, 1) - k.damping * s.omega
+  const alpha = k.unstable * s.theta + windAt(c, s.t) + k.gain * clamp(u, -1, 1) - k.damping * s.omega
   let omega = s.omega + alpha * dt
   let theta = s.theta + omega * dt
   let drops = s.drops
@@ -88,14 +125,37 @@ export interface WindState {
   forgiven: boolean
   over: boolean
 }
+// 물고기가 당기는 순간들이다. 잠잠하다가 갑자기 세게 당긴다. 당기는 동안 장력 목표가 올라서 빨리 감고 있으면 줄이 풀린다.
+export interface Surge {
+  at: number
+  dur: number
+}
+export interface WindCourse {
+  surges: Surge[]
+}
+export const makeWindCourse = (seed: number): WindCourse => {
+  const r = mulberry32(seed)
+  const surges: Surge[] = []
+  let at = 2 + r() * 1.5
+  for (let i = 0; i < 10; i++) {
+    const dur = 0.8 + r() * 0.7
+    surges.push({ at, dur })
+    at += dur + 1.4 + r() * 1.8
+  }
+  return { surges }
+}
+export const surgeNow = (c: WindCourse, t: number): boolean => c.surges.some((g) => t >= g.at && t < g.at + g.dur)
+// 곧 당긴다. 당기기 직전 짧은 시간이다.
+export const surgeSoon = (c: WindCourse, t: number): boolean => c.surges.some((g) => g.at > t && g.at - t <= B.winding.surgeWarn)
+
 export const newWind = (): WindState => ({ t: 0, p: 0, tension: 0, omega: 0, slips: 0, forgiven: false, over: false })
 
 // omegaIn 은 이번 걸음의 각속도이다. 쉬면 0이다. 장력이 한계를 넘으면 줄이 풀려 감은 양이 줄고 장력이 내려간다. 끊기지는 않는다.
-export function stepWind(s: WindState, omegaIn: number, help: Help | null, dt = STEP_SECS): WindState {
+export function stepWind(s: WindState, omegaIn: number, c: WindCourse, help: Help | null, dt = STEP_SECS): WindState {
   if (s.over) return s
   const k = B.winding
   const omega = s.omega + (Math.abs(omegaIn) - s.omega) * Math.min(1, dt / 0.08)
-  const target = Math.min(1.2, omega / k.omegaMax)
+  const target = Math.min(1.3, omega / k.omegaMax + (surgeNow(c, s.t) ? k.surgePull : 0))
   let tension = s.tension + (target - s.tension) * Math.min(1, dt / k.lag)
   let p = s.p
   let slips = s.slips
@@ -158,6 +218,10 @@ export interface TrackState {
   over: boolean
 }
 export const newTrack = (): TrackState => ({ t: 0, aim: { x: 0.5, y: 0.5 }, lock: 0, shots: 0, best: 0, over: false })
+// 잠금이 찬 뒤 피사체의 선명도이다. 흐려졌다 또렷해졌다를 되풀이한다. 가장 또렷할 때 1이다.
+export const focusAt = (t: number): number => 0.5 + 0.5 * Math.cos((2 * Math.PI * t) / B.tracking.focusSecs)
+// 지금 피사체가 얼마나 또렷한가이다. 잠금이 차야 또렷해질 수 있고 안 찼으면 조금만 또렷하다.
+export const sharpOf = (s: { lock: number; t: number }): number => (s.lock >= 1 ? focusAt(s.t) : s.lock * 0.3)
 export const hitRadius = (help: Help | null) => B.tracking.radius * (help?.kind === 'widen' ? 1 + B.tracking.helpRadiusBonus : 1)
 
 // 조준점은 스틱 방향으로 움직인다(속도 입력). 피사체 가까이에 머물면 잠금이 찬다.
@@ -171,12 +235,12 @@ export function stepTrack(s: TrackState, u: Pt, c: TrackCourse, help: Help | nul
   const lock = near ? Math.min(1, s.lock + dt / k.lockSecs) : Math.max(0, s.lock - dt * 2)
   return { ...s, t, aim, lock, over: s.over || t >= k.secs }
 }
-// 셔터. 손을 떼는 순간의 조준점으로 찍는다. 구도 정확도 60퍼센트와 가림 없음 20퍼센트와 잠금 20퍼센트이다.
+// 셔터. 찍는 순간의 조준점으로 찍는다. 구도 정확도 55퍼센트와 가림 없음 15퍼센트와 선명도 30퍼센트이다. 선명도는 잠금이 찬 뒤 가장 또렷할 때 높다.
 export function shotScore(s: TrackState, c: TrackCourse, help: Help | null): number {
   const sub = subjectAt(c, s.t)
   const d = Math.hypot(s.aim.x - sub.x, s.aim.y - sub.y)
   const acc = clamp(1 - d / (hitRadius(help) * 3), 0, 1)
-  return Math.round(100 * (0.6 * acc + 0.2 * (occluded(c, s.t) ? 0 : 1) + 0.2 * s.lock))
+  return Math.round(100 * (0.55 * acc + 0.15 * (occluded(c, s.t) ? 0 : 1) + 0.3 * sharpOf(s)))
 }
 export function takeShot(s: TrackState, c: TrackCourse, help: Help | null): TrackState {
   if (s.over) return s

@@ -4,8 +4,8 @@ import { t } from './strings'
 import type { Guest, Place } from './data/types'
 import type { Itinerary } from './game/itinerary'
 import { sortedPlacements } from './game/itinerary'
-import { choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, gradeChoice, gradeCounts, sceneOf, trustOf } from './game/planDialogue'
-import type { DialogueGrade, DialoguePick } from './game/planDialogue'
+import { choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, gradeChoice, sceneOf, trustOf } from './game/planDialogue'
+import type { DialoguePick } from './game/planDialogue'
 
 interface Props {
   guest: Guest
@@ -14,85 +14,84 @@ interface Props {
   places: Place[]
   seed: number
   picks: DialoguePick[]
+  // 지금 보는 날이다(0부터). 아직 답하지 않은 날은 첫 미답 날까지만 열린다.
+  day: number
+  onDay: (day: number) => void
   onPicks: (picks: DialoguePick[], itinerary: Itinerary) => void
   onDone: () => void
 }
 
 const shortName = (name: string) => name.replace(/^미항 /, '')
-const GRADE_MARK: Record<DialogueGrade, string> = { right: '⭕', ok: '🔺', wrong: '✖️' }
 
 // 날짜마다 손님의 단서를 듣고 제안을 고르면 그날 일정이 만들어지는 추리 대화이다. 모든 날짜를 대화로 한다.
-export default function PlanDialogue({ guest, itinerary, places, seed, picks, onPicks, onDone }: Props) {
+// 날마다 한 화면이다. 고르면 그날 장소가 나오고 정답이었는지는 알려 주지 않는다. 손님의 반응으로만 짐작한다.
+export default function PlanDialogue({ guest, itinerary, places, seed, picks, day, onDay, onPicks, onDone }: Props) {
   const days = itinerary.days.length
+  const dayPicks = picks.filter((p) => p.day >= 0)
+  const open = Math.min(dayPicks.length, days - 1)
+  const view = Math.min(Math.max(0, day), open)
+  const pick = dayPicks.find((p) => p.day === view)
+  const scene = sceneOf(view, days)
   const nameOf = (id: string) => shortName(places.find((p) => p.id === id)?.name ?? id)
+  const iconOf = (id: string) => places.find((p) => p.id === id)?.icon ?? ''
   const compiled = useMemo(() => compileDialogue(itinerary, picks, guest, places), [itinerary, picks, guest, places])
   const apply = (next: DialoguePick[]) => onPicks(next, compileDialogue(itinerary, next, guest, places))
 
-  // 제안을 고른다. 그날 가장 이른 장소를 하이라이트로 먼저 정해 둔다. 바꾸려면 아래 별 단추를 누른다.
-  const choose = (day: number, choiceId: string) => {
-    const trial = compileDialogue(itinerary, [...picks, { day, choice: choiceId }], guest, places)
-    const first = sortedPlacements(trial.days[day])[0]
-    apply([...picks, { day, choice: choiceId, highlight: first?.placeId }])
+  // 제안을 고른다. 그날 가장 이른 장소를 하이라이트로 먼저 정해 둔다. 바꾸려면 아래 장소를 누른다.
+  const choose = (choiceId: string) => {
+    const trial = compileDialogue(itinerary, [...picks, { day: view, choice: choiceId }], guest, places)
+    const first = sortedPlacements(trial.days[view])[0]
+    apply([...picks, { day: view, choice: choiceId, highlight: first?.placeId }])
   }
-  const setHighlight = (day: number, id: string) => apply(picks.map((p) => (p.day === day ? { ...p, highlight: p.highlight === id ? undefined : id } : p)))
-  const redo = (day: number) => apply(picks.filter((p) => p.day < day))
+  const setHighlight = (id: string) => apply(picks.map((p) => (p.day === view ? { ...p, highlight: p.highlight === id ? undefined : id } : p)))
+  // 이날 다시 고르면 이후 날의 선택은 지워진다. 퀴즈로 얻은 신뢰(날이 음수)는 남는다.
+  const redo = () => apply(picks.filter((p) => p.day < view))
 
-  const current = picks.length < days ? picks.length : -1
+  const choice = pick ? choiceOf(guest, scene, view, pick.choice) : undefined
+  const grade = pick && choice ? gradeChoice(guest, scene, choice) : null
+  const placed = pick ? sortedPlacements(compiled.days[view]) : []
+  const allDone = dayPicks.length >= days
   const trust = trustOf(guest, picks, days)
-  const counts = gradeCounts(guest, picks, days)
-
-  const cueBlock = (day: number) => {
-    const scene = sceneOf(day, days)
-    return cuesOf(guest, scene, day, seed).map((key) => <Dialog key={key} speaker="guest" name={guest.name}>{t(key)}</Dialog>)
-  }
 
   return (
     <div className="plan-dialogue">
       <h2 className="sub">{t('dialogue.plan.title')}</h2>
-      {picks.map((p) => {
-        const scene = sceneOf(p.day, days)
-        const choice = choiceOf(guest, scene, p.day, p.choice)
-        if (!choice) return null
-        const grade = gradeChoice(guest, scene, choice)
-        const placed = sortedPlacements(compiled.days[p.day])
-        return (
-          <section key={p.day} className="pd-day" aria-label={t('dialogue.plan.day_label', { day: p.day + 1 })}>
-            <h3 className="pd-day-title">{t('dialogue.plan.day_label', { day: p.day + 1 })}</h3>
-            {cueBlock(p.day)}
-            <Dialog speaker="system" name={t('dialogue.plan.guide_name')}>{choiceLabel(scene, choice)}</Dialog>
-            <Dialog speaker="guest" name={guest.name}>
-              <span className={`pd-grade ${grade}`}>{GRADE_MARK[grade]} {t(`dialogue.plan.grade.${grade}`)}</span> {t(`dialogue.plan.react.${grade}`, { name: guest.name })}
-            </Dialog>
-            <div className="highlight-pick" role="group" aria-label={t('ui.planner.highlight_label')}>
-              <p className="field-note">{placed.length > 0 ? t('dialogue.plan.highlight_prompt') : t('dialogue.plan.none_placed')}</p>
-              {placed.map((pl) => (
-                <button key={pl.placeId} type="button" className={`ghost small ${p.highlight === pl.placeId ? 'on' : ''}`} aria-pressed={p.highlight === pl.placeId} data-track={`highlight.${pl.placeId}`} onClick={() => setHighlight(p.day, pl.placeId)}>⭐ {nameOf(pl.placeId)}</button>
-              ))}
-            </div>
-            <button type="button" className="ghost small pd-redo" data-track={`plandialogue.redo.${p.day}`} onClick={() => redo(p.day)}>{t('dialogue.plan.redo')}</button>
-          </section>
-        )
-      })}
-      {current >= 0 && (() => {
-        const scene = sceneOf(current, days)
-        return (
-          <section className="pd-day current" aria-label={t('dialogue.plan.day_label', { day: current + 1 })}>
-            <h3 className="pd-day-title">{t('dialogue.plan.day_label', { day: current + 1 })}</h3>
-            <Dialog speaker="system">{t(`dialogue.plan.intro_${scene.role}`, { name: guest.name, day: current + 1 })}</Dialog>
-            {cueBlock(current)}
+      <section className="pd-day current" aria-label={t('dialogue.plan.day_label', { day: view + 1 })}>
+        <h3 className="pd-day-title">{t('dialogue.plan.day_label', { day: view + 1 })}</h3>
+        <Dialog speaker="system">{t(`dialogue.plan.intro_${scene.role}`, { name: guest.name, day: view + 1 })}</Dialog>
+        {cuesOf(guest, scene, view, seed).map((key) => <Dialog key={key} speaker="guest" name={guest.name}>{t(key)}</Dialog>)}
+        {!pick || !choice ? (
+          <>
             <p className="field-note">{t('dialogue.plan.pick_prompt')}</p>
             <div className="pd-choices" role="group" aria-label={t('dialogue.plan.pick_prompt')}>
-              {choicesFor(guest, scene, current).map((c) => (
-                <Choice key={c.id} track={`plandialogue.${c.id}`} onClick={() => choose(current, c.id)}>{choiceLabel(scene, c)}</Choice>
+              {choicesFor(guest, scene, view).map((c) => (
+                <Choice key={c.id} track={`plandialogue.${c.id}`} onClick={() => choose(c.id)}>{choiceLabel(scene, c)}</Choice>
               ))}
             </div>
-          </section>
-        )
-      })()}
-      {current < 0 && (
+          </>
+        ) : (
+          <>
+            <Dialog speaker="system" name={t('dialogue.plan.guide_name')}>{choiceLabel(scene, choice)}</Dialog>
+            {grade && <Dialog speaker="guest" name={guest.name}>{t(`dialogue.plan.react.${grade}`, { name: guest.name })}</Dialog>}
+            <div className="pd-places" role="group" aria-label={t('dialogue.plan.placed')}>
+              <p className="field-note">{placed.length > 0 ? t('dialogue.plan.highlight_prompt') : t('dialogue.plan.none_placed')}</p>
+              {placed.map((pl) => (
+                <button key={pl.placeId} type="button" className={`pd-place ${pick.highlight === pl.placeId ? 'on' : ''}`} aria-pressed={pick.highlight === pl.placeId} data-track={`highlight.${pl.placeId}`} onClick={() => setHighlight(pl.placeId)}>
+                  <span aria-hidden="true">{iconOf(pl.placeId)}</span> {nameOf(pl.placeId)}{pick.highlight === pl.placeId ? ' ⭐' : ''}
+                </button>
+              ))}
+            </div>
+            <div className="pd-nav">
+              <button type="button" className="ghost small pd-redo" data-track={`plandialogue.redo.${view}`} onClick={redo}>{t('dialogue.plan.redo')}</button>
+              {view < days - 1 && <button type="button" className="cta-main pd-next" data-track={`plandialogue.next.${view}`} onClick={() => onDay(view + 1)}>{t('dialogue.plan.next_day')}</button>}
+            </div>
+          </>
+        )}
+      </section>
+      {allDone && view === days - 1 && pick && (
         <section className="pd-trust panel cream" aria-label={t('dialogue.plan.trust_title')}>
           <h3 className="pd-day-title">{t('dialogue.plan.trust_title')}</h3>
-          <p>{t('dialogue.plan.trust_value', { trust, right: counts.right, ok: counts.ok, wrong: counts.wrong })}</p>
+          <p>{t('dialogue.plan.trust_value', { trust })}</p>
           <p className="field-note">{t('dialogue.plan.trust_use')}</p>
           <button type="button" className="cta-main" data-boundary="true" onClick={onDone}>{t('dialogue.plan.finish')}</button>
         </section>

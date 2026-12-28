@@ -1,7 +1,8 @@
+import { hashSeed } from './rng'
 import { balance } from '../data/balance'
 import { places } from '../data/places'
 import { guestGroup } from './growth'
-import type { Guest, Tag } from '../data/types'
+import type { Guest, Tag, Place } from '../data/types'
 
 // 손님과의 대화. 가이드가 화제 카드를 골라 묻고 손님이 답하며 선호가 드러난다. 순수 계산이다.
 export const TALK_MAX_ASKS = balance.talk.maxAsks
@@ -71,3 +72,11 @@ export function hiddenClue(guest: Guest): { zoneId: string; tag: Tag } | null {
 
 // 단서가 나오는 질문인지 본다. n은 지금까지 물은 횟수(이번 질문 포함)이다.
 export const clueDue = (n: number): boolean => n === TALK_CLUE_AT
+
+// 선호 퀴즈의 보기 셋이다. 정답은 그 선호의 추천 장소이고 나머지 둘은 그 태그가 없는 장소이다. 같은 손님과 태그는 늘 같은 보기와 순서를 낸다.
+export function quizOptions(guest: Guest, tag: Tag, places: Place[]): string[] {
+  const correct = guest.prefPlaces[tag]
+  const order = (key: string) => (a: string, b: string) => hashSeed(`${guest.id}:${key}:${a}`) - hashSeed(`${guest.id}:${key}:${b}`)
+  const decoys = places.filter((p) => p.id !== correct && !p.tags.includes(tag)).map((p) => p.id).sort(order(`d:${tag}`)).slice(0, 2)
+  return [correct, ...decoys].filter(Boolean).sort(order(`o:${tag}`))
+}

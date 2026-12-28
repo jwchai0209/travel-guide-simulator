@@ -21,7 +21,8 @@ const pickVariant = (base: string) => FIXED_VARIANT[base] ?? VARIANTS[Math.floor
 
 // 손님 id별 등장 인물이다. 손님을 배정할 때 한 번 정해 판 내내 같은 사람을 쓴다.
 const CAST: Record<string, string[]> = {
-  family: ['family-dad', 'family-mom', 'family-kid'],
+  // 아이가 가운데에 서서 엄마와 아빠와 손이 닿는다.
+  family: ['family-mom', 'family-kid', 'family-dad'],
   couple: ['couple-lean'],
   'solo-m': ['solo-m'],
   'solo-f': ['solo-f'],

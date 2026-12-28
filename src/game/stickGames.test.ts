@@ -4,10 +4,13 @@ import {
   STEP_SECS,
   angularDelta,
   finishTrack,
+  focusAt,
+  gustAhead,
   helpFor,
   makeBalanceCourse,
   makeSteerCourse,
   makeTrackCourse,
+  makeWindCourse,
   newBalance,
   newSteer,
   newTrack,
@@ -16,12 +19,16 @@ import {
   scoreBalance,
   scoreSteer,
   scoreWind,
+  sharpOf,
   stepBalance,
   stepSteer,
   stepTrack,
   stepWind,
   subjectAt,
+  surgeNow,
+  surgeSoon,
   takeShot,
+  windAt,
 } from './stickGames'
 import type { Help } from './stickGames'
 
@@ -46,7 +53,20 @@ describe('균형', () => {
     for (let i = 0; i < 60 * 40 && !s.over; i++) s = stepBalance(s, policy(s), c, help)
     return s
   }
-  const pd = (s: { theta: number; omega: number }) => clamp(2 * s.theta + 0.9 * s.omega, -1, 1)
+  // 오른쪽으로 기울면 왼쪽으로 민다. 스틱 방향이 기울기 방향과 같다.
+  const pd = (s: { theta: number; omega: number }) => clamp(-(2 * s.theta + 0.9 * s.omega), -1, 1)
+  it('스틱을 오른쪽으로 밀면 쟁반의 오른쪽이 내려간다', () => {
+    const c = { ...makeBalanceCourse(1), gusts: [] }
+    let right = newBalance()
+    let left = newBalance()
+    for (let i = 0; i < 20; i++) {
+      right = stepBalance(right, 1, c, null)
+      left = stepBalance(left, -1, c, null)
+    }
+    expect(right.theta).toBeGreaterThan(left.theta)
+    expect(right.theta).toBeGreaterThan(0)
+    expect(left.theta).toBeLessThan(0)
+  })
   it('잘 맞추면 높고 손을 놓으면 낮다', () => {
     let good = 0
     let idle = 0
@@ -54,7 +74,7 @@ describe('균형', () => {
       good += scoreBalance(run(pd, seed))
       idle += scoreBalance(run(() => 0, seed))
     }
-    expect(good / 30).toBeGreaterThan(75)
+    expect(good / 30).toBeGreaterThan(65)
     expect(idle / 30).toBeLessThan(35)
   })
   it('점수는 항상 0에서 100이고 시간이 다 되면 끝난다', () => {
@@ -68,12 +88,19 @@ describe('균형', () => {
   it('같은 시드와 입력은 같은 결과이다', () => {
     expect(run(pd, 7)).toEqual(run(pd, 7))
   })
+  it('돌풍은 닿기 전에 미리 알려지고 바람의 방향과 같다', () => {
+    const c = makeBalanceCourse(3)
+    const g = c.gusts[0]
+    expect(gustAhead(c, g.at - B.balance.gustWarn / 2)).toBe(g.dir)
+    expect(gustAhead(c, g.at + 0.5)).not.toBe(g.dir === 1 ? -2 : 2)
+    expect(Math.sign(windAt(c, g.at + 0.55) - windAt({ ...c, gusts: [] }, g.at + 0.55))).toBe(g.dir)
+  })
   it('손님의 도움은 안전 구간을 넓혀 점수가 낮아지지 않는다', () => {
     const help = helpFor('balance', 99)
     let a = 0
     let b = 0
     for (let seed = 1; seed <= 30; seed++) {
-      const noisy = (s: { theta: number; omega: number }) => clamp(1.2 * s.theta + 0.4 * s.omega, -1, 1)
+      const noisy = (s: { theta: number; omega: number }) => clamp(-(1.2 * s.theta + 0.4 * s.omega), -1, 1)
       a += scoreBalance(run(noisy, seed, null))
       b += scoreBalance(run(noisy, seed, help))
     }
@@ -87,34 +114,50 @@ describe('균형', () => {
 })
 
 describe('줄 감기', () => {
-  const run = (omega: number, help: Help | null = null, seconds = 40) => {
+  // omega 는 기본 각속도이다. careful 이면 물고기가 당기거나 곧 당길 때 쉰다.
+  const run = (omega: number, careful: boolean, help: Help | null = null, seconds = 40, seed = 4) => {
+    const c = makeWindCourse(seed)
     let s = newWind()
-    for (let i = 0; i < 60 * seconds && !s.over; i++) s = stepWind(s, omega, help)
+    for (let i = 0; i < 60 * seconds && !s.over; i++) s = stepWind(s, careful && (surgeNow(c, s.t) || surgeSoon(c, s.t)) ? 0 : omega, c, help)
     return s
   }
-  it('알맞은 속도로 감으면 끝까지 감고 높은 점수이다', () => {
-    const s = run(6.5)
+  it('물고기가 당길 때 쉬며 알맞게 감으면 끝까지 감는다', () => {
+    const s = run(6.5, true)
     expect(s.p).toBe(100)
     expect(s.slips).toBe(0)
     expect(scoreWind(s)).toBeGreaterThanOrEqual(95)
-    expect(s.t).toBeLessThan(20)
+    expect(s.t).toBeLessThan(30)
   })
-  it('너무 빨리 감으면 줄이 풀려 점수가 낮고 쉬면 0이다', () => {
-    const fast = run(14, null, 30)
-    expect(fast.slips).toBeGreaterThan(0)
-    expect(scoreWind(fast)).toBeLessThan(scoreWind(run(6.5)))
-    expect(scoreWind(run(0, null, 5))).toBe(0)
+  it('쉬지 않고 계속 감으면 당길 때 줄이 풀린다', () => {
+    const s = run(6.5, false, null, 30)
+    expect(s.slips).toBeGreaterThan(0)
+    expect(scoreWind(s)).toBeLessThan(scoreWind(run(6.5, true)))
+  })
+  it('너무 빨리 감아도 풀리고 쉬면 0이다', () => {
+    expect(run(14, true, null, 30).slips).toBeGreaterThan(0)
+    expect(scoreWind(run(0, true, null, 5))).toBe(0)
   })
   it('시간이 끝나면 감은 만큼 부분 점수이다', () => {
-    const s = run(6.5, null, 5)
+    const s = run(6.5, true, null, 5)
     expect(s.over).toBe(false)
     expect(scoreWind(s)).toBeGreaterThan(0)
     expect(scoreWind(s)).toBeLessThan(100)
   })
+  it('당김은 시드마다 달라지고 같은 시드는 같다', () => {
+    expect(makeWindCourse(5)).toEqual(makeWindCourse(5))
+    expect(makeWindCourse(5)).not.toEqual(makeWindCourse(6))
+  })
+  it('당기기 직전에는 미리 알린다', () => {
+    const c = makeWindCourse(2)
+    const g = c.surges[0]
+    expect(surgeSoon(c, g.at - 0.3)).toBe(true)
+    expect(surgeNow(c, g.at - 0.3)).toBe(false)
+    expect(surgeNow(c, g.at + 0.1)).toBe(true)
+  })
   it('손님의 도움은 첫 풀림을 한 번 봐준다', () => {
     const help = helpFor('winding', 99)
-    const without = run(14, null, 4)
-    const withHelp = run(14, help, 4)
+    const without = run(6.5, false, null, 12)
+    const withHelp = run(6.5, false, help, 12)
     expect(withHelp.slips).toBeLessThanOrEqual(without.slips)
     expect(withHelp.forgiven).toBe(true)
   })
@@ -123,22 +166,23 @@ describe('줄 감기', () => {
     expect(Math.abs(angularDelta(0, 1))).toBeCloseTo(1, 5)
   })
   it('점수는 항상 0에서 100이다', () => {
-    for (const w of [0, 1, 6.5, 9, 14, 60]) expect(inRange(scoreWind(run(w, null, 10)))).toBe(true)
+    for (const w of [0, 1, 6.5, 9, 14, 60]) expect(inRange(scoreWind(run(w, false, null, 10)))).toBe(true)
   })
 })
 
 describe('추적 셔터', () => {
+  // 조준을 따라가다 잠금이 차고 가장 또렷한 순간에 찍는 봇이다.
   const follow = (seed: number, help: Help | null, shoot: boolean) => {
     const c = makeTrackCourse(seed)
     let s = newTrack()
     for (let i = 0; i < 60 * 30 && !s.over; i++) {
       const sub = subjectAt(c, s.t)
       s = stepTrack(s, { x: clamp((sub.x - s.aim.x) * 6, -1, 1), y: clamp((sub.y - s.aim.y) * 6, -1, 1) }, c, help)
-      if (shoot && s.lock >= 1 && !occluded(c, s.t)) s = takeShot(s, c, help)
+      if (shoot && s.lock >= 1 && focusAt(s.t) > 0.9 && !occluded(c, s.t)) s = takeShot(s, c, help)
     }
     return { s, c }
   }
-  it('따라가서 찍으면 높고 한 장도 못 찍어도 부분 점수가 있다', () => {
+  it('따라가서 또렷할 때 찍으면 높고 한 장도 못 찍어도 부분 점수가 있다', () => {
     let good = 0
     let none = 0
     for (let seed = 1; seed <= 20; seed++) {
@@ -152,17 +196,44 @@ describe('추적 셔터', () => {
     expect(good / 20).toBeGreaterThan(75)
     expect(none / 20).toBeLessThan(good / 20)
   })
+  it('같은 자리에서도 가장 흐릴 때 찍으면 점수가 낮다', () => {
+    const c = makeTrackCourse(5)
+    const at = (t: number) => {
+      let s = newTrack()
+      s = { ...s, t, lock: 1, aim: subjectAt(c, t) }
+      return takeShot(s, c, null).best
+    }
+    const period = B.tracking.focusSecs
+    expect(focusAt(0)).toBeCloseTo(1, 5)
+    expect(focusAt(period / 2)).toBeCloseTo(0, 5)
+    // 행인이 가리지 않는 시각을 골라 같은 조건에서 비교한다.
+    let sharp = 0
+    let blur = 0
+    let n = 0
+    for (let t0 = 1; t0 < 19 && n < 12; t0 += 0.37) {
+      const tSharp = Math.round(t0 / period) * period
+      if (tSharp < 0.5 || occluded(c, tSharp) || occluded(c, tSharp + period / 2)) continue
+      sharp += at(tSharp)
+      blur += at(tSharp + period / 2)
+      n++
+    }
+    expect(n).toBeGreaterThan(3)
+    expect(sharp / n).toBeGreaterThan(blur / n + 20)
+    expect(sharpOf({ lock: 1, t: 0 })).toBe(1)
+  })
   it('가만히 있으면 낮다', () => {
     const c = makeTrackCourse(3)
     let s = newTrack()
     for (let i = 0; i < 60 * 25 && !s.over; i++) s = stepTrack(s, { x: 0, y: 0 }, c, null)
     expect(finishTrack(s, c, null)).toBeLessThan(60)
   })
-  it('세 장을 찍으면 끝나고 가장 좋은 한 장이 점수이다', () => {
+  it('세 장을 찍으면 끝나고 가장 좋은 한 장이 점수이며 찍으면 잠금이 비워진다', () => {
     const c = makeTrackCourse(5)
     let s = newTrack()
     s = stepTrack(s, { x: 0, y: 0 }, c, null)
+    s = { ...s, lock: 1 }
     s = takeShot(s, c, null)
+    expect(s.lock).toBe(0)
     s = takeShot(s, c, null)
     expect(s.over).toBe(false)
     s = takeShot(s, c, null)

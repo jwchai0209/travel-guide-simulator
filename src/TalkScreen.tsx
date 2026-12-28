@@ -6,9 +6,10 @@ import { tagLabel } from './data/tags'
 import { zoneName } from './data/zones'
 import type { Mood } from './data/dialogueArt'
 import type { Guest, Tag } from './data/types'
-import { TALK_MAX_ASKS, TOPICS, clueDue, hiddenClue, knownPrefs, recommended, revealFor, talkGroup, variantOf } from './game/talk'
+import { TALK_MAX_ASKS, TOPICS, clueDue, hiddenClue, knownPrefs, quizOptions, revealFor, talkGroup, variantOf } from './game/talk'
 import { t } from './strings'
 import StepBar from './ui/StepBar'
+import ChapterCue from './ui/ChapterCue'
 import { Party } from './ui/Sprite'
 import * as playLog from './game/playLog'
 
@@ -33,7 +34,8 @@ interface Props {
   // 이미 물어본 화제이다. 이어하기로 들어올 때 쓴다.
   initialAsked?: string[]
   onChange?: (asked: string[]) => void
-  onDone: (asked: string[]) => void
+  // 선호 퀴즈를 맞힌 태그를 함께 넘긴다. 하나 맞힐 때마다 신뢰가 쌓인다.
+  onDone: (asked: string[], quizRight: string[]) => void
 }
 
 interface Line {
@@ -64,6 +66,8 @@ function linesFor(guest: Guest, topicId: string, askedCount: number): Line[] {
 // 손님과의 대화와 선호 확인이다. 화제 카드를 골라 묻고 손님이 답하면 수첩에 적힌다. 질문은 정해진 횟수까지이다.
 export default function TalkScreen({ guest, initialAsked = [], onChange, onDone }: Props) {
   const [asked, setAsked] = useState<string[]>(initialAsked)
+  // 선호 퀴즈에서 고른 장소이다. 태그마다 한 번만 고른다.
+  const [quiz, setQuiz] = useState<Record<string, string>>({})
   const [phase, setPhase] = useState<'talk' | 'ask' | 'review'>(initialAsked.length > 0 ? 'ask' : 'talk')
   // 지금 말하는 줄과 대기 줄이다.
   const greet = useMemo<Line>(() => ({ who: 'guest', text: t(`dialogue.talk.greet.${talkGroup(guest)}.${variantOf(guest, 'greet')}`), mood: 'neutral' }), [guest])
@@ -109,7 +113,6 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
   }
 
   const review = knownPrefs(guest, asked)
-  const recs = recommended(guest, asked)
   const clueSeen = asked.length >= 2
   const clue = clueSeen ? hiddenClue(guest) : null
 
@@ -121,6 +124,7 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
   return (
     <main className="talk-screen" ref={bodyRef}>
       <StepBar current={phase === 'review' ? 'prefs' : 'talk'} />
+      <ChapterCue key={phase === 'review' ? 'prefs' : 'talk'} step={phase === 'review' ? 'prefs' : 'talk'} />
       {/* 수첩은 손님 그림 위의 띠이다. 그림과 겹치지 않는다. 선호 확인에서는 목록이 같은 일을 한다. */}
       {phase !== 'review' && (
       <section className="talk-notebook" aria-label={t('ui.talk.notebook')}>
@@ -146,25 +150,41 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onDone 
         <section className="talk-review" aria-label={t('ui.talk.review_title')}>
           <h2>{t('ui.talk.review_title')}</h2>
           <p className="talk-line">{t('dialogue.talk.review_line')}</p>
-          <ul className="review-list">
-            {guest.preferredTags.map((tag) => {
-              const rec = recs.find((r) => r.tag === tag)
-              const place = rec ? places.find((p) => p.id === rec.placeId) : undefined
-              return (
-                <li key={tag} className={review.tags.includes(tag) ? 'known' : 'unknown'}>
-                  <strong>{review.tags.includes(tag) ? tagLabel(tag) : '?'}</strong>
-                  <span>{place ? t('ui.talk.review_place', { place: `${place.icon} ${place.name}` }) : t('ui.talk.slot_unknown')}</span>
-                </li>
-              )
-            })}
+          <ul className="review-chips">
+            {guest.preferredTags.map((tag) => (
+              <li key={tag} className={review.tags.includes(tag) ? 'known' : 'unknown'}>
+                {review.tags.includes(tag) && dialogueArt(`notebook/${tag}`) ? <img src={dialogueArt(`notebook/${tag}`)} alt="" draggable={false} /> : null}
+                <strong>{review.tags.includes(tag) ? tagLabel(tag) : '?'}</strong>
+              </li>
+            ))}
             <li className={review.lodging ? 'known' : 'unknown'}>
-              <strong>{review.lodging ? t('ui.talk.slot_lodging') : '?'}</strong>
-              <span>{review.lodging ? (() => { const l = lodgingTypeById(guest.lodgingPref); return l ? `${l.icon} ${t('ui.talk.review_lodging', { name: l.name })}` : guest.lodgingPref })() : t('ui.talk.slot_unknown')}</span>
+              <strong>{review.lodging ? (() => { const l = lodgingTypeById(guest.lodgingPref); return l ? `${l.icon} ${l.name}` : guest.lodgingPref })() : '?'}</strong>
             </li>
           </ul>
           {clue && <p className="review-clue">{t('ui.talk.review_clue', { zone: zoneName(clue.zoneId), tag: tagLabel(clue.tag) })}</p>}
           {(review.tags.length < guest.preferredTags.length || !review.lodging) && <p className="field-note">{t('ui.talk.review_unknown_note')}</p>}
-          <button type="button" className="cta talk-confirm" data-boundary="true" onClick={() => onDone(asked)}>{t('ui.talk.review_confirm')}</button>
+          {review.tags.length > 0 && <p className="field-note">{t('ui.talk.quiz_hint')}</p>}
+          {guest.preferredTags.filter((tag) => review.tags.includes(tag)).map((tag) => {
+            const picked = quiz[tag]
+            const right = picked !== undefined && picked === guest.prefPlaces[tag]
+            return (
+              <fieldset key={tag} className="quiz" aria-label={t('ui.talk.quiz_q', { tag: tagLabel(tag) })}>
+                <legend>{t('ui.talk.quiz_q', { tag: tagLabel(tag) })}</legend>
+                <div className="quiz-options">
+                  {quizOptions(guest, tag, places).map((id) => {
+                    const p = places.find((x) => x.id === id)
+                    return (
+                      <button key={id} type="button" className={`quiz-opt ${picked === id ? (right ? 'right' : 'wrong') : ''}`} disabled={picked !== undefined} data-track={`talk.quiz.${tag}`} onClick={() => setQuiz({ ...quiz, [tag]: id })}>
+                        <span aria-hidden="true">{p?.icon}</span> {p?.name.replace(/^미항 /, '')}
+                      </button>
+                    )
+                  })}
+                </div>
+                {picked !== undefined && <p className={`quiz-result ${right ? 'right' : 'wrong'}`} role="status">{right ? t('ui.talk.quiz_ok') : t('ui.talk.quiz_no')}</p>}
+              </fieldset>
+            )
+          })}
+          <button type="button" className="cta talk-confirm" data-boundary="true" onClick={() => onDone(asked, guest.preferredTags.filter((tag) => quiz[tag] !== undefined && quiz[tag] === guest.prefPlaces[tag]))}>{t('ui.talk.review_confirm')}</button>
         </section>
       ) : (
         <>

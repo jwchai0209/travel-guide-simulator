@@ -1,10 +1,11 @@
 /* 사무실 화면. 무대는 배경 그림과 같은 2대3 비율로 고정한다. 영역 자리는 무대 안의 퍼센트라서 비율이 같아야 그림과 맞는다. */
 .office-screen { gap: 8px; padding: var(--space); }
 .office-head { display: grid; gap: 4px; }
-.office-frame { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; }
+/* 폭이 넓은 화면(폴드 펼침)에서는 높이에 맞추지 않고 폭을 채운다. 넘치는 높이는 스크롤한다. */
+.office-frame { flex: 1; min-height: 0; container-type: size; display: grid; place-items: start center; overflow-y: auto; }
 .office-stage {
   position: relative;
-  width: min(100cqw, 100cqh * 2 / 3);
+  width: min(100cqw, 720px);
   aspect-ratio: 2 / 3;
   border-radius: 12px;
   background-color: var(--sea-desk);

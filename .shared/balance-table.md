@@ -145,6 +145,7 @@
 | dialogue.points.right | 2 | 추리 대화에서 정답(취향과 체력 모두 맞음)을 고르면 쌓이는 신뢰 |
 | dialogue.points.ok | 1 | 무난한 답(취향이나 체력 중 하나만 맞음)을 고르면 쌓이는 신뢰 |
 | dialogue.points.wrong | 0 | 오답을 고르면 쌓이는 신뢰 |
+| dialogue.points.quiz | 1 | 선호 퀴즈를 맞힐 때마다 쌓이는 신뢰 |
 | dialogue.paceCount.light | 1 | 가볍게 다니는 제안이 하루에 넣는 장소 수 |
 | dialogue.paceCount.normal | 2 | 보통으로 다니는 제안이 하루에 넣는 장소 수 |
 | dialogue.paceCount.packed | 3 | 빡빡하게 다니는 제안이 하루에 넣는 장소 수 |
@@ -165,20 +166,24 @@
 | stick.radius | 56 | 스틱을 끌 때 값이 가장 커지는 거리(픽셀) |
 | stick.balance.secs | 15 | 균형 놀이의 길이(초) |
 | stick.balance.maxDrops | 3 | 물건이 이만큼 떨어지면 끝난다 |
-| stick.balance.safe | 0.3 | 쟁반 기울기가 이 값 이하이면 안전 구간이다(1이 한계) |
+| stick.balance.safe | 0.18 | 쟁반 기울기가 이 값 이하이면 안전 구간이다(1이 한계). 좁을수록 어렵다 |
 | stick.balance.limit | 1 | 쟁반 기울기가 이 값에 닿으면 물건이 떨어진다 |
-| stick.balance.unstable | 1.4 | 가만히 두면 기울기가 저절로 커지는 세기 |
+| stick.balance.unstable | 1.6 | 가만히 두면 기울기가 저절로 커지는 세기 |
 | stick.balance.gain | 6 | 스틱으로 쟁반을 세우는 힘 |
 | stick.balance.damping | 1.1 | 흔들림을 줄이는 정도 |
-| stick.balance.disturbance | 1.6 | 바람이 미는 세기 |
+| stick.balance.disturbance | 1.4 | 바람이 미는 세기 |
+| stick.balance.gustAmp | 2.4 | 돌풍이 미는 세기. 돌풍은 방향을 바꿔 가며 여러 번 분다 |
+| stick.balance.gustWarn | 0.7 | 돌풍이 닿기 이만큼(초) 전에 화면에 미리 방향을 보인다 |
 | stick.balance.helpSafeBonus | 0.35 | 손님의 도움이 있을 때 안전 구간이 넓어지는 비율 |
-| stick.winding.target | 75 | 줄을 끝까지 감는 데 필요한 각도(라디안 합) |
+| stick.winding.target | 90 | 줄을 끝까지 감는 데 필요한 각도(라디안 합) |
 | stick.winding.omegaMax | 10 | 장력이 가장 높아지는 각속도(라디안 매초) |
 | stick.winding.lag | 0.35 | 장력이 각속도를 따라가는 시간(초) |
 | stick.winding.limit | 0.82 | 장력이 이 값을 넘으면 줄이 풀린다 |
 | stick.winding.loss | 8 | 줄이 풀릴 때 잃는 감은 양 |
 | stick.winding.slipShare | 0.3 | 풀림이 최대일 때 점수에서 깎는 비율 |
 | stick.winding.slipMax | 4 | 점수에서 풀림 감점이 최대가 되는 횟수 |
+| stick.winding.surgePull | 0.55 | 물고기가 당기는 순간 장력 목표에 더해지는 값. 이때 빨리 감으면 줄이 풀린다 |
+| stick.winding.surgeWarn | 0.7 | 물고기가 당기기 이만큼(초) 전에 화면에 미리 알린다 |
 | stick.tracking.secs | 20 | 추적 셔터 놀이의 길이(초). 시간이 끝나면 지금 조준점으로 한 장 찍은 것으로 본다 |
 | stick.tracking.radius | 0.1 | 조준점이 피사체에 이만큼 가까우면 잠금이 찬다(화면 크기를 1로 본다) |
 | stick.tracking.aimSpeed | 0.9 | 스틱을 끝까지 밀었을 때 조준점이 움직이는 속도(화면 크기 매초) |
@@ -186,14 +191,16 @@
 | stick.tracking.maxShots | 3 | 찍을 수 있는 사진 수. 가장 좋은 한 장이 점수이다 |
 | stick.tracking.walkerHalf | 0.07 | 행인이 피사체를 가리는 범위의 반폭 |
 | stick.tracking.helpRadiusBonus | 0.3 | 손님의 도움이 있을 때 잠금 반경이 커지는 비율 |
+| stick.tracking.focusSecs | 1.4 | 잠금이 찬 뒤 피사체가 흐려졌다 또렷해졌다 하는 주기(초). 가장 또렷할 때 찍으면 점수가 높다 |
+| stick.tracking.goodScore | 60 | 이 점수 이상으로 찍은 사진은 성공 표시를 낸다 |
 | stick.steer.length | 100 | 손님에게 가는 거리 |
 | stick.steer.speed | 7.5 | 앞으로 가는 속도(거리 매초) |
 | stick.steer.maxVx | 1.1 | 스틱을 끝까지 밀었을 때 옆으로 가는 속도(화면 폭 매초) |
 | stick.steer.inertia | 0.25 | 옆으로 움직임이 스틱을 따라가는 시간(초) |
 | stick.steer.slowFactor | 0.45 | 부딪힌 뒤 느려지는 비율 |
 | stick.steer.slowSecs | 0.8 | 부딪힌 뒤 느린 상태가 이어지는 시간(초) |
-| stick.steer.hitDepth | 1.8 | 행인과 부딪히는 앞뒤 거리 |
-| stick.steer.hitHalf | 0.1 | 행인과 부딪히는 좌우 반폭(화면 폭 기준) |
+| stick.steer.hitDepth | 1.1 | 행인과 부딪히는 앞뒤 거리 |
+| stick.steer.hitHalf | 0.07 | 행인과 부딪히는 좌우 반폭(화면 폭 기준) |
 | stick.steer.firstAt | 12 | 첫 행인이 나오는 거리 |
 | stick.steer.gapMin | 5 | 행인 사이의 가장 짧은 거리 |
 | stick.steer.gapMax | 9 | 행인 사이의 가장 긴 거리 |

@@ -1,5 +1,5 @@
 import { tagLabel } from './data/tags'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import DayTimeline from './DayTimeline'
 import PuzzleMap from './PuzzleMap'
 import type { MapTip } from './PuzzleMap'
@@ -30,6 +30,11 @@ import PlanDialogue from './PlanDialogue'
 import { autoPicks, compileDialogue } from './game/planDialogue'
 import type { DialoguePick } from './game/planDialogue'
 import PrefBar from './ui/PrefBar'
+import StepBar from './ui/StepBar'
+import ChapterCue from './ui/ChapterCue'
+import { FrameSlot } from './ui/frameSlots'
+import { useOutsideClose } from './ui/useOutsideClose'
+import type { FlowStep } from './ui/flowSteps'
 import Face from './ui/Face'
 import runwayLoop from '../assets/mihang/runway-loop.webp?url'
 import { formatMan } from './ui/hudState'
@@ -502,15 +507,14 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
 
   // 대화 모드에서 세 번째 단계의 이름은 일정 상담이다.
   const stepKey = (i: number) => (DIALOGUE_MODE && i === STEP_PLACES ? 'ui.planner.step_dialogue' : STEP_KEYS[i])
-  const stepBar = (
-    <nav className="stepbar" aria-label={t('ui.planner.stepbar_label')}>
-      {STEP_KEYS.map((key, i) => (DIALOGUE_MODE && i === STEP_TABLE ? null : (
-        <button key={key} type="button" className={`step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} aria-current={i === step ? 'step' : undefined} aria-label={t(stepKey(i))} onClick={() => goStep(i)}>
-          <span className="step-no">{DIALOGUE_MODE && i > STEP_TABLE ? i : i + 1}</span>
-        </button>
-      )))}
-    </nav>
-  )
+  // 일정 설계의 단계 번호를 공통 단계 표시줄의 이름으로 바꾼다.
+  const FLOW_OF: FlowStep[] = ['ticket', 'stay', 'places', 'places', 'confirm']
+  const STEP_OF: Partial<Record<FlowStep, number>> = { ticket: STEP_FLIGHT, stay: STEP_LODGING, places: STEP_PLACES, confirm: STEP_REVIEW }
+  // 선호 아이콘은 하단독 첫 칸을 눌러 본다.
+  const [prefOpen, setPrefOpen] = useState(false)
+  const prefRef = useRef<HTMLDivElement>(null)
+  const closePref = useCallback(() => setPrefOpen(false), [])
+  useOutsideClose(prefRef, prefOpen, closePref)
 
   // 장소 선택 단계에서는 다음 버튼이 다음 날로 넘어간다. 마지막 날에서 누르면 일자별 장소 배치로 간다.
   const lastPlaceDay = dayIndex >= itinerary.days.length - 1
@@ -638,7 +642,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
 
   // 3단계(대화 모드). 날짜마다 손님의 단서를 듣고 제안을 고른다. 제안이 그날 일정이 된다.
   const dialogueStep = (
-    <PlanDialogue guest={guest} itinerary={itinerary} places={places} seed={seed} picks={dialogue} onPicks={(p, it) => { onDialogue?.(p); onChange(it) }} onDone={() => goStep(STEP_REVIEW)} />
+    <PlanDialogue guest={guest} itinerary={itinerary} places={places} seed={seed} picks={dialogue} day={dayIndex} onDay={goDay} onPicks={(p, it) => { onDialogue?.(p); onChange(it) }} onDone={() => goStep(STEP_REVIEW)} />
   )
 
   // 4단계. 날짜별 표이다. 카드를 0.5초 이상 누르면 옮길 수 있다.
@@ -779,13 +783,28 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         stamina={sta.end}
         staminaMax={guest.stamina}
       />
-      <PrefBar guest={guest} asked={asked} />
+      <StepBar current={FLOW_OF[step]} pickable={['ticket', 'stay', 'places', 'confirm']} onPick={(f) => { const to = STEP_OF[f]; if (to !== undefined) goStep(to) }} />
+      <ChapterCue key={FLOW_OF[step]} step={FLOW_OF[step]} />
+      <FrameSlot id="dock-1">
+        <div ref={prefRef} className="dock-wrap">
+          <button type="button" className="dock-btn" aria-expanded={prefOpen} data-track="dock.pref" onClick={() => setPrefOpen((v) => !v)}>{t('ui.dock.pref')}</button>
+          {prefOpen && <div className="dock-pop"><PrefBar guest={guest} asked={asked} /></div>}
+        </div>
+      </FrameSlot>
+      {DIALOGUE_MODE && [0, 1, 2, 3].map((i) => {
+        const answered = dialogue.filter((p) => p.day >= 0).length
+        const locked = i > answered || i >= itinerary.days.length
+        return (
+          <FrameSlot key={i} id={`dock-${i + 2}`}>
+            <button type="button" className={`dock-btn ${step === STEP_PLACES && dayIndex === i ? 'current' : i < answered ? 'done' : ''}`} disabled={locked} data-track={`dock.day.${i + 1}`} onClick={() => { goStep(STEP_PLACES); goDay(i) }}>{t('dialogue.plan.day_label', { day: i + 1 })}{i < answered ? <small>✓</small> : null}</button>
+          </FrameSlot>
+        )
+      })}
       <div className="planner-head">
         <img className="step-stamp" src={STEP_STAMP[step]} alt="" />
         <div className="step-title">
           <div className="step-title-row">
             <h1>{t(stepKey(step))}</h1>
-            {stepBar}
           </div>
           <p>{t(DIALOGUE_MODE && step === STEP_PLACES ? 'ui.planner.desc_dialogue' : STEP_DESC[step])}</p>
         </div>

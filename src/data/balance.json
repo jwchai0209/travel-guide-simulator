@@ -105,7 +105,7 @@
     "sequence": { "lamps": 6, "startLen": 3, "maxLen": 10, "successLen": 6, "maxMistakes": 2, "flashMs": 300, "gapMs": 80 }
   },
   "dialogue": {
-    "points": { "right": 2, "ok": 1, "wrong": 0 },
+    "points": { "right": 2, "ok": 1, "wrong": 0, "quiz": 1 },
     "paceCount": { "light": 1, "normal": 2, "packed": 3 },
     "paceCuts": { "light": 70, "normal": 90 },
     "luggageStamina": 70,
@@ -116,10 +116,10 @@
   "stick": {
     "helpTrust": 4,
     "radius": 56,
-    "balance": { "secs": 15, "maxDrops": 3, "safe": 0.3, "limit": 1, "unstable": 1.4, "gain": 6, "damping": 1.1, "disturbance": 1.6, "helpSafeBonus": 0.35 },
-    "winding": { "target": 75, "omegaMax": 10, "lag": 0.35, "limit": 0.82, "loss": 8, "slipShare": 0.3, "slipMax": 4 },
-    "tracking": { "secs": 20, "radius": 0.1, "aimSpeed": 0.9, "lockSecs": 0.5, "maxShots": 3, "walkerHalf": 0.07, "helpRadiusBonus": 0.3 },
-    "steer": { "length": 100, "speed": 7.5, "maxVx": 1.1, "inertia": 0.25, "slowFactor": 0.45, "slowSecs": 0.8, "hitDepth": 1.8, "hitHalf": 0.1, "firstAt": 12, "gapMin": 5, "gapMax": 9, "hitMax": 6, "fastAt": 10, "slowCap": 24 }
+    "balance": { "secs": 15, "maxDrops": 3, "safe": 0.18, "limit": 1, "unstable": 1.6, "gain": 6, "damping": 1.1, "disturbance": 1.4, "gustAmp": 2.4, "gustWarn": 0.7, "helpSafeBonus": 0.35 },
+    "winding": { "target": 90, "omegaMax": 10, "lag": 0.35, "limit": 0.82, "loss": 8, "slipShare": 0.3, "slipMax": 4, "surgePull": 0.55, "surgeWarn": 0.7 },
+    "tracking": { "secs": 20, "radius": 0.1, "aimSpeed": 0.9, "lockSecs": 0.5, "maxShots": 3, "walkerHalf": 0.07, "helpRadiusBonus": 0.3, "focusSecs": 1.4, "goodScore": 60 },
+    "steer": { "length": 100, "speed": 7.5, "maxVx": 1.1, "inertia": 0.25, "slowFactor": 0.45, "slowSecs": 0.8, "hitDepth": 1.1, "hitHalf": 0.07, "firstAt": 12, "gapMin": 5, "gapMax": 9, "hitMax": 6, "fastAt": 10, "slowCap": 24 }
   },
   "puzzle": {
     "cols": 4,

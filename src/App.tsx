@@ -14,7 +14,7 @@ import { buildSave, clearSave, loadSave, writeSave } from './game/saveGame'
 import type { SavedGame } from './game/saveGame'
 import type { Itinerary } from './game/itinerary'
 import type { DialoguePick } from './game/planDialogue'
-import { GENEROUS_ROUNDS, isGenerousRound, startRound } from './game/rounds'
+import { startRound } from './game/rounds'
 import GuideScreen from './GuideScreen'
 import { newSeed, streamRng } from './game/rng'
 import type { MiniPick, PickRecord } from './game/runEffects'
@@ -29,6 +29,8 @@ import * as playLog from './game/playLog'
 import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
 import Cta from './ui/Cta'
+import StepBar from './ui/StepBar'
+import ChapterCue from './ui/ChapterCue'
 import { RequestPanel } from './ui/Panels'
 import GameFrame from './ui/GameFrame'
 import Stage from './ui/Stage'
@@ -118,6 +120,8 @@ export default function App() {
   } else if (screen === 'guest' && guest) {
     body = (
       <main className="desk-screen">
+        <StepBar current="guest" />
+        <ChapterCue key="guest" step="guest" />
         <div className="desk-scroll">
           <RequestPanel title={t('ui.guest.request_title')} stamp={t('ui.guest.request_stamp')}>
             <div className="request-body">
@@ -126,8 +130,6 @@ export default function App() {
             <p>{t('ui.guest.party', { party: guest.party })}</p>
             <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
             <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
-            <p>{isGenerousRound(round) ? t('ui.guest.round_generous', { round, count: GENEROUS_ROUNDS }) : t('ui.guest.round_normal', { round })}</p>
-            <p className="request-required">{t('ui.guest.hint_label')}</p>
             </div>
             <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
               <div className="instax-photo">{guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="instax-icon">{guest.icon}</span>}</div>
@@ -149,6 +151,7 @@ export default function App() {
   } else if (screen === 'city' && guest) {
     body = (
       <main className="desk-screen">
+        <StepBar current="guest" />
         <div className="desk-scroll">
           <h1 className="desk-title">{t('ui.city.desk_title')}</h1>
           {cities.map((c) => (
@@ -173,7 +176,7 @@ export default function App() {
       </main>
     )
   } else if (screen === 'talk' && guest && city) {
-    body = <TalkScreen key={`${seed}-${round}`} guest={guest} initialAsked={asked} onChange={setAsked} onDone={(a) => { setAsked(a); setScreen('plan') }} />
+    body = <TalkScreen key={`${seed}-${round}`} guest={guest} initialAsked={asked} onChange={setAsked} onDone={(a, quizRight) => { setAsked(a); setDialogue(quizRight.map((tag) => ({ day: -1, choice: `quiz:${tag}` }))); setScreen('plan') }} />
   } else if (screen === 'plan' && guest && city && itinerary) {
     body = (
       <PlannerScreen
@@ -209,17 +212,18 @@ export default function App() {
           </div>
           <p className="title-tag">{t('ui.start.tagline')}</p>
           {profile.runs > 0 && <p className="title-profile">{t('ui.growth.title_line', { level: levelOf(profile.xp).level, balance: formatWon(profile.balance), avg: reputationAvg(profile) ?? 0 })}</p>}
-          {saved && (
-            <div className="resume-row">
-              <button type="button" className="ghost" onClick={() => resumeGame(saved)}>{t('ui.save.resume')}</button>
-              <span className="resume-info">{t('ui.save.resume_info', { name: saved.guest.name, step: t(SAVE_STEP_KEY[saved.screen]) })}</span>
-              {saved.screen === 'guide' && <span className="resume-info">{t('ui.save.guide_note')}</span>}
-            </div>
-          )}
+          <div className="title-actions">
+            {saved && (
+              <div className="resume-row">
+                <button type="button" className="ghost title-btn" onClick={() => resumeGame(saved)}>{t('ui.save.resume')}</button>
+                <span className="resume-info">{t('ui.save.resume_info', { name: saved.guest.name, step: t(SAVE_STEP_KEY[saved.screen]) })}</span>
+                {saved.screen === 'guide' && <span className="resume-info">{t('ui.save.guide_note')}</span>}
+              </div>
+            )}
+            <button type="button" className="ghost title-btn" data-boundary="true" onClick={() => { playLog.begin('normal', 'title.start'); setSaved(null); setScreen('office') }}>{t('ui.start.new_request')}</button>
+          </div>
         </div>
-        <Cta boundary onClick={() => { playLog.begin('normal', 'title.start'); setSaved(null); setScreen('office') }}>{t('ui.start.new_request')}</Cta>
         {TEST_TOOLS && <a className="ghost" href="?page=test">{t('ui.test.open')}</a>}
-        <button type="button" className="ghost" onClick={() => setScreen('compare')}>{t('ui.compare.open')}</button>
       </main>
     )
   }

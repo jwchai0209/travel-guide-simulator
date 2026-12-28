@@ -108,6 +108,11 @@ export function choiceLabel(scene: DialogueScene, choice: DialogueChoice): strin
 export function trustOf(guest: Guest, picks: DialoguePick[] | undefined, days: number): number {
   let sum = 0
   for (const p of picks ?? []) {
+    // 선호 퀴즈를 맞히면 날이 -1이고 choice 가 quiz:태그 인 기록이 남는다.
+    if (p.day < 0) {
+      if (p.choice.startsWith('quiz:')) sum += B.points.quiz
+      continue
+    }
     const scene = sceneOf(p.day, days)
     const c = choiceOf(guest, scene, p.day, p.choice)
     if (c) sum += B.points[gradeChoice(guest, scene, c)]
@@ -117,6 +122,7 @@ export function trustOf(guest: Guest, picks: DialoguePick[] | undefined, days: n
 export function gradeCounts(guest: Guest, picks: DialoguePick[] | undefined, days: number): Record<DialogueGrade, number> {
   const out: Record<DialogueGrade, number> = { right: 0, ok: 0, wrong: 0 }
   for (const p of picks ?? []) {
+    if (p.day < 0) continue
     const scene = sceneOf(p.day, days)
     const c = choiceOf(guest, scene, p.day, p.choice)
     if (c) out[gradeChoice(guest, scene, c)]++

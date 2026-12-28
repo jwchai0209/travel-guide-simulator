@@ -635,3 +635,22 @@ html, body { touch-action: pan-x pan-y; }
 .frame-slot { flex: 1; min-width: 0; display: grid; place-items: center; border: 1px dashed var(--sea-300); border-radius: 8px; color: var(--sea-300); font-size: 0.75rem; font-weight: 700; }
 /* 하단독이 안전 영역을 맡으므로 본문 아래 단추는 안전 영역을 더하지 않는다. */
 .game-frame .cta-bar { padding-bottom: 8px; }
+
+/* 제목 화면의 단추 묶음. 이어하기와 새 의뢰 받기가 같은 모양이다. */
+.title-actions { display: grid; justify-items: center; gap: 10px; margin-top: 10px; }
+.title-actions .resume-row { margin-top: 0; }
+.title-btn { width: min(86vw, 360px); min-height: 52px; font-size: 1.1rem; font-weight: 900; }
+/* 손님 의뢰서 사진에서 가족이 손을 맞잡고 가운데 아이를 둔다. */
+.instax-photo .party .sprite { margin-inline: -9%; }
+
+/* 칸에 내용이 들어가면 점선과 이름표를 걷고 내용이 칸을 채운다. */
+.frame-slot { position: relative; }
+.slot-content { position: absolute; inset: 0; display: grid; place-items: center; }
+.frame-slot:has(> .slot-content) { border-style: solid; border-color: var(--glass-line); }
+.frame-slot:has(> .slot-content) > .frame-slot-name { display: none; }
+.dock-btn { width: 100%; height: 100%; min-height: 0; padding: 2px 4px; border-radius: 8px; border: 0; background: transparent; color: var(--cream); font-weight: 800; font-size: 0.85rem; box-shadow: none; display: grid; place-items: center; gap: 0; line-height: 1.1; }
+.dock-btn small { display: block; font-size: 0.68rem; opacity: 0.8; }
+.dock-btn.current { background: var(--orange); color: var(--orange-ink); }
+.dock-btn.done { color: var(--led); }
+.dock-btn:disabled { opacity: 0.35; }
+.dock-pop { position: fixed; left: 8px; right: 8px; bottom: calc(var(--frame-dock-actual, 60px) + 6px); z-index: 30; padding: 8px; border-radius: 12px; background: var(--led-bg); border: 2px solid var(--glass-line); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
