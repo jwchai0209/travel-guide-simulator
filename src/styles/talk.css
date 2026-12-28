@@ -138,6 +138,8 @@
 .quiz-result { margin: 0; font-weight: 900; font-size: 0.9rem; }
 .quiz-result.right { color: #2a7a3a; }
 .quiz-result.wrong { color: #a33; }
-.talk-review { max-height: 62dvh; overflow-y: auto; }
+/* 선호 확인 패널은 남는 높이를 채우고 안에서 스크롤한다. 손님 그림 영역은 줄여 패널에 높이를 준다. */
+.talk-review { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; align-content: start; -webkit-overflow-scrolling: touch; }
+.talk-screen:has(.talk-review) .talk-stage { flex: 0 1 22dvh; min-height: 0; }
 .quiz-opt:disabled { opacity: 1; color: var(--ink); }
 .quiz-opt:disabled:not(.right):not(.wrong) { opacity: 0.55; }
