@@ -108,7 +108,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const [notice, setNotice] = useState('')
   const [legPick, setLegPick] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
-  const [lodgeNight, setLodgeNight] = useState(0)
+  const lodgeNight = 0
   // 2박째 이후에 직접 숙소를 바꾼 박이다. 1박째 변경이 이 박들에는 번지지 않는다.
   const [manualNights, setManualNights] = useState<number[]>([])
   // 최종 제안서를 낸 뒤 보이는 손님 반응이다. 일정을 고치면 지운다.
@@ -573,16 +573,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 2단계. 숙소만 지도에 보인다. 박마다 버튼으로 고른다.
   const lodgingStepView = (
     <div className="planner-full">
-      <section className="panel cream step-panel lodging-pick" aria-label={t('ui.planner.lodging_select')}>
-        <div className="night-buttons" role="group" aria-label={t('ui.planner.lodging_select')}>
-          {itinerary.stays.map((_s, n) => (
-            <button key={n} type="button" className={`ghost small ${n === lodgeNight ? 'on' : ''}`} aria-pressed={n === lodgeNight} onClick={() => setLodgeNight(n)}>
-              {t('ui.planner.night_n', { night: n + 1 })} {stayLodging(itinerary, n).name}
-            </button>
-          ))}
-        </div>
-        <p className="field-note">{t('ui.planner.lodging_step_note', { night: lodgeNight + 1, nights: itinerary.nights, total: formatWon(lodgingCost(itinerary)) })}</p>
-      </section>
       <div className="panel dark map-panel big">
         <h2 className="sub">{t('ui.planner.map_lodging_title')}</h2>
         <PuzzleMap
@@ -810,11 +800,11 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         </div>
       </div>
       <div ref={bodyRef} className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
-        <details className="guest-fold">
+        {step !== STEP_LODGING && <details className="guest-fold">
           <summary><img src={stickers.bag} alt="" /> {t('ui.planner.guest_fold')}</summary>
           {guestPanel}
           <p className="field-note">{t('ui.planner.total_penalty', { bonus: totalBonus(itinerary, places), penalty: penaltyTotal })}{requiredPenalty(itinerary, guest) > 0 ? t('ui.planner.total_penalty_required') : ''}</p>
-        </details>
+        </details>}
         {legPanel}
         {step === STEP_FLIGHT && flightStep}
         {step === STEP_LODGING && lodgingStepView}

@@ -34,6 +34,9 @@ export default function WindingGame({ rule, seed, help }: Props) {
   const key = useRef(false)
   const [spin, setSpin] = useState(0)
   const spinRef = useRef(0)
+  // 지금 감고 있는지이다. 당기는 순간에 멈추지 않고 감고 있을 때만 릴이 떨린다.
+  const winding = useRef(false)
+  const [still, setStill] = useState(true)
   const over = view.over || fx.expired
   useEffect(() => { fx.round(1, 1) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -74,8 +77,9 @@ export default function WindingGame({ rule, seed, help }: Props) {
     omega.current *= pointer.current ? 0.985 : 0.9
     const w = key.current ? KEY_OMEGA : Math.min(omega.current, B.omegaMax * 1.6)
     if (key.current) spinRef.current += KEY_OMEGA * (1 / 60)
+    winding.current = w > B.omegaMax * 0.25
     sim.current = stepWind(sim.current, w, course, help)
-  }, () => { setSpin(spinRef.current); setView(sim.current) })
+  }, () => { setSpin(spinRef.current); setView(sim.current); setStill(!winding.current) })
 
   const s = view
   const score = scoreWind(s)
@@ -94,7 +98,7 @@ export default function WindingGame({ rule, seed, help }: Props) {
         <div className="wind-bar"><span className="wind-fill" style={{ width: `${s.p}%` }} /></div>
         <div className="wind-bar tension" data-danger={danger ? 'true' : 'false'}><span className="wind-fill" style={{ width: `${Math.min(1, s.tension / 1.2) * 100}%` }} /><i className="wind-limit" style={{ left: `${(B.limit / 1.2) * 100}%` }} /></div>
       </div>
-      <div className="stick-scene wind-scene" data-fish={pulling ? 'pull' : soon ? 'soon' : 'rest'}>
+      <div className="stick-scene wind-scene" data-fish={pulling ? 'pull' : soon ? 'soon' : 'rest'} data-shake={pulling && !still ? 'true' : 'false'}>
         <p className="wind-fish" aria-live="assertive">{pulling ? t('minigame.winding.surge_now') : soon ? t('minigame.winding.surge_soon') : t('minigame.winding.surge_rest')}</p>
         <div ref={reel} className="wind-reel" role="group" aria-label={t('minigame.winding.reel_label')} data-track="winding.reel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={stop} onPointerCancel={stop}>
           <span className="wind-cw" aria-hidden="true">↻</span>

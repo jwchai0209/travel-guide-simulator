@@ -30,6 +30,8 @@ const walkerArt = (id: string, frame: number | 'stand'): string | undefined => {
 const CROWD = ['solo-f', 'couple', 'family', 'riddle', 'fickle', 'solo-m']
 // 화면 위쪽으로 보이는 거리이다. 손님은 이만큼 앞에 서 있다.
 const VIEW_AHEAD = 24
+// 가이드가 서 있는 세로 위치(퍼센트)이다.
+const ME_TOP = 68
 
 // 연속 조향. 가이드가 캐리어를 끌고 인파를 헤치며 길 끝에서 기다리는 손님에게 간다. 앞으로는 저절로 가고 스틱 가로 값으로 옆으로 움직인다.
 // 부딪히면 잠깐 느려질 뿐 끝나지 않는다. 바닥을 비스듬히 눕혀 멀리까지 보이게 했다.
@@ -53,7 +55,11 @@ export default function SteerRun({ rule, seed, help, theme = 'pier', guestId = '
   const guide = guestId === 'solo-m' ? 'solo-f' : 'solo-m'
   const crowd = CROWD.filter((id) => id !== guide && id !== guestId)
   // 화면에서 가로 위치는 비율이고 세로는 진행 거리 차이이다. 가이드는 화면 아래쪽 82퍼센트 자리에 서 있다.
-  const top = (y: number) => 82 - ((y - s.d) / VIEW_AHEAD) * 82
+  // 손님에 가까울수록 확대되고 앞이 덜 보여 어려워진다.
+  const p = s.d / B.steer.length
+  const zoom = 1 + (B.steer.zoomEnd - 1) * p
+  const ahead = VIEW_AHEAD * (1 - (1 - B.steer.aheadEnd) * p)
+  const top = (y: number) => ME_TOP - ((y - s.d) / ahead) * ME_TOP
   const goalTop = top(B.steer.length)
   const frame = 1 + (Math.floor(s.t * 9) % 4)
   const meImg = walkerArt(guide, frame)
@@ -64,14 +70,14 @@ export default function SteerRun({ rule, seed, help, theme = 'pier', guestId = '
       <p className="mini-rule">{rule}</p>
       <p className="mini-marks" aria-live="polite">{t('minigame.steer.status', { left: leftM, hits: s.hits })}</p>
       <div className="stick-scene steer-scene" role="img" aria-label={t('minigame.steer.scene_label')}>
-        <div className="steer-plane" style={{ background: FLOOR[theme] ?? FLOOR.pier }}>
+        <div className="steer-plane" style={{ background: FLOOR[theme] ?? FLOOR.pier, transform: `rotateX(27deg) scale(${zoom.toFixed(3)})` }}>
           {s.obstacles.map((o) => {
             const y = top(o.y)
             if (y < -12 || y > 112) return null
             const id = crowd[o.id % crowd.length]
             const img = walkerArt(id, 1 + ((Math.floor(s.t * 6) + o.id) % 4))
             return (
-              <span key={o.id} className={`steer-walker ${o.hit ? 'hit' : ''}`} style={{ left: `${o.x * 100}%`, top: `${y}%` }} aria-hidden="true">
+              <span key={o.id} className={`steer-walker ${o.hit ? 'hit' : ''} ${o.id % 2 ? 'mirror' : ''}`} style={{ left: `${o.x * 100}%`, top: `${y}%` }} aria-hidden="true">
                 {img ? <img src={img} alt="" draggable={false} /> : '🚶'}
               </span>
             )
@@ -82,8 +88,8 @@ export default function SteerRun({ rule, seed, help, theme = 'pier', guestId = '
               <b className="steer-tag">{t('minigame.steer.guest_tag')}</b>
             </span>
           )}
-          <span className="steer-case" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%`, transform: `translate(-50%, 0) rotate(${(-s.vx * 24).toFixed(1)}deg)` }} aria-hidden="true">🧳</span>
-          <span className="steer-me" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%` }} aria-hidden="true">
+          <span className="steer-case" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%`, top: `${ME_TOP + 8}%`, transform: `translate(-50%, 0) rotate(${(-s.vx * 24).toFixed(1)}deg)` }} aria-hidden="true">🧳</span>
+          <span className="steer-me" data-slow={s.slowLeft > 0 ? 'true' : 'false'} style={{ left: `${s.x * 100}%`, top: `${ME_TOP}%` }} aria-hidden="true">
             {meImg ? <img src={meImg} alt="" draggable={false} /> : '🧑'}
           </span>
         </div>

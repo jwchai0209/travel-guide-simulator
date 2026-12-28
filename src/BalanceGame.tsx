@@ -49,19 +49,32 @@ export default function BalanceGame({ rule, seed, help }: Props) {
     <div className="mini-game stick-game">
       <p className="mini-rule">{rule}</p>
       <p className="mini-marks" aria-live="polite">{t('minigame.balance.status', { safe: s.safeTime.toFixed(1), drops: s.drops, max: B.balance.maxDrops })}</p>
-      <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / B.balance.secs) * 100}%` }} /></div>
+      <div className="bal-timerow" aria-hidden="true">
+        <span className="bal-label">{t('minigame.balance.label_time')} {Math.ceil(left)}{t('minigame.balance.sec')}</span>
+        <div className="mini-timer"><span style={{ width: `${(left / B.balance.secs) * 100}%` }} /></div>
+      </div>
       <div className="stick-scene bal-scene" role="img" aria-label={t('minigame.balance.scene_label')}>
-        {/* 바람 막대. 가운데에서 바람이 부는 쪽으로 차오른다. */}
-        <div className="bal-windbar" aria-hidden="true">
-          <span className="bal-windfill" style={{ left: wind >= 0 ? '50%' : `${50 - strength * 50}%`, width: `${strength * 50}%` }} />
-          <i className="bal-windmid" />
+        <div className="bal-hud">
+          {/* 기울기 막대. 흰 표시가 초록 구간 안에 있어야 한다. */}
+          <div className="bal-row" data-kind="tilt">
+            <span className="bal-label">{t('minigame.balance.label_tilt')}</span>
+            <div className="bal-gauge" aria-hidden="true">
+              <span className="bal-safe" style={{ width: `${safe * 100}%` }} />
+              <span className="bal-mark" style={{ left: `${50 + (s.theta / B.balance.limit) * 50}%` }} data-danger={danger ? 'true' : 'false'} />
+            </div>
+          </div>
+          {/* 바람 막대. 가운데에서 바람이 부는 쪽으로 차오르고 화살표가 방향과 세기를 보인다. */}
+          <div className="bal-row" data-kind="wind">
+            <span className="bal-label">{t('minigame.balance.label_wind')}</span>
+            <div className="bal-windbar" aria-hidden="true">
+              <span className="bal-windfill" style={{ left: wind >= 0 ? '50%' : `${50 - strength * 50}%`, width: `${strength * 50}%` }} />
+              <i className="bal-windmid" />
+              <b className="bal-windarrow" style={{ opacity: 0.35 + strength * 0.65 }}>{strength < 0.08 ? '' : wind >= 0 ? '▶'.repeat(1 + Math.round(strength * 2)) : '◀'.repeat(1 + Math.round(strength * 2))}</b>
+            </div>
+          </div>
         </div>
         <span className="bal-gustwarn" data-dir={ahead === 0 ? '' : ahead > 0 ? 'right' : 'left'} aria-live="polite">{ahead === 0 ? '' : ahead > 0 ? t('minigame.balance.gust_right') : t('minigame.balance.gust_left')}</span>
-        <span className="bal-streaks" data-dir={wind >= 0 ? 'right' : 'left'} style={{ opacity: 0.15 + strength * 0.85 }} aria-hidden="true">💨 💨 💨</span>
-        <div className="bal-gauge" aria-hidden="true">
-          <span className="bal-safe" style={{ width: `${safe * 100}%` }} />
-          <span className="bal-mark" style={{ left: `${50 + (s.theta / B.balance.limit) * 50}%` }} data-danger={danger ? 'true' : 'false'} />
-        </div>
+        <span className="bal-streaks" data-dir={wind >= 0 ? 'right' : 'left'} style={{ opacity: 0.2 + strength * 0.8 }} aria-hidden="true">{'💨 '.repeat(2 + Math.round(strength * 3))}</span>
         <div className="bal-plate" data-danger={danger ? 'true' : 'false'} style={{ transform: `translateX(${wind * 7}px) rotate(${s.theta * 24}deg)` }}>
           {ITEMS.slice(0, Math.max(0, B.balance.maxDrops - s.drops)).map((it) => <span key={it} className="bal-item">{it}</span>)}
         </div>

@@ -265,7 +265,9 @@ export const makeSteerCourse = (seed: number): Obstacle[] => {
   let y = B.steer.firstAt
   for (let i = 0; y < B.steer.length - 6; i++) {
     out.push({ id: i, x: 0.12 + r() * 0.76, y, hit: false })
-    y += B.steer.gapMin + r() * (B.steer.gapMax - B.steer.gapMin)
+    // 손님에 가까울수록 행인 간격이 좁아져 서서히 어려워진다.
+    const tight = 1 + B.steer.gapEarly - (B.steer.gapEarly + 1 - B.steer.gapLate) * (y / B.steer.length)
+    y += (B.steer.gapMin + r() * (B.steer.gapMax - B.steer.gapMin)) * tight
   }
   return out
 }

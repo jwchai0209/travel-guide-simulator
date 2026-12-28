@@ -21,7 +21,7 @@ interface Props {
 const B = balance.stick
 
 // 추적 셔터. 움직이는 피사체를 스틱으로 조준한다. 정확히 겨누면 잠금이 차고 흐리던 피사체가 또렷해졌다 흐려졌다 한다.
-// 가장 또렷할 때 셔터 단추를 누르거나 잠금이 찬 채 손을 떼면 찍힌다. 행인이 지나가며 가린다. 사진은 세 장까지이고 가장 좋은 한 장이 점수이다.
+// 가장 또렷할 때 셔터 단추를 눌러야 찍힌다. 행인이 지나가며 가린다. 사진은 세 장까지이고 가장 좋은 한 장이 점수이다.
 export default function TrackShot({ rule, seed, help, scene = '🏞️', subject = '🐈' }: Props) {
   const fx = useMiniFx()
   const course = useMemo(() => makeTrackCourse(seed), [seed])
@@ -43,8 +43,8 @@ export default function TrackShot({ rule, seed, help, scene = '🏞️', subject
     // 잘 찍힌 사진만 성공 표시를 낸다. 아무 데나 찍으면 실패 표시이다.
     fx.roundResult(good)
   }
-  // 잠금이 찬 채 손을 떼면 찍힌다. 잠금이 안 찼으면 조준을 옮기려고 뗀 것으로 보고 찍지 않는다.
-  const stick = useStick({ radius: B.radius, onRelease: () => { if (sim.current.lock >= 1) shoot() } })
+  // 사진은 셔터 단추를 눌러야 찍힌다. 스틱은 조준만 맡는다.
+  const stick = useStick({ radius: B.radius })
   useEffect(() => { fx.round(1, 1) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useSimLoop(!over, () => {
     const v = stick.value.current
@@ -69,7 +69,9 @@ export default function TrackShot({ rule, seed, help, scene = '🏞️', subject
       <div className="mini-timer" aria-hidden="true"><span style={{ width: `${Math.max(0, 1 - s.t / B.tracking.secs) * 100}%` }} /></div>
       <div className="stick-scene trk-scene" role="img" aria-label={t('minigame.tracking.scene_label')}>
         <span className="trk-bg" aria-hidden="true">{bg}</span>
+        <span className="trk-target" style={{ left: `${sub.x * 100}%`, top: `${sub.y * 100}%` }} aria-hidden="true">{t('minigame.tracking.target')}</span>
         <span className="trk-subject" style={{ left: `${sub.x * 100}%`, top: `${sub.y * 100}%`, filter: `blur(${((1 - sharp) * 4).toFixed(1)}px)` }} aria-hidden="true">{subject}</span>
+        <span className="trk-card" aria-hidden="true"><b>{subject}</b><i>{t('minigame.tracking.card')}</i></span>
         <span className="trk-walker" style={{ left: `${walker.x * 100}%`, top: `${walker.y * 100}%` }} aria-hidden="true">🚶</span>
         <span className="trk-aim" data-locked={s.lock >= 1 ? 'true' : 'false'} data-blocked={blocked ? 'true' : 'false'} style={{ left: `${s.aim.x * 100}%`, top: `${s.aim.y * 100}%`, width: `${r * 200}%`, height: 0, paddingBottom: `${r * 200}%`, borderWidth: `${2 + sharp * 4}px` }}>
           <i className="trk-lock" style={{ transform: `scale(${s.lock})` }} />
@@ -79,7 +81,7 @@ export default function TrackShot({ rule, seed, help, scene = '🏞️', subject
         {last !== null && <span className="trk-last" data-good={last.good ? 'true' : 'false'} aria-live="polite">{t('minigame.tracking.last', { score: last.score })}</span>}
       </div>
       <StickArea padProps={stick.padProps} visual={stick.visual} hint={t('minigame.tracking.hint')}>
-        <button type="button" className="trk-shutter" aria-label={t('minigame.tracking.shutter')} data-track="track.shutter" onPointerDown={(e) => { e.stopPropagation(); shoot() }}>📷</button>
+        <button type="button" className="trk-shutter" data-ready={s.lock >= 1 ? 'true' : 'false'} aria-label={t('minigame.tracking.shutter')} data-track="track.shutter" onPointerDown={(e) => { e.stopPropagation(); shoot() }}>📷<small>{t('minigame.tracking.shutter')}</small></button>
       </StickArea>
     </div>
   )

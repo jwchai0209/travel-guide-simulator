@@ -16,6 +16,8 @@ interface Props {
 }
 
 const SECONDS = 2.6
+// 지도 이동 화면에서 보이는 지도 폭이다. 작을수록 확대된다.
+const ZOOM_WIDTH = 240
 // 직전에 이동한 좌우 방향이다. 위아래 이동에서 반전 여부를 바꾸지 않는 데 쓴다.
 let lastMovingLeft = false
 // 걷는 인물의 기준 키(아빠 1.0 기준)이다. 지도 좌표 기준이고 건물 크기에 맞춘다. 인물 배율은 전역 표를 따른다.
@@ -32,20 +34,18 @@ export default function GuideMapWalk({ fromId, toId, party, vehicle, passerby }:
   const horizontal = Math.abs(bx - ax) >= Math.abs(by - ay) && bx !== ax
   const flip = horizontal ? bx < ax : lastMovingLeft
   useEffect(() => { lastMovingLeft = flip }, [flip])
-  // 출발지와 도착지가 다 들어오도록 확대한다. 상자는 화면 비율에 맞추고 지도 밖은 배경색이 보인다.
+  // 카메라는 이동하는 인물을 화면 가운데에 고정하고 지도가 움직인다. 확대 폭은 지도 좌표 기준 고정값이다.
   const aspect = typeof window === 'undefined' || window.innerHeight === 0 ? 0.5 : window.innerWidth / window.innerHeight
-  const vw = Math.max(Math.abs(bx - ax) + 280, (Math.abs(by - ay) + 280) * aspect, 400)
+  const vw = ZOOM_WIDTH
   const vh = vw / aspect
-  // 보이는 영역이 지도 안에 들어가면 밀어 넣는다. 지도보다 크면 가운데에 두고 바깥은 흐린 지도가 채운다.
-  const fit = (center: number, size: number, max: number) => (size >= max ? (max - size) / 2 : Math.min(Math.max(center - size / 2, 0), max - size))
-  const vx = fit((ax + bx) / 2, vw, w)
-  const vy = fit((ay + by) / 2, vh, h)
   const size = vehicle ? (VEHICLE_SIZE[vehicle] ?? 48) : WALK_H * Math.max(1, party.reduce((a, sheet) => a + spriteScale(sheet), 0)) * 0.85
   const boxH = vehicle ? size : WALK_H
+  // 인물의 몸통 중심이 화면 가운데에 오도록 시작과 끝 보기 상자를 만든다.
+  const camAt = (x: number, y: number) => `${(x - vw / 2).toFixed(1)} ${(y - boxH / 2 - vh / 2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`
   return (
     <>
-    <div className="guide-map-bg" style={{ backgroundImage: `url(${fullMapUrl()})` }} aria-hidden="true" />
-    <svg className="guide-map-walk" viewBox={`${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('ui.guide.map_walk_label')}>
+    <svg className="guide-map-walk" viewBox={camAt(ax, ay)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('ui.guide.map_walk_label')}>
+      <animate attributeName="viewBox" from={camAt(ax, ay)} to={camAt(bx, by)} dur={`${SECONDS}s`} fill="freeze" />
       <image href={fullMapUrl()} x={0} y={0} width={w} height={h} preserveAspectRatio="none" />
       <line x1={ax} y1={ay} x2={bx} y2={by} className="walk-route" />
       <g>

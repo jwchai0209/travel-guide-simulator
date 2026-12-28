@@ -17,7 +17,7 @@ import { applyRunEffects } from './game/runEffects'
 import type { MiniPick, PickRecord } from './game/runEffects'
 import { STREAM } from './game/runRecord'
 import { modeById } from './data/transport'
-import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, satisfactionTimeline, staminaTimeline, staminaWithEvents } from './game/itinerary'
+import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, staminaTimeline, staminaWithEvents } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
@@ -150,11 +150,9 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const cards = cardsOf(day)
   const lastDay = day === itinerary.days.length - 1
   const stamina = staminaTimeline(itinerary, guest, places)
-  const satisfaction = satisfactionTimeline(itinerary, guest, places)
   const costs = itinerary.days.map((_d, i) => dayCost(itinerary, i, guest, places))
   const costTotal = costs.slice(0, day + 1).reduce((a, b) => a + b, 0)
   const st = stamina[day]
-  const sa = satisfaction[day]
   const delta = (n: number) => `${n >= 0 ? '+' : ''}${Math.round(n)}`
   const done = cards.length === 0 || cursor >= cards.length
   const card = done ? undefined : cards[cursor]
@@ -318,15 +316,6 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
           )}
         </article>
       )}
-      <details className="guide-status-box">
-      <summary>{t('ui.guide.status_toggle')}</summary>
-      <section className="guide-status" aria-label={t('ui.guide.status_label')}>
-        <p>{t('ui.guide.status_event', { stamina: Math.max(0, Math.round(stNow.end)), score: Math.min(100, Math.max(0, Math.round(sa.end + sumOf('satisfaction')))), cost: formatWon(sumOf('cost')) })}</p>
-        <p>{t('ui.guide.status_stamina', { start: Math.round(st.start), end: Math.round(st.end), change: delta(st.end - st.start) })}{st.night > 0 ? t('ui.guide.status_night', { night: delta(st.night) }) : ''}</p>
-        <p>{t('ui.guide.status_satisfaction', { start: Math.round(sa.start), end: Math.round(sa.end), change: delta(sa.end - sa.start), match: delta(sa.match), bonus: delta(sa.bonus), penalty: delta(-sa.penalty) })}</p>
-        <p>{t('ui.guide.status_cost', { today: formatWon(costs[day]), total: formatWon(costTotal) })}</p>
-      </section>
-      </details>
       <Cta disabled={needChoice} onClick={next}>
         {needChoice ? (card?.photoKey ? t('minigame.guide.need_finish') : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
       </Cta>

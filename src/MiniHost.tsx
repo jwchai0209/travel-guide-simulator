@@ -2,11 +2,9 @@ import MiniGame from './MiniGame'
 import MiniStage from './MiniStage'
 import { MiniFlow } from './MiniFx'
 import { preloadUrls } from './game/miniAssets'
-import FruitMerge from './FruitMerge'
 import JigsawPuzzle from './JigsawPuzzle'
 import SequenceTap from './SequenceTap'
 import TopDownRun from './TopDownRun'
-import SeafoodFind from './SeafoodFind'
 import BalanceGame from './BalanceGame'
 import WindingGame from './WindingGame'
 import TrackShot from './TrackShot'
@@ -49,11 +47,7 @@ export default function MiniHost({ game, note, guestId, guestSheets, onDone, onS
             ? <TrackShot rule={game.rule} seed={playSeed} help={help} scene={game.scene} subject={game.subject} />
             : game.variant === 'steer'
               ? <SteerRun rule={game.rule} seed={playSeed} help={help} theme={game.theme} guestId={guestId} />
-              : game.kind === 'find'
-        ? <SeafoodFind rule={game.rule} />
-        : game.kind === 'merge'
-          ? <FruitMerge rule={game.rule} />
-          : game.kind === 'run'
+              : game.kind === 'run'
               ? <TopDownRun theme={game.theme ?? 'pier'} guestId={guestId} rule={game.rule} />
             : game.kind === 'puzzle'
               ? <JigsawPuzzle rule={game.rule} />

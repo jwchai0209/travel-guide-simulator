@@ -9,22 +9,18 @@ import type { PhotoVariant } from './photoShoot'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'shutter' | 'find' | 'merge' | 'sequence' | 'puzzle' | 'run' | 'balance' | 'winding'
+export type MiniKind = 'shutter' | 'sequence' | 'puzzle' | 'run' | 'balance' | 'winding'
 // 변형이다. 사진 엔진의 추적 셔터와 달리기 엔진의 연속 조향이다. 둘 다 스틱으로 한다.
 export type MiniVariant = 'track' | 'steer'
 
 // 하이라이트에 나올 수 있는 엔진이다. 한 판에 같은 엔진은 한 번이다. 새 엔진은 여기에 더한다.
 // 과일 합치기는 5분 루프와 맞지 않아 별도 모드 후보로 풀에서 뺐다(2026-12-28 승인). 코드는 남아 있고 테스트 페이지에서 열 수 있다.
-export const MINI_ENGINES: readonly MiniKind[] = ['shutter', 'puzzle', 'run', 'sequence', 'find', 'balance', 'winding']
-// 테스트 페이지가 고르는 목록이다. 풀 밖 놀이와 변형을 포함한다.
-export const MINI_ENTRIES: readonly { kind: MiniKind; variant?: MiniVariant }[] = [
-  ...MINI_ENGINES.map((kind) => ({ kind })),
-  { kind: 'shutter', variant: 'track' },
-  { kind: 'run', variant: 'steer' },
-  { kind: 'merge' },
-]
+export const MINI_ENGINES: readonly MiniKind[] = ['shutter', 'puzzle', 'run', 'sequence', 'balance', 'winding']
 // 변형 주사위이다. 사진과 달리기가 뽑힌 날 절반은 스틱 변형이다. 시드로 정해져 같은 시드는 같은 변형이다.
-export const variantFor = (kind: MiniKind, roll: number): MiniVariant | undefined => (roll < 0.5 ? (kind === 'shutter' ? 'track' : kind === 'run' ? 'steer' : undefined) : undefined)
+// 옛 사진과 달리기는 없앴다(2026-12-29). 사진은 늘 추적 셔터이고 달리기는 늘 연속 조향이다. 주사위 값은 받아 두기만 한다.
+export const variantFor = (kind: MiniKind, _roll: number): MiniVariant | undefined => (kind === 'shutter' ? 'track' : kind === 'run' ? 'steer' : undefined)
+// 테스트 페이지가 고르는 목록이다. 풀 밖 놀이와 변형을 포함한다.
+export const MINI_ENTRIES: readonly { kind: MiniKind; variant?: MiniVariant }[] = MINI_ENGINES.map((kind) => ({ kind, variant: variantFor(kind, 0) }))
 
 export interface MiniGame {
   // 스킨을 정하는 장소이다. 엔진은 이 장소와 상관없이 뽑힌다.
@@ -65,8 +61,6 @@ const ENGINE_SECS: Record<MiniKind, number> = {
   puzzle: balance.puzzle.secs,
   run: balance.runner.secs,
   sequence: 30,
-  find: balance.seafood.secs,
-  merge: 30,
   balance: balance.stick.balance.secs,
   winding: 30,
 }
@@ -85,8 +79,6 @@ const NAME_KEYS: Record<MiniKind, string> = {
   puzzle: 'minigame.puzzle.name',
   run: 'minigame.run.name',
   sequence: 'minigame.sequence.name',
-  find: 'minigame.find.name',
-  merge: 'minigame.merge.name',
   balance: 'minigame.balance.name',
   winding: 'minigame.winding.name',
 }
@@ -96,8 +88,6 @@ const RULE_KEY_OF: Record<Exclude<MiniKind, 'shutter'>, string> = {
   puzzle: 'minigame.puzzle.rule',
   run: 'minigame.run.rule',
   sequence: 'minigame.sequence.rule',
-  find: 'minigame.find.rule',
-  merge: 'minigame.merge.rule',
   balance: 'minigame.balance.rule',
   winding: 'minigame.winding.rule',
 }
@@ -110,7 +100,7 @@ export function miniGameFor(kind: MiniKind, place: Place, variant?: MiniVariant)
   const base: MiniGame = {
     placeId: place.id,
     name: t(NAME_KEYS[kind]),
-    rule: kind === 'shutter' ? t(RULE_KEYS[skin.photo]) : kind === 'merge' ? t(RULE_KEY_OF.merge, { drops: balance.fruitMerge.drops, target: balance.fruitMerge.target }) : t(RULE_KEY_OF[kind]),
+    rule: kind === 'shutter' ? t(RULE_KEYS[skin.photo]) : t(RULE_KEY_OF[kind]),
     kind,
     secs: ENGINE_SECS[kind],
   }

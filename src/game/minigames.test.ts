@@ -44,15 +44,15 @@ describe('체력 불이익 계수', () => {
 })
 
 describe('미니게임 엔진', () => {
-  it('핵심 풀은 일곱 종이다. 카드와 메뉴판은 없고 과일 합치기는 풀 밖이다', () => {
-    expect([...MINI_ENGINES].sort()).toEqual(['balance', 'find', 'puzzle', 'run', 'sequence', 'shutter', 'winding'])
-    expect(MINI_ENTRIES.some((e) => e.kind === 'merge')).toBe(true)
+  it('핵심 풀은 여섯 종이다. 해산물 찾기와 과일 합치기와 옛 사진과 옛 달리기는 없앴다', () => {
+    expect([...MINI_ENGINES].sort()).toEqual(['balance', 'puzzle', 'run', 'sequence', 'shutter', 'winding'])
+    expect(MINI_ENTRIES.some((e) => e.kind === ('merge' as string))).toBe(false)
   })
   it('변형은 사진과 달리기에만 있고 시드 주사위로 정해진다', () => {
     expect(variantFor('shutter', 0.1)).toBe('track')
     expect(variantFor('run', 0.1)).toBe('steer')
-    expect(variantFor('shutter', 0.9)).toBeUndefined()
-    expect(variantFor('find', 0.1)).toBeUndefined()
+    expect(variantFor('shutter', 0.9)).toBe('track')
+    expect(variantFor('run', 0.9)).toBe('steer')
     expect(variantFor('balance', 0.1)).toBeUndefined()
   })
   it('모든 장소가 모든 엔진의 스킨이 된다', () => {
@@ -72,7 +72,7 @@ describe('미니게임 엔진', () => {
     const p = places[0]
     for (const e of MINI_ENTRIES) {
       const m = miniGameFor(e.kind, p, e.variant)
-      const total = m.kind === 'find' ? m.secs + balance.seafood.previewSecs : m.kind === 'shutter' && !m.variant ? m.secs * balance.minigames.attempts : m.secs
+      const total = m.kind === 'shutter' && !m.variant ? m.secs * balance.minigames.attempts : m.secs
       expect(total, `${e.kind} ${e.variant ?? ''}`).toBeLessThanOrEqual(balance.minigames.maxSecs)
     }
   })
@@ -95,7 +95,7 @@ describe('하이라이트 엔진 뽑기', () => {
   })
   it('날이 엔진 수 이하이면 한 판에 같은 엔진이 두 번 나오지 않는다', () => {
     for (let seed = 1; seed <= 300; seed++) {
-      for (const days of [1, 4, 7]) {
+      for (const days of [1, 4, 6]) {
         const e = highlightEngines(seed, days)
         expect(e).toHaveLength(days)
         expect(new Set(e).size, `seed ${seed} days ${days}`).toBe(days)

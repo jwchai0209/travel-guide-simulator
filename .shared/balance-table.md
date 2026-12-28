@@ -201,9 +201,13 @@
 | stick.steer.slowSecs | 0.8 | 부딪힌 뒤 느린 상태가 이어지는 시간(초) |
 | stick.steer.hitDepth | 1.1 | 행인과 부딪히는 앞뒤 거리 |
 | stick.steer.hitHalf | 0.07 | 행인과 부딪히는 좌우 반폭(화면 폭 기준) |
-| stick.steer.firstAt | 12 | 첫 행인이 나오는 거리 |
+| stick.steer.firstAt | 16 | 첫 행인이 나오는 거리 |
 | stick.steer.gapMin | 5 | 행인 사이의 가장 짧은 거리 |
 | stick.steer.gapMax | 9 | 행인 사이의 가장 긴 거리 |
+| stick.steer.gapEarly | 0.5 | 출발 때 행인 간격이 늘어나는 비율(0.5이면 1.5배) |
+| stick.steer.gapLate | 0.6 | 손님 앞에서 행인 간격 배율(0.6이면 0.6배) |
+| stick.steer.zoomEnd | 1.5 | 손님 앞에서 화면 확대 배율 |
+| stick.steer.aheadEnd | 0.6 | 손님 앞에서 보이는 앞 거리 비율 |
 | stick.steer.hitMax | 6 | 점수에서 접촉 감점이 최대가 되는 횟수 |
 | stick.steer.fastAt | 10 | 이 시간(초) 안에 도착하면 속도 가점이 최대이다 |
 | stick.steer.slowCap | 24 | 이 시간(초) 이후 도착하면 속도 가점이 없다 |

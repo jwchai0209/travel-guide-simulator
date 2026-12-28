@@ -10,7 +10,7 @@ const pick = (pred: (path: string) => boolean): string[] => Object.entries(files
 
 export function preloadUrls(game: MiniGame, sheets: string[] = []): string[] {
   const urls: string[] = []
-  if (game.kind === 'find' || game.kind === 'puzzle') urls.push(displayUrl)
+  if (game.kind === 'puzzle') urls.push(displayUrl)
   if (game.kind === 'run') {
     const th = RUN_THEMES[game.theme ?? 'pier'] ?? RUN_THEMES.pier
     urls.push(...pick((p) => p.startsWith(`runner/floor/${th.floor}`) || p.startsWith(`runner/goal/${th.goal}`) || th.obstacles.some((o) => p.startsWith(`runner/obstacles/${o.id}.`)) || p.startsWith('runner/walker/')))
