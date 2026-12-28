@@ -98,10 +98,13 @@
 .trk-shutter:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a1f1a; }
 
 /* 연속 조향. 바닥을 비스듬히 눕혀 멀리까지 보인다. 인물은 기존 위에서 본 걷기 그림이다. */
-.steer-scene { perspective: 760px; perspective-origin: 50% 100%; background: #1b3a4b; }
+.steer-scene { container-type: size; perspective: 760px; perspective-origin: 50% 100%; background: #1b3a4b; }
 .steer-plane { position: absolute; left: 0; right: 0; bottom: -4%; height: 128%; transform: rotateX(27deg); transform-origin: 50% 100%; transform-style: preserve-3d; background-image: repeating-linear-gradient(90deg, transparent 0 32.5%, rgba(255, 255, 255, 0.18) 32.5% 33.2%); }
 .steer-walker { position: absolute; transform: translate(-50%, -85%) rotateX(-27deg); transform-origin: 50% 100%; width: 18%; pointer-events: none; }
-.steer-walker.mirror img { transform: scaleX(-1); }
+.steer-walker .sprite { width: 100%; height: auto; }
+.steer-goal-party { display: flex; justify-content: center; }
+.steer-goal-party .sprite { width: 60%; flex: none; margin-inline: -8%; }
+.steer-lines { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0 1.4cqh, transparent 1.4cqh 9cqh); background-size: 100% 9cqh; }
 .steer-walker img, .steer-me img, .steer-goal img { display: block; width: 100%; height: auto; image-rendering: auto; }
 .steer-walker.hit { opacity: 0.35; }
 .steer-goal { position: absolute; left: 50%; transform: translate(-50%, -85%) rotateX(-27deg); transform-origin: 50% 100%; width: 26%; pointer-events: none; }

@@ -12,6 +12,8 @@ interface SpriteProps {
   // 멈춘 자세이다. 첫 칸을 보여 준다.
   paused?: boolean
   fps?: number
+  // 반복할 칸 범위이다. 걷기 시트에서 정면에 가까운 칸을 쓸 때 정한다.
+  range?: [number, number]
   // 동작이 시작하는 위치이다. 0에서 1 사이이다. 여러 명의 박자를 어긋나게 할 때 쓴다.
   phase?: number
   onEnd?: () => void
@@ -19,12 +21,12 @@ interface SpriteProps {
 }
 
 // 스프라이트 한 칸을 보여 주는 상자이다. 크기는 부모 CSS가 정한다. 시트는 이미지 하나이고 steps 애니메이션으로 칸을 넘긴다.
-export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, phase = 0, onEnd, className }: SpriteProps) {
+export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, phase = 0, range, onEnd, className }: SpriteProps) {
   const url = spriteUrl(sheet, anim)
   if (!url) return null
   if (anim === 'walk' || anim === 'move') flip = needsFlip(sheet, !!flip)
   const n = frameCount(anim)
-  const [from, to] = once ? [0, n - 1] : loopRange(anim)
+  const [from, to] = once ? [0, n - 1] : range ?? loopRange(anim)
   const count = to - from + 1
   const at = (i: number) => `${(-i / n) * 100}%`
   const style = {

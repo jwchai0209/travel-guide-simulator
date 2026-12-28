@@ -46,7 +46,7 @@ export default function MiniHost({ game, note, guestId, guestSheets, onDone, onS
           : game.variant === 'track'
             ? <TrackShot rule={game.rule} seed={playSeed} help={help} scene={game.scene} subject={game.subject} />
             : game.variant === 'steer'
-              ? <SteerRun rule={game.rule} seed={playSeed} help={help} theme={game.theme} guestId={guestId} />
+              ? <SteerRun rule={game.rule} seed={playSeed} help={help} theme={game.theme} guestId={guestId} guestSheets={guestSheets} />
               : game.kind === 'run'
               ? <TopDownRun theme={game.theme ?? 'pier'} guestId={guestId} rule={game.rule} />
             : game.kind === 'puzzle'

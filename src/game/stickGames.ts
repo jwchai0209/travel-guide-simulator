@@ -297,7 +297,9 @@ export function stepSteer(s: SteerState, u: number, help: Help | null, dt = STEP
   let hits = s.hits
   let slowLeft = Math.max(0, s.slowLeft - dt)
   let forgiven = s.forgiven
-  const obstacles = s.obstacles.map((o) => {
+  // 행인은 가이드 쪽으로 걸어 내려온다. 땅에 서 있지 않고 스스로 걷는 속도가 더해진다.
+  const obstacles = s.obstacles.map((o0) => {
+    const o = { ...o0, y: o0.y - k.walk * dt }
     if (o.hit || Math.abs(o.y - d) > k.hitDepth || Math.abs(o.x - x) > k.hitHalf) return o
     if (help?.kind === 'buffer' && !forgiven) forgiven = true
     else {
