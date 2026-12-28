@@ -254,7 +254,7 @@
   "ui.summary.stamina_cut": "체력 바닥 감점",
   "ui.guide.event_memo": "현장 메모",
   "ui.planner.desc_flight": "항공권 한 장을 고릅니다. 도착과 출발 시간이 일정의 틀입니다.",
-  "ui.planner.desc_lodging": "박마다 묵을 숙소를 고릅니다. 지도에서 숙소를 눌러 정합니다.",
+  "ui.planner.desc_lodging": "묵을 숙소를 고릅니다. 지도에서 숙소를 눌러 정합니다.",
   "ui.planner.desc_places": "날짜별로 방문장소를 고릅니다. 누른 순서대로 일정표에 자동 배치됩니다.",
   "ui.planner.desc_table": "자동 배치된 일정표에서 시간을 고치고 이동수단을 정합니다.",
   "ui.planner.desc_review": "일정을 시간표로 확인하고 최종 제안서를 냅니다. 고치려면 일정표 작성으로 돌아갑니다.",

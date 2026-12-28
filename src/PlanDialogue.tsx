@@ -31,7 +31,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, da
   const open = Math.min(dayPicks.length, days - 1)
   const view = Math.min(Math.max(0, day), open)
   const pick = dayPicks.find((p) => p.day === view)
-  const scene = sceneOf(view, days)
+  const scene = sceneOf(view, days, guest)
   const nameOf = (id: string) => shortName(places.find((p) => p.id === id)?.name ?? id)
   const iconOf = (id: string) => places.find((p) => p.id === id)?.icon ?? ''
   const compiled = useMemo(() => compileDialogue(itinerary, picks, guest, places), [itinerary, picks, guest, places])
@@ -59,7 +59,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, da
       <section className="pd-day current" aria-label={t('dialogue.plan.day_label', { day: view + 1 })}>
         <h3 className="pd-day-title">{t('dialogue.plan.day_label', { day: view + 1 })}</h3>
         <Dialog speaker="system">{t(`dialogue.plan.intro_${scene.role}`, { name: guest.name, day: view + 1 })}</Dialog>
-        {cuesOf(guest, scene, view, seed).map((key) => <Dialog key={key} speaker="guest" name={guest.name}>{t(key)}</Dialog>)}
+        {cuesOf(guest, scene, view, seed).map((key) => (key.endsWith('.note') ? <Dialog key={key} speaker="system">{t('dialogue.plan.note_prefix', { note: t(key) })}</Dialog> : <Dialog key={key} speaker="guest" name={guest.name}>{t(key)}</Dialog>))}
         {!pick || !choice ? (
           <>
             <p className="field-note">{t('dialogue.plan.pick_prompt')}</p>

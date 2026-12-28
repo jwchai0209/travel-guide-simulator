@@ -204,6 +204,7 @@
 | stick.steer.firstAt | 16 | 첫 행인이 나오는 거리 |
 | stick.steer.gapMin | 5 | 행인 사이의 가장 짧은 거리 |
 | stick.steer.gapMax | 9 | 행인 사이의 가장 긴 거리 |
+| stick.steer.walk | 2.5 | 행인이 가이드 쪽으로 걸어오는 속도(거리 단위 초당) |
 | stick.steer.gapEarly | 0.5 | 출발 때 행인 간격이 늘어나는 비율(0.5이면 1.5배) |
 | stick.steer.gapLate | 0.6 | 손님 앞에서 행인 간격 배율(0.6이면 0.6배) |
 | stick.steer.zoomEnd | 1.5 | 손님 앞에서 화면 확대 배율 |

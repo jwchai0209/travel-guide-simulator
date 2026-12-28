@@ -6,10 +6,11 @@ import { places as allPlaces } from '../data/places'
 import { TRUST_CHOICE_ID, rollItinerary, withTrustChoices } from './events'
 import { createItinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
-import { autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, gradeCounts, idealPace, needsCheckInFirst, sceneOf, trustOf } from './planDialogue'
+import { autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, gradeCounts, idealPace, sceneOf, trustOf } from './planDialogue'
 import { newSeed, streamRng } from './rng'
 import { STREAM, replayRun, verifyRun } from './runRecord'
 import { settle } from './settlement'
+import { t } from '../strings'
 
 const city = cities[0]
 const places = allPlaces.filter((p) => p.cityId === city.id)
@@ -18,41 +19,59 @@ const NO_BONUS = { stamina: 0, budget: 0 }
 
 describe('추리 대화 장면과 평가', () => {
   it('날짜에 맞는 장면이 나온다', () => {
-    expect(sceneOf(0, 4).role).toBe('arrive')
-    expect(sceneOf(3, 4).role).toBe('last')
-    expect(sceneOf(1, 4).role).toBe('mid')
-    expect(sceneOf(1, 4).id).not.toBe(sceneOf(2, 4).id)
+    const g = guestFor(0, 1)
+    expect(sceneOf(0, 4, g).role).toBe('arrive')
+    expect(sceneOf(3, 4, g).role).toBe('last')
+    expect(sceneOf(1, 4, g).role).toBe('mid')
+    expect(sceneOf(1, 4, g).form).not.toBe(sceneOf(2, 4, g).form)
+    expect(sceneOf(0, 4, g).form).toBe('1')
+    expect(sceneOf(1, 4, g).form).toBe('2')
+    expect(sceneOf(2, 4, g).form).toBe('3')
   })
-  it('모든 장면의 제안이 여덟 태그를 모두 덮는다', () => {
-    for (const day of [0, 1, 2, 3]) {
-      const tags = new Set(sceneOf(day, 4).groups.flatMap((c) => c.tags))
-      expect(tags.size).toBe(8)
-    }
-  })
-  it('모든 손님이 모든 장면에서 정답을 하나 이상 고를 수 있다', () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const g = guestFor(seed, seed)
-      for (const day of [0, 1, 2, 3]) {
-        const scene = sceneOf(day, 4)
-        const grades = choicesFor(g, scene, day).map((c) => gradeChoice(g, scene, c))
-        expect(grades, `seed ${seed} ${g.id} day ${day}`).toContain('right')
+  it('모든 손님 유형과 모든 형식에서 제안 셋은 정답과 무난과 오답이 하나씩이다', () => {
+    for (const def of guestDefs) {
+      const g = createGuest(def, 1, streamRng(1, STREAM.guest))
+      for (const days of [3, 4, 7, 10, 11]) {
+        for (let day = 0; day < days; day++) {
+          const scene = sceneOf(day, days, g)
+          const grades = choicesFor(g, scene, day).map((c) => gradeChoice(g, scene, c)).sort()
+          expect(grades, `${g.id} day ${day}/${days}`).toEqual(['ok', 'right', 'wrong'])
+        }
       }
     }
   })
-  it('체력과 짐에 따라 어울리는 속도가 정해진다', () => {
+  it('열 가지 형식과 출발의 장면이 손님 유형마다 있고 문구가 모두 채워져 있다', () => {
+    const forms = new Set<string>()
+    for (const def of guestDefs) {
+      const g = createGuest(def, 1, streamRng(1, STREAM.guest))
+      for (let day = 0; day < 11; day++) {
+        const scene = sceneOf(day, 11, g)
+        forms.add(scene.form)
+        for (const key of cuesOf(g, scene, day, 1)) expect(t(key), key).not.toBe(key)
+        for (const c of scene.choices) expect(t(c.labelKey), c.labelKey).not.toBe(c.labelKey)
+      }
+    }
+    expect([...forms].sort()).toEqual(['1', '10', '2', '3', '4', '5', '6', '7', '8', '9', 'L'])
+  })
+  it('정답 자리가 날마다 한곳에 몰리지 않는다', () => {
     const g = guestFor(0, 1)
-    expect(['light', 'normal', 'packed']).toContain(idealPace(g))
-    expect(needsCheckInFirst({ ...g, partySize: 3, stamina: 100 })).toBe(true)
-    expect(needsCheckInFirst({ ...g, partySize: 1, stamina: 100 })).toBe(false)
+    const spots = new Set<number>()
+    for (let day = 0; day < 9; day++) {
+      const scene = sceneOf(day, 12, g)
+      spots.add(choicesFor(g, scene, day).findIndex((c) => c.grade === 'right'))
+    }
+    expect(spots.size).toBeGreaterThan(1)
+  })
+  it('체력에 따라 어울리는 속도가 정해진다', () => {
+    const g = guestFor(0, 1)
     expect(idealPace({ ...g, stamina: balance.dialogue.paceCuts.light - 1 })).toBe('light')
     expect(idealPace({ ...g, stamina: balance.dialogue.paceCuts.normal })).toBe('packed')
   })
-  it('단서는 같은 시드에서 같고 문구 키 모양이다', () => {
+  it('장면의 말은 같은 장면이면 같고 문구 키 모양이다', () => {
     const g = guestFor(0, 5)
-    const scene = sceneOf(1, 4)
+    const scene = sceneOf(1, 4, g)
     expect(cuesOf(g, scene, 1, 99)).toEqual(cuesOf(g, scene, 1, 99))
-    expect(cuesOf(g, scene, 1, 99)).toHaveLength(2)
-    expect(cuesOf(g, scene, 1, 99)[0]).toContain('dialogue.plan.cue.')
+    expect(cuesOf(g, scene, 1, 99)[0]).toContain('dialogue.scene.')
   })
 })
 
@@ -105,12 +124,12 @@ describe('추리 대화로 일정 만들기', () => {
   it('첫날 체크인 먼저 제안은 체크인 카드를 놓는다', () => {
     const g = guestFor(0, 2)
     const base = createItinerary()
-    const it = compileDialogue(base, [{ day: 0, choice: choicesFor(g, sceneOf(0, 4), 0).find((c) => c.checkInFirst)!.id }], g, places)
+    const it = compileDialogue(base, [{ day: 0, choice: choicesFor(g, sceneOf(0, 4, g), 0).find((c) => c.checkInFirst)!.id }], g, places)
     expect(it.stays[0].checkIn).not.toBeNull()
-    const other = compileDialogue(base, [{ day: 0, choice: choicesFor(g, sceneOf(0, 4), 0).find((c) => !c.checkInFirst)!.id }], g, places)
+    const other = compileDialogue(base, [{ day: 0, choice: choicesFor(g, sceneOf(0, 4, g), 0).find((c) => !c.checkInFirst)!.id }], g, places)
     expect(other.stays[0].checkIn).toBeNull()
-    // 손님마다 체크인 먼저인 제안은 정확히 하나이다.
-    expect(choicesFor(g, sceneOf(0, 4), 0).filter((c) => c.checkInFirst)).toHaveLength(1)
+    // 첫날 장면은 짐을 먼저 맡기는 제안이 둘이다.
+    expect(choicesFor(g, sceneOf(0, 4, g), 0).filter((c) => c.checkInFirst)).toHaveLength(2)
   })
 })
 
