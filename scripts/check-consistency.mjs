@@ -63,8 +63,9 @@ for (const f of walk('src')) if (/game ?over|gameOver|GAME_OVER/.test(read(f))) 
 // 결정 1과 MVP 범위. CLAUDE.md 의 문구와 지금 데이터를 맞춰 본다.
 if (cities.length !== 1) warnings.push(`도시가 ${cities.length}개이다. MVP 결정은 미항 1개이다. 다중 도시를 시작했다면 CLAUDE.md 를 고친다`)
 const claude = read('CLAUDE.md')
-const range = claude.match(/장소 카드는 (\d+)장에서 (\d+)장/)
-if (range && (places.length < Number(range[1]) || places.length > Number(range[2]))) warnings.push(`CLAUDE.md 는 장소 카드를 ${range[1]}장에서 ${range[2]}장으로 적었는데 실제는 ${places.length}장이다. CLAUDE.md 갱신은 사용자 확인 뒤에 한다`)
+const count = claude.match(/장소 카드는 (\d+)장이다/)
+if (!count) warnings.push('CLAUDE.md 에서 장소 카드 수 문장을 찾지 못했다. 검사 규칙을 맞춘다')
+else if (Number(count[1]) !== places.length) warnings.push(`CLAUDE.md 는 장소 카드를 ${count[1]}장으로 적었는데 실제는 ${places.length}장이다. CLAUDE.md 갱신은 사용자 확인 뒤에 한다`)
 
 // 생성 문서가 낡지 않았는지 본다. 생성 스크립트를 돌려 비교하고 원래 내용으로 되돌린다.
 for (const [script, out] of [['scripts/build-balance-doc.mjs', '.shared/balance-table.md'], ['scripts/build-screen-inventory.mjs', '.shared/screen-inventory.md']]) {
