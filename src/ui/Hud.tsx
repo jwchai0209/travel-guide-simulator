@@ -14,6 +14,8 @@ interface Props {
   budgetLimit?: number
   // 손님의 전체 체력이다.
   staminaMax: number
+  // 예산 칩 위에 잠깐 떠오르는 변화 글자이다(예 -3000원). key 가 바뀔 때마다 새로 뜬다.
+  budgetFloat?: { key: string; text: string } | null
 }
 
 const STATE_KEY: Record<HudState, string> = { normal: 'ui.hud.state_normal', low: 'ui.hud.state_low', danger: 'ui.hud.state_danger' }
@@ -22,7 +24,7 @@ const ICON: Record<ChipId, string> = { day: '📅', budget: '💰', stamina: '�
 
 // CMP-HUD-01. 날짜와 예산과 체력을 화면 위 한 줄 아이콘 칩으로 둔다. 칩을 누르면 전체 값과 상태가 말풍선으로 열린다.
 // 상태는 칩 색과 표시와 글자로 함께 구분한다. 예산은 만원 단위이다.
-export default function Hud({ dayLabel, totalDays, budget, stamina, budgetLimit, staminaMax }: Props) {
+export default function Hud({ dayLabel, totalDays, budget, stamina, budgetLimit, staminaMax, budgetFloat }: Props) {
   const [open, setOpen] = useState<ChipId | null>(null)
   const ref = useRef<HTMLElement>(null)
   const close = useCallback(() => setOpen(null), [])
@@ -47,6 +49,7 @@ export default function Hud({ dayLabel, totalDays, budget, stamina, budgetLimit,
           <span className="hud-icon" aria-hidden="true">{ICON[c.id]}</span>
           <span className="hud-val">{c.value}</span>
           {mark(c.state) && <b className="hud-flag" aria-hidden="true">{mark(c.state)}</b>}
+          {c.id === 'budget' && budgetFloat && <b key={budgetFloat.key} className="hud-float" aria-hidden="true">{budgetFloat.text}</b>}
         </button>
       ))}
       {cur && (

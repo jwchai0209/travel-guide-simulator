@@ -29,11 +29,14 @@ function loadAll(urls: string[], limitMs: number): Promise<void> {
 }
 const INTRO_GO_MS = 600
 
-export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { title: string; preload?: string[]; onDone: (score: number, info?: MiniEnd) => void; onSkip: () => void; children: ReactNode }) {
+export function MiniFlow({ title, preload = [], onDone, onSkip, maxSecs, children }: { title: string; preload?: string[]; onDone: (score: number, info?: MiniEnd) => void; onSkip: () => void; maxSecs?: number; children: ReactNode }) {
+  // 놀이별 시간 상한이다. 없으면 공통 상한이다.
+  const maxMs = maxSecs !== undefined ? maxSecs * 1000 : MINI_MAX_MS
   const [playing, setPlaying] = useState(false)
   const [cues, setCues] = useState<Cue[]>([])
   const [expired, setExpired] = useState(false)
-  const [left, setLeft] = useState(MINI_MAX_MS / 1000)
+  const [left, setLeft] = useState(maxMs / 1000)
+  const holdRef = useRef(false)
   const ended = useRef(false)
   const clockRef = useRef(newClock())
   const pausedRef = useRef(false)
@@ -86,10 +89,10 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
     const tick = () => {
       if (ended.current) return
       const n = performance.now()
-      if (!pausedRef.current && hiddenAt === null) clockRef.current = tickClock(clockRef.current, n - last, false)
+      if (!pausedRef.current && !holdRef.current && hiddenAt === null) clockRef.current = tickClock(clockRef.current, n - last, false, maxMs)
       last = n
       const c = clockRef.current
-      setLeft(remainingSecs(c))
+      setLeft(remainingSecs(c, maxMs))
       if (c.expired) {
         expiredRef.current = true
         setExpired(true)
@@ -107,7 +110,7 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
         hideTimer = window.setTimeout(doSkip, Math.max(0, MINI_HIDDEN_LIMIT_MS - clockRef.current.hiddenMs) + 1)
       } else if (hiddenAt !== null) {
         window.clearTimeout(hideTimer)
-        clockRef.current = tickClock(clockRef.current, n - hiddenAt, true)
+        clockRef.current = tickClock(clockRef.current, n - hiddenAt, true, maxMs)
         hiddenAt = null
         last = n
         if (clockRef.current.skipped) doSkip()
@@ -117,6 +120,8 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
     document.addEventListener('visibilitychange', onVis)
     raf = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(raf); window.clearTimeout(hideTimer); document.removeEventListener('visibilitychange', onVis) }
+    // 시간 상한은 놀이가 열릴 때 정해져 바뀌지 않는다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, show])
 
   const round = useCallback((n: number, total: number) => { if (total > 1) show('round', t('minigame.flow.round', { n, total }), 'plain', 800) }, [show])
@@ -133,13 +138,14 @@ export function MiniFlow({ title, preload = [], onDone, onSkip, children }: { ti
     if (!expiredRef.current) show('end', success ? t('minigame.flow.success') : t('minigame.flow.fail'), success ? 'good' : 'plain', 900)
   }, [show])
   const now = useCallback(() => clockRef.current.activeMs, [])
-  const value = useMemo<MiniFx>(() => ({ expired, round, roundResult, end, now, paused }), [expired, round, roundResult, end, now, paused])
+  const hold = useCallback((on: boolean) => { holdRef.current = on }, [])
+  const value = useMemo<MiniFx>(() => ({ expired, round, roundResult, end, now, paused, hold }), [expired, round, roundResult, end, now, paused, hold])
 
   return (
     <MiniFxContext.Provider value={value}>
       {playing && (
         <div className="mini-total" role="timer" aria-label={t('minigame.flow.total_label')}>
-          <div className="mini-total-bar" aria-hidden="true"><span style={{ width: `${(left / (MINI_MAX_MS / 1000)) * 100}%` }} /></div>
+          <div className="mini-total-bar" aria-hidden="true"><span style={{ width: `${(left / (maxMs / 1000)) * 100}%` }} /></div>
           <span className="mini-total-text">{t('minigame.flow.total', { secs: Math.ceil(left) })}</span>
         </div>
       )}

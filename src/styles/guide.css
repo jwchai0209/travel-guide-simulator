@@ -157,3 +157,23 @@
 .act-qfill { position: absolute; left: 0; top: 0; bottom: 0; background: #e8833a; }
 .act-qmark { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #2fa14f; }
 .act-go.ghost { color: var(--ink); border: 2px solid #d9bd7a; background: #fff; }
+
+/* 이벤트 결과 임시 연출. 등급 글자가 튀어 오르고 화면 둘레가 등급 색으로 번쩍인다. 누르는 것은 막지 않는다. */
+.result-fx { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; animation: result-fade 1.1s ease-out forwards; }
+.result-fx strong { padding: 10px 24px; border-radius: 14px; font-size: 1.8rem; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); animation: result-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.result-fx[data-grade='good'] { box-shadow: inset 0 0 40px 10px rgba(255, 209, 102, 0.75); }
+.result-fx[data-grade='good'] strong { background: #2e8b57; }
+.result-fx[data-grade='ok'] { box-shadow: inset 0 0 30px 6px rgba(200, 220, 230, 0.5); }
+.result-fx[data-grade='ok'] strong { background: #4a6b80; }
+.result-fx[data-grade='bad'] { box-shadow: inset 0 0 40px 10px rgba(200, 50, 40, 0.7); }
+.result-fx[data-grade='bad'] strong { background: #a3352b; animation: result-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both, result-shake 0.35s 0.4s ease-in-out 2; }
+@keyframes result-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes result-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes result-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+/* 예산 칩 위로 떠오르는 변화 글자이다. */
+.hud-float { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: 0.85rem; font-weight: 900; color: #ff8a7a; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); pointer-events: none; animation: hud-float 1.4s ease-out forwards; }
+@keyframes hud-float { 0% { opacity: 0; transform: translate(-50%, -6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 14px); } }
+@media (prefers-reduced-motion: reduce) { .result-fx, .result-fx strong, .hud-float { animation: none; } .result-fx, .hud-float { display: none; } }
+/* 장소에서 걸어 다니는 손님이다. 위치는 화면 코드가 left 전환으로 움직인다. */
+.guide-guest.roam { will-change: left; }
+@media (prefers-reduced-motion: reduce) { .guide-guest.roam { transition: none !important; left: 45% !important; } }

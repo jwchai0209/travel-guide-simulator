@@ -27,6 +27,11 @@ export default function SequenceTap({ lamps, rule }: Props) {
   const finished = phase === 'over' || fx.expired
   useEffect(() => { if (!finished && phase === 'watch') fx.round(len - SEQ_START_LEN + 1, SEQ_MAX_LEN - SEQ_START_LEN + 1) }, [len, replay, finished]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 순서를 보여 주는 동안은 남은 시간이 흐르지 않는다.
+  useEffect(() => {
+    fx.hold(phase === 'watch' && !finished)
+    return () => fx.hold(false)
+  }, [phase, finished]) // eslint-disable-line react-hooks/exhaustive-deps
   // 지금 길이만큼 등을 차례로 켠다. 틀린 뒤에도 같은 길이를 다시 보여 준다.
   useEffect(() => {
     // 일시 정지 중에는 보여 주지 않는다. 돌아오면 현재 길이를 처음부터 다시 보여 준다. 틀린 횟수는 세지 않는다.

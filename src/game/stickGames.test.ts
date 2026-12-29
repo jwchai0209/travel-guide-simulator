@@ -276,6 +276,20 @@ describe('연속 조향', () => {
     expect(straight / 20).toBeLessThan(good / 20)
     expect(straight / 20).toBeGreaterThan(20)
   })
+  it('화면 끝에 붙어 가도 가운데로 곧장 갈 때만큼 부딪힌다', () => {
+    let edge = 0
+    let center = 0
+    for (let seed = 1; seed <= 40; seed++) {
+      const left = run(seed, () => -1)
+      const right = run(seed, () => 1)
+      expect(left.x).toBeGreaterThanOrEqual(B.steer.xMin)
+      expect(right.x).toBeLessThanOrEqual(B.steer.xMax)
+      edge += (left.hits + right.hits) / 2
+      center += run(seed, () => 0).hits
+    }
+    // 출발 직후 끝으로 가는 동안 첫 행인을 비켜 가는 만큼 조금 적다. 예전에는 끝에 붙으면 거의 0이었다.
+    expect(edge).toBeGreaterThan(center * 0.6)
+  })
   it('끝까지 가며 시간 안에 도착한다', () => {
     const s = run(4, dodge)
     expect(s.over).toBe(true)

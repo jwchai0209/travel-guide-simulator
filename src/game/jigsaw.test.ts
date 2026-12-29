@@ -5,10 +5,10 @@ import { PUZZLE_PIECES, PUZZLE_SECS, correctCount, isSolved, puzzleScore, shuffl
 const seeded = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296 }
 
 describe('조각 퍼즐', () => {
-  it('여덟 조각이고 풀린 배치는 모두 제자리이다', () => {
-    expect(PUZZLE_PIECES).toBe(8)
+  it('열두 조각이고 풀린 배치는 모두 제자리이다', () => {
+    expect(PUZZLE_PIECES).toBe(12)
     expect(isSolved(solvedPerm())).toBe(true)
-    expect(correctCount(solvedPerm())).toBe(8)
+    expect(correctCount(solvedPerm())).toBe(12)
   })
 
   it('섞은 배치는 모든 조각이 한 번씩 있고 풀린 채 시작하지 않으며 제자리 조각이 적다', () => {

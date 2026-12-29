@@ -13,8 +13,10 @@ export interface MiniFx {
   now: () => number
   // 일시 정지 중이다. 화면이 숨겨졌다 돌아온 뒤 한 번 누를 때까지 참이다.
   paused: boolean
+  // 시계를 잠시 세우거나 다시 흐르게 한다. 등불 순서가 순서를 보여 주는 동안 쓴다.
+  hold: (on: boolean) => void
 }
 
 const noop = () => {}
-export const MiniFxContext = createContext<MiniFx>({ expired: false, round: noop, roundResult: noop, end: noop, now: () => performance.now(), paused: false })
+export const MiniFxContext = createContext<MiniFx>({ expired: false, round: noop, roundResult: noop, end: noop, now: () => performance.now(), paused: false, hold: noop })
 export const useMiniFx = () => useContext(MiniFxContext)

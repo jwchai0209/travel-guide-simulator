@@ -38,6 +38,8 @@ export interface DialogueChoice {
   pace: Pace
   // 첫날에 숙소 체크인을 먼저 하는 제안이다.
   checkInFirst: boolean
+  // 제안 문구에 맞는 장소 목록이다. 있으면 이 안에서만 장소를 고른다. 없으면 태그로 고른다.
+  places?: string[]
   grade: DialogueGrade
 }
 export interface DialogueScene {
@@ -54,6 +56,7 @@ interface FormButton {
   tags: Tag[]
   pace: Pace
   checkInFirst: boolean
+  places?: string[]
 }
 interface SceneRow {
   id: string
@@ -104,7 +107,7 @@ export function sceneFor(form: string, guest: Guest): DialogueScene {
   const choices = [...row.order].map((letter, i): DialogueChoice => {
     const key = letter === replaced ? 'X' : letter
     const btn = buttons[key]
-    return { id: `${form}.${key}`, labelKey: `dialogue.form.${form}.${key}`, tags: btn.tags, pace: btn.pace, checkInFirst: btn.checkInFirst, grade: GRADES[i] }
+    return { id: `${form}.${key}`, labelKey: `dialogue.form.${form}.${key}`, tags: btn.tags, pace: btn.pace, checkInFirst: btn.checkInFirst, places: btn.places, grade: GRADES[i] }
   })
   const base = `dialogue.scene.${row.id}`
   return { id: row.id, role: form === '1' ? 'arrive' : form === 'L' ? 'last' : 'mid', form, cueKeys: [`${base}.0`, `${base}.1`], noteKey: has(`${base}.note`) ? `${base}.note` : undefined, choices }
@@ -178,13 +181,14 @@ export function gradeCounts(guest: Guest, picks: DialoguePick[] | undefined, _da
 export const cuesOf = (_guest: Guest, scene: DialogueScene, _day: number, _seed: number): string[] => [...(scene.noteKey ? [scene.noteKey] : []), ...scene.cueKeys]
 
 // 제안에 어울리는 장소 순서이다. 제안의 태그가 많이 겹치는 곳이 앞이고 손님 취향과 숨은 장소와 숙소 근처가 가점이다.
+// 제안에 장소 목록이 있으면 그 안의 장소만 고른다. 실내 전시 제안에 야외 장소가 오지 않게 하기 위해서이다.
 function rankPlaces(it: Itinerary, d: number, choice: DialogueChoice, guest: Guest, places: Place[]): Place[] {
   const zone = stayLodging(it, Math.min(d, it.nights - 1)).zoneId
   const home = homeEnd(it, d).zoneId
   const score = (p: Place) =>
     3 * p.tags.filter((t) => choice.tags.includes(t)).length + matchedTags(p, guest).length + (p.id === guest.hiddenPlace ? 4 : 0) + (p.zoneId === zone || p.zoneId === home ? 1 : 0)
   return places
-    .filter((p) => p.tags.some((t) => choice.tags.includes(t)) && !isUsedElsewhere(it, d, p.id, places))
+    .filter((p) => (choice.places ? choice.places.includes(p.id) : p.tags.some((t) => choice.tags.includes(t))) && !isUsedElsewhere(it, d, p.id, places))
     .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id))
 }
 

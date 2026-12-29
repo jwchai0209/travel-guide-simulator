@@ -60,7 +60,7 @@ const ENGINE_SECS: Record<MiniKind, number> = {
   shutter: 5,
   puzzle: balance.puzzle.secs,
   run: balance.runner.secs,
-  sequence: 30,
+  sequence: balance.minigames.sequenceSecs,
   balance: balance.stick.balance.secs,
   winding: 30,
 }

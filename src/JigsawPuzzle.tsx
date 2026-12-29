@@ -4,18 +4,25 @@ import displayUrl from '../assets/minigame-resources/seafood-find/display.png'
 import { PUZZLE_COLS, PUZZLE_PIECES, PUZZLE_ROWS, PUZZLE_SECS, correctCount, isSolved, puzzleScore, shufflePerm, swapPieces } from './game/jigsaw'
 import { SEAFOOD, cellOf, cellRect } from './game/seafoodFind'
 import { useMiniFx } from './miniFxContext'
+import { balance } from './data/balance'
 import { t } from './strings'
 
 interface Props {
   rule: string
 }
 
-// 그림 원본은 해산물 진열 그림의 한 칸이다. 칸 안 그림을 여덟 조각으로 자른다.
+// 그림 원본은 해산물 진열 그림의 한 칸이다. 칸 안 그림을 열두 조각으로 자른다.
 const IMG_PX = 1254
 const rectOf = (i: number) => {
   const s = SEAFOOD[i]
   const [c, r] = cellOf(s.x, s.y)
   return cellRect(c, r)
+}
+
+// 완성 사진의 불투명도이다. 시작에 1이고 남은 시간이 refFadeEnd 비율에 닿으면 0이다.
+const refOpacity = (left: number): number => {
+  const end = balance.puzzle.refFadeEnd
+  return Math.max(0, Math.min(1, (left / PUZZLE_SECS - end) / (1 - end)))
 }
 
 // 조각 하나의 배경 위치이다. 컨테이너 폭(cqw) 기준으로 계산해 어떤 크기에서도 같은 그림이 잘린다.
@@ -32,7 +39,7 @@ function pieceStyle(q: ReturnType<typeof rectOf>, piece: number): CSSProperties 
   }
 }
 
-// 조각 퍼즐. 흩어진 여덟 조각을 두 번 눌러 자리를 바꿔 그림을 맞춘다. 위의 작은 그림이 완성 모습이다.
+// 조각 퍼즐. 흩어진 열두 조각을 두 번 눌러 자리를 바꿔 그림을 맞춘다. 위의 작은 그림이 완성 모습이고 시간이 갈수록 흐려진다.
 export default function JigsawPuzzle({ rule }: Props) {
   const fx = useMiniFx()
   const nowOf = fx.now
@@ -80,9 +87,9 @@ export default function JigsawPuzzle({ rule }: Props) {
       <p className="mini-marks" aria-label={t('minigame.puzzle.progress_label')}>{t('minigame.puzzle.progress', { correct, total: PUZZLE_PIECES })}</p>
       <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / PUZZLE_SECS) * 100}%` }} /></div>
       <div className="puzzle-ref" style={{ aspectRatio: `${aspect * (IMG_PX / IMG_PX)}` }} aria-label={t('minigame.puzzle.target_label')}>
-        <div className="puzzle-ref-img" style={{ ...pieceStyleFull(q) }} />
+        <div className="puzzle-ref-img" style={{ ...pieceStyleFull(q), opacity: finished ? 1 : refOpacity(left) }} />
       </div>
-      <div className="puzzle-board" role="group" aria-label={t('minigame.puzzle.board_label')} style={{ aspectRatio: `${aspect}` }}>
+      <div className="puzzle-board" role="group" aria-label={t('minigame.puzzle.board_label')} style={{ aspectRatio: `${aspect}`, gridTemplateColumns: `repeat(${PUZZLE_COLS}, 1fr)`, gridTemplateRows: `repeat(${PUZZLE_ROWS}, 1fr)` }}>
         {perm.map((piece, at) => (
           <button
             key={at}

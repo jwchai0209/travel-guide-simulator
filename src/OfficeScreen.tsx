@@ -1,5 +1,6 @@
 import officeData from './data/office.json'
 import { t } from './strings'
+import ChapterCue from './ui/ChapterCue'
 import './office.css'
 
 // 사무실 그림은 src/assets/office 아래에 두면 파일 이름으로 찾아 쓴다. 파일이 없으면 영역 상자만 보인다.
@@ -28,6 +29,7 @@ export default function OfficeScreen({ onStart, onBack }: Props) {
   const bgUrl = bg ? imageOf(bg.file) : undefined
   return (
     <main className="desk-screen office-screen">
+      <ChapterCue label={t('ui.cue.office')} />
       <div className="office-head">
         <h2 className="desk-title">{t('ui.office.title')}</h2>
         <p className="desk-help">{t('ui.office.hint')}</p>

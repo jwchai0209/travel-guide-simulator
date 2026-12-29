@@ -248,3 +248,7 @@ CLAUDE.md 작업 규칙에 한 줄을 더했다. 코덱스 기획 보고서는 �
 ## 2026-12-29 여섯 번째 변경
 
 이벤트에 action 필드가 생겼다(src/data/eventActions.ts). 행동의 결과 셋(good과 ok와 bad)이 선택지 id 하나로 이어지고 정산은 기존 선택 기록 한 번만 센다. 행동 화면은 src/EventAction.tsx 이고 문구는 dialogue.event.act 키이다. 제보 표시(act-tip의 c1)는 다음 날 첫 장소에 만족도를 붙인다(src/game/runEffects.ts).
+
+## 2026-12-30 첫 번째 변경
+
+세션 126을 마쳤다. 판 기록 버전이 4이다. 상담 제안은 허용 장소 목록(planScenes.json 의 forms 안 places)이 있으면 그 안에서만 장소를 고른다. 손님 찾아가기의 가이드 폭은 balance.json 의 stick.steer 의 xMin 과 xMax 이다. 미니게임 시계에 잠시 세우기(useMiniFx 의 hold)가 있고 MiniFlow 는 놀이별 시간 상한(maxSecs)을 받는다. 등불 순서는 minigames.sequenceSecs 이고 조각 퍼즐은 4열 3행이다. ChapterCue 는 단계 대신 글자(label)도 받는다. 이벤트 결과는 수치 글자 대신 등급 연출로 보인다.

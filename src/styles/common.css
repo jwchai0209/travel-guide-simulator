@@ -424,6 +424,14 @@ html, body { height: 100%; overflow: hidden; }
 .reaction-face { position: absolute; left: 6%; top: 0; font-size: 2.4rem; }
 .reaction-scores { display: flex; gap: 6px 12px; flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; list-style: none; font-weight: 800; font-size: 0.9rem; }
 .reaction-bonus { font-weight: 900; color: var(--stamp); }
+/* 최종 제안서의 점수 아이콘. 누르면 설명이 아래에 뜬다. */
+.reaction-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.reaction-chips li { position: relative; }
+.reaction-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--paper-line); background: rgba(255, 255, 255, 0.7); color: var(--ink-deep); font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+.reaction-chip[aria-expanded='true'] { border-color: var(--stamp); }
+.reaction-tip { position: absolute; z-index: 5; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); width: max-content; max-width: 60vw; padding: 6px 10px; border-radius: 8px; background: var(--ink-deep); color: var(--cream); font-size: 0.85rem; font-weight: 700; }
+.reaction-portrait { height: 100%; width: auto; max-height: 160px; object-fit: contain; }
+.proposal-fold { cursor: pointer; font-weight: 800; min-height: 40px; display: flex; align-items: center; }
 .hud { grid-template-columns: 0.9fr 1.3fr 1fr; }
 .hud-val { font-size: 1.15rem; white-space: nowrap; }
 .map-panel.big { margin: 0 calc(var(--space) * -1); padding: 6px 0; border-radius: 0; border-left: 0; border-right: 0; }

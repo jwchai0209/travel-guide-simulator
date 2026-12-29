@@ -38,7 +38,7 @@ export default function MiniHost({ game, note, guestId, guestSheets, onDone, onS
   const help = sg ? helpFor(sg, trust) : null
   return (
     <MiniStage title={game.name} note={note}>
-      <MiniFlow title={game.name} preload={preloadUrls(game, guestSheets)} onDone={onDone} onSkip={onSkip}>
+      <MiniFlow title={game.name} preload={preloadUrls(game, guestSheets)} onDone={onDone} onSkip={onSkip} maxSecs={game.kind === 'sequence' || game.kind === 'puzzle' ? game.secs : undefined}>
       {game.kind === 'balance'
         ? <BalanceGame rule={game.rule} seed={playSeed} help={help} />
         : game.kind === 'winding'

@@ -222,6 +222,25 @@ describe('상담 제안과 실제 일정의 일치', () => {
       })
     }
   })
+  it('장소 목록이 있는 제안은 목록 안의 장소만 놓고 목록의 장소는 모두 있다', () => {
+    const ids = new Set(places.map((p) => p.id))
+    for (let i = 0; i < guestDefs.length * 20; i++) {
+      const g = guestFor(i, 300 + i)
+      for (const strategy of ['best', 'worst', 'first'] as const) {
+        const base = createItinerary()
+        const picks = autoPicks(base, g, places, strategy)
+        const it = compileDialogue(base, picks, g, places)
+        picks.forEach((p) => {
+          const c = choiceOf(g, null, p.day, p.choice)!
+          const placed = it.days[p.day].placements.map((pl) => pl.placeId).filter((id) => ids.has(id))
+          expect(placed.length, `${g.id} day ${p.day} ${p.choice} ${strategy}`).toBeGreaterThan(0)
+          if (!c.places) return
+          for (const id of c.places) expect(ids.has(id), `${p.choice} ${id}`).toBe(true)
+          for (const id of placed) expect(c.places, `${g.id} day ${p.day} ${p.choice}`).toContain(id)
+        })
+      }
+    }
+  })
   it('출발 장면은 공항이나 터미널 안 활동을 말하지 않는다', () => {
     const g = guestFor(0, 1)
     const scene = sceneOf(3, 4, g)

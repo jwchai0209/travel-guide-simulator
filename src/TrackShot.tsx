@@ -78,7 +78,8 @@ export default function TrackShot({ rule, seed, help, scene = '🏞️', subject
         </span>
         {s.lock >= 1 && <span className="trk-focus" aria-hidden="true"><i style={{ width: `${sharp * 100}%` }} /></span>}
         {flash && <span className="trk-flash" aria-hidden="true" />}
-        {last !== null && <span className="trk-last" data-good={last.good ? 'true' : 'false'} aria-live="polite">{t('minigame.tracking.last', { score: last.score })}</span>}
+        {/* 좌하단은 가장 좋은 사진 점수를 지킨다. 색만 방금 찍은 사진이 잘 찍혔는지 알린다. */}
+        {last !== null && <span className="trk-last" data-good={last.good ? 'true' : 'false'} aria-live="polite">{t('minigame.tracking.last', { score: s.best })}</span>}
       </div>
       <StickArea padProps={stick.padProps} visual={stick.visual} hint={t('minigame.tracking.hint')}>
         <button type="button" className="trk-shutter" data-ready={s.lock >= 1 ? 'true' : 'false'} aria-label={t('minigame.tracking.shutter')} data-track="track.shutter" onPointerDown={(e) => { e.stopPropagation(); shoot() }}>📷<small>{t('minigame.tracking.shutter')}</small></button>

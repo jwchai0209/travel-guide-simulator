@@ -118,6 +118,7 @@
 | 키 | 값 | 설명 |
 |---|---|---|
 | minigames.maxSecs | 30 | 미니게임 한 판의 시간 상한(초). 놀이가 올라온 뒤부터 세며 닿으면 현재 상태로 끝내고 부분 점수를 준다 |
+| minigames.sequenceSecs | 20 | 등불 순서의 시간 상한(초). 순서를 보여 주는 동안은 세지 않는다 |
 | minigames.hiddenLimitSecs | 60 | 화면이 숨겨진 시간이 이 값을 넘으면 건너뛰기로 처리한다(초) |
 | minigames.attempts | 5 | 미니게임 한 판의 시도 횟수 |
 | minigames.points | 20 | 성공 한 번의 점수 |
@@ -210,7 +211,9 @@
 | stick.steer.walk | 2.5 | 행인이 가이드 쪽으로 걸어오는 속도(거리 단위 초당) |
 | stick.steer.gapEarly | 0.5 | 출발 때 행인 간격이 늘어나는 비율(0.5이면 1.5배) |
 | stick.steer.gapLate | 0.6 | 손님 앞에서 행인 간격 배율(0.6이면 0.6배) |
-| stick.steer.zoomEnd | 1.5 | 손님 앞에서 화면 확대 배율 |
+| stick.steer.zoomEnd | 1.3 | 손님 앞에서 화면 확대 배율 |
+| stick.steer.xMin | 0.2 | 가이드가 갈 수 있는 가장 왼쪽 가로 비율 |
+| stick.steer.xMax | 0.8 | 가이드가 갈 수 있는 가장 오른쪽 가로 비율 |
 | stick.steer.aheadEnd | 0.6 | 손님 앞에서 보이는 앞 거리 비율 |
 | stick.steer.hitMax | 6 | 점수에서 접촉 감점이 최대가 되는 횟수 |
 | stick.steer.fastAt | 10 | 이 시간(초) 안에 도착하면 속도 가점이 최대이다 |
@@ -221,8 +224,9 @@
 | 키 | 값 | 설명 |
 |---|---|---|
 | puzzle.cols | 4 | 조각 퍼즐의 열 수 |
-| puzzle.rows | 2 | 조각 퍼즐의 행 수 |
-| puzzle.secs | 25 | 조각 퍼즐 제한 시간(초) |
+| puzzle.rows | 3 | 조각 퍼즐의 행 수 |
+| puzzle.secs | 30 | 조각 퍼즐 제한 시간(초) |
+| puzzle.refFadeEnd | 0.35 | 완성 사진이 다 사라지는 시점. 남은 시간 비율이다. 시작부터 이 시점까지 점점 흐려진다 |
 | puzzle.foundShare | 0.6 | 점수에서 제자리 조각이 차지하는 비율. 나머지는 모두 맞췄을 때 남은 시간으로 받는다 |
 | puzzle.maxFixed | 1 | 섞은 직후 제자리에 있어도 되는 조각의 최대 수 |
 

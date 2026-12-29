@@ -1,4 +1,3 @@
-import { tagLabel } from './data/tags'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import DayTimeline from './DayTimeline'
 import PuzzleMap from './PuzzleMap'
@@ -15,14 +14,16 @@ import { modeById, pickableModes, RENTAL_DAY_COST } from './data/transport'
 import { zoneName } from './data/zones'
 import {
   autoFill, checkInMinuteOf, isUsedElsewhere, pickedIds, SNAP_MINUTES, earlyCheckInFee, budgetTotal, pushMode, checkOutDeadline, checkSpan, CHECKIN_STAY_MINUTES, autoMode, checkPlacement, nextBandSlot, dropPlacement, movePlacementToDay, dayBounds, dayLegs, dayPenalty, dayRange, dayWarnings, dayWarningList,
-  endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, totalBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
-  rentalDays, requiredIds, requiredPenalty, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf, totalPenalty,
+  endMinute, luggagePenalty, typicalNightRecovery, pushSpan, dayBonus, flightCost, formatMinute, formatWon, homeEnd, homeStart, isOverBudget, isRentalDay, itineraryCostParts, lodgingCost, missingRequired, newPlacement,
+  rentalDays, requiredIds, sortedPlacements, staminaTimeline, stayLodging, stayMinutes, ticketOf,
   travelMinutes,
 } from './game/itinerary'
 import { legCost, legFatigue, legMinutes } from './game/travel'
 import type { Itinerary, PlaceCheck, RentalPlan, Stay } from './game/itinerary'
-import type { BudgetLevel, Guest, Place, TicketGrade } from './data/types'
+import type { Guest, Place, TicketGrade } from './data/types'
 import { t } from './strings'
+import { portraitArt } from './data/dialogueArt'
+import type { Mood } from './data/dialogueArt'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import { highlightOf, withHighlights } from './game/highlight'
@@ -35,7 +36,6 @@ import ChapterCue from './ui/ChapterCue'
 import { FrameSlot } from './ui/frameSlots'
 import { useOutsideClose } from './ui/useOutsideClose'
 import type { FlowStep } from './ui/flowSteps'
-import Face from './ui/Face'
 import runwayLoop from '../assets/mihang/runway-loop.webp?url'
 import { formatMan } from './ui/hudState'
 import { rateProposal } from './game/proposal'
@@ -44,9 +44,8 @@ import { TEST_TOOLS } from './game/testMode'
 import { makeLodging } from './data/lodgings'
 import { validateItinerary } from './game/itineraryRules'
 import { HINT_KEY, missingHintTags } from './game/hints'
-import { stamps, stickerOfTag, stickers } from './ui/resources'
+import { stamps } from './ui/resources'
 
-const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
 // 반응별 스트링 키이다. 키를 글자로 그대로 적어 두어 검증 스크립트가 쓰는 키를 알아볼 수 있게 한다.
 const REACTION_KEYS = {
   like: { title: 'ui.proposal.title_like', line: 'ui.proposal.line_like' },
@@ -107,6 +106,8 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
   const [legPick, setLegPick] = useState<string | null>(null)
+  // 최종 제안서에서 설명을 펼친 아이콘이다.
+  const [chipTip, setChipTip] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
   const lodgeNight = 0
   // 2박째 이후에 직접 숙소를 바꾼 박이다. 1박째 변경이 이 박들에는 번지지 않는다.
@@ -140,7 +141,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const budget = budgetTotal(guest)
   const timeline = staminaTimeline(itinerary, guest, places)
   const sta = timeline[dayIndex]
-  const penaltyTotal = totalPenalty(itinerary, places, guest)
   const legs = dayLegs(itinerary, dayIndex, places)
   const openLeg = legs.find((l) => l.key === legPick) ?? null
   const returnLeg = legs.find((l) => l.kind === 'return')
@@ -367,21 +367,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 순번은 시간표의 시작 시간 순서이다. 시작 시간을 바꾸면 다시 매긴다. 날짜별로 따로 매긴다.
   const mapMarkers = pickedIds(day).map((id, i) => ({ placeId: id, order: i + 1, day: dayIndex + 1 }))
   const rentalCount = rentalDays(itinerary)
-
-  const guestPanel = (
-      <section className="panel cream guest-panel" aria-label={t('ui.planner.guest_label')}>
-        <div className="guest-head">
-          <div className="guest-icon" aria-hidden="true">{guest.portraits.length > 0 ? guest.portraits.map((u) => <img key={u} src={u} alt="" />) : guest.icon}</div>
-          <div>
-            <div className="guest-title">{t('ui.planner.guest_title', { name: guest.name, size: guest.partySize })}</div>
-            <div className="guest-sub">{t('ui.planner.guest_sub', { tags: guest.preferredTags.map(tagLabel).join(', '), level: t(BUDGET_KEY[guest.budgetLevel]), stamina: guest.stamina })}</div>
-          </div>
-        </div>
-        <ul className="tag-stickers" aria-label={t('ui.planner.gauge_tags')}>
-          {guest.preferredTags.map((tag) => <li key={tag}><img src={stickerOfTag(tag)} alt="" /><span>{tagLabel(tag)}</span></li>)}
-        </ul>
-      </section>
-  )
 
   const legPanel = step === STEP_TABLE && openLeg && (
         <section className="suggest" aria-live="polite">
@@ -703,21 +688,37 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const proposalReady = missing.length === 0 && !isOverBudget(itinerary, guest, places)
   // 시간 충돌이 있으면 출발할 수 없다. 티켓이나 숙소를 바꾼 뒤 생긴 충돌은 해당 날짜에서 고친다.
   const blocked = rules.hard.length > 0 || rules.conflicts.length > 0
+  // 손님 그림은 대화에서 쓴 상반신 그림이다. 반응 표시는 도장 하나만 둔다.
+  // 점수와 보너스는 아이콘과 값으로 보이고 아이콘을 누르면 설명이 툴팁으로 뜬다.
+  const reactionMood: Mood = reaction?.reaction === 'like' ? 'happy' : reaction?.reaction === 'dislike' ? 'sorry' : 'worry'
+  const reactionPortrait = reaction ? portraitArt(guest.id, reactionMood) : undefined
+  const reactionChips = reaction ? [
+    { id: 'stamina', icon: '💪', value: `${reaction.stamina}`, tip: t('ui.proposal.score_stamina', { score: reaction.stamina }) },
+    { id: 'budget', icon: '💰', value: `${reaction.budget}`, tip: t('ui.proposal.score_budget', { score: reaction.budget }) },
+    { id: 'preference', icon: '⭐', value: `${reaction.preference}`, tip: t('ui.proposal.score_preference', { score: reaction.preference }) },
+    { id: 'bonus-stamina', icon: '❤️', value: `+${reaction.bonus.stamina}`, tip: t('ui.proposal.tip_bonus_stamina', { stamina: reaction.bonus.stamina }) },
+    { id: 'bonus-budget', icon: '🪙', value: `+${formatMan(reaction.bonus.budget)}`, tip: t('ui.proposal.tip_bonus_budget', { budget: formatMan(reaction.bonus.budget) }) },
+  ] : []
   const reactionPanel = reaction && (
     <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>
       <div className="reaction-art" aria-hidden="true">
-        <span className="reaction-guests"><span className="instax-photo">{guest.sprites.length > 0 ? <Party key={reaction.reaction} sheets={guest.sprites} anim={REACTION_ANIM[reaction.reaction]} /> : guest.icon}</span></span>
+        <span className="reaction-guests">
+          {reactionPortrait ? <img className="reaction-portrait" src={reactionPortrait} alt="" draggable={false} /> : <span className="instax-photo">{guest.sprites.length > 0 ? <Party key={reaction.reaction} sheets={guest.sprites} anim={REACTION_ANIM[reaction.reaction]} /> : guest.icon}</span>}
+        </span>
         <img className="reaction-stamp" src={REACTION_STAMP[reaction.reaction]} alt="" title={t('ui.proposal.stamp_hint')} />
-        <Face className="reaction-face" kind={reaction.reaction} />
       </div>
       <h2>{t(REACTION_KEYS[reaction.reaction].title)}</h2>
       <p className="reaction-line">{t(REACTION_KEYS[reaction.reaction].line)}</p>
-      <ul className="reaction-scores">
-        <li>{t('ui.proposal.score_stamina', { score: reaction.stamina })}</li>
-        <li>{t('ui.proposal.score_budget', { score: reaction.budget })}</li>
-        <li>{t('ui.proposal.score_preference', { score: reaction.preference })}</li>
+      <ul className="reaction-chips">
+        {reactionChips.map((c) => (
+          <li key={c.id}>
+            <button type="button" className="reaction-chip" aria-label={c.tip} aria-expanded={chipTip === c.id} onClick={() => setChipTip(chipTip === c.id ? null : c.id)}>
+              <span aria-hidden="true">{c.icon}</span><b>{c.value}</b>
+            </button>
+            {chipTip === c.id && <span className="reaction-tip" role="tooltip">{c.tip}</span>}
+          </li>
+        ))}
       </ul>
-      <p className="reaction-bonus">{t('ui.proposal.bonus', { stamina: reaction.bonus.stamina, budget: formatMan(reaction.bonus.budget) })}</p>
     </section>
   )
   const reviewStep = (
@@ -733,12 +734,17 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
           </ul>
         </div>
       )}
-      <div className="confirm-stamp" data-ready={proposalReady ? 'true' : 'false'}>
-        <img src={stamps.tour} alt="" />
-        <p>{proposalReady ? t('ui.planner.confirm_ready') : t('ui.planner.confirm_warn')}</p>
-      </div>
+      {proposalReady && (
+        <div className="confirm-stamp" data-ready="true">
+          <img src={stamps.tour} alt="" />
+          <p>{t('ui.planner.confirm_ready')}</p>
+        </div>
+      )}
       {reactionPanel}
-      <div className="panel cream proposal-sheet">
+      {/* 날짜별 일정과 빠진 장소 안내는 상세 일정 펼치기 안에 둔다. */}
+      <details className="panel cream proposal-sheet">
+        <summary className="proposal-fold">{t('ui.proposal.detail_fold')}</summary>
+        {!proposalReady && <p className="warn">{t('ui.planner.confirm_warn')}</p>}
         {itinerary.days.map((_d, i) => (
           <section key={i} aria-label={t('ui.common.day_n', { day: i + 1 })}>
             <h2 className="sub">{t('ui.common.day_n', { day: i + 1 })}{isRentalDay(itinerary, i) ? ' 🚗' : ''}</h2>
@@ -757,7 +763,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
           </div>
         )}
         {isOverBudget(itinerary, guest, places) && <p className="warn">{t('ui.planner.over_budget')}</p>}
-      </div>
+      </details>
       <button type="button" className="ghost" onClick={() => goStep(DIALOGUE_MODE ? STEP_PLACES : STEP_TABLE)}>{t('ui.proposal.edit')}</button>
     </div>
   )
@@ -800,11 +806,6 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
         </div>
       </div>
       <div ref={bodyRef} className="desk-scroll planner-body" aria-label={t('ui.planner.main_label')}>
-        {step !== STEP_LODGING && <details className="guest-fold">
-          <summary><img src={stickers.bag} alt="" /> {t('ui.planner.guest_fold')}</summary>
-          {guestPanel}
-          <p className="field-note">{t('ui.planner.total_penalty', { bonus: totalBonus(itinerary, places), penalty: penaltyTotal })}{requiredPenalty(itinerary, guest) > 0 ? t('ui.planner.total_penalty_required') : ''}</p>
-        </details>}
         {legPanel}
         {step === STEP_FLIGHT && flightStep}
         {step === STEP_LODGING && lodgingStepView}

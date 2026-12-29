@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import PlaceArt from './PlaceArt'
 import MiniHost from './MiniHost'
@@ -21,6 +21,7 @@ import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, for
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t } from './strings'
+import ChapterCue from './ui/ChapterCue'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
 import { Choice, Dialog } from './ui/Dialog'
@@ -124,6 +125,60 @@ function PickupParty({ sheets, label }: { sheets: string[]; label: string }) {
   )
 }
 
+// 이벤트 결과의 등급이다. 정답과 평범과 오답에 맞는 연출을 띄운다. 수치는 글자로 보이지 않는다.
+type ResultGrade = 'good' | 'ok' | 'bad'
+const ACTION_GRADE: Record<string, ResultGrade> = { good: 'good', ok: 'ok', bad: 'bad' }
+const RESULT_KEY: Record<ResultGrade, string> = { good: 'ui.guide.result_good', ok: 'ui.guide.result_ok', bad: 'ui.guide.result_bad' }
+// 선택지의 등급은 같은 이벤트의 다른 선택지와 비교해 정한다. 만족도와 체력이 높고 비용이 적을수록 좋다.
+const choiceValue = (c: EventChoice) => c.satisfaction + c.stamina * 0.5 - c.cost / 5000
+function gradeOfChoice(ev: GameEvent, c: EventChoice): ResultGrade {
+  const vals = ev.choices.map(choiceValue)
+  const v = choiceValue(c)
+  const hi = Math.max(...vals)
+  const lo = Math.min(...vals)
+  if (hi === lo) return v > 0 ? 'good' : v < 0 ? 'bad' : 'ok'
+  return v === hi ? 'good' : v === lo ? 'bad' : 'ok'
+}
+// 결과 연출이다. 임시이다. 화면 가운데 글자가 튀어 오르고 둘레가 등급 색으로 번쩍인다.
+function ResultFx({ grade }: { grade: ResultGrade }) {
+  const [shown, setShown] = useState(true)
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(false), 1100)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (!shown) return null
+  return (
+    <div className="result-fx" data-grade={grade} role="status" aria-live="polite">
+      <strong>{t(RESULT_KEY[grade])}</strong>
+    </div>
+  )
+}
+
+// 장소에서 손님이 좌에서 우로 걷다가 가운데서 한 번 멈추고 다시 걷는다. 끝에 닿으면 반대로 같은 동작을 한다.
+// 위치는 left 전환으로 움직이고 걷는 동안만 걷기 칸을 넘긴다.
+const ROAM: { to: number; secs: number; left: boolean; stop: boolean }[] = [
+  { to: 50, secs: 2.2, left: false, stop: false },
+  { to: 50, secs: 1.2, left: false, stop: true },
+  { to: 84, secs: 1.8, left: false, stop: false },
+  { to: 50, secs: 1.8, left: true, stop: false },
+  { to: 50, secs: 1.2, left: true, stop: true },
+  { to: 16, secs: 1.8, left: true, stop: false },
+]
+function RoamingParty({ sheets, label }: { sheets: string[]; label: string }) {
+  const [i, setI] = useState(-1)
+  useEffect(() => {
+    // 첫 칸은 왼쪽 끝에 세운 뒤 다음 그림에서 출발해야 전환이 걸린다.
+    const id = window.setTimeout(() => setI((n) => (n + 1) % ROAM.length), i < 0 ? 60 : ROAM[i].secs * 1000)
+    return () => window.clearTimeout(id)
+  }, [i])
+  const ph = i < 0 ? { to: 16, secs: 0, left: false, stop: true } : ROAM[i]
+  return (
+    <span className="guide-guest roam" style={{ '--party': sheets.length, left: `${ph.to}%`, transition: `left ${ph.secs}s linear` } as CSSProperties} role="img" aria-label={label}>
+      <Party sheets={sheets} anim="walk" paused={ph.stop} flip={ph.left} />
+    </span>
+  )
+}
+
 export default function GuideScreen({ guest, places, itinerary, bonus, seed, dialogue, onFinish }: Props) {
   const [day, setDay] = useState(0)
   const [cursor, setCursor] = useState(0)
@@ -131,6 +186,13 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const [rolled] = useState(() => withTrustChoices(rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)), trust))
   // 선택 기록. 키는 이벤트 카드 키이고 값은 선택지 id이다.
   const [chosen, setChosen] = useState<Record<string, string>>({})
+  // 이벤트를 고른 뒤 잠깐 뜨는 결과 연출과 예산 칩 위 변화 글자이다.
+  const [resultFx, setResultFx] = useState<{ key: string; grade: ResultGrade } | null>(null)
+  const [budgetFloat, setBudgetFloat] = useState<{ key: string; text: string } | null>(null)
+  const showResult = (ev: GameEvent, key: string, c: EventChoice, grade?: ResultGrade) => {
+    setResultFx({ key, grade: grade ?? gradeOfChoice(ev, c) })
+    if (c.cost !== 0) setBudgetFloat({ key, text: `${c.cost > 0 ? '-' : '+'}${formatWon(Math.abs(c.cost))}` })
+  }
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
   const [photos, setPhotos] = useState<Record<string, number | null>>({})
   // 미니게임이 있는 장소 체류이다. 실제로 발동하는지는 그 순간 손님 체력과 지금까지 한 횟수로 정한다.
@@ -234,11 +296,16 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   // 어제 주민 제보를 표시해 두었으면 오늘 첫 카드에서 알아본다.
   const tipEcho = cursor === 0 && day > 0 && Object.entries(chosen).some(([k, v]) => k.startsWith(`${day - 1}-`) && v === 'c1' && !!rolled[k]?.some((e) => e.id === 'act-tip'))
   const guestLabel = t('ui.guide.guest_label', { name: guest.name })
-  const guestBody = guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim={guestAnim === 'stand' ? 'walk' : guestAnim} paused={guestAnim === 'stand'} /> : guest.icon
+  // 엔피씨와 마주 설 때는 둘 다 가운데를 보도록 좌우를 뒤집는다. 손님은 오른쪽, 엔피씨는 왼쪽에 선다.
+  const facing = !!npcKind && guestAnim !== 'stand'
+  const guestBody = guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim={guestAnim === 'stand' ? 'walk' : guestAnim} paused={guestAnim === 'stand'} flip={facing} /> : guest.icon
 
   return (
     <main className="places guide">
-      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1 })} totalDays={itinerary.days.length} budget={budgetTotal(guest) - costTotal - sumOf('cost') + bonus.budget} budgetLimit={budgetTotal(guest)} stamina={stNow.end} staminaMax={guest.stamina} />
+      {/* 날짜가 넘어갈 때마다 [n일차] 임시 연출이 찍힌다. key 가 날짜라서 날이 바뀌면 새로 나타난다. */}
+      <ChapterCue key={`day-${day}`} label={t('ui.cue.day', { day: day + 1 })} />
+      <Hud dayLabel={t('ui.hud.day_value', { day: day + 1 })} totalDays={itinerary.days.length} budget={budgetTotal(guest) - costTotal - sumOf('cost') + bonus.budget} budgetLimit={budgetTotal(guest)} stamina={stNow.end} staminaMax={guest.stamina} budgetFloat={budgetFloat} />
+      {resultFx && <ResultFx key={resultFx.key} grade={resultFx.grade} />}
       <section className="guide-art" aria-label={t('ui.guide.art_label')}>
         {mapWalk && card ? (
           <GuideMapWalk key={`mw-${day}-${cursor}`} fromId={card.step.fromId ?? ''} toId={card.step.toId ?? ''} party={guest.sprites} vehicle={vehicleSheet} passerby={vehicle === 'walk' ? npcSheet('passerby', card.step.key) : null} />
@@ -248,9 +315,13 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
             {card?.step.key === 'airport-pickup' && guest.sprites.length > 0 ? (
               <PickupParty key={`pk-${day}`} sheets={guest.sprites} label={guestLabel} />
             ) : (
-              <span key={`${day}-${cursor}`} className={`guide-guest ${npcKind ? 'with-npc' : ''}`} style={{ '--party': Math.max(1, guest.sprites.length) } as CSSProperties} role="img" aria-label={guestLabel}>{guestBody}</span>
+              guestAnim === 'stand' && !npcKind && guest.sprites.length > 0 ? (
+                <RoamingParty key={`${day}-${cursor}`} sheets={guest.sprites} label={guestLabel} />
+              ) : (
+                <span key={`${day}-${cursor}`} className={`guide-guest ${npcKind ? 'with-npc' : ''}`} style={{ '--party': Math.max(1, guest.sprites.length) } as CSSProperties} role="img" aria-label={guestLabel}>{guestBody}</span>
+              )
             )}
-            {npcKind && card && <span key={`npc-${card.key}`} className="guide-talker"><Sprite sheet={npcSheet(NPC_ROLE_BY_KIND[npcKind] ?? 'passerby', `${card.placeId ?? ''}${npcKind}`)} anim="talk" /></span>}
+            {npcKind && card && <span key={`npc-${card.key}`} className="guide-talker"><Sprite sheet={npcSheet(NPC_ROLE_BY_KIND[npcKind] ?? 'passerby', `${card.placeId ?? ''}${npcKind}`)} anim="talk" flip /></span>}
           </>
         )}
         {card && needChoice && (
@@ -277,7 +348,6 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
               <>
                 <h2>{t('ui.guide.event_memo')}. {t('ui.guide.event_title', { tier: tierName(card.event.tier) })}</h2>
                 <p>{formatMinute(card.step.from)}. {card.event.text}</p>
-                <p>{t('ui.guide.event_effect', { stamina: delta(card.event.stamina), satisfaction: delta(card.event.satisfaction), cost: `${card.event.cost >= 0 ? '+' : '-'}${formatWon(Math.abs(card.event.cost))}` })}</p>
                 {card.event.action ? (
                   <EventAction
                     key={card.eventKey}
@@ -290,13 +360,14 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                       if (!ev || !key || !c) return
                       playLog.recordEventPick({ day, eventId: ev.id, choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost })
                       setChosen((cur) => ({ ...cur, [key]: c.id }))
+                      showResult(ev, key, c, ACTION_GRADE[r])
                     }}
                   />
                 ) : (
                   <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
                     {card.event.choices.map((c) => (
-                      <Choice key={c.id} track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey) return; playLog.recordEventPick({ day, eventId: card.event?.id ?? '', choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }) }}>
-                        {t('ui.guide.choice_effect', { label: c.label, stamina: delta(c.stamina), satisfaction: delta(c.satisfaction) })}{c.cost > 0 ? t('ui.guide.choice_cost', { cost: formatWon(c.cost) }) : ''}
+                      <Choice key={c.id} track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey || !card.event) return; playLog.recordEventPick({ day, eventId: card.event.id, choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }); showResult(card.event, card.eventKey, c) }}>
+                        {c.label}
                       </Choice>
                     ))}
                   </div>

@@ -264,7 +264,8 @@ export const makeSteerCourse = (seed: number): Obstacle[] => {
   const out: Obstacle[] = []
   let y = B.steer.firstAt
   for (let i = 0; y < B.steer.length - 6; i++) {
-    out.push({ id: i, x: 0.12 + r() * 0.76, y, hit: false })
+    // 행인은 가이드가 갈 수 있는 폭의 양 끝을 조금 넘게 나온다. 끝자리도 가운데만큼 부딪힐 수 있다.
+    out.push({ id: i, x: B.steer.xMin - B.steer.hitHalf + r() * (B.steer.xMax - B.steer.xMin + 2 * B.steer.hitHalf), y, hit: false })
     // 손님에 가까울수록 행인 간격이 좁아져 서서히 어려워진다.
     const tight = 1 + B.steer.gapEarly - (B.steer.gapEarly + 1 - B.steer.gapLate) * (y / B.steer.length)
     y += (B.steer.gapMin + r() * (B.steer.gapMax - B.steer.gapMin)) * tight
@@ -291,7 +292,8 @@ export function stepSteer(s: SteerState, u: number, help: Help | null, dt = STEP
   if (s.over) return s
   const k = B.steer
   const vx = s.vx + (clamp(u, -1, 1) * k.maxVx - s.vx) * Math.min(1, dt / k.inertia)
-  const x = clamp(s.x + vx * dt, 0.05, 0.95)
+  // 가이드는 행인이 나오는 폭 안에서만 움직인다. 화면 끝에 붙어 피해 가지 못하게 하기 위해서이다.
+  const x = clamp(s.x + vx * dt, k.xMin, k.xMax)
   const speed = k.speed * (s.slowLeft > 0 ? k.slowFactor : 1)
   const d = Math.min(k.length, s.d + speed * dt)
   let hits = s.hits
