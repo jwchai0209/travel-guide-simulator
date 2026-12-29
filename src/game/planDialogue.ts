@@ -61,6 +61,8 @@ interface SceneRow {
   guest: string
   order: string
   repl: boolean
+  // 3번 전날 변주 장면이 전제하는 어제 일정이다. photo는 바다에서 사진, walk는 바다에서 걷기이다.
+  yday?: 'photo' | 'walk'
 }
 const PLAN = plan as unknown as { replace: Record<string, string | null>; forms: Record<string, Record<string, FormButton>>; scenes: SceneRow[] }
 const GRADES: DialogueGrade[] = ['right', 'ok', 'wrong']
@@ -78,9 +80,23 @@ export const guestType = (guest: Guest): string => (guest.id.startsWith('solo') 
 const MID_FORMS = ['2', '3', '4', '5', '6', '7', '8', '9', '10']
 const formOf = (day: number, days: number): string => (day <= 0 ? '1' : day >= days - 1 ? 'L' : MID_FORMS[(day - 1) % MID_FORMS.length])
 
-// 날짜와 손님 유형에 맞는 장면을 만든다. 첫날은 조건 교차, 마지막 날은 출발이고 그 사이는 형식 순서를 따른다.
-export function sceneOf(day: number, days: number, guest: Guest): DialogueScene {
-  const form = formOf(day, days)
+// 어제 확정된 일정의 요약이다. 3번 전날 변주가 이 값으로 쓸 수 있는지 정한다.
+export interface Yesterday {
+  sea: boolean
+  photo: boolean
+}
+const SEA_ZONES = ['beach', 'port']
+// 어제 일정에서 바다 장소가 있었는지와 그중 사진 장소가 있었는지 본다. 어제 장소가 없으면 null이다.
+export function yesterdayOf(it: Itinerary, day: number, places: Place[]): Yesterday | null {
+  if (day < 0 || day >= it.days.length) return null
+  const ids = it.days[day].placements.map((pl) => pl.placeId)
+  if (ids.length === 0) return null
+  const sea = ids.map((id) => places.find((p) => p.id === id)).filter((p): p is Place => !!p && SEA_ZONES.includes(p.zoneId))
+  return { sea: sea.length > 0, photo: sea.some((p) => p.tags.includes('photo')) }
+}
+
+// 형식과 손님 유형으로 장면을 만든다. 날짜와 어제 일정에 기대지 않는 순수한 값이다.
+export function sceneFor(form: string, guest: Guest): DialogueScene {
   const type = guestType(guest)
   const row = PLAN.scenes.find((r) => r.form === form && r.guest === type) ?? PLAN.scenes.find((r) => r.form === form)!
   const buttons = PLAN.forms[form]
@@ -91,7 +107,18 @@ export function sceneOf(day: number, days: number, guest: Guest): DialogueScene 
     return { id: `${form}.${key}`, labelKey: `dialogue.form.${form}.${key}`, tags: btn.tags, pace: btn.pace, checkInFirst: btn.checkInFirst, grade: GRADES[i] }
   })
   const base = `dialogue.scene.${row.id}`
-  return { id: row.id, role: day <= 0 ? 'arrive' : day >= days - 1 ? 'last' : 'mid', form, cueKeys: [`${base}.0`, `${base}.1`], noteKey: has(`${base}.note`) ? `${base}.note` : undefined, choices }
+  return { id: row.id, role: form === '1' ? 'arrive' : form === 'L' ? 'last' : 'mid', form, cueKeys: [`${base}.0`, `${base}.1`], noteKey: has(`${base}.note`) ? `${base}.note` : undefined, choices }
+}
+
+// 날짜에 맞는 장면이다. 첫날은 조건 교차, 마지막 날은 출발이고 그 사이는 형식 순서를 따른다.
+// 3번 전날 변주는 어제 확정된 일정이 문안과 맞을 때만 낸다. 맞지 않으면 다음 형식으로 바꾼다. 어제 일정을 모르면(null이 아닌 undefined) 그대로 낸다.
+export function sceneOf(day: number, days: number, guest: Guest, yesterday?: Yesterday | null): DialogueScene {
+  let form = formOf(day, days)
+  if (form === '3' && yesterday !== undefined) {
+    const need = PLAN.scenes.find((r) => r.form === '3' && r.guest === guestType(guest))?.yday
+    if (!yesterday || !yesterday.sea || (need === 'photo') !== yesterday.photo) form = '4'
+  }
+  return sceneFor(form, guest)
 }
 const has = (key: string): boolean => t(key) !== key
 
@@ -114,13 +141,17 @@ export function choicesFor(_guest: Guest, scene: DialogueScene, day: number): Di
 // 제안 평가이다. 장면에 정해 둔 값이다.
 export const gradeChoice = (_guest: Guest, _scene: DialogueScene, choice: DialogueChoice): DialogueGrade => choice.grade
 
-export const choiceOf = (guest: Guest, scene: DialogueScene, day: number, id: string): DialogueChoice | undefined => choicesFor(guest, scene, day).find((c) => c.id === id)
+// 선택 값에 형식 번호가 들어 있어 어제 일정에 기대지 않고 장면을 되살린다. 장면 인수는 옛 호출과 맞추려고 남겼다.
+export const choiceOf = (guest: Guest, _scene: DialogueScene | null, day: number, id: string): DialogueChoice | undefined => {
+  const scene = sceneFor(id.split('.')[0], guest)
+  return choicesFor(guest, scene, day).find((c) => c.id === id)
+}
 
 // 제안 문구이다.
 export const choiceLabel = (_scene: DialogueScene, choice: DialogueChoice): string => t(choice.labelKey)
 
 // 선택 기록에서 신뢰를 센다. 모르는 선택은 센 점수가 없다.
-export function trustOf(guest: Guest, picks: DialoguePick[] | undefined, days: number): number {
+export function trustOf(guest: Guest, picks: DialoguePick[] | undefined, _days: number): number {
   let sum = 0
   for (const p of picks ?? []) {
     // 선호 퀴즈를 맞히면 날이 -1이고 choice 가 quiz:태그 인 기록이 남는다.
@@ -128,19 +159,17 @@ export function trustOf(guest: Guest, picks: DialoguePick[] | undefined, days: n
       if (p.choice.startsWith('quiz:')) sum += B.points.quiz
       continue
     }
-    const scene = sceneOf(p.day, days, guest)
-    const c = choiceOf(guest, scene, p.day, p.choice)
-    if (c) sum += B.points[gradeChoice(guest, scene, c)]
+    const c = choiceOf(guest, null, p.day, p.choice)
+    if (c) sum += B.points[c.grade]
   }
   return sum
 }
-export function gradeCounts(guest: Guest, picks: DialoguePick[] | undefined, days: number): Record<DialogueGrade, number> {
+export function gradeCounts(guest: Guest, picks: DialoguePick[] | undefined, _days: number): Record<DialogueGrade, number> {
   const out: Record<DialogueGrade, number> = { right: 0, ok: 0, wrong: 0 }
   for (const p of picks ?? []) {
     if (p.day < 0) continue
-    const scene = sceneOf(p.day, days, guest)
-    const c = choiceOf(guest, scene, p.day, p.choice)
-    if (c) out[gradeChoice(guest, scene, c)]++
+    const c = choiceOf(guest, null, p.day, p.choice)
+    if (c) out[c.grade]++
   }
   return out
 }
@@ -199,7 +228,7 @@ export function compileDialogue(base: Itinerary, picks: DialoguePick[], guest: G
   const days = base.days.length
   for (const pick of [...picks].sort((a, b) => a.day - b.day)) {
     if (pick.day < 0 || pick.day >= days) continue
-    const choice = choiceOf(guest, sceneOf(pick.day, days, guest), pick.day, pick.choice)
+    const choice = choiceOf(guest, null, pick.day, pick.choice)
     if (!choice) continue
     if (choice.checkInFirst) cur = placeCheckInFirst(cur, pick.day, places)
     const want = B.paceCount[choice.pace]
@@ -225,7 +254,7 @@ export function autoPicks(base: Itinerary, guest: Guest, places: Place[], strate
   const days = base.days.length
   const picks: DialoguePick[] = []
   for (let day = 0; day < days; day++) {
-    const scene = sceneOf(day, days, guest)
+    const scene = sceneOf(day, days, guest, yesterdayOf(compileDialogue(base, picks, guest, places), day - 1, places))
     const choices = choicesFor(guest, scene, day)
     const ranked = [...choices].sort((a, b) => (RANK[gradeChoice(guest, scene, b)] - RANK[gradeChoice(guest, scene, a)]) * (strategy === 'worst' ? -1 : 1))
     const choice = strategy === 'first' ? choices[0] : ranked[0]

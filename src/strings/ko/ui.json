@@ -368,6 +368,7 @@
   "ui.error.reload": "처음부터 다시 열기",
   "ui.save.resume": "이어하기",
   "ui.save.resume_info": "{name} 손님 ({step})",
+  "ui.save.legacy_note": "이전 규칙으로 저장된 판이라 일정 상담부터 다시 시작합니다.",
   "ui.save.guide_note": "가이드 진행은 처음부터 다시 시작합니다.",
   "ui.save.step.guest": "의뢰서 확인",
   "ui.save.step.city": "도시 고르기",

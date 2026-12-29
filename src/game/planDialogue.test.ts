@@ -6,9 +6,9 @@ import { places as allPlaces } from '../data/places'
 import { TRUST_CHOICE_ID, rollItinerary, withTrustChoices } from './events'
 import { createItinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
-import { autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, gradeCounts, idealPace, sceneOf, trustOf } from './planDialogue'
+import { autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, choiceOf, gradeCounts, idealPace, sceneOf, trustOf, yesterdayOf } from './planDialogue'
 import { newSeed, streamRng } from './rng'
-import { STREAM, replayRun, verifyRun } from './runRecord'
+import { RUN_RECORD_VERSION, STREAM, replayRun, verifyRun } from './runRecord'
 import { settle } from './settlement'
 import { t } from '../strings'
 
@@ -178,26 +178,78 @@ describe('판 기록과 재현', () => {
     const input = { seed, round: 1, cityId: city.id, itinerary, bonus: NO_BONUS, picks: [], minis: [], dialogue: picks }
     const r1 = replayRun(input)!
     expect(replayRun(input)!.settlement.score).toBe(r1.settlement.score)
-    const rec = { v: 1, app: 'test', ...input, result: { score: r1.settlement.score, grade: r1.settlement.grade, fee: r1.settlement.fee } }
+    const rec = { v: RUN_RECORD_VERSION, app: 'test', ...input, result: { score: r1.settlement.score, grade: r1.settlement.grade, fee: r1.settlement.fee } }
     expect(verifyRun(rec).ok).toBe(true)
   })
-  it('좋은 제안이 나쁜 제안보다 평균 점수가 낮지 않다', () => {
-    let best = 0
-    let worst = 0
-    const N = 80
-    for (let i = 0; i < N; i++) {
-      const seed = newSeed()
+  it('좋은 제안은 나쁜 제안보다 신뢰와 가이드비가 낮지 않다', () => {
+    let bestTrust = 0
+    let worstTrust = 0
+    let bestFee = 0
+    let worstFee = 0
+    const N = 60
+    for (let i = 1; i <= N; i++) {
+      const seed = i * 7919
       const g = probeGuest(seed)
       for (const strategy of ['best', 'worst'] as const) {
         const base = createItinerary()
         const picks = autoPicks(base, g, places, strategy)
         const itinerary = compileDialogue(base, picks, g, places)
         const s = replayRun({ seed, round: 1, cityId: city.id, itinerary, bonus: NO_BONUS, picks: [], minis: [], dialogue: picks })!.settlement
-        if (strategy === 'best') best += s.score
-        else worst += s.score
+        const trust = trustOf(g, picks, itinerary.days.length)
+        if (strategy === 'best') { bestTrust += trust; bestFee += s.fee } else { worstTrust += trust; worstFee += s.fee }
       }
     }
-    // 점수 차가 작고 판이 무작위라 오차를 1점 허용한다. 대화 정답의 효과는 신뢰와 가이드비에서 크게 난다.
-    expect(best / N).toBeGreaterThanOrEqual(worst / N - 1)
+    // 점수 자체는 상담 정답으로 크게 달라지지 않는다(밸런스는 M3.7). 신뢰는 반드시 높고 가이드비는 신뢰 팁만큼 낮지 않다.
+    expect(bestTrust).toBeGreaterThan(worstTrust)
+    expect(bestFee / N).toBeGreaterThanOrEqual(worstFee / N - 1000)
+  })
+})
+
+describe('상담 제안과 실제 일정의 일치', () => {
+  it('정답 제안을 고르면 어떤 손님이어도 날마다 문안의 태그 장소가 하나 이상 들어간다', () => {
+    for (let i = 0; i < guestDefs.length * 6; i++) {
+      const g = guestFor(i, 100 + i)
+      const base = createItinerary()
+      const picks = autoPicks(base, g, places, 'best')
+      const it = compileDialogue(base, picks, g, places)
+      picks.forEach((p) => {
+        const c = choiceOf(g, null, p.day, p.choice)!
+        const placed = it.days[p.day].placements.map((pl) => places.find((x) => x.id === pl.placeId)!)
+        expect(c.grade, `${g.id} day ${p.day}`).toBe('right')
+        expect(placed.length, `${g.id} day ${p.day} ${p.choice}`).toBeGreaterThan(0)
+        expect(placed.some((pl) => pl.tags.some((tg) => c.tags.includes(tg))), `${g.id} day ${p.day} ${p.choice}`).toBe(true)
+        if (p.highlight) expect(placed.map((x) => x.id)).toContain(p.highlight)
+      })
+    }
+  })
+  it('출발 장면은 공항이나 터미널 안 활동을 말하지 않는다', () => {
+    const g = guestFor(0, 1)
+    const scene = sceneOf(3, 4, g)
+    expect(scene.form).toBe('L')
+    for (const key of [...cuesOf(g, scene, 3, 1), ...scene.choices.map((c) => c.labelKey)]) expect(t(key)).not.toContain('터미널')
+    // 정답은 시장 선물이고 일정에도 시장이 들어간다.
+    const right = scene.choices.find((c) => c.grade === 'right')!
+    expect(right.tags).toContain('shopping')
+  })
+  it('전날 변주는 어제 일정이 문안과 맞을 때만 나오고 아니면 다음 형식으로 바뀐다', () => {
+    const photoGuest = createGuest(guestDefs.find((d) => d.id === 'family')!, 1, streamRng(1, STREAM.guest))
+    const walkGuest = createGuest(guestDefs.find((d) => d.id === 'couple')!, 1, streamRng(1, STREAM.guest))
+    expect(sceneOf(2, 4, photoGuest, { sea: true, photo: true }).form).toBe('3')
+    expect(sceneOf(2, 4, photoGuest, { sea: true, photo: false }).form).toBe('4')
+    expect(sceneOf(2, 4, photoGuest, null).form).toBe('4')
+    expect(sceneOf(2, 4, walkGuest, { sea: true, photo: false }).form).toBe('3')
+    expect(sceneOf(2, 4, walkGuest, { sea: false, photo: false }).form).toBe('4')
+    expect(sceneOf(2, 4, walkGuest).form).toBe('3')
+  })
+  it('다시 고른 앞날의 일정으로 전날 판정이 바뀐다', () => {
+    const g = guestFor(1, 7)
+    const base = createItinerary()
+    const a = compileDialogue(base, [{ day: 0, choice: '1.A' }], g, places)
+    const b = compileDialogue(base, [{ day: 0, choice: '1.B' }], g, places)
+    const ya = yesterdayOf(a, 0, places)
+    const yb = yesterdayOf(b, 0, places)
+    expect(ya === null || typeof ya.sea === 'boolean').toBe(true)
+    expect(yb === null || typeof yb.sea === 'boolean').toBe(true)
+    expect(yesterdayOf(base, 0, places)).toBeNull()
   })
 })

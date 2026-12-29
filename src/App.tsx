@@ -218,6 +218,7 @@ export default function App() {
                 <button type="button" className="ghost title-btn" onClick={() => resumeGame(saved)}>{t('ui.save.resume')}</button>
                 <span className="resume-info">{t('ui.save.resume_info', { name: saved.guest.name, step: t(SAVE_STEP_KEY[saved.screen]) })}</span>
                 {saved.screen === 'guide' && <span className="resume-info">{t('ui.save.guide_note')}</span>}
+                {(saved.legacyDialogue?.length ?? 0) > 0 && <span className="resume-info">{t('ui.save.legacy_note')}</span>}
               </div>
             )}
             <button type="button" className="ghost title-btn" data-boundary="true" onClick={() => { playLog.begin('normal', 'title.start'); setSaved(null); setScreen('office') }}>{t('ui.start.new_request')}</button>

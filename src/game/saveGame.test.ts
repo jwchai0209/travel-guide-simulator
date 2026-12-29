@@ -298,3 +298,34 @@ describe("추리 대화 선택 저장", () => {
     expect(parseSave(JSON.stringify({ ...save, dialogue: [{ day: 0, choice: "a1", highlight: "no-such" }] }))).toBeNull()
   })
 })
+
+describe('저장 버전 6에서 7로', () => {
+  const OLD = [{ day: 0, choice: 'a1', highlight: 'fish-market' }, { day: 1, choice: 'ma2' }, { day: -1, choice: 'quiz:food' }]
+  it('옛 상담 선택은 보관하고 상담부터 다시 시작한다', () => {
+    for (const screen of ['plan', 'guide', 'summary']) {
+      const save = buildSave({ ...sample(screen), dialogue: OLD as never })!
+      const old = JSON.parse(JSON.stringify({ ...save, v: 6, rolled: { k: [] }, picks: [{ day: 0, placeId: 'x', eventId: 'e', choiceId: 'c1' }] }))
+      const back = parseSave(JSON.stringify(old))
+      // 장소 모양 검사에 걸리면 null 이므로 빈 값으로 바꾼 뒤 읽는다.
+      void back
+      old.picks = []
+      const b = parseSave(JSON.stringify(old))!
+      expect(b.v).toBe(SAVE_VERSION)
+      expect(b.screen).toBe('plan')
+      expect(b.dialogue).toEqual([{ day: -1, choice: 'quiz:food' }])
+      expect(b.legacyDialogue).toHaveLength(2)
+      expect(b.picks).toEqual([])
+      expect(b.minis).toEqual([])
+      expect(b.rolled).toEqual({})
+      expect(b.itinerary).not.toBeNull()
+    }
+  })
+  it('이미 새 값인 버전 6 저장은 그대로 올린다', () => {
+    const save = buildSave({ ...sample('guide'), dialogue: [{ day: 0, choice: '1.A' }, { day: 3, choice: 'L.B' }] })!
+    const b = parseSave(JSON.stringify({ ...save, v: 6 }))!
+    expect(b.v).toBe(SAVE_VERSION)
+    expect(b.screen).toBe('guide')
+    expect(b.dialogue).toHaveLength(2)
+    expect(b.legacyDialogue).toBeUndefined()
+  })
+})

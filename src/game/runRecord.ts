@@ -18,7 +18,8 @@ import type { Settlement } from './settlement'
 
 // 한 판의 입력 기록이다. 시드와 플레이어의 입력만 담는다. 손님과 이벤트와 점수는 담지 않고 시드로 다시 만든다.
 // 같은 기록은 같은 점수를 낸다. 이 성질이 서버의 점수 검증과 변조 확인의 바탕이다.
-export const RUN_RECORD_VERSION = 1
+// 버전 2는 일정 상담 선택 값이 바뀐 기록이다. 버전 1 기록은 대화 신뢰가 달라 점수를 다시 만들 수 없다.
+export const RUN_RECORD_VERSION = 2
 
 // 시드에서 갈라 쓰는 난수 수열의 이름이다. 서로의 뽑는 횟수에 영향을 받지 않는다.
 export const STREAM = { guest: 'guest', events: 'events', review: 'review', minigame: 'minigame' } as const
@@ -82,7 +83,7 @@ export function replayRun(input: RunInput): Replay | null {
 
 export interface Verdict {
   ok: boolean
-  reason?: 'city' | 'error' | 'illegal' | 'conflict' | 'mismatch'
+  reason?: 'city' | 'error' | 'illegal' | 'conflict' | 'mismatch' | 'version'
   expected?: RunResult
   // 일정 합법 검사의 불가능 위반이다. 있으면 기록을 받지 않는다.
   violations?: Violation[]
@@ -93,6 +94,7 @@ export interface Verdict {
 // 기록의 결과가 다시 계산한 결과와 같은지 본다. 규칙이 같은 앱 버전에서 만든 기록을 대상으로 한다.
 export function verifyRun(rec: RunRecord): Verdict {
   try {
+    if (rec.v < RUN_RECORD_VERSION && (rec.dialogue?.length ?? 0) > 0) return { ok: false, reason: 'version' }
     const city = cities.find((c) => c.id === rec.cityId)
     if (!city) return { ok: false, reason: 'city' }
     const report = validateItinerary(rec.itinerary, allPlaces.filter((p) => p.cityId === city.id))

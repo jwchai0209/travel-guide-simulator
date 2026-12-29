@@ -13,7 +13,8 @@ import type { DialoguePick } from './planDialogue'
 // 그림 주소는 배포마다 바뀌므로 저장하지 않는다. 이어할 때 다시 계산한다.
 export const SAVE_KEY = 'travel-guide-simulator.save'
 // 버전 6은 날마다 하이라이트 장소(highlight)를 더했다. 버전 5까지는 하이라이트가 없는 것으로 읽는다. 버전 4는 체크인 시각이 카드 위치(null은 자동)로 바뀌었다. 버전 3은 판 시드와 플레이어의 선택과 미니게임 점수를 더했다. 버전 1과 2는 읽을 때 올린다.
-export const SAVE_VERSION = 6
+// 버전 7은 일정 상담 선택 값이 형식 번호와 버튼 글자(예 3.A)로 바뀐 판이다. 옛 선택(a1 같은 값)은 legacyDialogue 에 보관하고 상담부터 다시 시작한다.
+export const SAVE_VERSION = 7
 export const SAVE_SCREENS = ['guest', 'city', 'talk', 'plan', 'guide', 'summary'] as const
 export type SaveScreen = (typeof SAVE_SCREENS)[number]
 
@@ -36,6 +37,8 @@ export interface SavedGame {
   asked: string[]
   // 추리 대화의 선택 기록이다. 옛 저장에는 없고 빈 목록으로 읽는다.
   dialogue: DialoguePick[]
+  // 버전 6 이전의 상담 선택이다. 읽지는 않고 보관만 한다. 있으면 상담부터 다시 시작했다는 안내를 보인다.
+  legacyDialogue?: DialoguePick[]
 }
 
 export interface SaveInput {
@@ -150,6 +153,17 @@ export function migrateSave(s: unknown): unknown {
   }
   // 버전 5에는 하이라이트가 없다. 그날 미니게임이 없는 일정으로 읽는다.
   if (cur.v === 5) cur = { ...cur, v: 6 }
+  // 버전 6의 상담 선택이 옛 값(a1과 ma2 같은 묶음 번호)이면 새 장면에서 읽을 수 없다. 보관하고 상담부터 다시 시작한다.
+  // 이미 새 값(3.A 같은 모양)인 버전 6 저장은 그대로 올린다. 선호 퀴즈 기록(날이 음수)은 남긴다.
+  if (cur.v === 6) {
+    const d = Array.isArray(cur.dialogue) ? (cur.dialogue as { day?: unknown; choice?: unknown }[]) : []
+    const isOld = d.some((p) => typeof p?.day === 'number' && p.day >= 0 && !(typeof p.choice === 'string' && /^(\d+|L)\.[A-CX]$/.test(p.choice)))
+    if (isOld) {
+      const keep = d.filter((p) => typeof p?.day === 'number' && p.day < 0)
+      const restart = cur.screen === 'plan' || cur.screen === 'guide' || cur.screen === 'summary'
+      cur = { ...cur, v: 7, dialogue: keep, legacyDialogue: d.filter((p) => typeof p?.day === 'number' && p.day >= 0), ...(restart ? { screen: 'plan', rolled: {}, picks: [], minis: [] } : {}) }
+    } else cur = { ...cur, v: 7 }
+  }
   return cur
 }
 

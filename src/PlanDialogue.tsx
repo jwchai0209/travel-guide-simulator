@@ -4,7 +4,7 @@ import { t } from './strings'
 import type { Guest, Place } from './data/types'
 import type { Itinerary } from './game/itinerary'
 import { sortedPlacements } from './game/itinerary'
-import { choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, gradeChoice, sceneOf, trustOf } from './game/planDialogue'
+import { choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, sceneOf, trustOf, yesterdayOf } from './game/planDialogue'
 import type { DialoguePick } from './game/planDialogue'
 
 interface Props {
@@ -31,10 +31,11 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, da
   const open = Math.min(dayPicks.length, days - 1)
   const view = Math.min(Math.max(0, day), open)
   const pick = dayPicks.find((p) => p.day === view)
-  const scene = sceneOf(view, days, guest)
   const nameOf = (id: string) => shortName(places.find((p) => p.id === id)?.name ?? id)
   const iconOf = (id: string) => places.find((p) => p.id === id)?.icon ?? ''
   const compiled = useMemo(() => compileDialogue(itinerary, picks, guest, places), [itinerary, picks, guest, places])
+  // 고르는 장면은 어제 확정된 일정으로 정한다. 이미 고른 날은 선택 값의 형식으로 되살린다.
+  const scene = useMemo(() => sceneOf(view, days, guest, yesterdayOf(compiled, view - 1, places)), [view, days, guest, compiled, places])
   const apply = (next: DialoguePick[]) => onPicks(next, compileDialogue(itinerary, next, guest, places))
 
   // 제안을 고른다. 그날 가장 이른 장소를 하이라이트로 먼저 정해 둔다. 바꾸려면 아래 장소를 누른다.
@@ -48,7 +49,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, da
   const redo = () => apply(picks.filter((p) => p.day < view))
 
   const choice = pick ? choiceOf(guest, scene, view, pick.choice) : undefined
-  const grade = pick && choice ? gradeChoice(guest, scene, choice) : null
+  const grade = choice ? choice.grade : null
   const placed = pick ? sortedPlacements(compiled.days[view]) : []
   const allDone = dayPicks.length >= days
   const trust = trustOf(guest, picks, days)
