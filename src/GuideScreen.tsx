@@ -20,7 +20,7 @@ import { modeById } from './data/transport'
 import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, staminaTimeline, staminaWithEvents } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
-import { t } from './strings'
+import { t, withRo } from './strings'
 import ChapterCue from './ui/ChapterCue'
 import Cta from './ui/Cta'
 import Hud from './ui/Hud'
@@ -33,6 +33,7 @@ import type { SpriteAnim } from './data/sprites'
 import type { ProposalBonus } from './game/proposal'
 import * as playLog from './game/playLog'
 import { lodgingArtUrl } from './data/placeImages'
+import { fixedLodgings } from './data/lodgings'
 import EventAction from './EventAction'
 import { visitActionOf } from './data/placeActions'
 import type { ActionKind, ActionResult } from './data/eventActions'
@@ -84,7 +85,8 @@ interface Card {
 // 하루 일정을 이동, 도착, 체류 순서의 단계 목록으로 펼친다. 이벤트는 체류 단계에 붙는다.
 function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   const legs = dayLegs(it, dayIndex, places)
-  const nameOf = (id: string) => places.find((p) => p.id === id)?.name ?? id
+  // 장소가 아니면 숙소 이름을 찾는다. 첫날 체크인 카드는 숙소 id 를 쓴다.
+  const nameOf = (id: string) => places.find((p) => p.id === id)?.name ?? fixedLodgings.find((l) => l.id === id)?.name ?? id
   const steps: Step[] = []
   // 첫날은 공항에서 손님을 만나는 장면으로 시작한다.
   if (dayIndex === 0) {
@@ -95,7 +97,7 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   for (const pl of stops) {
     const leg = legs.find((l) => l.to?.placeId === pl.placeId)
     if (leg) {
-      steps.push({ key: `${pl.placeId}-move`, kind: 'move', mode: leg.mode, fromId: leg.fromPlace.id, toId: pl.placeId, from: pl.startMinute - leg.minutes, to: pl.startMinute, text: t('ui.guide.step_move', { from: leg.fromPlace.name, to: nameOf(pl.placeId), mode: modeById(leg.mode).name }) })
+      steps.push({ key: `${pl.placeId}-move`, kind: 'move', mode: leg.mode, fromId: leg.fromPlace.id, toId: pl.placeId, from: pl.startMinute - leg.minutes, to: pl.startMinute, text: t('ui.guide.step_move', { from: leg.fromPlace.name, to: nameOf(pl.placeId), mode: withRo(modeById(leg.mode).name) }) })
     }
     steps.push({ key: `${pl.placeId}-arrive`, kind: 'arrive', from: pl.startMinute, to: pl.startMinute, text: pl.placeId === stopId ? t('ui.guide.step_checkin', { name: leg?.toPlace.name ?? nameOf(pl.placeId) }) : t('ui.guide.step_arrive', { name: nameOf(pl.placeId) }) })
     if (pl.placeId === stopId) continue
@@ -104,7 +106,7 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   const back = legs.find((l) => l.kind === 'return')
   const last = stops.at(-1)
   if (back && last) {
-    steps.push({ key: 'return', kind: 'move', mode: back.mode, fromId: back.fromPlace.id, toId: back.toPlace.id, from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: modeById(back.mode).name }) })
+    steps.push({ key: 'return', kind: 'move', mode: back.mode, fromId: back.fromPlace.id, toId: back.toPlace.id, from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: withRo(modeById(back.mode).name) }) })
   }
   return steps
 }

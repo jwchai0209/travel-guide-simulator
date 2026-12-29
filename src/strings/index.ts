@@ -12,3 +12,11 @@ export function t(key: string, vars?: Record<string, string | number>): string {
   if (text === undefined) return key
   return vars ? text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m)) : text
 }
+
+// 이동수단 이름 뒤에 붙는 조사이다. 받침이 있으면 으로, 없거나 ㄹ 받침이면 로이다. 예: 대중교통으로, 택시로, 도보로.
+export function withRo(word: string): string {
+  const c = word.charCodeAt(word.length - 1) - 0xac00
+  if (c < 0 || c > 11171) return `${word}로`
+  const jong = c % 28
+  return `${word}${jong === 0 || jong === 8 ? '로' : '으로'}`
+}

@@ -21,7 +21,7 @@ import {
 import { legCost, legFatigue, legMinutes } from './game/travel'
 import type { Itinerary, PlaceCheck, RentalPlan, Stay } from './game/itinerary'
 import type { Guest, Place, TicketGrade } from './data/types'
-import { t } from './strings'
+import { t, withRo } from './strings'
 import { portraitArt } from './data/dialogueArt'
 import type { Mood } from './data/dialogueArt'
 import Cta from './ui/Cta'
@@ -319,7 +319,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
       <button
         type="button"
         className="chip-button mode"
-        aria-label={t('ui.planner.mode_aria', { from: endName(leg.fromPlace), mode: modeById(leg.mode).name, minutes: leg.minutes })}
+        aria-label={t('ui.planner.mode_aria', { from: endName(leg.fromPlace), mode: withRo(modeById(leg.mode).name), minutes: leg.minutes })}
         onClick={() => openLegPicker(leg.key)}
       >
         {t('ui.planner.mode_minutes', { mode: modeById(leg.mode).name, minutes: leg.minutes })}
