@@ -4,7 +4,7 @@ import type { EventKind, GameEvent } from '../data/events'
 import type { Guest, Place } from '../data/types'
 import type { Rng } from './rng'
 import { t } from '../strings'
-import { endMinute, extensionMinutes, sortedPlacements, staminaTimeline } from './itinerary'
+import { effectiveMode, endMinute, extensionMinutes, sortedPlacements, staminaTimeline } from './itinerary'
 import type { Itinerary, Placement } from './itinerary'
 
 // 임시 수치이다. 밸런스 조정은 하지 않았다.
@@ -34,10 +34,43 @@ function pick<T>(list: T[], weight: (t: T) => number, rnd: Rng): T | null {
   return list.at(-1) ?? null
 }
 
-// 장소 태그와 체류 시간대에 맞는 이벤트만 남긴다.
-function eligible(place: Place, from: number, to: number, guestId: string, used: Set<string>): GameEvent[] {
+// 한 체류의 맥락이다. 방금 온 이동 수단과 인원과 그날 첫 장소 여부와 직전 장소이다.
+export interface StayContext {
+  mode?: string
+  partySize: number
+  first: boolean
+  prev?: Place
+  // 손님이 상담에서 밝힌 취향이다. 이 태그가 맞는 이벤트가 더 잘 나온다.
+  prefs: string[]
+}
+
+// 장소 태그와 체류 시간대와 맥락 조건에 맞는 이벤트만 남긴다. 맥락을 모르는 조건(ctx 없음)은 막지 않는다.
+function eligible(place: Place, from: number, to: number, guestId: string, used: Set<string>, ctx?: StayContext): GameEvent[] {
   const hour = (from + to) / 2 / 60
-  return events.filter((e) => !used.has(e.id) && (!e.guestIds || e.guestIds.includes(guestId)) && (!e.tags || e.tags.some((t) => place.tags.includes(t))) && (e.fromHour === undefined || hour >= e.fromHour) && (e.toHour === undefined || hour < e.toHour))
+  return events.filter(
+    (e) =>
+      !used.has(e.id) &&
+      (!e.guestIds || e.guestIds.includes(guestId)) &&
+      (!e.tags || e.tags.some((t) => place.tags.includes(t))) &&
+      (e.fromHour === undefined || hour >= e.fromHour) &&
+      (e.toHour === undefined || hour < e.toHour) &&
+      (!ctx || contextOk(e, place, ctx)),
+  )
+}
+function contextOk(e: GameEvent, place: Place, ctx: StayContext): boolean {
+  if (e.afterModes && !(ctx.mode && e.afterModes.includes(ctx.mode))) return false
+  if (e.minParty !== undefined && ctx.partySize < e.minParty) return false
+  if (e.firstOfDay && !ctx.first) return false
+  if (e.zones && !e.zones.includes(place.zoneId)) return false
+  if (e.skipAfterMeal && ctx.prev?.tags.includes('food')) return false
+  return true
+}
+// 맥락 가중치이다. 손님이 밝힌 취향과 맞으면 2배이고 직전 장소와 이어지는 태그가 있으면 1.5배이다. 합쳐서 3배를 넘지 않는다.
+export function contextBoost(e: GameEvent, ctx: StayContext): number {
+  if (!e.tags) return 1
+  const pref = e.tags.some((t) => ctx.prefs.includes(t)) ? balance.events.contextPrefBoost : 1
+  const follow = ctx.prev && e.tags.some((t) => ctx.prev?.tags.includes(t)) ? balance.events.contextFollowBoost : 1
+  return Math.min(balance.events.contextMax, pref * follow)
 }
 
 // 손님 체력 비율과 그날 장소 수로 부정 이벤트 가중치 배율을 구한다.
@@ -49,8 +82,8 @@ export function negativeBias(staminaRatio: number, placeCount: number): number {
 
 // used는 이번 판에 이미 나온 이벤트 id이다. 같은 이벤트는 한 판에 한 번만 나온다.
 // 풀이 비면 null이고 그 체류에는 이벤트가 없다. 진행은 막히지 않는다.
-export function rollOne(place: Place, from: number, to: number, staminaRatio: number, placeCount: number, guestId: string, used: Set<string>, rnd: Rng = Math.random): GameEvent | null {
-  const pool = eligible(place, from, to, guestId, used)
+export function rollOne(place: Place, from: number, to: number, staminaRatio: number, placeCount: number, guestId: string, used: Set<string>, rnd: Rng = Math.random, ctx?: StayContext): GameEvent | null {
+  const pool = eligible(place, from, to, guestId, used, ctx)
   const special = pool.filter((e) => kindOf(e.tier) === 'special')
   const own = special.filter((e) => e.guestIds)
   if (own.length > 0 && rnd() < HIDDEN_CHANCE) {
@@ -70,7 +103,7 @@ export function rollOne(place: Place, from: number, to: number, staminaRatio: nu
   const routine = pool.filter((e) => kindOf(e.tier) !== 'special')
   const weightOf = (e: GameEvent) => {
     const kind = kindOf(e.tier) as Exclude<EventKind, 'special'>
-    return BASE_WEIGHT[kind] * (kind === 'negative' ? bias : 1) * TIER_WEIGHT[Number(e.tier.slice(-1)) - 1]
+    return BASE_WEIGHT[kind] * (kind === 'negative' ? bias : 1) * TIER_WEIGHT[Number(e.tier.slice(-1)) - 1] * (ctx ? contextBoost(e, ctx) : 1)
   }
   const e = pick(routine, weightOf, rnd)
   if (e) used.add(e.id)
@@ -92,15 +125,29 @@ export function rollStay(place: Place, pl: Placement, places: Place[], staminaRa
 }
 
 // 일정 전체의 이벤트를 한 번에 정한다. 키는 일차와 장소 id이다.
+// 하루에 직접 수습하는 이벤트는 한 번이다. 그날 장소 하나를 가중 추첨한다. 가중치는 1이고 연장 10분마다 기존 확률에 성공하면 1 늘어난다.
+// 나머지 장소에는 이벤트가 없다. 맥락 조건과 가중치는 방금 온 이동 수단과 인원과 직전 장소로 정한다.
 export function rollItinerary(it: Itinerary, guest: Guest, places: Place[], rnd: Rng = Math.random): Record<string, GameEvent[]> {
   const stamina = staminaTimeline(it, guest, places)
   const out: Record<string, GameEvent[]> = {}
   const used = new Set<string>()
   it.days.forEach((day, d) => {
-    for (const pl of sortedPlacements(day)) {
-      const place = places.find((p) => p.id === pl.placeId)
-      if (place) out[eventKey(d, pl.placeId)] = rollStay(place, pl, places, stamina[d].start / guest.stamina, day.placements.length, guest.id, used, rnd)
-    }
+    const stays = sortedPlacements(day)
+    const entries = stays.map((pl, i) => ({ pl, i, place: places.find((p) => p.id === pl.placeId) }))
+    const weights = entries.map(({ pl }) => {
+      let w = 1
+      const units = Math.floor(extensionMinutes(pl, places) / EXTENSION_UNIT_MINUTES)
+      for (let u = 0; u < units; u++) if (rnd() < EXTENSION_BASE_CHANCE * EXTENSION_COEF) w++
+      return w
+    })
+    for (const { pl } of entries) out[eventKey(d, pl.placeId)] = []
+    const candidates = entries.filter((x) => x.place)
+    const chosen = pick(candidates, (x) => weights[x.i], rnd)
+    if (!chosen || !chosen.place) return
+    const prev = chosen.i > 0 ? places.find((p) => p.id === stays[chosen.i - 1].placeId) : undefined
+    const ctx: StayContext = { mode: effectiveMode(it, d, chosen.pl.travelMode), partySize: guest.partySize, first: chosen.i === 0, prev, prefs: guest.preferredTags }
+    const e = rollOne(chosen.place, chosen.pl.startMinute, endMinute(chosen.pl), stamina[d].start / guest.stamina, stays.length, guest.id, used, rnd, ctx)
+    out[eventKey(d, chosen.pl.placeId)] = e ? [e] : []
   })
   return out
 }

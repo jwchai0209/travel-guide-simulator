@@ -123,3 +123,5 @@
   height: auto;
   max-height: calc(100dvh - var(--frame-top-h) - var(--frame-dock-h) - var(--guide-top-offset) - var(--guide-bottom-offset) - 20px);
 }
+
+.guide-echo { margin: 0 0 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 244, 214, 0.9); color: #3a2a10; font-weight: 800; font-size: 0.9rem; }

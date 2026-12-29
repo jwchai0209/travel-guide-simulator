@@ -99,6 +99,10 @@
     "satisfaction": 0,
     "cost": 0
    }
+  ],
+  "zones": [
+   "beach",
+   "port"
   ]
  },
  {
@@ -297,6 +301,11 @@
     "satisfaction": 2,
     "cost": 0
    }
+  ],
+  "zones": [
+   "beach",
+   "port",
+   "hill"
   ]
  },
  {
@@ -786,7 +795,8 @@
     "satisfaction": -3,
     "cost": 0
    }
-  ]
+  ],
+  "skipAfterMeal": true
  },
  {
   "id": "neg1-late",
@@ -817,7 +827,8 @@
     "satisfaction": -3,
     "cost": 0
    }
-  ]
+  ],
+  "firstOfDay": true
  },
  {
   "id": "neg1-drizzle",
@@ -1011,7 +1022,8 @@
     "satisfaction": -6,
     "cost": 0
    }
-  ]
+  ],
+  "minParty": 2
  },
  {
   "id": "neg2-taxi-dispute",
@@ -1042,6 +1054,9 @@
     "satisfaction": -3,
     "cost": 0
    }
+  ],
+  "afterModes": [
+   "taxi"
   ]
  },
  {
@@ -1307,6 +1322,11 @@
     "satisfaction": -9,
     "cost": 0
    }
+  ],
+  "afterModes": [
+   "taxi",
+   "transit",
+   "rental"
   ]
  },
  {

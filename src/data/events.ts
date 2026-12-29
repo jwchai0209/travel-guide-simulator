@@ -29,6 +29,12 @@ export interface GameEvent {
   choices: EventChoice[]
   // 있으면 이 손님 유형에게만 나오는 전용 이벤트이다.
   guestIds?: string[]
+  // 맥락 조건이다. 방금 온 이동 수단이 목록에 있을 때, 손님이 이 인원 이상일 때, 그날 첫 장소일 때, 장소 구역이 목록에 있을 때, 직전 장소가 식사 장소가 아닐 때만 나온다.
+  afterModes?: string[]
+  minParty?: number
+  firstOfDay?: boolean
+  zones?: string[]
+  skipAfterMeal?: boolean
 }
 
 export const TIERS: EventTier[] = ['positive1', 'positive2', 'positive3', 'neutral1', 'neutral2', 'neutral3', 'negative1', 'negative2', 'negative3', 'rare', 'veryRare']

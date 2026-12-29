@@ -226,6 +226,10 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const evDecided = !!card?.event && (card.event.choices.length === 0 || !!evChoice)
   const guestAnim: SpriteAnim | 'stand' = card?.talk ? 'talk' : card?.event ? (evDecided ? reactionOf(card.event.satisfaction + (evChoice?.satisfaction ?? 0), card.event.stamina + (evChoice?.stamina ?? 0)) : 'talk') : 'stand'
   const npcKind = card?.event ? kindOf(card.event.tier) : card?.talk?.kind
+  // 직전 카드의 이벤트에서 고른 행동의 결과를 다음 카드에서 손님이 한마디로 돌려준다. 결과가 좋았는지는 만족도와 체력 합으로 본다.
+  const before = cursor > 0 && !done ? cards[cursor - 1] : undefined
+  const beforeChoice = before?.event ? choiceOf(before.event, before.eventKey) : undefined
+  const echo = before?.event && beforeChoice && !card?.event && !card?.talk ? t(`ui.guide.echo.${kindOf(before.event.tier)}.${before.event.satisfaction + beforeChoice.satisfaction + (before.event.stamina + beforeChoice.stamina) / 2 >= 0 ? 'good' : 'bad'}`) : null
   const guestLabel = t('ui.guide.guest_label', { name: guest.name })
   const guestBody = guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim={guestAnim === 'stand' ? 'walk' : guestAnim} paused={guestAnim === 'stand'} /> : guest.icon
 
@@ -288,6 +292,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
       {card && (
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.talk ? card.talk.kind : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
+          {echo && <p className="guide-echo" role="status">{t('ui.guide.echo_line', { name: guest.name, line: echo })}</p>}
           {card.talk ? (
             <Dialog speaker="npc" name={t(`dialogue.npc.${card.talk.kind}.name`)} avatar={npcKind ? <Sprite sheet={npcSheet(NPC_ROLE_BY_KIND[npcKind] ?? 'passerby', `${card.placeId ?? ''}${npcKind}`)} anim="talk" /> : undefined}>
               <strong>{t('ui.guide.kind_talk')}.</strong> {t('dialogue.npc.line_quote', { line: t(`dialogue.npc.${card.talk.kind}.line_${card.talk.line}`) })}

@@ -240,3 +240,7 @@ CLAUDE.md 작업 규칙에 한 줄을 더했다. 코덱스 기획 보고서는 �
 ## 2026-12-29 네 번째 변경
 
 일정 상담 장면을 손님 유형과 형식별로 미리 쓴 표로 바꿨다(src/data/planScenes.json 과 src/strings/ko/dialogue.json 의 dialogue.scene 과 dialogue.form 키). 제안 평가는 장면에 정해 둔 정답과 무난과 오답이다. 선택 기록의 choice 값이 형식 번호와 버튼 글자(예 3.A)로 바뀌어 이전 저장과 기록의 대화 선택은 읽히지 않는다.
+
+## 2026-12-29 다섯 번째 변경
+
+저장 버전이 7이고 판 기록 버전이 3이다(src/game/saveGame.ts 와 runRecord.ts). 이벤트는 하루에 한 번만 나오고(src/game/events.ts 의 rollItinerary) 맥락 조건 필드(afterModes와 minParty와 firstOfDay와 zones와 skipAfterMeal)를 이벤트 데이터에 쓸 수 있다. 대충 짠 일정의 D와 F 비율 시험 기준을 0.6에서 0.5로 낮췄다. M3.7 밸런스에서 다시 맞춘다.

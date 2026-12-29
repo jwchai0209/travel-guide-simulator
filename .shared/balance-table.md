@@ -87,6 +87,9 @@
 | events.tightPlaceCount | 4 | 부정 이벤트가 늘어나는 하루 장소 수 |
 | events.baseWeight | {"positive":3,"neutral":4,"negative":3} | 이벤트 종류별 기본 가중치 |
 | events.tierWeight | [3,2,1] | 1단계부터 3단계까지의 가중치 |
+| events.contextPrefBoost | 2 | 손님이 밝힌 취향과 이벤트 태그가 맞을 때 가중치 배율 |
+| events.contextFollowBoost | 1.5 | 직전 장소와 이어지는 태그가 있을 때 가중치 배율 |
+| events.contextMax | 3 | 맥락 가중치 배율의 상한 |
 | events.negativeBias.lowStaminaRatio | 0.5 | 체력 비율이 이 값 미만이면 부정 가중치를 키운다 |
 | events.negativeBias.lowStaminaFactor | 1.5 | 체력이 낮을 때 부정 가중치 배율 |
 | events.negativeBias.tightFactor | 1.5 | 하루 장소가 많을 때 부정 가중치 배율 |

@@ -68,6 +68,7 @@
     "tightPlaceCount": 4,
     "baseWeight": { "positive": 3, "neutral": 4, "negative": 3 },
     "tierWeight": [3, 2, 1],
+    "contextPrefBoost": 2, "contextFollowBoost": 1.5, "contextMax": 3,
     "negativeBias": { "lowStaminaRatio": 0.5, "lowStaminaFactor": 1.5, "tightFactor": 1.5 }
   },
   "photo": {
