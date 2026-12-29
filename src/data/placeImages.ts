@@ -37,5 +37,15 @@ export const randomPlaceLoop = (): string | null => {
   return names.length === 0 ? null : (loopByName.get(names[Math.floor(Math.random() * names.length)]) ?? null)
 }
 
+// 제목 화면 배경 타일이다. 장소 고정 루핑에서 서로 다른 그림을 n장 무작위로 고른다.
+export const placeLoopTiles = (n: number): string[] => {
+  const names = [...loopByName.keys()].filter((k) => k.endsWith('-fixed'))
+  for (let i = names.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[names[i], names[j]] = [names[j], names[i]]
+  }
+  return names.slice(0, n).map((k) => loopByName.get(k) ?? '').filter((u) => u !== '')
+}
+
 // 파일 이름(확장자 제외)으로 찾는 루핑 그림이다. 업데이트 예정 도시 후보 카드가 쓴다.
 export const loopByStem = (stem: string): string | null => loopByName.get(stem) ?? null

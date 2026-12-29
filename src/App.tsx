@@ -4,7 +4,7 @@ import type { GameEvent } from './data/events'
 import { cities } from './data/cities'
 import { pickGuest } from './data/guests'
 import { places } from './data/places'
-import type { BudgetLevel, City, Guest } from './data/types'
+import type { City, Guest } from './data/types'
 import { createItinerary, formatWon } from './game/itinerary'
 import { emptyProfile, levelOf, reputationAvg } from './game/growth'
 import { loadProfile } from './game/profile'
@@ -28,19 +28,18 @@ import CityReel from './CityReel'
 import * as playLog from './game/playLog'
 import { TEST_TOOLS } from './game/testMode'
 import type { ProposalBonus } from './game/proposal'
-import Cta from './ui/Cta'
 import StepBar from './ui/StepBar'
 import ChapterCue from './ui/ChapterCue'
 import { RequestPanel } from './ui/Panels'
 import GameFrame from './ui/GameFrame'
 import Stage from './ui/Stage'
-import { Party } from './ui/Sprite'
 import MotionImg from './ui/MotionImg'
 import candidates from './data/cityCandidates.json'
-import { loopByStem, randomPlaceLoop } from './data/placeImages'
-import { TITLE_SHEETS } from './data/sprites'
+import { loopByStem, placeLoopTiles } from './data/placeImages'
 
-const BUDGET_KEY: Record<BudgetLevel, string> = { low: 'ui.budget.low', medium: 'ui.budget.medium', high: 'ui.budget.high' }
+// 제목 화면 배경 타일 수이다. 두 열 세 줄이다.
+const TITLE_TILES = 6
+
 // 이어하기 단추에 보여 주는 단계 이름이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
 const SAVE_STEP_KEY: Record<SavedGame['screen'], string> = {
   guest: 'ui.save.step.guest',
@@ -52,10 +51,10 @@ const SAVE_STEP_KEY: Record<SavedGame['screen'], string> = {
 }
 
 // 상단바와 하단독을 유지하는 화면이다.
-const FRAMED_SCREENS: readonly string[] = ['office', 'guest', 'city', 'talk', 'plan', 'guide']
+const FRAMED_SCREENS: readonly string[] = ['office', 'city', 'talk', 'plan', 'guide']
 
 export default function App() {
-  const [screen, setScreen] = useState<'title' | 'office' | 'guest' | 'city' | 'talk' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
+  const [screen, setScreen] = useState<'title' | 'office' | 'city' | 'talk' | 'plan' | 'guide' | 'summary' | 'compare'>('title')
   const [guest, setGuest] = useState<Guest | null>(null)
   const [city, setCity] = useState<City | null>(null)
   const [itinerary, setItinerary] = useState<Itinerary | null>(null)
@@ -73,8 +72,8 @@ export default function App() {
   // 지난 접속에서 저장된 판이다. 제목 화면에서 이어할 수 있다.
   const [saved, setSaved] = useState<SavedGame | null>(() => loadSave())
 
-  // 제목 화면을 열 때마다 장소 루핑 하나를 무작위로 고른다.
-  const titleLoop = useMemo(() => (screen === 'title' ? randomPlaceLoop() : null), [screen])
+  // 제목 화면을 열 때마다 배경 타일로 쓸 장소 그림을 무작위로 고른다.
+  const titleTiles = useMemo(() => (screen === 'title' ? placeLoopTiles(TITLE_TILES) : []), [screen])
 
   // 손님이 정해지거나 바뀌면 플레이 기록에 남긴다.
   useEffect(() => { if (guest) playLog.recordGuest({ id: guest.id, round, budgetLevel: guest.budgetLevel, stamina: guest.stamina }) }, [guest, round])
@@ -103,7 +102,8 @@ export default function App() {
     setMinis(s.minis)
     setAsked(s.asked)
     setDialogue(s.dialogue)
-    setScreen(s.screen)
+    // 손님 등장 화면은 대화에 합쳤다. 그 단계에서 저장된 판은 도시 선택부터 잇는다.
+    setScreen(s.screen === 'guest' ? 'city' : s.screen)
     setSaved(null)
   }
 
@@ -113,45 +113,16 @@ export default function App() {
 
   // 새 시드로 손님을 정한다. 손님은 시드의 손님 수열로만 뽑는다.
   const dealGuest = (r: number) => { const s = newSeed(); setSeed(s); setPicks([]); setMinis([]); setGuest(pickGuest(undefined, r, streamRng(s, STREAM.guest))) }
-  const startRun = () => { const r = startRound(); setRound(r); dealGuest(r); setScreen('guest') }
+  // 의뢰를 받으면 손님을 정하고 도시부터 고른다. 손님은 도시를 고른 뒤 대화 화면에서 등장한다.
+  const startRun = () => { const r = startRound(); setRound(r); dealGuest(r); setScreen('city') }
 
   if (screen === 'office') {
     body = <OfficeScreen onStart={startRun} onBack={() => setScreen('title')} />
-  } else if (screen === 'guest' && guest) {
-    body = (
-      <main className="desk-screen">
-        <StepBar current="guest" />
-        <ChapterCue key="guest" step="guest" />
-        <div className="desk-scroll">
-          <RequestPanel title={t('ui.guest.request_title')} stamp={t('ui.guest.request_stamp')}>
-            <div className="request-body">
-            <div className="request-text">
-            <h3 className="request-name">{guest.name}</h3>
-            <p>{t('ui.guest.party', { party: guest.party })}</p>
-            <p>{t('ui.guest.budget', { level: t(BUDGET_KEY[guest.budgetLevel]) })}</p>
-            <p>{t('ui.guest.stamina', { stamina: guest.stamina })}</p>
-            </div>
-            <figure className="instax" aria-label={t('ui.guest.photo_label', { name: guest.name })}>
-              <div className="instax-photo">{guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim="talk" /> : <span className="instax-icon">{guest.icon}</span>}</div>
-              <figcaption>{guest.name}</figcaption>
-            </figure>
-            </div>
-          </RequestPanel>
-          <p className="desk-help">{t('ui.guest.help')}</p>
-          {TEST_TOOLS && (
-            <div className="dev-row">
-              <button type="button" className="ghost" onClick={() => dealGuest(round)}>{t('ui.guest.reroll')}</button>
-              <button type="button" className="ghost" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
-            </div>
-          )}
-        </div>
-        <Cta onClick={() => setScreen('city')}>{t('ui.guest.accept')}</Cta>
-      </main>
-    )
   } else if (screen === 'city' && guest) {
     body = (
       <main className="desk-screen">
-        <StepBar current="guest" />
+        <StepBar current="city" />
+        <ChapterCue key="city" step="city" />
         <div className="desk-scroll">
           <h1 className="desk-title">{t('ui.city.desk_title')}</h1>
           {cities.map((c) => (
@@ -171,12 +142,17 @@ export default function App() {
             </RequestPanel>
           ))}
           <p className="desk-help">{t('ui.city.help')}</p>
-          {TEST_TOOLS && <div className="dev-row"><button type="button" className="ghost" onClick={() => setScreen('guest')}>{t('ui.city.back')}</button></div>}
+          {TEST_TOOLS && (
+            <div className="dev-row">
+              <button type="button" className="ghost" onClick={() => dealGuest(round)}>{t('ui.guest.reroll')}</button>
+              <button type="button" className="ghost" onClick={() => setScreen('title')}>{t('ui.common.to_title')}</button>
+            </div>
+          )}
         </div>
       </main>
     )
   } else if (screen === 'talk' && guest && city) {
-    body = <TalkScreen key={`${seed}-${round}`} guest={guest} initialAsked={asked} onChange={setAsked} onDone={(a, quizRight) => { setAsked(a); setDialogue(quizRight.map((tag) => ({ day: -1, choice: `quiz:${tag}` }))); setScreen('plan') }} />
+    body = <TalkScreen key={`${seed}-${round}`} guest={guest} initialAsked={asked} onChange={setAsked} onExit={() => setScreen('title')} onDone={(a, quizRight) => { setAsked(a); setDialogue(quizRight.map((tag) => ({ day: -1, choice: `quiz:${tag}` }))); setScreen('plan') }} />
   } else if (screen === 'plan' && guest && city && itinerary) {
     body = (
       <PlannerScreen
@@ -201,16 +177,14 @@ export default function App() {
     body = (
       <main className="desk-screen title-screen">
         <div className="title-scene">
-          {titleLoop && <MotionImg className="title-bg" src={titleLoop} />}
+          {/* 임시 배경이다. 미항 장소 그림을 타일처럼 깐다. 로고와 정식 배경은 나중에 만든다. */}
+          <div className="title-tiles" aria-hidden="true">
+            {titleTiles.map((src) => <img key={src} src={src} alt="" draggable={false} />)}
+          </div>
           <div className="title-sign">
-            <p className="title-agency">{t('ui.start.agency')}</p>
             <h1>{t('ui.app.title')}</h1>
-            <p>{t('ui.app.intro')}</p>
+            <p className="title-catch">{t('ui.app.intro')}</p>
           </div>
-          <div className="title-guests" aria-hidden="true">
-            <Party className="title-party" sheets={TITLE_SHEETS} anim="joy" />
-          </div>
-          <p className="title-tag">{t('ui.start.tagline')}</p>
           {profile.runs > 0 && <p className="title-profile">{t('ui.growth.title_line', { level: levelOf(profile.xp).level, balance: formatWon(profile.balance), avg: reputationAvg(profile) ?? 0 })}</p>}
           <div className="title-actions">
             {saved && (

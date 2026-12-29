@@ -11,7 +11,8 @@ export const portraitArt = (guestId: string, mood: Mood): string | undefined => 
 
 // 단계 표시줄 아이콘 파일 이름이다.
 export const STEP_ART: Record<string, string> = {
-  guest: 'steps/arrival',
+  // 도시 선택 그림이 없어 도착 그림을 임시로 쓴다.
+  city: 'steps/arrival',
   talk: 'steps/dialogue',
   prefs: 'steps/preferences',
   ticket: 'steps/flight',
