@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cities } from '../data/cities'
+import { ACTION_KINDS } from '../data/eventActions'
 import { events } from '../data/events'
 import type { GameEvent } from '../data/events'
 import { pickGuest } from '../data/guests'
@@ -10,6 +11,8 @@ import { contextBoost, eventKey, rollItinerary } from './events'
 import type { StayContext } from './events'
 import { effectiveMode, sortedPlacements } from './itinerary'
 import { streamRng } from './rng'
+import { TIP_ECHO_SATISFACTION, applyRunEffects } from './runEffects'
+import { t } from '../strings'
 
 const city = cities[0]
 const places = allPlaces.filter((p) => p.cityId === city.id)
@@ -70,7 +73,7 @@ describe('이벤트 맥락 조건과 하루 한 번', () => {
     expect(seen.size).toBeGreaterThan(10)
   })
   it('조건이 붙은 이벤트가 데이터에 일곱 개 있다', () => {
-    expect(events.filter((e) => e.afterModes || e.minParty || e.firstOfDay || e.zones || e.skipAfterMeal)).toHaveLength(7)
+    expect(events.filter((e) => (e.afterModes || e.minParty || e.firstOfDay || e.zones || e.skipAfterMeal) && !e.action && !e.id.startsWith('act-'))).toHaveLength(7)
   })
   it('맥락 가중치는 취향 2배와 직전 장소 1.5배이고 3배를 넘지 않는다', () => {
     const e = { tags: ['food'] } as unknown as GameEvent
@@ -86,5 +89,38 @@ describe('이벤트 맥락 조건과 하루 한 번', () => {
     const guest = pickGuest(undefined, 5, streamRng(9, 'guest'))
     const it = botItinerary(guest, places, 'good', 9)
     expect(rollItinerary(it, guest, places, streamRng(9, 'events'))).toEqual(rollItinerary(it, guest, places, streamRng(9, 'events')))
+  })
+})
+
+describe('이벤트 행동과 제보 이어가기', () => {
+  it('행동 이벤트는 열한 종이 하나씩 있고 결과 셋이 선택지에 이어진다', () => {
+    const acts = events.filter((e) => e.action)
+    expect(acts.map((e) => e.action!.kind).sort()).toEqual([...ACTION_KINDS].sort())
+    for (const e of acts) {
+      for (const r of ['good', 'ok', 'bad'] as const) expect(e.choices.some((c) => c.id === e.action!.map[r]), `${e.id} ${r}`).toBe(true)
+      // 좋은 결과가 나쁜 결과보다 만족도와 체력 합이 낮지 않다.
+      const v = (id: string) => e.choices.find((c) => c.id === id)!
+      const sum = (id: string) => v(id).satisfaction + v(id).stamina - v(id).cost / 5000
+      expect(sum(e.action!.map.good), e.id).toBeGreaterThanOrEqual(sum(e.action!.map.bad))
+    }
+  })
+  it('행동 문구가 모두 채워져 있다', () => {
+    for (const k of ACTION_KINDS) {
+      expect(t(`dialogue.event.act.${k}.title`)).not.toContain('dialogue.')
+      expect(t(`dialogue.event.act.${k}.rule`)).not.toContain('dialogue.')
+    }
+  })
+  it('제보를 표시하면 다음 날 첫 장소에 만족도가 붙고 표시하지 않으면 붙지 않는다', () => {
+    const guest = pickGuest(undefined, 5, streamRng(3, 'guest'))
+    const it = botItinerary(guest, places, 'good', 3)
+    const d = it.days.findIndex((x, i) => x.placements.length > 0 && (it.days[i + 1]?.placements.length ?? 0) > 0)
+    expect(d).toBeGreaterThanOrEqual(0)
+    const place = sortedPlacements(it.days[d])[0].placeId
+    const rolled: Record<string, GameEvent[]> = { [eventKey(d, place)]: [events.find((e) => e.id === 'act-tip')!] }
+    const mark = applyRunEffects(rolled, it, guest, { stamina: 0, budget: 0 }, [{ day: d, placeId: place, eventId: 'act-tip', choiceId: 'c1' }], [])
+    const skip = applyRunEffects(rolled, it, guest, { stamina: 0, budget: 0 }, [{ day: d, placeId: place, eventId: 'act-tip', choiceId: 'c2' }], [])
+    const nextKey = eventKey(d + 1, sortedPlacements(it.days[d + 1])[0].placeId)
+    expect((mark[nextKey] ?? []).some((e) => e.satisfaction === TIP_ECHO_SATISFACTION)).toBe(true)
+    expect((skip[nextKey] ?? []).some((e) => e.id.startsWith('tip-echo'))).toBe(false)
   })
 })

@@ -12,6 +12,9 @@ import { newSeed } from './game/rng'
 import MiniHost from './MiniHost'
 import * as playLog from './game/playLog'
 import LogViewer from './LogViewer'
+import EventAction from './EventAction'
+import { ACTION_KINDS } from './data/eventActions'
+import type { ActionKind, ActionResult } from './data/eventActions'
 import { t } from './strings'
 
 type Mode = 'menu' | 'minigame' | 'guide'
@@ -28,6 +31,9 @@ export default function TestPage() {
   const [playKey, setPlayKey] = useState(0)
   const [seed, setSeed] = useState(() => newSeed())
   const [score, setScore] = useState<number | null | undefined>(undefined)
+  // 이벤트 행동을 따로 해 본다. 결과는 아래에 적힌다.
+  const [actKind, setActKind] = useState<ActionKind>(ACTION_KINDS[0])
+  const [actRun, setActRun] = useState<{ key: number; result: ActionResult | null } | null>(null)
   const city = cities[0]
   const cityPlaces = useMemo(() => places.filter((p) => p.cityId === city.id), [city.id])
   const game = useMemo(() => { const p = places.find((x) => x.id === placeId); const e = MINI_ENTRIES[entry]; return p ? miniGameFor(e.kind, p, e.variant) : undefined }, [entry, placeId])
@@ -107,6 +113,19 @@ export default function TestPage() {
             <label>{t('ui.test.mini_trust')} <input type="number" min={0} max={8} value={trust} onChange={(e) => setTrust(Number(e.target.value))} /></label>
             <button type="button" data-boundary="true" onClick={startMini}>{t('ui.test.mini_start')}</button>
           </div>
+          <h2>{t('ui.test.act_heading')}</h2>
+          <div className="dev-row">
+            <select value={actKind} onChange={(e) => setActKind(e.target.value as ActionKind)} aria-label={t('ui.test.act_heading')}>
+              {ACTION_KINDS.map((k) => <option key={k} value={k}>{t(`dialogue.event.act.${k}.title`)}</option>)}
+            </select>
+            <button type="button" onClick={() => setActRun({ key: Date.now(), result: null })}>{t('ui.test.act_start')}</button>
+          </div>
+          {actRun && (
+            <div className="panel cream">
+              <EventAction key={actRun.key} kind={actKind} seed={actRun.key} onResolve={(r) => setActRun({ key: actRun.key, result: r })} />
+              {actRun.result && <p role="status">{t('ui.test.act_result', { result: actRun.result })}</p>}
+            </div>
+          )}
           <h2>{t('ui.test.preset_heading')}</h2>
           <div className="dev-row">
             {TEST_PRESETS.map((p) => <button key={p.id} type="button" data-boundary="true" onClick={() => startPreset(p.id)}>{t(p.labelKey)}</button>)}

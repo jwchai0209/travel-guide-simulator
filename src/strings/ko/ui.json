@@ -545,12 +545,9 @@
   "ui.talk.quiz_no": "아쉽네요. 손님이 다른 곳을 떠올렸나 봅니다.",
   "ui.dock.pref": "선호",
   "ui.guide.echo_line": "{name} 손님. {line}",
-  "ui.guide.echo.positive.good": "아까 일은 정말 좋았어요. 기분이 한결 나아졌어요.",
-  "ui.guide.echo.positive.bad": "아까는 좋았는데 조금 아쉬움이 남아요.",
-  "ui.guide.echo.neutral.good": "아까 일은 잘 넘어갔네요. 한숨 돌렸어요.",
-  "ui.guide.echo.neutral.bad": "아까 일로 조금 지쳤어요.",
-  "ui.guide.echo.negative.good": "아까 수습해 주셔서 마음이 놓였어요.",
-  "ui.guide.echo.negative.bad": "아까 일이 아직 마음에 걸려요.",
-  "ui.guide.echo.special.good": "아까 그 일은 오래 기억에 남겠어요. 잘 풀려서 다행이에요.",
-  "ui.guide.echo.special.bad": "아까 그 일은 좀 당황스러웠어요. 아직 얼떨떨해요."
+  "ui.guide.tip_echo_line": "{name} 손님. 어제 표시해 둔 자리가 여기 맞죠? 한눈에 알아보겠어요.",
+  "ui.guide.tip_echo_event": "어제 표시해 둔 전망 자리를 알아봤다",
+  "ui.test.act_heading": "이벤트 행동",
+  "ui.test.act_start": "행동 시작",
+  "ui.test.act_result": "결과 {result}"
 }

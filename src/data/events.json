@@ -1634,5 +1634,501 @@
     "cost": 0
    }
   ]
+ },
+ {
+  "id": "act-phrase",
+  "tier": "neutral2",
+  "text": "손님이 부탁을 하려는데 말이 막혔다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "photo"
+  ],
+  "action": {
+   "kind": "phrase",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "딱 맞는 말로 부탁을 이어 준다",
+    "stamina": 1,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "조금 헤매다 부탁을 이어 준다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "엉뚱한 말을 해서 어색해진다",
+    "stamina": -1,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-snack",
+  "tier": "positive2",
+  "text": "시장에서 간식 두 조각을 받았다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "food",
+   "shopping"
+  ],
+  "minParty": 2,
+  "action": {
+   "kind": "snack",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "한 조각씩 나눠 준다",
+    "stamina": 1,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "나누다 조금 어수선해진다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "한쪽에 몰아 줘서 서운해한다",
+    "stamina": -1,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-price",
+  "tier": "negative1",
+  "text": "영수증의 금액이 어긋나 있었다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "food",
+   "shopping"
+  ],
+  "action": {
+   "kind": "price",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "틀린 줄을 바로 짚어 바로잡는다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "조금 늦게 바로잡는다",
+    "stamina": -1,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "놓치고 그대로 낸다",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 5000
+   }
+  ]
+ },
+ {
+  "id": "act-lost",
+  "tier": "negative2",
+  "text": "손님이 휴대폰을 어디 두었는지 모르겠다고 했다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "action": {
+   "kind": "lost",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "금방 찾아 준다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "한참 뒤에 찾는다",
+    "stamina": -1,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "끝내 못 찾고 새로 구한다",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 5000
+   }
+  ]
+ },
+ {
+  "id": "act-frame",
+  "tier": "positive2",
+  "text": "난간과 항구가 함께 나오는 자리를 찾았다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "photo"
+  ],
+  "zones": [
+   "beach",
+   "port",
+   "hill"
+  ],
+  "action": {
+   "kind": "frame",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "구도를 딱 맞춰 찍는다",
+    "stamina": 1,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "대충 맞춰 찍는다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "구도가 어긋난 채 찍는다",
+    "stamina": -1,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-detour",
+  "tier": "neutral2",
+  "text": "앞 골목이 막혀 돌아가야 했다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "action": {
+   "kind": "detour",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "가까운 우회로를 찾는다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "조금 돌아서 간다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "한참 헤맨다",
+    "stamina": -2,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-umbrella",
+  "tier": "negative1",
+  "text": "갑자기 비가 흩뿌렸다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "zones": [
+   "beach",
+   "port",
+   "hill"
+  ],
+  "action": {
+   "kind": "umbrella",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "재빨리 우산을 건넨다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "조금 늦게 우산을 건넨다",
+    "stamina": -1,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "비를 맞고 만다",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 5000
+   }
+  ]
+ },
+ {
+  "id": "act-sign",
+  "tier": "neutral1",
+  "text": "안내판에 김이 서려 출항 시각이 보이지 않았다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "zones": [
+   "port"
+  ],
+  "action": {
+   "kind": "sign",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "빨리 닦아 시각을 확인한다",
+    "stamina": 0,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "한참 닦아 시각을 확인한다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "확인하지 못하고 감으로 움직인다",
+    "stamina": -1,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-queue",
+  "tier": "neutral2",
+  "text": "줄이 길어 호출 순서를 기다렸다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "food",
+   "experience"
+  ],
+  "action": {
+   "kind": "queue",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "딱 맞게 호출해 바로 들어간다",
+    "stamina": 0,
+    "satisfaction": 2,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "조금 일찍 또는 늦게 호출한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "호출 때를 놓쳐 다시 줄을 선다",
+    "stamina": -2,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-volume",
+  "tier": "negative1",
+  "text": "거리 공연이 시끄러워 안내가 들리지 않았다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "zones": [
+   "oldtown",
+   "port"
+  ],
+  "action": {
+   "kind": "volume",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "음량을 알맞게 맞춰 안내한다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "음량이 조금 어긋난다",
+    "stamina": -1,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "안내가 묻혀 버린다",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 5000
+   }
+  ]
+ },
+ {
+  "id": "act-bags",
+  "tier": "neutral1",
+  "text": "짐 때문에 탑승권이 보이지 않았다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "zones": [
+   "port"
+  ],
+  "action": {
+   "kind": "bags",
+   "map": {
+    "good": "c1",
+    "ok": "c2",
+    "bad": "c3"
+   }
+  },
+  "choices": [
+   {
+    "id": "c1",
+    "label": "덮은 짐만 골라 치운다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "짐을 한 번 헤집고 치운다",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "id": "c3",
+    "label": "짐을 엎고 만다",
+    "stamina": -2,
+    "satisfaction": -2,
+    "cost": 0
+   }
+  ]
+ },
+ {
+  "id": "act-tip",
+  "tier": "positive2",
+  "text": "주민이 내일 가면 좋을 전망 자리를 알려 주었다",
+  "stamina": 0,
+  "satisfaction": 0,
+  "cost": 0,
+  "tags": [
+   "photo",
+   "history"
+  ],
+  "choices": [
+   {
+    "id": "c1",
+    "label": "지도에 표시해 둔다",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "id": "c2",
+    "label": "흘려듣는다",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   }
+  ]
  }
 ]

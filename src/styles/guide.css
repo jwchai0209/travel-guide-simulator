@@ -125,3 +125,35 @@
 }
 
 .guide-echo { margin: 0 0 6px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 244, 214, 0.9); color: #3a2a10; font-weight: 800; font-size: 0.9rem; }
+
+/* 이벤트 행동 */
+.act { display: grid; gap: 8px; margin-top: 6px; }
+.act-rule { margin: 0; font-weight: 800; font-size: 0.95rem; }
+.act-note { margin: 0; font-size: 0.8rem; opacity: 0.8; }
+.act-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.act-items.phrase, .act-items.price { grid-template-columns: 1fr; }
+.act-item { min-height: 48px; padding: 6px; border-radius: 12px; border: 2px solid #d9bd7a; background: #fff; color: var(--ink); font-weight: 800; font-size: 1.1rem; }
+.act-item.hit { background: #e3f4e5; border-color: #3a8f4f; }
+.act-plates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.act-plate { min-height: 84px; display: grid; place-items: center; border-radius: 14px; border: 2px solid #d9bd7a; background: #fff; color: var(--ink); font-size: 1.8rem; }
+.act-plate small { font-size: 0.8rem; font-weight: 800; }
+.act-slider { position: relative; height: 56px; border-radius: 12px; background: rgba(0, 0, 0, 0.12); }
+.act-band { position: absolute; top: 0; bottom: 0; border-radius: 12px; background: rgba(255, 212, 121, 0.7); }
+.act-knob { position: absolute; top: 6px; transform: translateX(-50%); font-size: 1.6rem; pointer-events: none; }
+.act-slider input { position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; margin: 0; }
+.act-go { min-height: 44px; border-radius: 12px; font-weight: 900; }
+.act-hold { touch-action: none; user-select: none; }
+.act-grid { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; }
+.act-cell { width: 56px; height: 56px; border-radius: 10px; border: 2px solid #d9bd7a; background: #fff; font-size: 1.4rem; color: var(--ink); }
+.act-cell.on { background: #fff3cc; }
+.act-cell.blocked { background: #ddd; }
+.act-umb { position: relative; height: 120px; border-radius: 12px; background: rgba(0, 0, 0, 0.1); touch-action: none; }
+.act-guest { position: absolute; right: 12%; bottom: 8px; font-size: 3rem; }
+.act-umbrella { position: absolute; left: 12%; bottom: 8px; font-size: 3rem; cursor: grab; touch-action: none; }
+.act-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; touch-action: none; }
+.act-fog { min-height: 52px; border-radius: 8px; border: 0; background: rgba(210, 225, 235, 0.9); color: #1d3a8a; font-weight: 900; font-size: 1.4rem; }
+.act-fog.clear { background: #fff; }
+.act-queue { position: relative; height: 24px; border-radius: 12px; background: rgba(0, 0, 0, 0.15); overflow: hidden; }
+.act-qfill { position: absolute; left: 0; top: 0; bottom: 0; background: #e8833a; }
+.act-qmark { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #2fa14f; }
+.act-go.ghost { color: var(--ink); border: 2px solid #d9bd7a; background: #fff; }

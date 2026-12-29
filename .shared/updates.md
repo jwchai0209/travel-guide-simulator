@@ -244,3 +244,7 @@ CLAUDE.md 작업 규칙에 한 줄을 더했다. 코덱스 기획 보고서는 �
 ## 2026-12-29 다섯 번째 변경
 
 저장 버전이 7이고 판 기록 버전이 3이다(src/game/saveGame.ts 와 runRecord.ts). 이벤트는 하루에 한 번만 나오고(src/game/events.ts 의 rollItinerary) 맥락 조건 필드(afterModes와 minParty와 firstOfDay와 zones와 skipAfterMeal)를 이벤트 데이터에 쓸 수 있다. 대충 짠 일정의 D와 F 비율 시험 기준을 0.6에서 0.5로 낮췄다. M3.7 밸런스에서 다시 맞춘다.
+
+## 2026-12-29 여섯 번째 변경
+
+이벤트에 action 필드가 생겼다(src/data/eventActions.ts). 행동의 결과 셋(good과 ok와 bad)이 선택지 id 하나로 이어지고 정산은 기존 선택 기록 한 번만 센다. 행동 화면은 src/EventAction.tsx 이고 문구는 dialogue.event.act 키이다. 제보 표시(act-tip의 c1)는 다음 날 첫 장소에 만족도를 붙인다(src/game/runEffects.ts).

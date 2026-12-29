@@ -7,6 +7,9 @@ import type { Itinerary } from './itinerary'
 import { photoEffect } from './photo'
 import type { ProposalBonus } from './proposal'
 
+// 제보를 표시해 둔 다음 날 얻는 만족도이다.
+export const TIP_ECHO_SATISFACTION = 3
+
 // 플레이어가 한 입력이 정산에 닿는 방식이다. 가이드 진행 화면의 끝과 판 재현이 같은 함수를 쓴다.
 
 // 이벤트에서 고른 선택지이다. 날짜와 장소와 이벤트 식별자와 선택지 식별자로 가리킨다.
@@ -40,6 +43,14 @@ export function applyRunEffects(
     const ch = (rolled[key] ?? []).find((e) => e.id === p.eventId)?.choices.find((c) => c.id === p.choiceId)
     if (!ch) continue
     out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: t('ui.guide.choice_event', { label: ch.label }), stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]
+  }
+  // 제보 이어가기. 주민 제보를 지도에 표시해 둔 다음 날 첫 장소에서 표시한 자리를 알아본다. 기록(picks)만으로 정해진다.
+  for (const p of picks) {
+    if (p.eventId !== 'act-tip' || p.choiceId !== 'c1' || p.day + 1 >= it.days.length) continue
+    const first = sortedPlacements(it.days[p.day + 1])[0]
+    if (!first) continue
+    const key = eventKey(p.day + 1, first.placeId)
+    out[key] = [...(out[key] ?? []), { id: `tip-echo-${p.day + 1}`, tier: 'positive1', text: t('ui.guide.tip_echo_event'), stamina: 0, satisfaction: TIP_ECHO_SATISFACTION, cost: 0, choices: [] }]
   }
   // 미니게임 효과도 같은 방식으로 덧붙인다.
   for (const m of minis) {

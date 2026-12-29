@@ -1,5 +1,7 @@
 import { t } from '../strings'
 import raw from './events.json'
+import { ACTION_KINDS } from './eventActions'
+import type { EventAction } from './eventActions'
 import type { Tag } from './types'
 
 export type EventTier = 'positive1' | 'positive2' | 'positive3' | 'neutral1' | 'neutral2' | 'neutral3' | 'negative1' | 'negative2' | 'negative3' | 'rare' | 'veryRare'
@@ -35,6 +37,8 @@ export interface GameEvent {
   firstOfDay?: boolean
   zones?: string[]
   skipAfterMeal?: boolean
+  // 있으면 선택지 대신 짧은 조작을 한다. 결과가 선택지 하나로 정해진다.
+  action?: EventAction
 }
 
 export const TIERS: EventTier[] = ['positive1', 'positive2', 'positive3', 'neutral1', 'neutral2', 'neutral3', 'negative1', 'negative2', 'negative3', 'rare', 'veryRare']
@@ -55,6 +59,10 @@ function validate(list: GameEvent[]): GameEvent[] {
     ids.add(e.id)
     if (!TIERS.includes(e.tier)) throw new Error(`events.json: ${e.id}의 알 수 없는 단계 ${e.tier}`)
     if (!e.choices || e.choices.length < 2) throw new Error(`events.json: ${e.id}의 선택지가 2개 미만`)
+    if (e.action) {
+      if (!ACTION_KINDS.includes(e.action.kind)) throw new Error(`events.json: ${e.id}의 알 수 없는 행동 ${e.action.kind}`)
+      for (const id of Object.values(e.action.map)) if (!e.choices.some((c) => c.id === id)) throw new Error(`events.json: ${e.id}의 행동 결과 ${id} 선택지가 없음`)
+    }
     if (e.guestIds && kindOf(e.tier) !== 'special') throw new Error(`events.json: ${e.id}의 전용 이벤트는 특별 이벤트 풀에 둔다`)
   }
   return list

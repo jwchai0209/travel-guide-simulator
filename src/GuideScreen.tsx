@@ -32,6 +32,7 @@ import type { SpriteAnim } from './data/sprites'
 import type { ProposalBonus } from './game/proposal'
 import * as playLog from './game/playLog'
 import { lodgingArtUrl } from './data/placeImages'
+import EventAction from './EventAction'
 
 interface Props {
   guest: Guest
@@ -229,7 +230,9 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   // 직전 카드의 이벤트에서 고른 행동의 결과를 다음 카드에서 손님이 한마디로 돌려준다. 결과가 좋았는지는 만족도와 체력 합으로 본다.
   const before = cursor > 0 && !done ? cards[cursor - 1] : undefined
   const beforeChoice = before?.event ? choiceOf(before.event, before.eventKey) : undefined
-  const echo = before?.event && beforeChoice && !card?.event && !card?.talk ? t(`ui.guide.echo.${kindOf(before.event.tier)}.${before.event.satisfaction + beforeChoice.satisfaction + (before.event.stamina + beforeChoice.stamina) / 2 >= 0 ? 'good' : 'bad'}`) : null
+  const echo = before?.event && beforeChoice && !card?.event && !card?.talk ? t(`dialogue.echo.${kindOf(before.event.tier)}.${before.event.satisfaction + beforeChoice.satisfaction + (before.event.stamina + beforeChoice.stamina) / 2 >= 0 ? 'good' : 'bad'}`) : null
+  // 어제 주민 제보를 표시해 두었으면 오늘 첫 카드에서 알아본다.
+  const tipEcho = cursor === 0 && day > 0 && Object.entries(chosen).some(([k, v]) => k.startsWith(`${day - 1}-`) && v === 'c1' && !!rolled[k]?.some((e) => e.id === 'act-tip'))
   const guestLabel = t('ui.guide.guest_label', { name: guest.name })
   const guestBody = guest.sprites.length > 0 ? <Party sheets={guest.sprites} anim={guestAnim === 'stand' ? 'walk' : guestAnim} paused={guestAnim === 'stand'} /> : guest.icon
 
@@ -275,13 +278,29 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                 <h2>{t('ui.guide.event_memo')}. {t('ui.guide.event_title', { tier: tierName(card.event.tier) })}</h2>
                 <p>{formatMinute(card.step.from)}. {card.event.text}</p>
                 <p>{t('ui.guide.event_effect', { stamina: delta(card.event.stamina), satisfaction: delta(card.event.satisfaction), cost: `${card.event.cost >= 0 ? '+' : '-'}${formatWon(Math.abs(card.event.cost))}` })}</p>
-                <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
-                  {card.event.choices.map((c) => (
-                    <Choice key={c.id} track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey) return; playLog.recordEventPick({ day, eventId: card.event?.id ?? '', choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }) }}>
-                      {t('ui.guide.choice_effect', { label: c.label, stamina: delta(c.stamina), satisfaction: delta(c.satisfaction) })}{c.cost > 0 ? t('ui.guide.choice_cost', { cost: formatWon(c.cost) }) : ''}
-                    </Choice>
-                  ))}
-                </div>
+                {card.event.action ? (
+                  <EventAction
+                    key={card.eventKey}
+                    kind={card.event.action.kind}
+                    seed={playSeed(seed, day, card.event.id)}
+                    onResolve={(r) => {
+                      const ev = card.event
+                      const key = card.eventKey
+                      const c = ev?.choices.find((x) => x.id === ev.action?.map[r])
+                      if (!ev || !key || !c) return
+                      playLog.recordEventPick({ day, eventId: ev.id, choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost })
+                      setChosen((cur) => ({ ...cur, [key]: c.id }))
+                    }}
+                  />
+                ) : (
+                  <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
+                    {card.event.choices.map((c) => (
+                      <Choice key={c.id} track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey) return; playLog.recordEventPick({ day, eventId: card.event?.id ?? '', choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }) }}>
+                        {t('ui.guide.choice_effect', { label: c.label, stamina: delta(c.stamina), satisfaction: delta(c.satisfaction) })}{c.cost > 0 ? t('ui.guide.choice_cost', { cost: formatWon(c.cost) }) : ''}
+                      </Choice>
+                    ))}
+                  </div>
+                )}
               </>
             ) : null}
           </div>
@@ -292,6 +311,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
       {card && (
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.talk ? card.talk.kind : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
+          {tipEcho && <p className="guide-echo" role="status">{t('ui.guide.tip_echo_line', { name: guest.name })}</p>}
           {echo && <p className="guide-echo" role="status">{t('ui.guide.echo_line', { name: guest.name, line: echo })}</p>}
           {card.talk ? (
             <Dialog speaker="npc" name={t(`dialogue.npc.${card.talk.kind}.name`)} avatar={npcKind ? <Sprite sheet={npcSheet(NPC_ROLE_BY_KIND[npcKind] ?? 'passerby', `${card.placeId ?? ''}${npcKind}`)} anim="talk" /> : undefined}>
