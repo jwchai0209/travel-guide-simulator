@@ -7,7 +7,7 @@ import { legMinutes } from './travel'
 import { DAY_BANDS, partRange } from '../data/dayParts'
 import {
   DAY_END, DAY_START, arrivalStamina, sortedPlacements, staminaTimeline, SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, autoFill, budgetTotal, createItinerary, dayBounds, endMinute,
-  AUTO_WALK_MAX_MINUTES, autoMode, checkPlacement, missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
+  AUTO_TRANSIT_MAX_MINUTES, AUTO_WALK_MAX_MINUTES, autoMode, checkPlacement, missingRequired, newPlacement, nextBandSlot, requiredIds, slotCount, snap,
 } from './itinerary'
 
 const places = allPlaces.filter((p) => p.cityId === cities[0].id)
@@ -130,7 +130,7 @@ describe('구간 단위 자동 배치', () => {
 })
 
 describe('자동 배치 이동수단', () => {
-  it('가까우면 도보이고 멀면 대중교통이다', () => {
+  it('가까우면 도보이고 멀면 대중교통이나 택시이다', () => {
     const near = places.find((p) => p.id === 'fish-market')!
     const far = places.find((p) => p.id === 'lighthouse')!
     // 자기 자신과의 거리는 최소 시간이라 도보이다.
@@ -138,15 +138,22 @@ describe('자동 배치 이동수단', () => {
     const modes = places.flatMap((a) => places.map((b) => ({ a, b, m: autoMode(a, b) })))
     expect(modes.some((x) => x.m === 'transit')).toBe(true)
     expect(modes.some((x) => x.m === 'walk')).toBe(true)
-    expect(autoMode(near, far) === 'walk' || autoMode(near, far) === 'transit').toBe(true)
+    expect(['walk', 'transit', 'taxi']).toContain(autoMode(near, far))
   })
 
-  it('고른 이동수단은 도보보다 빠르거나 같고 걸리는 분이 20분을 넘는 도보는 없다', () => {
+  it('도보 30분 이내는 도보, 90분 이내는 대중교통, 그 위는 택시이고 고른 수단은 도보보다 느리지 않다', () => {
+    const seen = new Set<string>()
     for (const a of places) for (const b of places) {
       const m = autoMode(a, b)
-      if (m === 'walk') expect(legMinutes(a, b, 'walk')).toBeLessThanOrEqual(AUTO_WALK_MAX_MINUTES)
-      else expect(legMinutes(a, b, m)).toBeLessThanOrEqual(legMinutes(a, b, 'walk'))
+      const walk = legMinutes(a, b, 'walk')
+      seen.add(m)
+      expect(m).toBe(walk <= AUTO_WALK_MAX_MINUTES ? 'walk' : walk <= AUTO_TRANSIT_MAX_MINUTES ? 'transit' : 'taxi')
+      expect(legMinutes(a, b, m)).toBeLessThanOrEqual(walk)
     }
+    expect(AUTO_WALK_MAX_MINUTES).toBe(30)
+    expect(AUTO_TRANSIT_MAX_MINUTES).toBe(90)
+    expect(seen.has('walk')).toBe(true)
+    expect(seen.has('transit')).toBe(true)
   })
 })
 

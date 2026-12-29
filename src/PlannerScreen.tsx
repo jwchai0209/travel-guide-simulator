@@ -617,7 +617,7 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
 
   // 3단계(대화 모드). 날짜마다 손님의 단서를 듣고 제안을 고른다. 제안이 그날 일정이 된다.
   const dialogueStep = (
-    <PlanDialogue guest={guest} itinerary={itinerary} places={places} seed={seed} picks={dialogue} day={dayIndex} onDay={goDay} onPicks={(p, it) => { onDialogue?.(p); onChange(it) }} onDone={() => goStep(STEP_REVIEW)} />
+    <PlanDialogue guest={guest} itinerary={itinerary} places={places} seed={seed} picks={dialogue} asked={asked} day={dayIndex} onDay={goDay} onPicks={(p, it) => { onDialogue?.(p); onChange(it) }} onDone={() => goStep(STEP_REVIEW)} />
   )
 
   // 4단계. 날짜별 표이다. 카드를 0.5초 이상 누르면 옮길 수 있다.

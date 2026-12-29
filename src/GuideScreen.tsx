@@ -34,6 +34,8 @@ import type { ProposalBonus } from './game/proposal'
 import * as playLog from './game/playLog'
 import { lodgingArtUrl } from './data/placeImages'
 import EventAction from './EventAction'
+import { visitActionOf } from './data/placeActions'
+import type { ActionKind, ActionResult } from './data/eventActions'
 
 interface Props {
   guest: Guest
@@ -75,6 +77,8 @@ interface Card {
   talk?: { kind: string; line: number }
   // 사진 타이밍 미니게임 카드이다.
   photoKey?: string
+  // 하이라이트가 아닌 장소의 짧은 행동 카드이다. 결과는 손님 반응만 보이고 점수에 들어가지 않는다.
+  visitAct?: { kind: ActionKind; key: string }
 }
 
 // 하루 일정을 이동, 도착, 체류 순서의 단계 목록으로 펼친다. 이벤트는 체류 단계에 붙는다.
@@ -129,6 +133,7 @@ function PickupParty({ sheets, label }: { sheets: string[]; label: string }) {
 type ResultGrade = 'good' | 'ok' | 'bad'
 const ACTION_GRADE: Record<string, ResultGrade> = { good: 'good', ok: 'ok', bad: 'bad' }
 const RESULT_KEY: Record<ResultGrade, string> = { good: 'ui.guide.result_good', ok: 'ui.guide.result_ok', bad: 'ui.guide.result_bad' }
+const VISIT_REACT_KEY: Record<ResultGrade, string> = { good: 'ui.guide.visit_act_good', ok: 'ui.guide.visit_act_ok', bad: 'ui.guide.visit_act_bad' }
 // 선택지의 등급은 같은 이벤트의 다른 선택지와 비교해 정한다. 만족도와 체력이 높고 비용이 적을수록 좋다.
 const choiceValue = (c: EventChoice) => c.satisfaction + c.stamina * 0.5 - c.cost / 5000
 function gradeOfChoice(ev: GameEvent, c: EventChoice): ResultGrade {
@@ -195,6 +200,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   }
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
   const [photos, setPhotos] = useState<Record<string, number | null>>({})
+  // 장소 행동의 결과이다. 손님 반응만 보이고 정산과 판 기록에는 들어가지 않는다.
+  const [acted, setActed] = useState<Record<string, ActionResult>>({})
   // 미니게임이 있는 장소 체류이다. 실제로 발동하는지는 그 순간 손님 체력과 지금까지 한 횟수로 정한다.
   const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!s.placeId && s.placeId === highlightOf(itinerary, d)).map((s) => `${d}-${s.key}`))
   const cardsOf = (d: number): Card[] =>
@@ -203,11 +210,16 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
       // 선택지 이벤트는 장소로 이동할 때 뜬다. 이동 단계가 없으면 도착 단계에 붙는다.
       const idOf = (st: Step) => st.key.replace(/-(move|arrive|stay)$/, '')
       const carrier = (st: Step) => (st.kind === 'move' && st.key !== 'return') || (st.kind === 'arrive' && !steps.some((x) => x.kind === 'move' && idOf(x) === idOf(st)))
+      // 하이라이트가 아닌 장소에 머무를 때 짧은 행동이 하나 붙는다. 그 장소에 이벤트가 있으면 붙이지 않는다.
+      let prevAct: ActionKind | null = null
       return steps.flatMap((step): Card[] => {
         const pid = idOf(step)
         const evs = carrier(step) ? rolled[eventKey(d, pid)] ?? [] : []
         const pk = `${d}-${step.key}`
-        return [{ key: step.key, step }, ...evs.flatMap((e, i) => [{ key: `${d}-${step.key}-${e.id}-${i}-talk`, step, placeId: pid, talk: { kind: kindOf(e.tier), line: lineOf(e.id) } }, { key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }]), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : [])]
+        const hasEvent = (rolled[eventKey(d, pid)] ?? []).length > 0
+        const act = step.kind === 'stay' && step.placeId && !photoKeys.includes(pk) && !hasEvent ? visitActionOf(step.placeId, prevAct) : null
+        if (act) prevAct = act
+        return [{ key: step.key, step }, ...evs.flatMap((e, i) => [{ key: `${d}-${step.key}-${e.id}-${i}-talk`, step, placeId: pid, talk: { kind: kindOf(e.tier), line: lineOf(e.id) } }, { key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }]), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : []), ...(act ? [{ key: `${pk}-act`, step, placeId: step.placeId, visitAct: { kind: act, key: `${pk}-act` } }] : [])]
       })
     })()
   const cards = cardsOf(day)
@@ -239,7 +251,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const arrival = card?.photoKey && card.step.placeId ? arrivalStamina(itinerary, guest, places, day, card.step.placeId) : null
   const arrivalNow = (arrival ?? guest.stamina) + (stNow.start - st.start) + dayStaminaEv[day]
   const penalty = staminaPenalty(arrivalNow, guest.stamina)
-  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos))
+  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos)) || (!!card?.visitAct && !acted[card.visitAct.key])
 
   const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null, info?: MiniEnd) => {
     const applied = score == null || penalty === 0 ? null : penalizedScore(score, arrivalNow, guest.stamina)
@@ -344,6 +356,21 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                   ) : null
                 })()}
               </>
+            ) : card.visitAct ? (
+              <>
+                <h2>{t('ui.guide.visit_act_title')}</h2>
+                <EventAction
+                  key={card.visitAct.key}
+                  kind={card.visitAct.kind}
+                  seed={playSeed(seed, day, card.visitAct.key)}
+                  onResolve={(r) => {
+                    const key = card.visitAct?.key
+                    if (!key) return
+                    setActed((cur) => ({ ...cur, [key]: r }))
+                    setResultFx({ key, grade: ACTION_GRADE[r] })
+                  }}
+                />
+              </>
             ) : card.event ? (
               <>
                 <h2>{t('ui.guide.event_memo')}. {t('ui.guide.event_title', { tier: tierName(card.event.tier) })}</h2>
@@ -390,6 +417,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
             </Dialog>
           ) : card.photoKey ? (
             <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
+          ) : card.visitAct ? (
+            <p>{acted[card.visitAct.key] ? t(VISIT_REACT_KEY[acted[card.visitAct.key]], { name: guest.name }) : t('ui.guide.visit_act_prompt', { name: guest.name })}</p>
           ) : card.event ? (
             <p>{formatMinute(card.step.from)}. {card.event.text}{choiceOf(card.event, card.eventKey) ? t('ui.guide.chosen', { label: choiceOf(card.event, card.eventKey)?.label ?? '' }) : t('ui.guide.pick_choice')}</p>
           ) : card.step.kind === 'airport' ? (

@@ -4,7 +4,10 @@ import { t } from './strings'
 import type { Guest, Place } from './data/types'
 import type { Itinerary } from './game/itinerary'
 import { sortedPlacements } from './game/itinerary'
-import { choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, sceneOf, trustOf, yesterdayOf } from './game/planDialogue'
+import { HIDDEN_ASK_DAY, HIDDEN_PICK_DAY, choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, hiddenAskable, hiddenPickId, hiddenPickOf, sceneOf, trustOf, yesterdayOf } from './game/planDialogue'
+import { hiddenClue } from './game/talk'
+import { zoneName } from './data/zones'
+import { tagLabel } from './data/tags'
 import type { DialoguePick } from './game/planDialogue'
 
 interface Props {
@@ -14,6 +17,8 @@ interface Props {
   places: Place[]
   seed: number
   picks: DialoguePick[]
+  // 대화에서 물어본 화제이다. 히든 장소 질문을 낼지 정한다.
+  asked?: string[]
   // 지금 보는 날이다(0부터). 아직 답하지 않은 날은 첫 미답 날까지만 열린다.
   day: number
   onDay: (day: number) => void
@@ -25,7 +30,7 @@ const shortName = (name: string) => name.replace(/^미항 /, '')
 
 // 날짜마다 손님의 단서를 듣고 제안을 고르면 그날 일정이 만들어지는 추리 대화이다. 모든 날짜를 대화로 한다.
 // 날마다 한 화면이다. 고르면 그날 장소가 나오고 정답이었는지는 알려 주지 않는다. 손님의 반응으로만 짐작한다.
-export default function PlanDialogue({ guest, itinerary, places, seed, picks, day, onDay, onPicks, onDone }: Props) {
+export default function PlanDialogue({ guest, itinerary, places, seed, picks, asked = [], day, onDay, onPicks, onDone }: Props) {
   const days = itinerary.days.length
   const dayPicks = picks.filter((p) => p.day >= 0)
   const open = Math.min(dayPicks.length, days - 1)
@@ -46,7 +51,13 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, da
   }
   const setHighlight = (id: string) => apply(picks.map((p) => (p.day === view ? { ...p, highlight: p.highlight === id ? undefined : id } : p)))
   // 이날 다시 고르면 이후 날의 선택은 지워진다. 퀴즈로 얻은 신뢰(날이 음수)는 남는다.
-  const redo = () => apply(picks.filter((p) => p.day < view))
+  const redo = () => apply(picks.filter((p) => (p.day === HIDDEN_PICK_DAY ? Number(p.choice.split(':')[1]) < view : p.day < view)))
+  // 히든 장소 질문이다. 둘째 날 제안을 고른 뒤에 한 번 나온다.
+  const hiddenPick = hiddenPickOf(picks)
+  const clue = hiddenClue(guest)
+  const hiddenInPlan = compiled.days.some((x) => x.placements.some((pl) => pl.placeId === guest.hiddenPlace))
+  const askHidden = view === HIDDEN_ASK_DAY && !!clue && hiddenAskable(guest, asked, days) && (hiddenPick ? hiddenPick.choice.startsWith(`hidden:${view}:`) : !hiddenInPlan)
+  const answerHidden = (yes: boolean) => apply([...picks.filter((p) => p.day !== HIDDEN_PICK_DAY), { day: HIDDEN_PICK_DAY, choice: hiddenPickId(view, yes) }])
 
   const choice = pick ? choiceOf(guest, scene, view, pick.choice) : undefined
   const grade = choice ? choice.grade : null
@@ -74,6 +85,19 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, da
           <>
             <Dialog speaker="system" name={t('dialogue.plan.guide_name')}>{choiceLabel(scene, choice)}</Dialog>
             {grade && <Dialog speaker="guest" name={guest.name}>{t(`dialogue.plan.react.${grade}`, { name: guest.name })}</Dialog>}
+            {askHidden && clue && (
+              <div className="pd-hidden" role="group" aria-label={t('dialogue.plan.hidden_label')}>
+                <Dialog speaker="system" name={t('dialogue.plan.guide_name')}>{t('dialogue.plan.hidden_ask', { name: guest.name, zone: zoneName(clue.zoneId), tag: tagLabel(clue.tag) })}</Dialog>
+                {!hiddenPick ? (
+                  <div className="pd-choices">
+                    <Choice track="plandialogue.hidden.yes" onClick={() => answerHidden(true)}>{t('dialogue.plan.hidden_yes')}</Choice>
+                    <Choice track="plandialogue.hidden.no" onClick={() => answerHidden(false)}>{t('dialogue.plan.hidden_no')}</Choice>
+                  </div>
+                ) : (
+                  <Dialog speaker="guest" name={guest.name}>{hiddenPick.choice.endsWith(':yes') ? (hiddenInPlan ? t('dialogue.plan.hidden_react_yes') : t('dialogue.plan.hidden_react_full')) : t('dialogue.plan.hidden_react_no')}</Dialog>
+                )}
+              </div>
+            )}
             <div className="pd-places" role="group" aria-label={t('dialogue.plan.placed')}>
               <p className="field-note">{placed.length > 0 ? t('dialogue.plan.highlight_prompt') : t('dialogue.plan.none_placed')}</p>
               {placed.map((pl) => (

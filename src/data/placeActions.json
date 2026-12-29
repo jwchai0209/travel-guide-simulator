@@ -1,0 +1,22 @@
+{
+  "fish-market": ["price", "queue"],
+  "lighthouse": ["frame", "umbrella"],
+  "wave-beach-promenade": ["umbrella", "lost"],
+  "old-town-cafe-street": ["snack", "price"],
+  "history-museum": ["volume", "lost"],
+  "harbor-cruise": ["bags", "queue"],
+  "dawn-fish-tour": ["sign", "price"],
+  "hill-view-cafe": ["frame", "sign"],
+  "traditional-market-food-alley": ["snack", "price"],
+  "coastal-bike-path": ["detour", "umbrella"],
+  "kids-ocean-center": ["queue", "lost"],
+  "night-market": ["volume", "price"],
+  "seafood-street": ["queue", "price"],
+  "yacht-pier": ["bags", "frame"],
+  "old-town-alley-tour": ["detour", "phrase"],
+  "beach-cafe": ["lost", "snack"],
+  "scenic-train": ["sign", "bags"],
+  "fishing-village-walk": ["phrase", "detour"],
+  "salt-warehouse-gallery": ["phrase", "volume"],
+  "night-sea-promenade": ["frame", "lost"]
+}

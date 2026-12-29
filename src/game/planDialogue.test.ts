@@ -6,7 +6,7 @@ import { places as allPlaces } from '../data/places'
 import { TRUST_CHOICE_ID, rollItinerary, withTrustChoices } from './events'
 import { createItinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
-import { autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, choiceOf, gradeCounts, idealPace, sceneOf, trustOf, yesterdayOf } from './planDialogue'
+import { HIDDEN_ASK_DAY, HIDDEN_PICK_DAY, autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, choiceOf, gradeCounts, hiddenAskable, hiddenPickId, idealPace, sceneOf, trustOf, yesterdayOf } from './planDialogue'
 import { newSeed, streamRng } from './rng'
 import { RUN_RECORD_VERSION, STREAM, replayRun, verifyRun } from './runRecord'
 import { settle } from './settlement'
@@ -270,5 +270,37 @@ describe('상담 제안과 실제 일정의 일치', () => {
     expect(ya === null || typeof ya.sea === 'boolean').toBe(true)
     expect(yb === null || typeof yb.sea === 'boolean').toBe(true)
     expect(yesterdayOf(base, 0, places)).toBeNull()
+  })
+})
+
+describe('히든 장소 질문', () => {
+  it('들르기로 하면 둘째 날에 히든 장소가 들어가고 신뢰와 날짜 수는 그대로이다', () => {
+    let added = 0
+    for (let i = 0; i < guestDefs.length * 10; i++) {
+      const g = guestFor(i, 500 + i)
+      const base = createItinerary()
+      const picks = autoPicks(base, g, places, 'best')
+      const plain = compileDialogue(base, picks, g, places)
+      const yes = [...picks, { day: HIDDEN_PICK_DAY, choice: hiddenPickId(HIDDEN_ASK_DAY, true) }]
+      const no = [...picks, { day: HIDDEN_PICK_DAY, choice: hiddenPickId(HIDDEN_ASK_DAY, false) }]
+      const withYes = compileDialogue(base, yes, g, places)
+      expect(compileDialogue(base, no, g, places)).toEqual(plain)
+      expect(trustOf(g, yes, 4)).toBe(trustOf(g, picks, 4))
+      const r = validateItinerary(withYes, places)
+      expect(r.hard).toHaveLength(0)
+      expect(r.conflicts).toHaveLength(0)
+      const inPlain = plain.days.some((d) => d.placements.some((pl) => pl.placeId === g.hiddenPlace))
+      const inDay = withYes.days[HIDDEN_ASK_DAY].placements.some((pl) => pl.placeId === g.hiddenPlace)
+      if (!inPlain && inDay) added++
+      // 음식 장소가 아니면 히든 장소는 한 판에 한 번만 나온다. 음식 장소는 원래 여러 날 반복할 수 있다.
+      const food = places.find((p) => p.id === g.hiddenPlace)?.tags.includes('food')
+      if (!food) expect(withYes.days.flatMap((d) => d.placements).filter((pl) => pl.placeId === g.hiddenPlace).length).toBeLessThanOrEqual(1)
+    }
+    expect(added).toBeGreaterThan(0)
+  })
+  it('선호와 숙소와 단서를 모두 알아야 질문이 나온다', () => {
+    const g = guestFor(0, 7)
+    expect(hiddenAskable(g, [], 4)).toBe(false)
+    expect(hiddenAskable(g, ['food', 'scenery', 'rest', 'culture', 'activity', 'lodging'], 3 - 2)).toBe(false)
   })
 })

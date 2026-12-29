@@ -12,16 +12,16 @@
 | 손님 등장과 의뢰서 | 32 | 486 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
 | 도시 고르기 | 13 | 150 | ui.city | src/App.tsx |
 | 일정 설계 | 186 | 3826 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
-| 가이드 진행 | 114 | 2107 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
+| 가이드 진행 | 119 | 2212 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
 | 정산 | 31 | 574 | ui.summary | src/SummaryScreen.tsx |
 | 비교 | 6 | 121 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
 | 개발용 시험 화면 | 60 | 1001 | ui.test | src/TestPage.tsx |
 | 분류 안 됨 | 82 | 1079 | ui.frame ui.cue ui.talk ui.hint ui.growth ui.flow ui.prefbar ui.dock | |
 | 미니게임 (minigame.json) | 98 | 2059 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
-| 대화 (dialogue.json) | 362 | 6437 | dialogue | src/GuideScreen.tsx |
+| 대화 (dialogue.json) | 369 | 6587 | dialogue | src/GuideScreen.tsx |
 
-합계는 ui 558개와 minigame 98개와 dialogue 362개이다.
+합계는 ui 563개와 minigame 98개와 dialogue 369개이다.
 
 ### 긴 문구 상위 10
 

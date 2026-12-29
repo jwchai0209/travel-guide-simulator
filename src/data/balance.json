@@ -89,6 +89,10 @@
       "costPenalty": 5000
     }
   },
+  "travel": {
+    "autoWalkMax": 30,
+    "autoTransitMax": 90
+  },
   "minigames": {
     "maxSecs": 30,
     "sequenceSecs": 20,

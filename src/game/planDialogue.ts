@@ -22,6 +22,7 @@ import {
 import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 import { t } from '../strings'
+import { TALK_CLUE_AT, knownPrefs } from './talk'
 
 // 추리 대화로 일정을 만든다. 날짜마다 손님의 말 두 줄을 듣고 제안 셋 중 하나를 고르면 그 제안이 그날 일정이 된다.
 // 장면은 형식(조건 교차와 양보 읽기 등)과 손님 유형별로 미리 써 둔 것이다. 제안마다 정답과 무난과 오답이 정해져 있다.
@@ -146,7 +147,9 @@ export const gradeChoice = (_guest: Guest, _scene: DialogueScene, choice: Dialog
 
 // 선택 값에 형식 번호가 들어 있어 어제 일정에 기대지 않고 장면을 되살린다. 장면 인수는 옛 호출과 맞추려고 남겼다.
 export const choiceOf = (guest: Guest, _scene: DialogueScene | null, day: number, id: string): DialogueChoice | undefined => {
-  const scene = sceneFor(id.split('.')[0], guest)
+  const form = id.split('.')[0]
+  if (!PLAN.forms[form]) return undefined
+  const scene = sceneFor(form, guest)
   return choicesFor(guest, scene, day).find((c) => c.id === id)
 }
 
@@ -222,6 +225,25 @@ function placeCheckInFirst(it: Itinerary, d: number, places: Place[]): Itinerary
   return it
 }
 
+// 히든 장소 질문이다. 대화에서 손님 선호와 숙소와 장소 단서를 모두 알아냈으면 둘째 날 상담에서 그 장소에 들를지 묻는다.
+// 답은 날이 HIDDEN_PICK_DAY 인 기록으로 남는다. choice 는 hidden:날짜:yes 또는 hidden:날짜:no 이다. 신뢰와 날짜 수에는 세지 않는다.
+export const HIDDEN_PICK_DAY = -2
+export const HIDDEN_ASK_DAY = 1
+export const hiddenPickId = (day: number, yes: boolean): string => `hidden:${day}:${yes ? 'yes' : 'no'}`
+export const hiddenPickOf = (picks: DialoguePick[]): DialoguePick | undefined => picks.find((p) => p.day === HIDDEN_PICK_DAY && p.choice.startsWith('hidden:'))
+const hiddenYesDay = (picks: DialoguePick[]): number | null => {
+  const p = hiddenPickOf(picks)
+  if (!p) return null
+  const [, d, yes] = p.choice.split(':')
+  return yes === 'yes' ? Number(d) : null
+}
+// 질문을 낼 수 있는지 본다. 선호 태그와 숙소를 모두 알고 장소 단서를 들은 손님이어야 한다.
+export function hiddenAskable(guest: Guest, asked: string[], days: number): boolean {
+  if (days <= HIDDEN_ASK_DAY + 1 || !guest.hiddenPlace) return false
+  const k = knownPrefs(guest, asked)
+  return asked.length >= TALK_CLUE_AT && k.lodging && guest.preferredTags.every((tag) => k.tags.includes(tag))
+}
+
 // 선택 기록으로 일정을 만든다. 항공권과 숙소와 렌터카는 그대로 두고 날짜별 장소와 체크인 카드와 하이라이트만 다시 만든다.
 export function compileDialogue(base: Itinerary, picks: DialoguePick[], guest: Guest, places: Place[]): Itinerary {
   let cur: Itinerary = {
@@ -230,6 +252,8 @@ export function compileDialogue(base: Itinerary, picks: DialoguePick[], guest: G
     days: base.days.map((d) => ({ placements: [], picks: [], rental: d.rental })),
   }
   const days = base.days.length
+  const hiddenDay = hiddenYesDay(picks)
+  const hidden = places.find((p) => p.id === guest.hiddenPlace)
   for (const pick of [...picks].sort((a, b) => a.day - b.day)) {
     if (pick.day < 0 || pick.day >= days) continue
     const choice = choiceOf(guest, null, pick.day, pick.choice)
@@ -244,6 +268,11 @@ export function compileDialogue(base: Itinerary, picks: DialoguePick[], guest: G
         cur = next
         count++
       }
+    }
+    // 히든 장소에 들르기로 했으면 그날 일정 뒤에 붙인다. 이미 다른 날에 있거나 넣을 수 없으면 넣지 않는다.
+    if (hiddenDay === pick.day && hidden && !cur.days.some((x) => x.placements.some((pl) => pl.placeId === hidden.id))) {
+      const next = addPlace(cur, pick.day, hidden, guest, places)
+      if (next) cur = next
     }
     const placed = cur.days[pick.day].placements.map((pl) => pl.placeId)
     if (pick.highlight && placed.includes(pick.highlight)) cur = { ...cur, days: cur.days.map((x, i) => (i === pick.day ? { ...x, highlight: pick.highlight } : x)) }

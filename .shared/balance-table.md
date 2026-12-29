@@ -113,6 +113,13 @@
 | photo.effect.costSaving | 5000 | 비용 절감액(원) |
 | photo.effect.costPenalty | 5000 | 비용 증가액(원) |
 
+## travel
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| travel.autoWalkMax | 30 | 자동 이동수단에서 도보로 가는 최대 도보 시간(분) |
+| travel.autoTransitMax | 90 | 자동 이동수단에서 대중교통으로 가는 최대 도보 시간(분). 넘으면 택시이다 |
+
 ## 미니게임 공통
 
 | 키 | 값 | 설명 |

@@ -610,11 +610,13 @@ export function nextSlot(it: Itinerary, dayIndex: number, place: Place, places: 
   return null
 }
 
-// 자동 배치의 이동수단. 걸어서 20분 이내이면 도보이고 더 멀면 대중교통이다. 도보는 10분에 체력 3이 들어 먼 거리를 걷게 두면 체력이 바닥난다.
-// 대중교통은 같은 거리를 항상 더 빨리 가므로 일정이 겹치지 않는다.
-export const AUTO_WALK_MAX_MINUTES = 20
+// 자동 배치의 이동수단. 걸어서 걸리는 시간으로 정한다. 30분 이내 도보, 31분에서 90분 대중교통, 91분부터 택시이다(2026-12-30 사용자 결정).
+// 기준값은 balance.json 의 travel.autoWalkMax 와 travel.autoTransitMax 이다. 대중교통과 택시는 같은 거리를 도보보다 빨리 가므로 일정이 겹치지 않는다.
+export const AUTO_WALK_MAX_MINUTES = balance.travel.autoWalkMax
+export const AUTO_TRANSIT_MAX_MINUTES = balance.travel.autoTransitMax
 export function autoMode(from: { zoneId: string; id: string }, to: { zoneId: string; id: string }): string {
-  return legMinutes(from as never, to as never, DEFAULT_MODE) <= AUTO_WALK_MAX_MINUTES ? DEFAULT_MODE : 'transit'
+  const walk = legMinutes(from as never, to as never, DEFAULT_MODE)
+  return walk <= AUTO_WALK_MAX_MINUTES ? DEFAULT_MODE : walk <= AUTO_TRANSIT_MAX_MINUTES ? 'transit' : 'taxi'
 }
 
 // 자동 배치 자리. 그날 마지막 장소 뒤에서 찾는다. 먼저 장소의 추천 구간 안에서 시작하는 가장 이른 자리를 찾는다.
