@@ -1,0 +1,729 @@
+{
+  "clicks": [
+    {
+      "t": 0,
+      "screen": "title",
+      "target": "title.start",
+      "action": "start"
+    },
+    {
+      "t": 25,
+      "screen": "office",
+      "target": "office",
+      "action": "screen"
+    },
+    {
+      "t": 8395,
+      "screen": "office",
+      "target": "button.office-area-btn#0",
+      "action": "click"
+    },
+    {
+      "t": 8402,
+      "screen": "guest",
+      "target": "guest",
+      "action": "screen"
+    },
+    {
+      "t": 15361,
+      "screen": "guest",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 15379,
+      "screen": "city",
+      "target": "city",
+      "action": "screen"
+    },
+    {
+      "t": 18795,
+      "screen": "city",
+      "target": "button.desk-pick#3",
+      "action": "click"
+    },
+    {
+      "t": 18803,
+      "screen": "talk",
+      "target": "talk",
+      "action": "screen"
+    },
+    {
+      "t": 24210,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 29027,
+      "screen": "talk",
+      "target": "talk.card.food",
+      "action": "click"
+    },
+    {
+      "t": 29028,
+      "screen": "talk",
+      "target": "talk.ask.food",
+      "action": "talk"
+    },
+    {
+      "t": 34860,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35063,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35247,
+      "screen": "talk",
+      "target": "talk.card.scenery",
+      "action": "click"
+    },
+    {
+      "t": 35247,
+      "screen": "talk",
+      "target": "talk.ask.scenery",
+      "action": "talk"
+    },
+    {
+      "t": 35414,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35576,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35743,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35911,
+      "screen": "talk",
+      "target": "talk.card.rest",
+      "action": "click"
+    },
+    {
+      "t": 35911,
+      "screen": "talk",
+      "target": "talk.ask.rest",
+      "action": "talk"
+    },
+    {
+      "t": 36059,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36227,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36398,
+      "screen": "talk",
+      "target": "talk.card.activity",
+      "action": "click"
+    },
+    {
+      "t": 36398,
+      "screen": "talk",
+      "target": "talk.ask.activity",
+      "action": "talk"
+    },
+    {
+      "t": 36546,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36710,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36877,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 40910,
+      "screen": "talk",
+      "target": "talk.quiz.photo",
+      "action": "click"
+    },
+    {
+      "t": 41529,
+      "screen": "plan",
+      "target": "plan",
+      "action": "screen"
+    },
+    {
+      "t": 49548,
+      "screen": "plan",
+      "target": "button.ticket#0",
+      "action": "click"
+    },
+    {
+      "t": 49929,
+      "screen": "plan",
+      "target": "ticket.go.business",
+      "action": "click"
+    },
+    {
+      "t": 53527,
+      "screen": "plan",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 72127,
+      "screen": "plan",
+      "target": "map.beach-resort",
+      "action": "click"
+    },
+    {
+      "t": 75813,
+      "screen": "plan",
+      "target": "button.pop-pick#2",
+      "action": "click"
+    },
+    {
+      "t": 84209,
+      "screen": "plan",
+      "target": "plandialogue.1.A",
+      "action": "click"
+    },
+    {
+      "t": 88275,
+      "screen": "plan",
+      "target": "plandialogue.next.0",
+      "action": "click"
+    },
+    {
+      "t": 92976,
+      "screen": "plan",
+      "target": "plandialogue.2.B",
+      "action": "click"
+    },
+    {
+      "t": 93325,
+      "screen": "plan",
+      "target": "plandialogue.next.1",
+      "action": "click"
+    },
+    {
+      "t": 97242,
+      "screen": "plan",
+      "target": "plandialogue.3.A",
+      "action": "click"
+    },
+    {
+      "t": 97608,
+      "screen": "plan",
+      "target": "plandialogue.next.2",
+      "action": "click"
+    },
+    {
+      "t": 102041,
+      "screen": "plan",
+      "target": "plandialogue.L.A",
+      "action": "click"
+    },
+    {
+      "t": 113741,
+      "screen": "plan",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 117723,
+      "screen": "plan",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 117736,
+      "screen": "guide",
+      "target": "guide",
+      "action": "screen"
+    },
+    {
+      "t": 129490,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 129841,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130212,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130556,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130914,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 131274,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 131605,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 149457,
+      "screen": "guide",
+      "target": "mini.skip",
+      "action": "click"
+    },
+    {
+      "t": 149841,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 150240,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 150640,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 154257,
+      "screen": "guide",
+      "target": "choice.pos2-photo-spot.c3",
+      "action": "click"
+    },
+    {
+      "t": 155122,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 155520,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 155922,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 156325,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 156705,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 157134,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 157577,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 161223,
+      "screen": "guide",
+      "target": "choice.neg1-noise.trust",
+      "action": "click"
+    },
+    {
+      "t": 162089,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 162489,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 162889,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 209954,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 210355,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 210736,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 211137,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 211555,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 215189,
+      "screen": "guide",
+      "target": "choice.neu3-photo-request.c3",
+      "action": "click"
+    },
+    {
+      "t": 216089,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 216470,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 216854,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 243653,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 244054,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 244436,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 244836,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 245236,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 248853,
+      "screen": "guide",
+      "target": "choice.neu1-phone.c3",
+      "action": "click"
+    },
+    {
+      "t": 249719,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 250118,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 250519,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 282417,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 282819,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 283204,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 283215,
+      "screen": "summary",
+      "target": "summary",
+      "action": "screen"
+    }
+  ],
+  "eventPicks": [
+    {
+      "day": 0,
+      "eventId": "pos2-photo-spot",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": 2,
+      "cost": 0
+    },
+    {
+      "day": 1,
+      "eventId": "neg1-noise",
+      "choiceId": "trust",
+      "stamina": 2,
+      "satisfaction": 2,
+      "cost": 0
+    },
+    {
+      "day": 2,
+      "eventId": "neu3-photo-request",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": -1,
+      "cost": 0
+    },
+    {
+      "day": 3,
+      "eventId": "neu1-phone",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": -2,
+      "cost": 0
+    }
+  ],
+  "minigames": [
+    {
+      "day": 0,
+      "placeId": "lighthouse",
+      "engine": "sequence",
+      "score": null,
+      "reason": "skip"
+    },
+    {
+      "day": 1,
+      "placeId": "coastal-bike-path",
+      "engine": "balance",
+      "score": 33,
+      "reason": "partial",
+      "ms": 10629
+    },
+    {
+      "day": 2,
+      "placeId": "harbor-cruise",
+      "engine": "puzzle",
+      "score": 0,
+      "reason": "partial",
+      "ms": 25001
+    },
+    {
+      "day": 3,
+      "placeId": "salt-warehouse-gallery",
+      "engine": "winding",
+      "score": 0,
+      "reason": "timeout",
+      "ms": 30000
+    }
+  ],
+  "result": {
+    "guestId": "couple",
+    "cityId": "mihang",
+    "nights": 3,
+    "days": [
+      {
+        "places": [
+          {
+            "placeId": "lighthouse",
+            "start": 960,
+            "minutes": 40
+          },
+          {
+            "placeId": "night-sea-promenade",
+            "start": 1140,
+            "minutes": 40
+          }
+        ],
+        "eventScore": 7,
+        "events": [
+          {
+            "id": "proposal-bonus",
+            "tier": "positive1",
+            "satisfaction": 0
+          },
+          {
+            "id": "pos2-photo-spot",
+            "tier": "positive2",
+            "satisfaction": 5
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": 2
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "coastal-bike-path",
+            "start": 480,
+            "minutes": 60
+          }
+        ],
+        "eventScore": -3.4,
+        "events": [
+          {
+            "id": "neg1-noise",
+            "tier": "negative1",
+            "satisfaction": -2
+          },
+          {
+            "id": "choice-trust",
+            "tier": "neutral1",
+            "satisfaction": 2
+          },
+          {
+            "id": "photo-1-coastal-bike-path-stay",
+            "tier": "neutral1",
+            "satisfaction": -3.4
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "harbor-cruise",
+            "start": 660,
+            "minutes": 70
+          }
+        ],
+        "eventScore": -10,
+        "events": [
+          {
+            "id": "neu3-photo-request",
+            "tier": "neutral3",
+            "satisfaction": 1
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": -1
+          },
+          {
+            "id": "photo-2-harbor-cruise-stay",
+            "tier": "neutral1",
+            "satisfaction": -10
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "salt-warehouse-gallery",
+            "start": 600,
+            "minutes": 40
+          }
+        ],
+        "eventScore": -12,
+        "events": [
+          {
+            "id": "neu1-phone",
+            "tier": "neutral1",
+            "satisfaction": 0
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": -2
+          },
+          {
+            "id": "photo-3-salt-warehouse-gallery-stay",
+            "tier": "neutral1",
+            "satisfaction": -10
+          }
+        ]
+      }
+    ],
+    "score": 35,
+    "grade": "C",
+    "fee": 47000
+  },
+  "durationMs": 283215
+}

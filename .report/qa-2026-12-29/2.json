@@ -1,0 +1,771 @@
+{
+  "clicks": [
+    {
+      "t": 0,
+      "screen": "title",
+      "target": "title.start",
+      "action": "start"
+    },
+    {
+      "t": 24,
+      "screen": "office",
+      "target": "office",
+      "action": "screen"
+    },
+    {
+      "t": 8343,
+      "screen": "office",
+      "target": "button.office-area-btn#0",
+      "action": "click"
+    },
+    {
+      "t": 8350,
+      "screen": "guest",
+      "target": "guest",
+      "action": "screen"
+    },
+    {
+      "t": 14358,
+      "screen": "guest",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 14590,
+      "screen": "guest",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 14823,
+      "screen": "guest",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 15056,
+      "screen": "guest",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 15308,
+      "screen": "guest",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 15326,
+      "screen": "city",
+      "target": "city",
+      "action": "screen"
+    },
+    {
+      "t": 18742,
+      "screen": "city",
+      "target": "button.desk-pick#3",
+      "action": "click"
+    },
+    {
+      "t": 18750,
+      "screen": "talk",
+      "target": "talk",
+      "action": "screen"
+    },
+    {
+      "t": 24157,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 28975,
+      "screen": "talk",
+      "target": "talk.card.food",
+      "action": "click"
+    },
+    {
+      "t": 28975,
+      "screen": "talk",
+      "target": "talk.ask.food",
+      "action": "talk"
+    },
+    {
+      "t": 34808,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35009,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35194,
+      "screen": "talk",
+      "target": "talk.card.scenery",
+      "action": "click"
+    },
+    {
+      "t": 35194,
+      "screen": "talk",
+      "target": "talk.ask.scenery",
+      "action": "talk"
+    },
+    {
+      "t": 35360,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35524,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35690,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35858,
+      "screen": "talk",
+      "target": "talk.card.rest",
+      "action": "click"
+    },
+    {
+      "t": 35858,
+      "screen": "talk",
+      "target": "talk.ask.rest",
+      "action": "talk"
+    },
+    {
+      "t": 36007,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36173,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36345,
+      "screen": "talk",
+      "target": "talk.card.activity",
+      "action": "click"
+    },
+    {
+      "t": 36345,
+      "screen": "talk",
+      "target": "talk.ask.activity",
+      "action": "talk"
+    },
+    {
+      "t": 36491,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36657,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36823,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 40857,
+      "screen": "talk",
+      "target": "talk.quiz.family",
+      "action": "click"
+    },
+    {
+      "t": 41472,
+      "screen": "plan",
+      "target": "plan",
+      "action": "screen"
+    },
+    {
+      "t": 49495,
+      "screen": "plan",
+      "target": "button.ticket#0",
+      "action": "click"
+    },
+    {
+      "t": 49876,
+      "screen": "plan",
+      "target": "ticket.go.business",
+      "action": "click"
+    },
+    {
+      "t": 53475,
+      "screen": "plan",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 72074,
+      "screen": "plan",
+      "target": "map.beach-resort",
+      "action": "click"
+    },
+    {
+      "t": 75760,
+      "screen": "plan",
+      "target": "button.pop-pick#2",
+      "action": "click"
+    },
+    {
+      "t": 84156,
+      "screen": "plan",
+      "target": "plandialogue.1.B",
+      "action": "click"
+    },
+    {
+      "t": 88222,
+      "screen": "plan",
+      "target": "plandialogue.next.0",
+      "action": "click"
+    },
+    {
+      "t": 92922,
+      "screen": "plan",
+      "target": "plandialogue.2.A",
+      "action": "click"
+    },
+    {
+      "t": 93272,
+      "screen": "plan",
+      "target": "plandialogue.next.1",
+      "action": "click"
+    },
+    {
+      "t": 97189,
+      "screen": "plan",
+      "target": "plandialogue.4.A",
+      "action": "click"
+    },
+    {
+      "t": 97555,
+      "screen": "plan",
+      "target": "plandialogue.next.2",
+      "action": "click"
+    },
+    {
+      "t": 101988,
+      "screen": "plan",
+      "target": "plandialogue.L.A",
+      "action": "click"
+    },
+    {
+      "t": 113688,
+      "screen": "plan",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 117671,
+      "screen": "plan",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 117682,
+      "screen": "guide",
+      "target": "guide",
+      "action": "screen"
+    },
+    {
+      "t": 129438,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 129786,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130157,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130504,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130863,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 131236,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 152588,
+      "screen": "guide",
+      "target": "choice.neg1-noise.trust",
+      "action": "click"
+    },
+    {
+      "t": 153477,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 153886,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 154292,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 204161,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 204586,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 204985,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 205386,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 205786,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 206168,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 206569,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 206969,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 210585,
+      "screen": "guide",
+      "target": "choice.pos1-breeze.c3",
+      "action": "click"
+    },
+    {
+      "t": 211451,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 211867,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 212250,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 225226,
+      "screen": "guide",
+      "target": "track.shutter",
+      "action": "click"
+    },
+    {
+      "t": 229375,
+      "screen": "guide",
+      "target": "track.shutter",
+      "action": "click"
+    },
+    {
+      "t": 230021,
+      "screen": "guide",
+      "target": "track.shutter",
+      "action": "click"
+    },
+    {
+      "t": 230686,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 231086,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 231470,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 231871,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 232284,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 235917,
+      "screen": "guide",
+      "target": "choice.neg2-lost-kid.trust",
+      "action": "click"
+    },
+    {
+      "t": 236784,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 237184,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 237583,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 264350,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 264752,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 265131,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 265534,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 265932,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 269551,
+      "screen": "guide",
+      "target": "choice.pos1-street-snack.c3",
+      "action": "click"
+    },
+    {
+      "t": 270417,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 270801,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 271182,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 287013,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 287414,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 287795,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 287804,
+      "screen": "summary",
+      "target": "summary",
+      "action": "screen"
+    }
+  ],
+  "eventPicks": [
+    {
+      "day": 0,
+      "eventId": "neg1-noise",
+      "choiceId": "trust",
+      "stamina": 2,
+      "satisfaction": 2,
+      "cost": 0
+    },
+    {
+      "day": 1,
+      "eventId": "pos1-breeze",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": 0,
+      "cost": 0
+    },
+    {
+      "day": 2,
+      "eventId": "neg2-lost-kid",
+      "choiceId": "trust",
+      "stamina": 2,
+      "satisfaction": 2,
+      "cost": 0
+    },
+    {
+      "day": 3,
+      "eventId": "pos1-street-snack",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": 1,
+      "cost": 2000
+    }
+  ],
+  "minigames": [
+    {
+      "day": 0,
+      "placeId": "seafood-street",
+      "engine": "winding",
+      "score": 0,
+      "reason": "timeout",
+      "ms": 30000
+    },
+    {
+      "day": 1,
+      "placeId": "wave-beach-promenade",
+      "engine": "shutter.track",
+      "score": 44,
+      "reason": "clear",
+      "ms": 16437
+    },
+    {
+      "day": 2,
+      "placeId": "fishing-village-walk",
+      "engine": "puzzle",
+      "score": 0,
+      "reason": "partial",
+      "ms": 25016
+    },
+    {
+      "day": 3,
+      "placeId": "fish-market",
+      "engine": "run.steer",
+      "score": 90,
+      "reason": "clear",
+      "ms": 13791
+    }
+  ],
+  "result": {
+    "guestId": "family",
+    "cityId": "mihang",
+    "nights": 3,
+    "days": [
+      {
+        "places": [
+          {
+            "placeId": "seafood-street",
+            "start": 660,
+            "minutes": 60
+          },
+          {
+            "placeId": "dawn-fish-tour",
+            "start": 740,
+            "minutes": 50
+          }
+        ],
+        "eventScore": -10,
+        "events": [
+          {
+            "id": "neg1-noise",
+            "tier": "negative1",
+            "satisfaction": -2
+          },
+          {
+            "id": "choice-trust",
+            "tier": "neutral1",
+            "satisfaction": 2
+          },
+          {
+            "id": "photo-0-seafood-street-stay",
+            "tier": "neutral1",
+            "satisfaction": -10
+          },
+          {
+            "id": "proposal-bonus",
+            "tier": "positive1",
+            "satisfaction": 0
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "wave-beach-promenade",
+            "start": 540,
+            "minutes": 50
+          }
+        ],
+        "eventScore": -0.19999999999999996,
+        "events": [
+          {
+            "id": "pos1-breeze",
+            "tier": "positive1",
+            "satisfaction": 1
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": 0
+          },
+          {
+            "id": "photo-1-wave-beach-promenade-stay",
+            "tier": "neutral1",
+            "satisfaction": -1.2
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "fishing-village-walk",
+            "start": 480,
+            "minutes": 60
+          }
+        ],
+        "eventScore": -13,
+        "events": [
+          {
+            "id": "neg2-lost-kid",
+            "tier": "negative2",
+            "satisfaction": -5
+          },
+          {
+            "id": "choice-trust",
+            "tier": "neutral1",
+            "satisfaction": 2
+          },
+          {
+            "id": "photo-2-fishing-village-walk-stay",
+            "tier": "neutral1",
+            "satisfaction": -10
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "fish-market",
+            "start": 480,
+            "minutes": 60
+          }
+        ],
+        "eventScore": 11,
+        "events": [
+          {
+            "id": "pos1-street-snack",
+            "tier": "positive1",
+            "satisfaction": 2
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": 1
+          },
+          {
+            "id": "photo-3-fish-market-stay",
+            "tier": "neutral1",
+            "satisfaction": 8
+          }
+        ]
+      }
+    ],
+    "score": 44,
+    "grade": "C",
+    "fee": 60000
+  },
+  "durationMs": 287804
+}

@@ -1,0 +1,759 @@
+{
+  "clicks": [
+    {
+      "t": 0,
+      "screen": "title",
+      "target": "title.start",
+      "action": "start"
+    },
+    {
+      "t": 30,
+      "screen": "office",
+      "target": "office",
+      "action": "screen"
+    },
+    {
+      "t": 8409,
+      "screen": "office",
+      "target": "button.office-area-btn#0",
+      "action": "click"
+    },
+    {
+      "t": 8416,
+      "screen": "guest",
+      "target": "guest",
+      "action": "screen"
+    },
+    {
+      "t": 15374,
+      "screen": "guest",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 15392,
+      "screen": "city",
+      "target": "city",
+      "action": "screen"
+    },
+    {
+      "t": 18809,
+      "screen": "city",
+      "target": "button.desk-pick#3",
+      "action": "click"
+    },
+    {
+      "t": 18816,
+      "screen": "talk",
+      "target": "talk",
+      "action": "screen"
+    },
+    {
+      "t": 24223,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 29040,
+      "screen": "talk",
+      "target": "talk.card.food",
+      "action": "click"
+    },
+    {
+      "t": 29040,
+      "screen": "talk",
+      "target": "talk.ask.food",
+      "action": "talk"
+    },
+    {
+      "t": 34873,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35076,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35256,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35444,
+      "screen": "talk",
+      "target": "talk.card.scenery",
+      "action": "click"
+    },
+    {
+      "t": 35444,
+      "screen": "talk",
+      "target": "talk.ask.scenery",
+      "action": "talk"
+    },
+    {
+      "t": 35589,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35756,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 35923,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36094,
+      "screen": "talk",
+      "target": "talk.card.culture",
+      "action": "click"
+    },
+    {
+      "t": 36094,
+      "screen": "talk",
+      "target": "talk.ask.culture",
+      "action": "talk"
+    },
+    {
+      "t": 36241,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36408,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36578,
+      "screen": "talk",
+      "target": "talk.card.activity",
+      "action": "click"
+    },
+    {
+      "t": 36578,
+      "screen": "talk",
+      "target": "talk.ask.activity",
+      "action": "talk"
+    },
+    {
+      "t": 36723,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 36889,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 37056,
+      "screen": "talk",
+      "target": "section.talk-dialog#3",
+      "action": "click"
+    },
+    {
+      "t": 40923,
+      "screen": "talk",
+      "target": "talk.quiz.history",
+      "action": "click"
+    },
+    {
+      "t": 41542,
+      "screen": "plan",
+      "target": "plan",
+      "action": "screen"
+    },
+    {
+      "t": 49584,
+      "screen": "plan",
+      "target": "button.ticket#0",
+      "action": "click"
+    },
+    {
+      "t": 49942,
+      "screen": "plan",
+      "target": "ticket.go.business",
+      "action": "click"
+    },
+    {
+      "t": 53540,
+      "screen": "plan",
+      "target": "button.ghost#0",
+      "action": "click"
+    },
+    {
+      "t": 72140,
+      "screen": "plan",
+      "target": "map.port-hotel",
+      "action": "click"
+    },
+    {
+      "t": 75824,
+      "screen": "plan",
+      "target": "button.pop-pick#2",
+      "action": "click"
+    },
+    {
+      "t": 84222,
+      "screen": "plan",
+      "target": "plandialogue.1.B",
+      "action": "click"
+    },
+    {
+      "t": 88288,
+      "screen": "plan",
+      "target": "plandialogue.next.0",
+      "action": "click"
+    },
+    {
+      "t": 92988,
+      "screen": "plan",
+      "target": "plandialogue.2.A",
+      "action": "click"
+    },
+    {
+      "t": 93338,
+      "screen": "plan",
+      "target": "plandialogue.next.1",
+      "action": "click"
+    },
+    {
+      "t": 97255,
+      "screen": "plan",
+      "target": "plandialogue.4.A",
+      "action": "click"
+    },
+    {
+      "t": 97621,
+      "screen": "plan",
+      "target": "plandialogue.next.2",
+      "action": "click"
+    },
+    {
+      "t": 102054,
+      "screen": "plan",
+      "target": "plandialogue.L.A",
+      "action": "click"
+    },
+    {
+      "t": 113754,
+      "screen": "plan",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 117736,
+      "screen": "plan",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 117749,
+      "screen": "guide",
+      "target": "guide",
+      "action": "screen"
+    },
+    {
+      "t": 129503,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 129852,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130223,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130552,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 130905,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 131252,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 152655,
+      "screen": "guide",
+      "target": "choice.neu1-vendor.c3",
+      "action": "click"
+    },
+    {
+      "t": 153541,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 153934,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 154333,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 204204,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 204602,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 204999,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 205399,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 205801,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 206182,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 206585,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 206999,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 210633,
+      "screen": "guide",
+      "target": "choice.neu1-signboard.c3",
+      "action": "click"
+    },
+    {
+      "t": 211500,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 211882,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 212266,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 225337,
+      "screen": "guide",
+      "target": "seq.0",
+      "action": "click"
+    },
+    {
+      "t": 244133,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 244535,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 244916,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 245316,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 245716,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 249333,
+      "screen": "guide",
+      "target": "choice.neg1-shoes.trust",
+      "action": "click"
+    },
+    {
+      "t": 250215,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 250615,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 251015,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 282931,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 283332,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 283715,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 284116,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 284516,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 288130,
+      "screen": "guide",
+      "target": "choice.pos1-street-snack.c3",
+      "action": "click"
+    },
+    {
+      "t": 288996,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 289396,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 289795,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 296518,
+      "screen": "guide",
+      "target": "track.shutter",
+      "action": "click"
+    },
+    {
+      "t": 297082,
+      "screen": "guide",
+      "target": "track.shutter",
+      "action": "click"
+    },
+    {
+      "t": 297649,
+      "screen": "guide",
+      "target": "track.shutter",
+      "action": "click"
+    },
+    {
+      "t": 298262,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 298663,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 299044,
+      "screen": "guide",
+      "target": "button.cta-main#0",
+      "action": "click"
+    },
+    {
+      "t": 299054,
+      "screen": "summary",
+      "target": "summary",
+      "action": "screen"
+    }
+  ],
+  "eventPicks": [
+    {
+      "day": 0,
+      "eventId": "neu1-vendor",
+      "choiceId": "c3",
+      "stamina": -1,
+      "satisfaction": 0,
+      "cost": 0
+    },
+    {
+      "day": 1,
+      "eventId": "neu1-signboard",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": 0,
+      "cost": 0
+    },
+    {
+      "day": 2,
+      "eventId": "neg1-shoes",
+      "choiceId": "trust",
+      "stamina": 2,
+      "satisfaction": 2,
+      "cost": 0
+    },
+    {
+      "day": 3,
+      "eventId": "pos1-street-snack",
+      "choiceId": "c3",
+      "stamina": 0,
+      "satisfaction": 1,
+      "cost": 2000
+    }
+  ],
+  "minigames": [
+    {
+      "day": 0,
+      "placeId": "beach-cafe",
+      "engine": "puzzle",
+      "score": 8,
+      "reason": "partial",
+      "ms": 25015
+    },
+    {
+      "day": 1,
+      "placeId": "fishing-village-walk",
+      "engine": "sequence",
+      "score": 0,
+      "reason": "timeout",
+      "ms": 30000
+    },
+    {
+      "day": 2,
+      "placeId": "salt-warehouse-gallery",
+      "engine": "winding",
+      "score": 0,
+      "reason": "timeout",
+      "ms": 30000
+    },
+    {
+      "day": 3,
+      "placeId": "fish-market",
+      "engine": "shutter.track",
+      "score": 29,
+      "reason": "clear",
+      "ms": 6529
+    }
+  ],
+  "result": {
+    "guestId": "solo-f",
+    "cityId": "mihang",
+    "nights": 3,
+    "days": [
+      {
+        "places": [
+          {
+            "placeId": "beach-cafe",
+            "start": 540,
+            "minutes": 40
+          },
+          {
+            "placeId": "night-market",
+            "start": 1080,
+            "minutes": 60
+          }
+        ],
+        "eventScore": -8.4,
+        "events": [
+          {
+            "id": "neu1-vendor",
+            "tier": "neutral1",
+            "satisfaction": 0
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": 0
+          },
+          {
+            "id": "photo-0-beach-cafe-stay",
+            "tier": "neutral1",
+            "satisfaction": -8.4
+          },
+          {
+            "id": "proposal-bonus",
+            "tier": "positive1",
+            "satisfaction": 0
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "fishing-village-walk",
+            "start": 480,
+            "minutes": 60
+          }
+        ],
+        "eventScore": -10,
+        "events": [
+          {
+            "id": "neu1-signboard",
+            "tier": "neutral1",
+            "satisfaction": 0
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": 0
+          },
+          {
+            "id": "photo-1-fishing-village-walk-stay",
+            "tier": "neutral1",
+            "satisfaction": -10
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "salt-warehouse-gallery",
+            "start": 600,
+            "minutes": 40
+          }
+        ],
+        "eventScore": -9,
+        "events": [
+          {
+            "id": "neg1-shoes",
+            "tier": "negative1",
+            "satisfaction": -1
+          },
+          {
+            "id": "choice-trust",
+            "tier": "neutral1",
+            "satisfaction": 2
+          },
+          {
+            "id": "photo-2-salt-warehouse-gallery-stay",
+            "tier": "neutral1",
+            "satisfaction": -10
+          }
+        ]
+      },
+      {
+        "places": [
+          {
+            "placeId": "fish-market",
+            "start": 480,
+            "minutes": 60
+          }
+        ],
+        "eventScore": -1.2000000000000002,
+        "events": [
+          {
+            "id": "pos1-street-snack",
+            "tier": "positive1",
+            "satisfaction": 2
+          },
+          {
+            "id": "choice-c3",
+            "tier": "neutral1",
+            "satisfaction": 1
+          },
+          {
+            "id": "photo-3-fish-market-stay",
+            "tier": "neutral1",
+            "satisfaction": -4.2
+          }
+        ]
+      }
+    ],
+    "score": 44,
+    "grade": "C",
+    "fee": 37000
+  },
+  "durationMs": 299054
+}
