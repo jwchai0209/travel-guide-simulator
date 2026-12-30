@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest'
+import { cities } from '../data/cities'
+import { createGuest, guestDefs } from '../data/guests'
+import { places as allPlaces } from '../data/places'
+import { SEGMENTS, segmentIndexOf, segmentOptions, segmentsOf } from './daySegments'
+import { createItinerary } from './itinerary'
+import { validateItinerary } from './itineraryRules'
+import { SEG_PICK_DAY, autoPicks, compileDialogue, trustOf, withSegPick } from './planDialogue'
+import { streamRng } from './rng'
+import { STREAM } from './runRecord'
+
+const places = allPlaces.filter((p) => p.cityId === cities[0].id)
+const guestFor = (i: number, seed: number) => createGuest(guestDefs[i % guestDefs.length], 1, streamRng(seed, STREAM.guest))
+
+describe('하루 네 구간', () => {
+  it('구간은 오전, 점심, 오후, 저녁이고 시각으로 구간을 찾는다', () => {
+    expect(SEGMENTS.map((s) => s.id)).toEqual(['morning', 'lunch', 'afternoon', 'evening'])
+    expect(segmentIndexOf(9 * 60)).toBe(0)
+    expect(segmentIndexOf(12 * 60)).toBe(1)
+    expect(segmentIndexOf(15 * 60)).toBe(2)
+    expect(segmentIndexOf(20 * 60)).toBe(3)
+  })
+  it('빈 구간에 후보를 골라 넣으면 규칙에 맞고 그 구간에 들어가며 신뢰는 그대로이다', () => {
+    let filled = 0
+    for (let k = 0; k < guestDefs.length * 4; k++) {
+      const g = guestFor(k, 700 + k)
+      const base = createItinerary()
+      let picks = autoPicks(base, g, places, 'best')
+      const before = trustOf(g, picks, 4)
+      for (let d = 1; d < 3; d++) {
+        const it = compileDialogue(base, picks, g, places)
+        const segs = segmentsOf(it, d)
+        const empty = segs.findIndex((s) => s.open && s.placeIds.length === 0)
+        if (empty < 0) continue
+        const opts = segmentOptions(it, d, empty, g, places)
+        if (opts.length === 0) continue
+        picks = withSegPick(picks, d, empty, opts[0].placeId)
+        const next = compileDialogue(base, picks, g, places)
+        expect(segmentsOf(next, d)[empty].placeIds).toContain(opts[0].placeId)
+        const r = validateItinerary(next, places)
+        expect(r.hard).toHaveLength(0)
+        expect(r.conflicts).toHaveLength(0)
+        filled++
+      }
+      expect(trustOf(g, picks, 4)).toBe(before)
+      // 같은 기록은 같은 일정이다.
+      expect(compileDialogue(base, picks, g, places)).toEqual(compileDialogue(base, picks, g, places))
+    }
+    expect(filled).toBeGreaterThan(5)
+  })
+  it('휴식을 고르면 그 구간이 비고 하이라이트 구간은 바꿀 수 없다', () => {
+    const g = guestFor(1, 42)
+    const base = createItinerary()
+    const picks = autoPicks(base, g, places, 'best')
+    const it = compileDialogue(base, picks, g, places)
+    const d = 0
+    const hl = it.days[d].highlight
+    const segs = segmentsOf(it, d)
+    const other = segs.findIndex((s) => s.placeIds.length > 0 && !s.placeIds.includes(hl ?? ''))
+    if (other >= 0) {
+      const rested = compileDialogue(base, withSegPick(picks, d, other, null), g, places)
+      expect(segmentsOf(rested, d)[other].placeIds).toHaveLength(0)
+    }
+    const hlSeg = segs.findIndex((s) => s.placeIds.includes(hl ?? ''))
+    if (hlSeg >= 0) {
+      expect(segmentOptions(it, d, hlSeg, g, places)).toHaveLength(0)
+      const tried = compileDialogue(base, withSegPick(picks, d, hlSeg, null), g, places)
+      expect(tried.days[d].placements.map((p) => p.placeId)).toContain(hl)
+    }
+    expect(withSegPick(withSegPick(picks, 1, 2, 'lighthouse'), 1, 2, null).filter((p) => p.day === SEG_PICK_DAY)).toHaveLength(1)
+  })
+})

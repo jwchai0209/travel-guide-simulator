@@ -7,21 +7,21 @@
 
 | 화면 | 문구 수 | 글자 수 | 키 묶음 | 주요 파일 |
 |---|---:|---:|---|---|
-| 제목 | 17 | 239 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
+| 제목 | 17 | 230 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
 | 사무실 | 11 | 83 | ui.office | src/OfficeScreen.tsx |
 | 손님 등장과 의뢰서 | 32 | 486 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
 | 도시 고르기 | 13 | 150 | ui.city | src/App.tsx |
-| 일정 설계 | 186 | 3826 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
-| 가이드 진행 | 119 | 2212 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
+| 일정 설계 | 186 | 3825 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
+| 가이드 진행 | 119 | 2210 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
 | 정산 | 31 | 574 | ui.summary | src/SummaryScreen.tsx |
 | 비교 | 6 | 121 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
 | 개발용 시험 화면 | 60 | 1001 | ui.test | src/TestPage.tsx |
 | 분류 안 됨 | 82 | 1079 | ui.frame ui.cue ui.talk ui.hint ui.growth ui.flow ui.prefbar ui.dock | |
 | 미니게임 (minigame.json) | 98 | 2059 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
-| 대화 (dialogue.json) | 369 | 6587 | dialogue | src/GuideScreen.tsx |
+| 대화 (dialogue.json) | 382 | 6708 | dialogue | src/GuideScreen.tsx |
 
-합계는 ui 563개와 minigame 98개와 dialogue 369개이다.
+합계는 ui 563개와 minigame 98개와 dialogue 382개이다.
 
 ### 긴 문구 상위 10
 
@@ -42,16 +42,16 @@
 
 ## 2. 간격과 스타일
 
-스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1358줄이다. 변수 50개를 정의했고 var() 사용은 582번이다. 색 글자값(#...)은 82종이다.
+스타일은 src/styles 의 공통과 일정 설계와 가이드 진행 세 파일과 src/office.css 이다. 1372줄이다. 변수 50개를 정의했고 var() 사용은 585번이다. 색 글자값(#...)은 85종이다.
 간격과 크기는 대부분 CSS 안에 값이 그대로 적혀 있다. 표로 뺀 것은 변수로 정의된 값뿐이다.
 
 | 항목 | 많이 쓰는 값 (횟수) |
 |---|---|
-| padding | 8px (39), 6px (33), 10px (28), 4px (27), 12px (13), 2px (11), 14px (8), 16px (5), 9px (3), 3px (3), 24px (3), 18px (2) |
-| margin | 8px (24), 4px (18), 6px (14), 2px (8), 10px (4), -3px (4), 3px (3), -14px (1), 14px (1), 26px (1), -26px (1), -2px (1) |
-| gap | 6px (47), 8px (35), 4px (22), 10px (21), 2px (14), 12px (13), 7px (1), 16px (1), 14px (1), 3px (1) |
+| padding | 8px (41), 6px (35), 10px (30), 4px (27), 12px (13), 2px (11), 14px (8), 16px (5), 9px (3), 3px (3), 24px (3), 18px (2) |
+| margin | 8px (25), 4px (18), 6px (14), 2px (8), 10px (4), -3px (4), 3px (3), -14px (1), 14px (1), 26px (1), -26px (1), -2px (1) |
+| gap | 6px (50), 8px (35), 4px (22), 10px (22), 2px (15), 12px (13), 7px (1), 16px (1), 14px (1), 3px (1) |
 | font-size | 11px (5), 13px (3), 15px (2), 12px (2), 14px (1), 9px (1), 24px (1), 20px (1), 26px (1), 38px (1), 17px (1) |
-| border-radius | 10px (25), 8px (19), 12px (17), 6px (16), 999px (9), 4px (3), 14px (3), 99px (2), 7px (2), 5px (1) |
+| border-radius | 10px (26), 8px (20), 12px (17), 6px (16), 999px (9), 4px (3), 14px (3), 99px (2), 7px (2), 5px (1) |
 
 서로 다른 px 값의 종류는 padding 17종, margin 12종, gap 10종, font-size 11종, border-radius 10종이다.
 값의 종류가 많을수록 화면마다 간격이 조금씩 달라 보인다. 간격 단계(예: 4와 8와 12와 16와 24)를 표로 정하고 변수로 바꾸면 줄일 수 있다. 이 작업은 하지 않았다. 사용자의 결정이 필요하다.

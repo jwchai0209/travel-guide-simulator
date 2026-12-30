@@ -108,6 +108,17 @@ function Label({ text, x, y, ts }: { text: string; x: number; y: number; ts: num
   )
 }
 
+// 지도를 끝까지 민 뒤 남는 거리만큼 가장 가까운 스크롤 상자를 움직인다.
+function scrollParentBy(el: HTMLElement | null, dy: number) {
+  for (let p = el?.parentElement ?? null; p; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) { p.scrollTop += dy; return }
+  }
+  window.scrollBy(0, dy)
+}
+// 지도 끝 너머로 더 밀 수 있는 거리(지도 좌표)이다. 끝에 붙은 아이콘이 다 보이게 한다.
+const PAN_MARGIN = 40
+
 export default function PuzzleMap({ places, focusId, markers, requiredIds, otherDays, routes, homes, stayMarks, onLodgingClick, tips, onPlaceClick, standSheets, variant = 'places' }: Props) {
   // 마우스를 올린 곳과 마지막으로 누른 곳이다. 선택 강조는 focusId와 따로 이 지도 안에서 기억한다.
   const [hover, setHover] = useState<string | null>(null)
@@ -157,7 +168,9 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
     // 가장 멀리 볼 때는 지도 세로 전체가 보이는 크기이다.
     const cw = Math.min(height * aspect, Math.max(width / MAX_ZOOM, w))
     const ch = cw / aspect
-    return [Math.min(width - cw, Math.max(0, x)), Math.min(height - ch, Math.max(0, y)), cw, ch]
+    // 지도 끝에 붙은 아이콘(오른쪽 위 구도심 숙소 등)이 잘리지 않도록 아이콘 반 크기만큼 더 밀 수 있다.
+    const m = PAN_MARGIN
+    return [Math.min(width - cw + m, Math.max(-m, x)), Math.min(height - ch + m, Math.max(-m, y)), cw, ch]
   }
   // 한 점(지도 좌표)을 고정하고 배율을 바꾼다.
   const zoomAt = (factor: number, mx: number, my: number) => {
@@ -214,6 +227,11 @@ export default function PuzzleMap({ places, focusId, markers, requiredIds, other
     const r = svgRef.current?.getBoundingClientRect()
     if (!r) return
     const s = Math.min(r.width / vw, r.height / vh)
+    // 지도 끝에 닿아 더 움직일 수 없는 세로 이동은 바깥 화면 스크롤로 넘긴다. 손가락을 지도가 잡고 있어 브라우저가 대신 해 주지 않는다.
+    const wantY = view[1] - (e.clientY - prev.y) / s
+    const gotY = clampView(view[0], wantY, view[2])[1]
+    const rest = (wantY - gotY) * s
+    if (zoomed && Math.abs(rest) > 0.5) scrollParentBy(wrapRef.current, rest)
     setView((v) => clampView(v[0] - (e.clientX - prev.x) / s, v[1] - (e.clientY - prev.y) / s, v[2]))
     setTipId(null)
   }

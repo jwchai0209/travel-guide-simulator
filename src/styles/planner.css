@@ -446,3 +446,17 @@
 .pd-place.on { background: var(--orange); border-color: var(--orange); color: var(--orange-ink); }
 .pd-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .pd-next { flex: 1; max-width: 12rem; }
+
+/* 세션129. 상담 날마다 하루 네 구간을 보이고 구간을 눌러 장소를 고른다. */
+.pd-segs { display: grid; gap: 6px; margin-top: 8px; }
+.pd-seg { border: 2px solid var(--paper-line, #c9b48a); border-radius: 10px; background: rgba(255, 255, 255, 0.5); }
+.pd-seg.closed { opacity: 0.55; }
+.pd-seg.on { border-color: var(--orange, #e8893a); }
+.pd-seg-row { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 6px 10px; cursor: pointer; color: var(--ink-deep, #1b2a33); }
+.pd-seg-row:disabled { cursor: default; }
+.pd-seg-name { flex: none; width: 3.2em; font-weight: 900; }
+.pd-seg-place { flex: 1; font-weight: 700; }
+.pd-seg-pick { display: grid; gap: 6px; padding: 0 8px 8px; }
+.pd-seg-card { display: grid; gap: 2px; text-align: left; min-height: 48px; padding: 6px 10px; border-radius: 8px; }
+.pd-seg-card small { font-weight: 600; opacity: 0.8; }
+.pd-seg-more { display: flex; gap: 6px; flex-wrap: wrap; }

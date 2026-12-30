@@ -23,6 +23,7 @@ import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 import { t } from '../strings'
 import { TALK_CLUE_AT, knownPrefs } from './talk'
+import { applySegment } from './daySegments'
 
 // 추리 대화로 일정을 만든다. 날짜마다 손님의 말 두 줄을 듣고 제안 셋 중 하나를 고르면 그 제안이 그날 일정이 된다.
 // 장면은 형식(조건 교차와 양보 읽기 등)과 손님 유형별로 미리 써 둔 것이다. 제안마다 정답과 무난과 오답이 정해져 있다.
@@ -276,8 +277,38 @@ export function compileDialogue(base: Itinerary, picks: DialoguePick[], guest: G
     }
     const placed = cur.days[pick.day].placements.map((pl) => pl.placeId)
     if (pick.highlight && placed.includes(pick.highlight)) cur = { ...cur, days: cur.days.map((x, i) => (i === pick.day ? { ...x, highlight: pick.highlight } : x)) }
+    // 플레이어가 구간마다 고른 장소와 휴식을 상담 결과 위에 덮는다. 같은 구간은 마지막 선택만 쓴다.
+    for (const sp of segPicksOf(picks, pick.day)) cur = applySegment(cur, pick.day, sp.seg, sp.placeId, guest, places)
   }
   return cur
+}
+
+// 구간 선택 기록이다. 날이 SEG_PICK_DAY 이고 choice 는 seg:날짜:구간:장소 id 또는 seg:날짜:구간:rest 이다. 신뢰와 날짜 수에는 세지 않는다.
+export const SEG_PICK_DAY = -3
+export const segPickId = (day: number, seg: number, placeId: string | null): string => `seg:${day}:${seg}:${placeId ?? 'rest'}`
+const parseSeg = (choice: string): { day: number; seg: number; placeId: string | null } | null => {
+  const [tag, d, i, id] = choice.split(':')
+  if (tag !== 'seg' || id === undefined) return null
+  return { day: Number(d), seg: Number(i), placeId: id === 'rest' ? null : id }
+}
+export function segPicksOf(picks: DialoguePick[], day: number): { seg: number; placeId: string | null }[] {
+  const last = new Map<number, string | null>()
+  for (const p of picks) {
+    if (p.day !== SEG_PICK_DAY) continue
+    const r = parseSeg(p.choice)
+    if (r && r.day === day) last.set(r.seg, r.placeId)
+  }
+  return [...last.entries()].sort((a, b) => a[0] - b[0]).map(([seg, placeId]) => ({ seg, placeId }))
+}
+// 구간 선택 하나를 더한다. 같은 날 같은 구간의 이전 선택은 지운다.
+export function withSegPick(picks: DialoguePick[], day: number, seg: number, placeId: string | null): DialoguePick[] {
+  const keep = picks.filter((p) => !(p.day === SEG_PICK_DAY && parseSeg(p.choice)?.day === day && parseSeg(p.choice)?.seg === seg))
+  return [...keep, { day: SEG_PICK_DAY, choice: segPickId(day, seg, placeId) }]
+}
+// 날짜 기준 선택 기록의 날이다. 히든 장소와 구간 선택은 choice 안의 날짜이다. 다시 고르기에서 쓴다.
+export function pickDayOf(p: DialoguePick): number {
+  if (p.day === HIDDEN_PICK_DAY || p.day === SEG_PICK_DAY) return Number(p.choice.split(':')[1])
+  return p.day
 }
 
 // 날짜마다 고르는 방식이다. best는 정답이 있으면 정답이고 worst는 오답이다. 개발용 자동 선택과 시험이 쓴다.

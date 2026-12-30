@@ -113,6 +113,13 @@
 | photo.effect.costSaving | 5000 | 비용 절감액(원) |
 | photo.effect.costPenalty | 5000 | 비용 증가액(원) |
 
+## segments
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| segments.list | [{"id":"morning","from":6,"to":11},{"id":"lunch","from":11,"to":14},{"id":"afternoon","from":14,"to":18},{"id":"evening","from":18,"to":23}] | 하루 네 구간(오전, 점심, 오후, 저녁)의 시작 시와 끝 시. 구간마다 장소 한 곳까지 놓는다 |
+| segments.minOpenMinutes | 40 | 집합과 해산 사이와 구간이 이 분 이상 겹치면 그 구간을 연다 |
+
 ## travel
 
 | 키 | 값 | 설명 |

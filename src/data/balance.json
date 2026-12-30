@@ -89,6 +89,15 @@
       "costPenalty": 5000
     }
   },
+  "segments": {
+    "list": [
+      { "id": "morning", "from": 6, "to": 11 },
+      { "id": "lunch", "from": 11, "to": 14 },
+      { "id": "afternoon", "from": 14, "to": 18 },
+      { "id": "evening", "from": 18, "to": 23 }
+    ],
+    "minOpenMinutes": 40
+  },
   "travel": {
     "autoWalkMax": 30,
     "autoTransitMax": 90

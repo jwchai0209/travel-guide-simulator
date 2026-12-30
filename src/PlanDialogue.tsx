@@ -1,11 +1,13 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Choice, Dialog } from './ui/Dialog'
 import { t } from './strings'
 import type { Guest, Place } from './data/types'
 import type { Itinerary } from './game/itinerary'
 import { sortedPlacements } from './game/itinerary'
-import { HIDDEN_ASK_DAY, HIDDEN_PICK_DAY, choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, hiddenAskable, hiddenPickId, hiddenPickOf, sceneOf, trustOf, yesterdayOf } from './game/planDialogue'
+import { HIDDEN_ASK_DAY, HIDDEN_PICK_DAY, pickDayOf, withSegPick, choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, hiddenAskable, hiddenPickId, hiddenPickOf, sceneOf, trustOf, yesterdayOf } from './game/planDialogue'
 import { hiddenClue } from './game/talk'
+import { SEGMENTS, segmentOptions, segmentsOf } from './game/daySegments'
+import { formatMinute } from './game/itinerary'
 import { zoneName } from './data/zones'
 import { tagLabel } from './data/tags'
 import type { DialoguePick } from './game/planDialogue'
@@ -26,6 +28,8 @@ interface Props {
   onDone: () => void
 }
 
+// 구간 이름 문구 키이다. 키를 글자 그대로 적어야 검증기가 쓰는 키로 센다.
+const SEG_KEY: Record<string, string> = { morning: 'dialogue.plan.seg_morning', lunch: 'dialogue.plan.seg_lunch', afternoon: 'dialogue.plan.seg_afternoon', evening: 'dialogue.plan.seg_evening' }
 const shortName = (name: string) => name.replace(/^미항 /, '')
 
 // 날짜마다 손님의 단서를 듣고 제안을 고르면 그날 일정이 만들어지는 추리 대화이다. 모든 날짜를 대화로 한다.
@@ -51,12 +55,20 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
   }
   const setHighlight = (id: string) => apply(picks.map((p) => (p.day === view ? { ...p, highlight: p.highlight === id ? undefined : id } : p)))
   // 이날 다시 고르면 이후 날의 선택은 지워진다. 퀴즈로 얻은 신뢰(날이 음수)는 남는다.
-  const redo = () => apply(picks.filter((p) => (p.day === HIDDEN_PICK_DAY ? Number(p.choice.split(':')[1]) < view : p.day < view)))
+  const redo = () => apply(picks.filter((p) => p.day === -1 || pickDayOf(p) < view))
   // 히든 장소 질문이다. 둘째 날 제안을 고른 뒤에 한 번 나온다.
   const hiddenPick = hiddenPickOf(picks)
   const clue = hiddenClue(guest)
   const hiddenInPlan = compiled.days.some((x) => x.placements.some((pl) => pl.placeId === guest.hiddenPlace))
   const askHidden = view === HIDDEN_ASK_DAY && !!clue && hiddenAskable(guest, asked, days) && (hiddenPick ? hiddenPick.choice.startsWith(`hidden:${view}:`) : !hiddenInPlan)
+  // 구간 고르기이다. 연 구간의 후보 카드 셋과 전체 목록과 휴식을 보인다.
+  const [segAt, setSegAt] = useState<{ day: number; seg: number } | null>(null)
+  const segOpen = segAt && segAt.day === view ? segAt.seg : null
+  const setSegOpen = (seg: number | null) => setSegAt(seg === null ? null : { day: view, seg })
+  const [segAll, setSegAll] = useState(false)
+  const segs = pick ? segmentsOf(compiled, view) : []
+  const segChoose = (i: number, placeId: string | null) => { apply(withSegPick(picks, view, i, placeId)); setSegOpen(null); setSegAll(false) }
+  const segOpts = pick && segOpen !== null ? segmentOptions(compiled, view, segOpen, guest, places) : []
   const answerHidden = (yes: boolean) => apply([...picks.filter((p) => p.day !== HIDDEN_PICK_DAY), { day: HIDDEN_PICK_DAY, choice: hiddenPickId(view, yes) }])
 
   const choice = pick ? choiceOf(guest, scene, view, pick.choice) : undefined
@@ -105,6 +117,37 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
                   <span aria-hidden="true">{iconOf(pl.placeId)}</span> {nameOf(pl.placeId)}{pick.highlight === pl.placeId ? ' ⭐' : ''}
                 </button>
               ))}
+            </div>
+            <div className="pd-segs" role="group" aria-label={t('dialogue.plan.seg_label')}>
+              <p className="field-note">{t('dialogue.plan.seg_prompt')}</p>
+              {SEGMENTS.map((sg, i) => {
+                const cell = segs[i]
+                const ids = cell?.placeIds ?? []
+                const locked = ids.includes(pick.highlight ?? '')
+                return (
+                  <div key={sg.id} className={`pd-seg ${cell?.open ? '' : 'closed'} ${segOpen === i ? 'on' : ''}`}>
+                    <button type="button" className="pd-seg-row" disabled={!cell?.open || locked} aria-expanded={segOpen === i} data-track={`plandialogue.seg.${view}.${i}`} onClick={() => { setSegOpen(segOpen === i ? null : i); setSegAll(false) }}>
+                      <span className="pd-seg-name">{t(SEG_KEY[sg.id] ?? sg.id)}</span>
+                      <span className="pd-seg-place">{!cell?.open ? t('dialogue.plan.seg_closed') : ids.length === 0 ? t('dialogue.plan.seg_rest') : ids.map((id) => `${iconOf(id)} ${nameOf(id)}${id === pick.highlight ? ' ⭐' : ''}`).join(', ')}</span>
+                    </button>
+                    {segOpen === i && (
+                      <div className="pd-seg-pick">
+                        {(segAll ? segOpts : segOpts.slice(0, 3)).map((o) => (
+                          <button key={o.placeId} type="button" className="pd-seg-card" data-track={`plandialogue.segpick.${o.placeId}`} onClick={() => segChoose(i, o.placeId)}>
+                            <strong>{iconOf(o.placeId)} {nameOf(o.placeId)}</strong>
+                            <small>{t('dialogue.plan.seg_card', { time: formatMinute(o.start), move: o.travelMinutes })}{o.match > 0 ? ` ${t('dialogue.plan.seg_like')}` : ''}</small>
+                          </button>
+                        ))}
+                        {segOpts.length === 0 && <p className="field-note">{t('dialogue.plan.seg_none')}</p>}
+                        <div className="pd-seg-more">
+                          {!segAll && segOpts.length > 3 && <button type="button" className="ghost small" onClick={() => setSegAll(true)}>{t('dialogue.plan.seg_all')}</button>}
+                          <button type="button" className="ghost small" onClick={() => segChoose(i, null)}>{t('dialogue.plan.seg_rest_pick')}</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
             <div className="pd-nav">
               <button type="button" className="ghost small pd-redo" data-track={`plandialogue.redo.${view}`} onClick={redo}>{t('dialogue.plan.redo')}</button>
