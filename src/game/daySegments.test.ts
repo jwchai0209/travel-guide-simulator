@@ -169,3 +169,46 @@ describe('추천 시간 판정 일치 (DOT-PM-20261231-001)', () => {
     }
   })
 })
+
+describe('QA 136 회귀', () => {
+  it('늦게 도착한 날 상담은 새벽 투어처럼 추천 시간 밖 장소를 밤에 넣지 않는다', async () => {
+    const { isInBestHours } = await import('./itinerary')
+    let checked = 0
+    for (const ticket of ['C1', 'C2', 'C3', 'C4']) {
+      for (let k = 0; k < guestDefs.length * 5; k++) {
+        const g = guestFor(k, 900 + k)
+        const base = { ...createItinerary(), ticket }
+        for (const st of ['best', 'first', 'worst'] as const) {
+          const it = compileDialogue(base, autoPicks(base, g, places, st), g, places)
+          for (const pl of it.days[0].placements) {
+            if (!places.some((p) => p.id === pl.placeId)) continue
+            expect(pl.placeId === 'dawn-fish-tour' && pl.startMinute >= 12 * 60, `${ticket} ${g.id} ${st}`).toBe(false)
+            checked++
+            if (pl.placeId === 'dawn-fish-tour') expect(isInBestHours(pl, places)).toBe(true)
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+  it('구간에서 추가한 장소에 단 별이 일정에 남는다', () => {
+    let tested = 0
+    for (let k = 0; k < guestDefs.length * 6; k++) {
+      const g = guestFor(k, 1200 + k)
+      const base = createItinerary()
+      let picks = autoPicks(base, g, places, 'best')
+      const d = 1
+      const it = compileDialogue(base, picks, g, places)
+      const empty = segmentsOf(it, d).findIndex((s) => s.open && s.placeIds.length === 0)
+      if (empty < 0) continue
+      const opt = segmentOptions(it, d, empty, g, places)[0]
+      if (!opt) continue
+      picks = withSegPick(picks, d, empty, opt.value)
+      picks = picks.map((p) => (p.day === d ? { ...p, highlight: opt.placeId } : p))
+      const next = compileDialogue(base, picks, g, places)
+      expect(next.days[d].highlight, g.id).toBe(opt.placeId)
+      tested++
+    }
+    expect(tested).toBeGreaterThan(3)
+  })
+})

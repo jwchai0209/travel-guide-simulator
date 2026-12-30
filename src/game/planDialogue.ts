@@ -191,15 +191,22 @@ function rankPlaces(it: Itinerary, d: number, choice: DialogueChoice, guest: Gue
   const zone = stayLodging(it, Math.min(d, it.nights - 1)).zoneId
   const home = homeEnd(it, d).zoneId
   // 그날 들어갈 수 있는 가장 이른 자리가 추천 시간 안이면 가점이다. 늦은 도착 날 저녁에 낮 장소가 들어가 감점이 붙지 않게 한다(2026-12-31).
+  // 자리 찾기가 무거워 장소마다 한 번만 계산한다.
+  const fitCache = new Map<string, boolean>()
   const fitsNow = (p: Place) => {
+    const hit = fitCache.get(p.id)
+    if (hit !== undefined) return hit
     const slot = nextBandSlot(it, d, p, places)
-    return slot !== null && isInBestHours(newPlacement(p.id, slot, places), places)
+    const v = slot !== null && isInBestHours(newPlacement(p.id, slot, places), places)
+    fitCache.set(p.id, v)
+    return v
   }
   const score = (p: Place) =>
     3 * p.tags.filter((t) => choice.tags.includes(t)).length + matchedTags(p, guest).length + (p.id === guest.hiddenPlace ? 4 : 0) + (p.zoneId === zone || p.zoneId === home ? 1 : 0) + (fitsNow(p) ? 3 : 0)
   return places
     .filter((p) => (choice.places ? choice.places.includes(p.id) : p.tags.some((t) => choice.tags.includes(t))) && !isUsedElsewhere(it, d, p.id, places))
-    .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id))
+    // 추천 시간 안에 들어가는 장소를 먼저 쓴다. 늦게 도착한 날 저녁에 새벽 투어를 넣지 않게 한다(QA 136). 맞는 곳이 없으면 점수 순이다.
+    .sort((a, b) => Number(fitsNow(b)) - Number(fitsNow(a)) || score(b) - score(a) || a.id.localeCompare(b.id))
 }
 
 // 장소 하나를 그날 일정 뒤에 자동 배치한다. 지도에서 누르는 것과 같은 규칙이다. 넣을 수 없거나 체력이 바닥나거나 시간이 겹치면 null이다.
@@ -285,6 +292,10 @@ export function compileDialogue(base: Itinerary, picks: DialoguePick[], guest: G
     if (pick.highlight && placed.includes(pick.highlight)) cur = { ...cur, days: cur.days.map((x, i) => (i === pick.day ? { ...x, highlight: pick.highlight } : x)) }
     // 플레이어가 구간마다 고른 장소와 휴식을 상담 결과 위에 덮는다. 같은 구간은 마지막 선택만 쓴다.
     for (const sp of segPicksOf(picks, pick.day)) cur = applySegment(cur, pick.day, sp.seg, sp.placeId, guest, places)
+    // 구간에서 추가한 장소에 별을 달았으면 구간을 덮은 뒤에 별을 정한다(QA 136). 별 장소가 일정에서 빠졌으면 별을 비운다.
+    const finalPlaced = cur.days[pick.day].placements.map((pl) => pl.placeId)
+    const star = pick.highlight && finalPlaced.includes(pick.highlight) ? pick.highlight : undefined
+    if (cur.days[pick.day].highlight !== star) cur = { ...cur, days: cur.days.map((x, i) => (i === pick.day ? { ...x, highlight: star } : x)) }
   }
   return cur
 }
