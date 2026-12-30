@@ -11,6 +11,7 @@ import {
   hasNewLodging,
   homeEnd,
   isRentalDay,
+  isInBestHours,
   isUsedElsewhere,
   matchedTags,
   newPlacement,
@@ -189,8 +190,13 @@ export const cuesOf = (_guest: Guest, scene: DialogueScene, _day: number, _seed:
 function rankPlaces(it: Itinerary, d: number, choice: DialogueChoice, guest: Guest, places: Place[]): Place[] {
   const zone = stayLodging(it, Math.min(d, it.nights - 1)).zoneId
   const home = homeEnd(it, d).zoneId
+  // 그날 들어갈 수 있는 가장 이른 자리가 추천 시간 안이면 가점이다. 늦은 도착 날 저녁에 낮 장소가 들어가 감점이 붙지 않게 한다(2026-12-31).
+  const fitsNow = (p: Place) => {
+    const slot = nextBandSlot(it, d, p, places)
+    return slot !== null && isInBestHours(newPlacement(p.id, slot, places), places)
+  }
   const score = (p: Place) =>
-    3 * p.tags.filter((t) => choice.tags.includes(t)).length + matchedTags(p, guest).length + (p.id === guest.hiddenPlace ? 4 : 0) + (p.zoneId === zone || p.zoneId === home ? 1 : 0)
+    3 * p.tags.filter((t) => choice.tags.includes(t)).length + matchedTags(p, guest).length + (p.id === guest.hiddenPlace ? 4 : 0) + (p.zoneId === zone || p.zoneId === home ? 1 : 0) + (fitsNow(p) ? 3 : 0)
   return places
     .filter((p) => (choice.places ? choice.places.includes(p.id) : p.tags.some((t) => choice.tags.includes(t))) && !isUsedElsewhere(it, d, p.id, places))
     .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id))

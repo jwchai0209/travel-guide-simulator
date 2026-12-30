@@ -9,17 +9,17 @@
 |---|---:|---:|---|---|
 | 제목 | 17 | 230 | ui.start ui.app ui.save ui.error | src/App.tsx src/CityReel.tsx |
 | 사무실 | 11 | 83 | ui.office | src/OfficeScreen.tsx |
-| 손님 등장과 의뢰서 | 32 | 486 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
+| 손님 등장과 의뢰서 | 32 | 474 | ui.guest ui.proposal | src/App.tsx src/TicketCard.tsx |
 | 도시 고르기 | 13 | 150 | ui.city | src/App.tsx |
-| 일정 설계 | 186 | 3825 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
-| 가이드 진행 | 130 | 2388 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
+| 일정 설계 | 186 | 3823 | ui.planner ui.warn ui.budget ui.daypart ui.area ui.tag | src/PlannerScreen.tsx src/DayTimeline.tsx src/PuzzleMap.tsx |
+| 가이드 진행 | 130 | 2386 | ui.guide ui.map ui.hud ui.event ui.scene ui.notice | src/GuideScreen.tsx src/GuideMapWalk.tsx src/ScenePage.tsx |
 | 정산 | 31 | 574 | ui.summary | src/SummaryScreen.tsx |
 | 비교 | 6 | 121 | ui.compare | src/CompareScreen.tsx |
 | 공통 | 6 | 23 | ui.common ui.gauge | src/Gauge.tsx |
 | 개발용 시험 화면 | 60 | 1001 | ui.test | src/TestPage.tsx |
-| 분류 안 됨 | 101 | 1344 | ui.frame ui.cue ui.talk ui.rush ui.talkdlg ui.hint ui.growth ui.flow ui.prefbar ui.dock | |
+| 분류 안 됨 | 101 | 1384 | ui.frame ui.cue ui.talk ui.rush ui.talkdlg ui.hint ui.growth ui.flow ui.prefbar ui.dock | |
 | 미니게임 (minigame.json) | 110 | 2209 | minigame | src/MiniGame.tsx src/SeafoodFind.tsx src/GuideScreen.tsx |
-| 대화 (dialogue.json) | 436 | 7769 | dialogue | src/GuideScreen.tsx |
+| 대화 (dialogue.json) | 436 | 8258 | dialogue | src/GuideScreen.tsx |
 
 합계는 ui 593개와 minigame 110개와 dialogue 436개이다.
 
