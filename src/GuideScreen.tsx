@@ -34,6 +34,7 @@ import type { ProposalBonus } from './game/proposal'
 import * as playLog from './game/playLog'
 import { lodgingArtUrl } from './data/placeImages'
 import { fixedLodgings } from './data/lodgings'
+import { AIRPORT } from './data/zones'
 import EventAction from './EventAction'
 import { visitActionOf } from './data/placeActions'
 import type { ActionKind, ActionResult } from './data/eventActions'
@@ -106,7 +107,7 @@ function buildSteps(it: Itinerary, dayIndex: number, places: Place[]): Step[] {
   const back = legs.find((l) => l.kind === 'return')
   const last = stops.at(-1)
   if (back && last) {
-    steps.push({ key: 'return', kind: 'move', mode: back.mode, fromId: back.fromPlace.id, toId: back.toPlace.id, from: endMinute(last), to: endMinute(last) + back.minutes, text: t('ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: withRo(modeById(back.mode).name) }) })
+    steps.push({ key: 'return', kind: 'move', mode: back.mode, fromId: back.fromPlace.id, toId: back.toPlace.id, from: endMinute(last), to: endMinute(last) + back.minutes, text: t(back.toPlace.id === AIRPORT.id ? 'ui.guide.step_move' : 'ui.guide.step_return', { from: back.fromPlace.name, to: back.toPlace.name, mode: withRo(modeById(back.mode).name) }) })
   }
   return steps
 }
