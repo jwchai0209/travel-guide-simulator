@@ -10,6 +10,7 @@ import { SEGMENTS, segmentOptions, segmentsOf } from './game/daySegments'
 import { formatMinute } from './game/itinerary'
 import { zoneName } from './data/zones'
 import { tagLabel } from './data/tags'
+import { dialogueArt } from './data/dialogueArt'
 import type { DialoguePick } from './game/planDialogue'
 
 interface Props {
@@ -42,6 +43,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
   const pick = dayPicks.find((p) => p.day === view)
   const nameOf = (id: string) => shortName(places.find((p) => p.id === id)?.name ?? id)
   const iconOf = (id: string) => places.find((p) => p.id === id)?.icon ?? ''
+  const tagsOf = (id: string) => places.find((p) => p.id === id)?.tags ?? []
   const compiled = useMemo(() => compileDialogue(itinerary, picks, guest, places), [itinerary, picks, guest, places])
   // 고르는 장면은 어제 확정된 일정으로 정한다. 이미 고른 날은 선택 값의 형식으로 되살린다.
   const scene = useMemo(() => sceneOf(view, days, guest, yesterdayOf(compiled, view - 1, places)), [view, days, guest, compiled, places])
@@ -114,7 +116,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
               <p className="field-note">{placed.length > 0 ? t('dialogue.plan.highlight_prompt') : t('dialogue.plan.none_placed')}</p>
               {placed.map((pl) => (
                 <button key={pl.placeId} type="button" className={`pd-place ${pick.highlight === pl.placeId ? 'on' : ''}`} aria-pressed={pick.highlight === pl.placeId} data-track={`highlight.${pl.placeId}`} onClick={() => setHighlight(pl.placeId)}>
-                  <span aria-hidden="true">{iconOf(pl.placeId)}</span> {nameOf(pl.placeId)}{pick.highlight === pl.placeId ? ' ⭐' : ''}
+                  <span aria-hidden="true">{iconOf(pl.placeId)}</span> {nameOf(pl.placeId)}<span className="pd-place-star" aria-hidden="true">{pick.highlight === pl.placeId ? '⭐' : '☆'}</span>
                 </button>
               ))}
             </div>
@@ -135,7 +137,11 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
                         {(segAll ? segOpts : segOpts.slice(0, 3)).map((o) => (
                           <button key={o.value} type="button" className="pd-seg-card" data-track={`plandialogue.segpick.${o.value}`} onClick={() => segChoose(i, o.value)}>
                             <strong>{iconOf(o.placeId)} {nameOf(o.placeId)}{o.meal === true ? ` ${t('dialogue.plan.seg_meal')}` : o.meal === false && o.hunger > 0 && o.value.includes('@') ? ` ${t('dialogue.plan.seg_sight')}` : ''}</strong>
-                            <small>{t('dialogue.plan.seg_card', { time: formatMinute(o.start), move: o.travelMinutes })}{o.match > 0 ? ` ${t('dialogue.plan.seg_like')}` : ''}</small>
+                            <small className="pd-seg-meta">
+                              {t('dialogue.plan.seg_card', { time: formatMinute(o.start), move: o.travelMinutes })}
+                              {/* 손님 취향과 겹치는 태그를 수첩 아이콘으로 보인다. */}
+                              {tagsOf(o.placeId).filter((tag) => guest.preferredTags.includes(tag)).map((tag) => (dialogueArt(`notebook/${tag}`) ? <img key={tag} className="pd-like-icon" src={dialogueArt(`notebook/${tag}`)} alt={t('dialogue.plan.seg_like')} title={tagLabel(tag)} /> : null))}
+                            </small>
                             {o.hunger > 0 && <small className="pd-seg-hunger">{t(sg.id === 'lunch' ? 'dialogue.plan.seg_hunger_lunch' : 'dialogue.plan.seg_hunger_dinner', { hunger: o.hunger })}</small>}
                           </button>
                         ))}

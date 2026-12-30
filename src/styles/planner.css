@@ -461,3 +461,8 @@
 .pd-seg-card small { font-weight: 600; opacity: 0.8; }
 .pd-seg-more { display: flex; gap: 6px; flex-wrap: wrap; }
 .pd-seg-hunger { color: #a3352b; font-weight: 800; }
+/* 세션131. 하이라이트로 고르지 않은 장소도 누를 수 있게 보인다. */
+.pd-place:not(.on) { background: #fffaf0; border-style: dashed; border-color: var(--orange); cursor: pointer; }
+.pd-place-star { margin-left: auto; font-size: 1.1rem; color: var(--orange); }
+.pd-seg-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pd-like-icon { width: 22px; height: 22px; object-fit: contain; }

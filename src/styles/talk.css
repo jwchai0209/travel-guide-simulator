@@ -143,3 +143,4 @@
 .talk-screen:has(.talk-review) .talk-stage { flex: 0 1 22dvh; min-height: 0; }
 .quiz-opt:disabled { opacity: 1; color: var(--ink); }
 .quiz-opt:disabled:not(.right):not(.wrong) { opacity: 0.55; }
+.chapter-cue.solid { background: var(--sea-900, #0b2230); animation: none; }

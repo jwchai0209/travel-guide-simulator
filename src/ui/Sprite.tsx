@@ -34,6 +34,8 @@ export default function Sprite({ sheet, anim, flip, once, paused, fps = 8, phase
     '--x1': at(to),
     '--x-still': at(paused ? 0 : from),
     '--s': spriteScale(sheet),
+    // 일행이 겹쳐 설 때 작은 인물(아이)이 앞에 오도록 쓰는 겹침 순서이다.
+    '--z': Math.round(10 * (2 - spriteScale(sheet))),
   } as CSSProperties
   const imgStyle: CSSProperties = { width: `${n * 100}%` }
   if (!paused) {

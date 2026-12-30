@@ -315,3 +315,20 @@ describe('연속 조향', () => {
     expect(makeSteerCourse(5)).not.toEqual(makeSteerCourse(6))
   })
 })
+
+describe('연속 조향 코스 종류', () => {
+  it('끝 무렵까지 행인을 만나고 대각선과 곡선 행인과 고정 건물이 섞인다', () => {
+    const k = B.steer
+    const meet = k.speed / (k.speed + k.walk)
+    let late = 0
+    const kinds = new Set<string>()
+    for (let seed = 1; seed <= 30; seed++) {
+      const c = makeSteerCourse(seed)
+      c.forEach((o) => kinds.add(o.kind))
+      const last = Math.max(...c.map((o) => (o.kind === 'static' ? o.y : o.y * meet)))
+      if (last > k.length - 12) late++
+    }
+    expect(late).toBeGreaterThan(25)
+    expect([...kinds].sort()).toEqual(['curve', 'diag', 'static', 'walk'])
+  })
+})

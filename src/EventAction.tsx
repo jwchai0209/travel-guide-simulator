@@ -221,9 +221,25 @@ function Sign({ onFinish }: { onFinish: (r: ActionResult) => void }) {
   return (
     <>
       <p className="act-rule">{t('dialogue.event.act.sign.rule')}</p>
-      <div className="act-sign" onPointerDown={() => { drag.current = true }} onPointerUp={() => { drag.current = false }} onPointerLeave={() => { drag.current = false }}>
+      {/* 터치는 처음 누른 칸이 손가락을 잡고 있어 다른 칸에 들어가는 신호가 오지 않는다. 손가락 아래 칸을 좌표로 찾아 닦는다. */}
+      <div
+        className="act-sign"
+        onPointerDown={(e) => {
+          drag.current = true
+          ;(e.target as Element).releasePointerCapture?.(e.pointerId)
+          const cell = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('[data-cell]')
+          if (cell) wipe(Number(cell.getAttribute('data-cell')))
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current) return
+          const cell = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('[data-cell]')
+          if (cell) wipe(Number(cell.getAttribute('data-cell')))
+        }}
+        onPointerUp={() => { drag.current = false }}
+        onPointerCancel={() => { drag.current = false }}
+      >
         {Array.from({ length: 6 }, (_, c) => (
-          <button key={c} type="button" className={`act-fog ${wiped.includes(c) ? 'clear' : ''}`} data-track="act.sign" onPointerEnter={() => { if (drag.current) wipe(c) }} onClick={() => wipe(c)} aria-label={t('dialogue.event.act.sign.cell', { n: c + 1 })}>{wiped.includes(c) ? t(`dialogue.event.act.sign.word_${c}`) : ''}</button>
+          <button key={c} type="button" data-cell={c} className={`act-fog ${wiped.includes(c) ? 'clear' : ''}`} data-track="act.sign" onClick={() => wipe(c)} aria-label={t('dialogue.event.act.sign.cell', { n: c + 1 })}>{wiped.includes(c) ? t(`dialogue.event.act.sign.word_${c}`) : ''}</button>
         ))}
       </div>
     </>
@@ -235,6 +251,8 @@ function Queue({ seed, onFinish }: { seed: number; onFinish: (r: ActionResult) =
   const mark = useMemo(() => 15 + Math.floor(mulberry32(seed)() * 20), [seed])
   const [bar, setBar] = useState(100)
   const holding = useRef(false)
+  // 누르고 있는 동안 단추가 눌린 모양을 유지한다. 길게 누르면 브라우저가 눌림 표시를 풀기 때문이다.
+  const [held, setHeld] = useState(false)
   const barRef = useRef(100)
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -247,6 +265,7 @@ function Queue({ seed, onFinish }: { seed: number; onFinish: (r: ActionResult) =
   const release = () => {
     if (!holding.current) return
     holding.current = false
+    setHeld(false)
     const d = Math.abs(barRef.current - mark)
     onFinish(d <= 8 ? 'good' : d <= 20 ? 'ok' : 'bad')
   }
@@ -257,7 +276,7 @@ function Queue({ seed, onFinish }: { seed: number; onFinish: (r: ActionResult) =
         <span className="act-qfill" style={{ width: `${bar}%` }} />
         <i className="act-qmark" style={{ left: `${mark}%` }} />
       </div>
-      <button type="button" className="act-go act-hold" data-track="act.queue" onPointerDown={() => { holding.current = true }} onPointerUp={release} onPointerLeave={release} onKeyDown={(e) => { if (e.key === ' ') holding.current = true }} onKeyUp={(e) => { if (e.key === ' ') release() }}>{t('dialogue.event.act.queue.go')}</button>
+      <button type="button" className={`act-go act-hold ${held ? 'held' : ''}`} data-track="act.queue" onContextMenu={(e) => e.preventDefault()} onPointerDown={(e) => { holding.current = true; setHeld(true); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId) }} onPointerUp={release} onPointerCancel={release} onKeyDown={(e) => { if (e.key === ' ') { holding.current = true; setHeld(true) } }} onKeyUp={(e) => { if (e.key === ' ') release() }}>{t('dialogue.event.act.queue.go')}</button>
     </>
   )
 }

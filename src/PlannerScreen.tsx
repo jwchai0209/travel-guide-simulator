@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import DayTimeline from './DayTimeline'
 import PuzzleMap from './PuzzleMap'
 import type { MapTip } from './PuzzleMap'
@@ -113,13 +113,16 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 2박째 이후에 직접 숙소를 바꾼 박이다. 1박째 변경이 이 박들에는 번지지 않는다.
   const [manualNights, setManualNights] = useState<number[]>([])
   // 최종 제안서를 낸 뒤 보이는 손님 반응이다. 일정을 고치면 지운다.
-  const [reaction, setReaction] = useState<ProposalResult | null>(null)
+  const [reactionState, setReaction] = useState<ProposalResult | null>(null)
   // 시간표에서 렌터카 대여기간 선택을 연 상태이다.
   const [rentalOpen, setRentalOpen] = useState(false)
   // 지도에서 확대한 구역이다. 숙소 단계와 장소 단계가 따로 기억한다. null이면 전체 지도이다.
 
   const bodyRef = useRef<HTMLDivElement>(null)
   // 손님 반응이 뜨면 맨 위로 올려 보여 준다.
+  // 최종 제안서에 들어오면 손님 반응을 바로 보인다(2026-12-30 피드백). 시간 충돌이 있으면 반응 없이 고치기 안내만 보인다.
+  const reviewReaction = useMemo(() => (step === STEP_REVIEW ? rateProposal(itinerary, guest, places) : null), [step, itinerary, guest, places])
+  const reaction = reactionState ?? reviewReaction
   useEffect(() => { if (reaction) bodyRef.current?.scrollTo({ top: 0 }) }, [reaction])
 
   const dayIndex = Math.min(selected, itinerary.days.length - 1)
@@ -693,11 +696,10 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const reactionMood: Mood = reaction?.reaction === 'like' ? 'happy' : reaction?.reaction === 'dislike' ? 'sorry' : 'worry'
   const reactionPortrait = reaction ? portraitArt(guest.id, reactionMood) : undefined
   const reactionChips = reaction ? [
-    { id: 'stamina', icon: '💪', value: `${reaction.stamina}`, tip: t('ui.proposal.score_stamina', { score: reaction.stamina }) },
-    { id: 'budget', icon: '💰', value: `${reaction.budget}`, tip: t('ui.proposal.score_budget', { score: reaction.budget }) },
+    // 반영 점수와 출발 보너스를 한 칩에 함께 보인다(2026-12-30 피드백).
+    { id: 'stamina', icon: '💪', value: `${reaction.stamina}${reaction.bonus.stamina ? ` +${reaction.bonus.stamina}` : ''}`, tip: `${t('ui.proposal.score_stamina', { score: reaction.stamina })}. ${t('ui.proposal.tip_bonus_stamina', { stamina: reaction.bonus.stamina })}` },
+    { id: 'budget', icon: '💰', value: `${reaction.budget}${reaction.bonus.budget ? ` +${formatMan(reaction.bonus.budget)}만` : ''}`, tip: `${t('ui.proposal.score_budget', { score: reaction.budget })}. ${t('ui.proposal.tip_bonus_budget', { budget: formatMan(reaction.bonus.budget) })}` },
     { id: 'preference', icon: '⭐', value: `${reaction.preference}`, tip: t('ui.proposal.score_preference', { score: reaction.preference }) },
-    { id: 'bonus-stamina', icon: '❤️', value: `+${reaction.bonus.stamina}`, tip: t('ui.proposal.tip_bonus_stamina', { stamina: reaction.bonus.stamina }) },
-    { id: 'bonus-budget', icon: '🪙', value: `+${formatMan(reaction.bonus.budget)}`, tip: t('ui.proposal.tip_bonus_budget', { budget: formatMan(reaction.bonus.budget) }) },
   ] : []
   const reactionPanel = reaction && (
     <section className="reaction-panel" data-reaction={reaction.reaction} aria-live="polite" aria-label={t('ui.proposal.reaction_label')}>

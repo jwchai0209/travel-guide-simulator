@@ -41,7 +41,12 @@ export default function GuideMapWalk({ fromId, toId, party, vehicle, passerby }:
   const size = vehicle ? (VEHICLE_SIZE[vehicle] ?? 48) : WALK_H * Math.max(1, party.reduce((a, sheet) => a + spriteScale(sheet), 0)) * 0.85
   const boxH = vehicle ? size : WALK_H
   // 인물의 몸통 중심이 화면 가운데에 오도록 시작과 끝 보기 상자를 만든다.
-  const camAt = (x: number, y: number) => `${(x - vw / 2).toFixed(1)} ${(y - boxH / 2 - vh / 2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`
+  // 지도 끝에서는 보기 상자를 지도 안에 묶어 모서리 바깥이 보이지 않게 한다. 그때는 인물이 가운데에서 조금 비켜난다.
+  const camAt = (x: number, y: number) => {
+    const cx = Math.min(Math.max(0, x - vw / 2), Math.max(0, w - vw))
+    const cy = Math.min(Math.max(0, y - boxH / 2 - vh / 2), Math.max(0, h - vh))
+    return `${cx.toFixed(1)} ${cy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`
+  }
   return (
     <>
     <svg className="guide-map-walk" viewBox={camAt(ax, ay)} preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('ui.guide.map_walk_label')}>

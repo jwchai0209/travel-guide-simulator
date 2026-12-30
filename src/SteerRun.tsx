@@ -35,6 +35,8 @@ const walkerArt = (id: string, frame: number | 'stand'): string | undefined => {
 // 행인은 정면에 가까운 걷기 칸(셋째에서 다섯째 칸)으로 가이드 쪽으로 걸어 내려온다.
 const PED_ROLES: NpcRole[] = ['passerby', 'adult', 'elderly', 'passerby', 'job']
 const FRONT_WALK: [number, number] = [2, 4]
+// 길 위 고정 건물이다. 그림이 없어 이모지로 둔다.
+const STATIC_ART = ['🏪', '🛖', '🗿', '🚧']
 // 화면 위쪽으로 보이는 거리이다. 손님은 이만큼 앞에 서 있다.
 const VIEW_AHEAD = 24
 // 가이드가 서 있는 세로 위치(퍼센트)이다.
@@ -81,6 +83,9 @@ export default function SteerRun({ rule, seed, help, theme = 'pier', guestId = '
           {s.obstacles.map((o) => {
             const y = top(o.y)
             if (y < -12 || y > 112) return null
+            if (o.kind === 'static') {
+              return <span key={o.id} className={`steer-walker steer-static ${o.hit ? 'hit' : ''}`} style={{ left: `${o.x * 100}%`, top: `${y}%` }} aria-hidden="true">{STATIC_ART[o.id % STATIC_ART.length]}</span>
+            }
             const sheet = npcSheet(PED_ROLES[o.id % PED_ROLES.length], String(o.id * 7 + 3))
             return (
               <span key={o.id} className={`steer-walker ${o.hit ? 'hit' : ''}`} style={{ left: `${o.x * 100}%`, top: `${y}%` }} aria-hidden="true">

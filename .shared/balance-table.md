@@ -237,6 +237,13 @@
 | stick.steer.zoomEnd | 1.3 | 손님 앞에서 화면 확대 배율 |
 | stick.steer.xMin | 0.2 | 가이드가 갈 수 있는 가장 왼쪽 가로 비율 |
 | stick.steer.xMax | 0.8 | 가이드가 갈 수 있는 가장 오른쪽 가로 비율 |
+| stick.steer.diagShare | 0.25 | 대각선으로 걷는 행인 비율 |
+| stick.steer.curveShare | 0.2 | 곡선으로 흔들리며 걷는 행인 비율 |
+| stick.steer.staticShare | 0.15 | 길 위 고정 건물(가판대 등) 비율 |
+| stick.steer.diagSpeed | 0.09 | 대각선 행인의 가로 속도(초당 화면 폭 비율) |
+| stick.steer.curveAmp | 0.13 | 곡선 행인의 좌우 흔들림 폭(화면 폭 비율) |
+| stick.steer.curveFreq | 1.7 | 곡선 행인의 흔들림 빠르기 |
+| stick.steer.staticHalf | 0.1 | 고정 건물의 반폭(화면 폭 비율) |
 | stick.steer.aheadEnd | 0.6 | 손님 앞에서 보이는 앞 거리 비율 |
 | stick.steer.hitMax | 6 | 점수에서 접촉 감점이 최대가 되는 횟수 |
 | stick.steer.fastAt | 10 | 이 시간(초) 안에 도착하면 속도 가점이 최대이다 |

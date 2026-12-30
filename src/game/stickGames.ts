@@ -253,22 +253,39 @@ export const finishTrack = (s: TrackState, c: TrackCourse, help: Help | null): n
   s.shots > 0 ? s.best : Math.round(shotScore({ ...s, lock: s.lock * 0.5 }, c, help) * 0.8)
 
 // ───────── 연속 조향. 손님 합류 ─────────
+export type ObstacleKind = 'walk' | 'diag' | 'curve' | 'static'
 export interface Obstacle {
   id: number
   x: number
   y: number
   hit: boolean
+  // 걷는 방식이다. 곧장, 대각선, 곡선, 고정 건물이다.
+  kind: ObstacleKind
+  // 대각선 행인의 가로 속도와 곡선 행인의 기준 가로 위치와 흔들림 시작점이다.
+  vx: number
+  x0: number
+  phase: number
 }
 export const makeSteerCourse = (seed: number): Obstacle[] => {
   const r = mulberry32(seed)
+  const k = B.steer
   const out: Obstacle[] = []
-  let y = B.steer.firstAt
-  for (let i = 0; y < B.steer.length - 6; i++) {
-    // 행인은 가이드가 갈 수 있는 폭의 양 끝을 조금 넘게 나온다. 끝자리도 가운데만큼 부딪힐 수 있다.
-    out.push({ id: i, x: B.steer.xMin - B.steer.hitHalf + r() * (B.steer.xMax - B.steer.xMin + 2 * B.steer.hitHalf), y, hit: false })
+  // 행인은 가이드 쪽으로 걸어 내려오므로 처음 자리보다 앞에서 만난다. 만나는 거리는 처음 자리에 speed / (speed + walk) 를 곱한 값이다.
+  // 끝까지 행인을 만나도록 그만큼 더 멀리까지 둔다. 고정 건물은 걷지 않으므로 그 자리에서 만난다.
+  const meet = k.speed / (k.speed + k.walk)
+  let y = k.firstAt
+  for (let i = 0; y * meet < k.length - 4; i++) {
+    const x = k.xMin - k.hitHalf + r() * (k.xMax - k.xMin + 2 * k.hitHalf)
+    const roll = r()
+    const kind: ObstacleKind = roll < k.staticShare ? 'static' : roll < k.staticShare + k.diagShare ? 'diag' : roll < k.staticShare + k.diagShare + k.curveShare ? 'curve' : 'walk'
+    const dir = r() < 0.5 ? -1 : 1
+    const phase = r() * Math.PI * 2
+    // 고정 건물은 만나는 자리에 그대로 둔다.
+    const at = kind === 'static' ? y * meet : y
+    out.push({ id: i, x, y: at, hit: false, kind, vx: kind === 'diag' ? dir * k.diagSpeed : 0, x0: x, phase })
     // 손님에 가까울수록 행인 간격이 좁아져 서서히 어려워진다.
-    const tight = 1 + B.steer.gapEarly - (B.steer.gapEarly + 1 - B.steer.gapLate) * (y / B.steer.length)
-    y += (B.steer.gapMin + r() * (B.steer.gapMax - B.steer.gapMin)) * tight
+    const tight = 1 + k.gapEarly - (k.gapEarly + 1 - k.gapLate) * ((y * meet) / k.length)
+    y += (k.gapMin + r() * (k.gapMax - k.gapMin)) * tight
   }
   return out
 }
@@ -299,10 +316,23 @@ export function stepSteer(s: SteerState, u: number, help: Help | null, dt = STEP
   let hits = s.hits
   let slowLeft = Math.max(0, s.slowLeft - dt)
   let forgiven = s.forgiven
+  const t0 = s.t
   // 행인은 가이드 쪽으로 걸어 내려온다. 땅에 서 있지 않고 스스로 걷는 속도가 더해진다.
+  const lo = k.xMin - k.hitHalf
+  const hi = k.xMax + k.hitHalf
   const obstacles = s.obstacles.map((o0) => {
-    const o = { ...o0, y: o0.y - k.walk * dt }
-    if (o.hit || Math.abs(o.y - d) > k.hitDepth || Math.abs(o.x - x) > k.hitHalf) return o
+    // 고정 건물은 움직이지 않는다. 대각선 행인은 가로로도 가다가 길 끝에서 되돌아온다. 곡선 행인은 좌우로 흔들린다.
+    let ox = o0.x
+    let vxo = o0.vx
+    if (o0.kind === 'diag') {
+      ox = o0.x + o0.vx * dt
+      if (ox < lo || ox > hi) { vxo = -o0.vx; ox = clamp(ox, lo, hi) }
+    } else if (o0.kind === 'curve') {
+      ox = clamp(o0.x0 + k.curveAmp * Math.sin(t0 * k.curveFreq + o0.phase), lo, hi)
+    }
+    const o = { ...o0, x: ox, vx: vxo, y: o0.kind === 'static' ? o0.y : o0.y - k.walk * dt }
+    const half = o.kind === 'static' ? k.staticHalf : k.hitHalf
+    if (o.hit || Math.abs(o.y - d) > k.hitDepth || Math.abs(o.x - x) > half) return o
     if (help?.kind === 'buffer' && !forgiven) forgiven = true
     else {
       hits += 1

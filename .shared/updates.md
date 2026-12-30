@@ -272,3 +272,7 @@ CLAUDE.md 작업 규칙에 한 줄을 더했다. 코덱스 기획 보고서는 �
 ## 2026-12-30 여섯 번째 변경
 
 세션 130을 마쳤다. 판 기록 버전이 5이다. 점심과 저녁 구간에 식사가 아닌 곳을 가면 체력이 4와 6 더 든다(balance.json 의 segments.hunger, itinerary.ts 의 dayHunger). 식사 판정은 src/data/segments.ts 의 isMealVisit 이고 시장 세 곳은 배치의 meal false 로 구경을 적는다. 장소 행동 결과는 picks 에 eventId visit-act 로 남고 결과별 만족도는 balance.json 의 visitAct 이다.
+
+## 2026-12-31 첫 번째 변경
+
+세션 131을 마쳤다. 세션 130 테스트 피드백을 반영했다. 가이드 진행의 다음 카드는 대화 옆 화살표(guide-next)이고 날짜 연출(ChapterCue 의 solid) 동안 뒤 장면을 그리지 않는다. 손님은 장소에 한 번 걸어 들어와 멈춘다. 손님 찾아가기 행인은 곧장, 대각선, 곡선, 고정 건물 넷이다(balance.json 의 stick.steer). 최종 제안서 반응은 단계에 들어가면 바로 보인다. 손님 반응 대사 윤문은 폴리싱 항목으로 보류했다(.drafts/codex-polish-guest-lines-2026-12-31.md).

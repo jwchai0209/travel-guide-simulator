@@ -162,33 +162,36 @@ function ResultFx({ grade }: { grade: ResultGrade }) {
   )
 }
 
-// 장소에서 손님이 좌에서 우로 걷다가 가운데서 한 번 멈추고 다시 걷는다. 끝에 닿으면 반대로 같은 동작을 한다.
-// 위치는 left 전환으로 움직이고 걷는 동안만 걷기 칸을 넘긴다.
-const ROAM: { to: number; secs: number; left: boolean; stop: boolean }[] = [
-  { to: 50, secs: 2.2, left: false, stop: false },
-  { to: 50, secs: 1.2, left: false, stop: true },
-  { to: 84, secs: 1.8, left: false, stop: false },
-  { to: 50, secs: 1.8, left: true, stop: false },
-  { to: 50, secs: 1.2, left: true, stop: true },
-  { to: 16, secs: 1.8, left: true, stop: false },
-]
-function RoamingParty({ sheets, label }: { sheets: string[]; label: string }) {
-  const [i, setI] = useState(-1)
+// 장소에 들어서면 손님이 왼쪽에서 가운데까지 한 번 걸어와 멈춘다. 멈춘 뒤에는 그대로 서 있다(2026-12-30 피드백).
+const ROAM_IN_SECS = 2.2
+// 날짜 연출이 보이는 시간(밀리초)이다. ChapterCue 와 같다.
+const CUE_MS = 1400
+function RoamingParty({ sheets, label, hold = false }: { sheets: string[]; label: string; hold?: boolean }) {
+  // 0은 왼쪽 끝에 서 있는 첫 그림, 1은 걷는 중, 2는 가운데에 선 뒤이다. hold 이면 날짜 연출이 끝날 때까지 출발하지 않는다.
+  const [phase, setPhase] = useState(0)
   useEffect(() => {
-    // 첫 칸은 왼쪽 끝에 세운 뒤 다음 그림에서 출발해야 전환이 걸린다.
-    const id = window.setTimeout(() => setI((n) => (n + 1) % ROAM.length), i < 0 ? 60 : ROAM[i].secs * 1000)
+    if (hold || phase >= 2) return
+    const id = window.setTimeout(() => setPhase(phase + 1), phase === 0 ? 60 : ROAM_IN_SECS * 1000)
     return () => window.clearTimeout(id)
-  }, [i])
-  const ph = i < 0 ? { to: 16, secs: 0, left: false, stop: true } : ROAM[i]
+  }, [phase, hold])
+  const left = phase === 0 ? 16 : 50
   return (
-    <span className="guide-guest roam" style={{ '--party': sheets.length, left: `${ph.to}%`, transition: `left ${ph.secs}s linear` } as CSSProperties} role="img" aria-label={label}>
-      <Party sheets={sheets} anim="walk" paused={ph.stop} flip={ph.left} />
+    <span className="guide-guest roam" style={{ '--party': sheets.length, left: `${left}%`, transition: phase === 1 ? `left ${ROAM_IN_SECS}s linear` : 'none' } as CSSProperties} role="img" aria-label={label}>
+      <Party sheets={sheets} anim="walk" paused={phase !== 1} />
     </span>
   )
 }
 
 export default function GuideScreen({ guest, places, itinerary, bonus, seed, dialogue, onFinish }: Props) {
   const [day, setDay] = useState(0)
+  // 날짜 연출이 떠 있는 동안은 뒤 장면을 그리지 않는다. 연출이 끝난 뒤에 장면과 손님 걷기가 시작된다.
+  // 연출이 끝난 날이다. 지금 날과 다르면 연출 중이다.
+  const [cueDone, setCueDone] = useState(-1)
+  useEffect(() => {
+    const id = window.setTimeout(() => setCueDone(day), CUE_MS)
+    return () => window.clearTimeout(id)
+  }, [day])
+  const cueOn = cueDone !== day
   const [cursor, setCursor] = useState(0)
   const trust = trustOf(guest, dialogue, itinerary.days.length)
   const [rolled] = useState(() => withTrustChoices(rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)), trust))
@@ -320,15 +323,15 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   return (
     <main className="places guide">
       {/* 날짜가 넘어갈 때마다 [n일차] 임시 연출이 찍힌다. key 가 날짜라서 날이 바뀌면 새로 나타난다. */}
-      <ChapterCue key={`day-${day}`} label={t('ui.cue.day', { day: day + 1 })} />
+      {cueOn && <ChapterCue key={`day-${day}`} label={t('ui.cue.day', { day: day + 1 })} solid />}
       <Hud dayLabel={t('ui.hud.day_value', { day: day + 1 })} totalDays={itinerary.days.length} budget={budgetTotal(guest) - costTotal - sumOf('cost') + bonus.budget} budgetLimit={budgetTotal(guest)} stamina={stNow.end} staminaMax={guest.stamina} budgetFloat={budgetFloat} />
       {resultFx && <ResultFx key={resultFx.key} grade={resultFx.grade} />}
       <section className="guide-art" aria-label={t('ui.guide.art_label')}>
-        {mapWalk && card ? (
+        {cueOn ? null : mapWalk && card ? (
           <GuideMapWalk key={`mw-${day}-${cursor}`} fromId={card.step.fromId ?? ''} toId={card.step.toId ?? ''} party={guest.sprites} vehicle={vehicleSheet} passerby={vehicle === 'walk' ? npcSheet('passerby', card.step.key) : null} />
         ) : (
           <>
-            {atAirport ? <GuideAirportMap /> : place ? <PlaceArt place={place} playing kind={card?.step.kind === 'move' ? 'moving' : 'fixed'} /> : done && dayLodgingArt ? <MotionImg src={dayLodgingArt} className="place-loop" /> : <span className="guide-art-empty">{done ? t('ui.guide.day_done') : t('ui.guide.no_place')}</span>}
+            {atAirport ? <GuideAirportMap /> : place ? <PlaceArt place={place} playing kind={card?.step.kind === 'move' ? 'moving' : 'fixed'} /> : done && dayLodgingArt ? <MotionImg src={dayLodgingArt} className="place-loop" /> : <span className="guide-art-empty">{done ? t(lastDay ? 'ui.guide.all_done' : 'ui.guide.day_done') : t('ui.guide.no_place')}</span>}
             {card?.step.key === 'airport-pickup' && guest.sprites.length > 0 ? (
               <PickupParty key={`pk-${day}`} sheets={guest.sprites} label={guestLabel} />
             ) : (
@@ -412,6 +415,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
       <div className="guide-hud">
       {cards.length === 0 && <p>{t('ui.guide.no_places')}</p>}
       {card && (
+        <div className="guide-card-row">
         <article className={`guide-card ${card.event ? kindOf(card.event.tier) : card.talk ? card.talk.kind : card.step.kind}`} aria-live="polite">
           <p className="guide-card-count">{cursor + 1} / {cards.length}</p>
           {tipEcho && <p className="guide-echo" role="status">{t('ui.guide.tip_echo_line', { name: guest.name })}</p>}
@@ -445,10 +449,15 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
             </>
           )}
         </article>
+        {/* 다음 카드는 대화 상자 옆 화살표이다. 고를 것이 남았으면 눌리지 않는다. */}
+        <button type="button" className="guide-next" disabled={needChoice} aria-label={needChoice ? (card.photoKey ? t('minigame.guide.need_finish') : t('ui.guide.need_choice')) : t('ui.guide.next_card')} data-track="guide.next" onClick={next}>▶</button>
+        </div>
       )}
-      <Cta disabled={needChoice} onClick={next}>
-        {needChoice ? (card?.photoKey ? t('minigame.guide.need_finish') : t('ui.guide.need_choice')) : !done ? t('ui.guide.next_card') : lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
-      </Cta>
+      {done && (
+        <Cta onClick={next}>
+          {lastDay ? t('ui.guide.to_summary') : t('ui.guide.to_next_day', { day: day + 2 })}
+        </Cta>
+      )}
       </div>
     </main>
   )

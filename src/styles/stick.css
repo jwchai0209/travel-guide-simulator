@@ -117,3 +117,4 @@
 .trk-shutter small { font-size: 0.7rem; font-weight: 900; color: #fff; }
 .trk-shutter[data-ready='true'] { background: #2fa14f; animation: trk-ready 0.5s ease-in-out infinite alternate; }
 @keyframes trk-ready { from { transform: scale(1); } to { transform: scale(1.08); } }
+.steer-static { width: 24%; font-size: 3rem; text-align: center; line-height: 1; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.35)); }

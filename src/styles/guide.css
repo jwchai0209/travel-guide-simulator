@@ -177,3 +177,19 @@
 /* 장소에서 걸어 다니는 손님이다. 위치는 화면 코드가 left 전환으로 움직인다. */
 .guide-guest.roam { will-change: left; }
 @media (prefers-reduced-motion: reduce) { .guide-guest.roam { transition: none !important; left: 45% !important; } }
+/* 세션131. 다음 카드는 대화 상자 옆 화살표 단추이다. */
+.guide-card-row { display: flex; align-items: stretch; gap: 8px; }
+.guide-card-row .guide-card { flex: 1; min-width: 0; }
+.guide-next { flex: none; width: 56px; min-height: 56px; border-radius: 12px; font-size: 1.5rem; font-weight: 900; background: var(--led, #ffd166); color: var(--ink-deep, #102a36); border: 0; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); }
+.guide-next:disabled { opacity: 0.35; box-shadow: none; }
+/* 세션131. 가족과 커플은 그림이 살짝 겹치도록 붙여 세운다. 엔피씨와 마주 설 때 엄마가 가려지지 않게 한다. */
+.guide .guide-guest .party .sprite + .sprite { margin-left: -32%; }
+.guide .guide-guest .party .sprite { position: relative; z-index: var(--z, 10); }
+.guide .guide-guest.with-npc { right: 1%; }
+.guide .guide-talker { left: 1%; }
+/* 세션131. 대기 조절 단추는 누르는 동안 눌린 모양을 지킨다. */
+.act-hold { -webkit-touch-callout: none; -webkit-user-select: none; }
+.act-hold.held { transform: translateY(4px); box-shadow: none; filter: brightness(0.85); }
+/* 엔피씨와 마주 설 때는 엔피씨를 일행 뒤에 그려 일행이 가려지지 않게 한다. 엔피씨는 왼쪽 끝에 붙이고 조금 줄인다. */
+.guide .guide-talker { left: 0; z-index: 1; transform: scale(0.85); transform-origin: left bottom; }
+.guide .guide-guest.with-npc { z-index: 2; }
