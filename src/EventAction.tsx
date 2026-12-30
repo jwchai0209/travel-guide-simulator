@@ -71,6 +71,7 @@ function FindItems({ seed, k, onFinish }: { seed: number; k: FindKey; onFinish: 
   const items = useMemo(() => {
     const r = mulberry32(seed)
     const labels = t(`dialogue.event.act.${k}.items`).split('|')
+    // 문구 표의 앞쪽 rights 개가 정답이다. 정답을 앞에 두고 화면에서는 섞는다.
     const rights = Number(t(`dialogue.event.act.${k}.rights`))
     const list = labels.map((label, i) => ({ id: i, label, right: i < rights }))
     return shuffle(list, r)
@@ -104,7 +105,6 @@ function FindItems({ seed, k, onFinish }: { seed: number; k: FindKey; onFinish: 
   )
 }
 
-// 간식 두 조각을 접시 둘에 나눈다. 한 조각씩이면 좋은 결과이다.
 // 간식 자르기(코덱스 기획 .report/plan-snack-cut-2026-12-30.md). 칼이 간식 위를 초당 폭의 40%로 왕복한다.
 // 칼날이 표시와 겹칠 때 자르기를 누른다. 둘이면 가운데를 한 번, 셋 이상이면 왼쪽과 오른쪽 표시를 한 번씩 자른다.
 // 자를 때마다 표시와의 거리로 판정하고 가장 낮은 판정이 결과이다. 4 이내 좋음, 10 이내 무난, 그 밖은 나쁨이다(간식 폭 100 기준).

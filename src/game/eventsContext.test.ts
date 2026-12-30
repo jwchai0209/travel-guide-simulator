@@ -124,3 +124,16 @@ describe('이벤트 행동과 제보 이어가기', () => {
     expect((skip[nextKey] ?? []).some((e) => e.id.startsWith('tip-echo'))).toBe(false)
   })
 })
+
+describe('찾기 행동 정답 데이터', () => {
+  it('가격 검산은 가격표와 다른 줄만 정답이다', () => {
+    const rule = t('dialogue.event.act.price.rule')
+    const items = t('dialogue.event.act.price.items').split('|')
+    const rights = Number(t('dialogue.event.act.price.rights'))
+    items.forEach((item, i) => {
+      const [name, price] = item.split(' ')
+      const listed = rule.includes(`${name} ${price}`)
+      expect(i < rights, item).toBe(!listed)
+    })
+  })
+})

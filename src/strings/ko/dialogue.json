@@ -338,7 +338,7 @@
   "dialogue.event.act.phrase.rights": "1",
   "dialogue.event.act.price.title": "가격 검산",
   "dialogue.event.act.price.rule": "가격표와 다르게 적힌 영수증 줄을 고르세요. 가격표는 국수 5,000원, 어묵 3,000원, 주스 2,000원입니다.",
-  "dialogue.event.act.price.items": "국수 5,000원|어묵 3,500원|주스 2,000원",
+  "dialogue.event.act.price.items": "어묵 3,500원|국수 5,000원|주스 2,000원",
   "dialogue.event.act.price.rights": "1",
   "dialogue.event.act.lost.title": "분실물 찾기",
   "dialogue.event.act.lost.rule": "방금 앉았던 자리의 물건 중에서 손님의 휴대폰을 찾아 누르세요.",
