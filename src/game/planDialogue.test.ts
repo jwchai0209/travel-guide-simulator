@@ -3,7 +3,7 @@ import { balance } from '../data/balance'
 import { cities } from '../data/cities'
 import { createGuest, guestDefs } from '../data/guests'
 import { places as allPlaces } from '../data/places'
-import { TRUST_CHOICE_ID, rollItinerary, withTrustChoices } from './events'
+import { TRUST_CHOICE_ID, isTrustTarget, rollItinerary, withTrustChoices } from './events'
 import { createItinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 import { HIDDEN_ASK_DAY, HIDDEN_PICK_DAY, autoPicks, choicesFor, compileDialogue, cuesOf, gradeChoice, choiceOf, gradeCounts, hiddenAskable, hiddenPickId, idealPace, sceneOf, trustOf, yesterdayOf } from './planDialogue'
@@ -150,9 +150,13 @@ describe('신뢰', () => {
     const it = compileDialogue(base, autoPicks(base, g, places, 'best'), g, places)
     const rolled = rollItinerary(it, g, places, streamRng(77, STREAM.events))
     expect(withTrustChoices(rolled, balance.dialogue.unlockAt - 1)).toBe(rolled)
-    const high = withTrustChoices(rolled, balance.dialogue.unlockAt)
-    for (const list of Object.values(high)) for (const e of list) expect(e.choices.some((c) => c.id === TRUST_CHOICE_ID)).toBe(e.tier.startsWith('negative'))
-    expect(withTrustChoices(high, 99)).toEqual(high)
+    const high = withTrustChoices(rolled, balance.dialogue.unlockAt, it)
+    // 한 판에 한 번이고 만족도가 크게 떨어지는 부정 이벤트에만 붙는다.
+    const withTrust = Object.values(high).flat().filter((e) => e.choices.some((c) => c.id === TRUST_CHOICE_ID))
+    expect(withTrust.length).toBeLessThanOrEqual(1)
+    for (const e of withTrust) expect(isTrustTarget(e)).toBe(true)
+    expect(withTrust.length).toBe(Object.values(rolled).flat().some(isTrustTarget) ? 1 : 0)
+    expect(withTrustChoices(high, 99, it)).toEqual(high)
   })
   it('신뢰 1점마다 정산 팁이 늘고 수수료 상한은 넘지 않는다', () => {
     const g = guestFor(0, 10)

@@ -1,6 +1,6 @@
 import { balance } from '../data/balance'
 import type { Guest, Place } from '../data/types'
-import { autoMode, checkPlacement, dayBounds, dayLegs, isRentalDay, matchedTags, newPlacement, sortedPlacements, staminaTimeline } from './itinerary'
+import { OUT_OF_HOURS_PENALTY, autoMode, checkPlacement, dayBounds, dayLegs, isInBestHours, isRentalDay, matchedTags, newPlacement, sortedPlacements, staminaTimeline } from './itinerary'
 import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 
@@ -97,6 +97,8 @@ export interface SegmentOption {
   start: number
   travelMinutes: number
   fits: boolean
+  // 추천 시간 밖이라 붙는 만족도 감점이다. 추천 시간 안이면 0이다.
+  penalty: number
   match: number
 }
 export function segmentOptions(it: Itinerary, d: number, i: number, guest: Guest, places: Place[]): SegmentOption[] {
@@ -108,10 +110,11 @@ export function segmentOptions(it: Itinerary, d: number, i: number, guest: Guest
   for (const p of places) {
     const slot = slotIn(base, d, i, p, guest, places)
     if (!slot) continue
-    const h = slot.start / 60
     // 이동 시간은 실제로 넣었을 때 이 장소로 들어오는 구간의 시간이다. 숙소나 공항에서 오는 이동도 센다.
     const into = dayLegs(slot.it, d, places).find((l) => l.to?.placeId === p.id)
-    const common = { placeId: p.id, start: slot.start, travelMinutes: into?.minutes ?? 0, fits: h >= p.bestStartHour && h < p.bestEndHour, match: matchedTags(p, guest).length }
+    // 추천 시간 판정은 일정 감점과 같은 함수(isInBestHours)를 쓴다(DOT-PM-20261231-001). 추천 시간 밖이면 고르기 전에 감점을 알린다.
+    const fits = isInBestHours(newPlacement(p.id, slot.start, places), places)
+    const common = { placeId: p.id, start: slot.start, travelMinutes: into?.minutes ?? 0, fits, penalty: fits ? 0 : OUT_OF_HOURS_PENALTY, match: matchedTags(p, guest).length }
     const hungerCost = HUNGER[SEGMENTS[i].id] ?? 0
     const mealSeg = hungerCost > 0
     if (mealSeg && MEAL_CHOICE.includes(p.id)) {

@@ -181,6 +181,7 @@
 | dialogue.luggageStamina | 70 | 손님 체력이 이 값보다 낮거나 세 명 이상이면 첫날 숙소에 짐부터 맡기는 것이 어울린다 |
 | dialogue.tipPerTrust | 3000 | 신뢰 1점마다 정산 팁에 더하는 금액(원) |
 | dialogue.unlockAt | 4 | 신뢰가 이 값 이상이면 부정 이벤트에 손님이 믿고 따라 주는 선택지가 열린다 |
+| dialogue.trustLoss | 5 | 믿고 따라준다가 붙는 부정 이벤트의 기준. 기본 선택지 중 만족도가 이만큼 이상 떨어지는 것이 있어야 한다. 한 판에 한 번이다 |
 | dialogue.trustChoice.stamina | 2 | 손님이 믿고 따라 주는 선택지의 체력 변화 |
 | dialogue.trustChoice.satisfaction | 2 | 손님이 믿고 따라 주는 선택지의 만족도 변화 |
 | dialogue.trustChoice.cost | 0 | 손님이 믿고 따라 주는 선택지의 비용 변화 |
@@ -256,7 +257,9 @@
 | puzzle.cols | 4 | 조각 퍼즐의 열 수 |
 | puzzle.rows | 3 | 조각 퍼즐의 행 수 |
 | puzzle.secs | 30 | 조각 퍼즐 제한 시간(초) |
-| puzzle.refFadeEnd | 0.35 | 완성 사진이 다 사라지는 시점. 남은 시간 비율이다. 시작부터 이 시점까지 점점 흐려진다 |
+| puzzle.refSharpSecs | 4 | 완성 사진이 선명하게 보이는 처음 시간(초) |
+| puzzle.refBlurSecs | 16 | 그 뒤 완성 사진이 흐려지는 시간(초). 다 흐려진 뒤에는 윤곽만 남는다 |
+| puzzle.refBlurMax | 0.05 | 가장 흐린 정도. 완성 사진 폭에 대한 흐림 반경 비율이다 |
 | puzzle.foundShare | 0.6 | 점수에서 제자리 조각이 차지하는 비율. 나머지는 모두 맞췄을 때 남은 시간으로 받는다 |
 | puzzle.maxFixed | 1 | 섞은 직후 제자리에 있어도 되는 조각의 최대 수 |
 

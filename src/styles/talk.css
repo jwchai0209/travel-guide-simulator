@@ -165,3 +165,7 @@
 .tdlg-back li { margin: 2px 0; }
 @keyframes tdlg-rise { from { transform: translateY(4px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tdlg-bubble, .tdlg-next { animation: none; } }
+/* 세션134. 선호 단서 대조. 손님 말 한 줄과 보기 설명을 맞춰 본다. */
+.quiz-clue { margin: 4px 0 6px; padding: 6px 10px; border-radius: 10px; background: #fffaf0; color: var(--ink); font-weight: 800; }
+.quiz-opt { display: grid; gap: 2px; text-align: left; }
+.quiz-desc { font-weight: 600; font-size: 0.8rem; opacity: 0.8; }

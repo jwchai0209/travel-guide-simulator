@@ -8,7 +8,7 @@ import { highlightGame, highlightOf } from './game/highlight'
 import { playSeed } from './game/stickGames'
 import { kindOf, tierName } from './data/events'
 import type { EventChoice, GameEvent } from './data/events'
-import { eventKey, rollItinerary, withTrustChoices } from './game/events'
+import { TRUST_CHOICE_ID, eventKey, rollItinerary, withTrustChoices } from './game/events'
 import { trustOf } from './game/planDialogue'
 import type { MiniEnd } from './game/playLog'
 import type { DialoguePick } from './game/planDialogue'
@@ -133,10 +133,11 @@ function PickupParty({ sheets, label }: { sheets: string[]; label: string }) {
 }
 
 // 이벤트 결과의 등급이다. 정답과 평범과 오답에 맞는 연출을 띄운다. 수치는 글자로 보이지 않는다.
-type ResultGrade = 'good' | 'ok' | 'bad'
+// trust 는 믿고 따라준다를 골랐을 때의 도장 연출이다.
+type ResultGrade = 'good' | 'ok' | 'bad' | 'trust'
 const ACTION_GRADE: Record<string, ResultGrade> = { good: 'good', ok: 'ok', bad: 'bad' }
-const RESULT_KEY: Record<ResultGrade, string> = { good: 'ui.guide.result_good', ok: 'ui.guide.result_ok', bad: 'ui.guide.result_bad' }
-const VISIT_REACT_KEY: Record<ResultGrade, string> = { good: 'ui.guide.visit_act_good', ok: 'ui.guide.visit_act_ok', bad: 'ui.guide.visit_act_bad' }
+const RESULT_KEY: Record<ResultGrade, string> = { good: 'ui.guide.result_good', ok: 'ui.guide.result_ok', bad: 'ui.guide.result_bad', trust: 'ui.guide.result_trust' }
+const VISIT_REACT_KEY: Record<Exclude<ResultGrade, 'trust'>, string> = { good: 'ui.guide.visit_act_good', ok: 'ui.guide.visit_act_ok', bad: 'ui.guide.visit_act_bad' }
 // 선택지의 등급은 같은 이벤트의 다른 선택지와 비교해 정한다. 만족도와 체력이 높고 비용이 적을수록 좋다.
 const choiceValue = (c: EventChoice) => c.satisfaction + c.stamina * 0.5 - c.cost / 5000
 function gradeOfChoice(ev: GameEvent, c: EventChoice): ResultGrade {
@@ -194,14 +195,14 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const cueOn = cueDone !== day
   const [cursor, setCursor] = useState(0)
   const trust = trustOf(guest, dialogue, itinerary.days.length)
-  const [rolled] = useState(() => withTrustChoices(rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)), trust))
+  const [rolled] = useState(() => withTrustChoices(rollItinerary(itinerary, guest, places, streamRng(seed, STREAM.events)), trust, itinerary))
   // 선택 기록. 키는 이벤트 카드 키이고 값은 선택지 id이다.
   const [chosen, setChosen] = useState<Record<string, string>>({})
   // 이벤트를 고른 뒤 잠깐 뜨는 결과 연출과 예산 칩 위 변화 글자이다.
   const [resultFx, setResultFx] = useState<{ key: string; grade: ResultGrade } | null>(null)
   const [budgetFloat, setBudgetFloat] = useState<{ key: string; text: string } | null>(null)
   const showResult = (ev: GameEvent, key: string, c: EventChoice, grade?: ResultGrade) => {
-    setResultFx({ key, grade: grade ?? gradeOfChoice(ev, c) })
+    setResultFx({ key, grade: c.id === TRUST_CHOICE_ID ? 'trust' : grade ?? gradeOfChoice(ev, c) })
     if (c.cost !== 0) setBudgetFloat({ key, text: `${c.cost > 0 ? '-' : '+'}${formatWon(Math.abs(c.cost))}` })
   }
   // 미니게임 기록. 값은 평균 점수이고 건너뛰면 null이다.
@@ -402,10 +403,13 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                   />
                 ) : (
                   <div className="guide-choices" role="group" aria-label={t('ui.guide.choices_label')}>
+                    {card.event.choices.some((c) => c.id === TRUST_CHOICE_ID) && <p className="trust-call" role="status">{t('ui.guide.trust_call', { name: guest.name })}</p>}
                     {card.event.choices.map((c) => (
-                      <Choice key={c.id} track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey || !card.event) return; playLog.recordEventPick({ day, eventId: card.event.id, choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }); showResult(card.event, card.eventKey, c) }}>
-                        {c.label}
+                      <div key={c.id} className={c.id === TRUST_CHOICE_ID ? 'trust-ult' : undefined}>
+                      <Choice track={`choice.${card.event?.id}.${c.id}`} onClick={() => { if (!card.eventKey || !card.event) return; playLog.recordEventPick({ day, eventId: card.event.id, choiceId: c.id, stamina: c.stamina, satisfaction: c.satisfaction, cost: c.cost }); setChosen({ ...chosen, [card.eventKey]: c.id }); showResult(card.event, card.eventKey, c) }}>
+                        {c.label}{c.id === TRUST_CHOICE_ID ? ` ${t('ui.guide.trust_once')}` : ''}
                       </Choice>
+                      </div>
                     ))}
                   </div>
                 )}

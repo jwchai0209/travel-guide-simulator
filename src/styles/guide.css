@@ -199,3 +199,12 @@
 .act-cake-mark { position: absolute; top: 12px; bottom: 0; width: 6px; margin-left: -3px; background: rgba(255, 209, 102, 0.9); }
 .act-cake-cut { position: absolute; top: 18px; bottom: 6px; width: 2px; margin-left: -1px; background: #5a2a1a; }
 .act-knife { position: absolute; top: -2px; transform: translateX(-50%) rotate(-90deg); font-size: 1.8rem; pointer-events: none; }
+/* 세션134. 믿고 따라준다. 손님이 먼저 말을 걸고 금빛 테두리가 선택지를 돈다. 고르면 동행 확정 도장이 찍힌다. */
+.trust-call { margin: 0 0 4px; padding: 4px 10px; border-radius: 999px; background: #fff3c4; color: #6b4a00; font-weight: 900; text-align: center; animation: result-pop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.trust-ult { position: relative; border-radius: 12px; padding: 3px; background: conic-gradient(from var(--trust-a, 0deg), #ffd166, #fff6d5, #e8a317, #ffd166); animation: trust-spin 1.2s linear infinite; }
+.trust-ult .choice { background: #fffaf0; }
+@property --trust-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes trust-spin { to { --trust-a: 360deg; } }
+.result-fx[data-grade='trust'] { box-shadow: inset 0 0 50px 12px rgba(255, 209, 102, 0.85); }
+.result-fx[data-grade='trust'] strong { background: #b8860b; border: 4px solid #fff3c4; transform: rotate(-6deg); animation: chapter-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@media (prefers-reduced-motion: reduce) { .trust-ult, .trust-call { animation: none; } }

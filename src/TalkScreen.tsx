@@ -214,12 +214,15 @@ export default function TalkScreen({ guest, initialAsked = [], onChange, onExit,
             return (
               <fieldset key={tag} className="quiz" aria-label={t('ui.talk.quiz_q', { tag: tagLabel(tag) })}>
                 <legend>{t('ui.talk.quiz_q', { tag: tagLabel(tag) })}</legend>
+                {/* 손님이 원하는 곳의 특징을 바꿔 말한다. 보기 설명과 맞춰 본다. */}
+                <p className="quiz-clue">{t('ui.talk.quiz_clue', { name: guest.name, line: t(`dialogue.quiz.clue.${guest.prefPlaces[tag]}`) })}</p>
                 <div className="quiz-options">
                   {quizOptions(guest, tag, places).map((id) => {
                     const p = places.find((x) => x.id === id)
                     return (
                       <button key={id} type="button" className={`quiz-opt ${picked === id ? (right ? 'right' : 'wrong') : ''}`} disabled={picked !== undefined} data-track={`talk.quiz.${tag}`} onClick={() => setQuiz({ ...quiz, [tag]: id })}>
                         <span aria-hidden="true">{p?.icon}</span> {p?.name.replace(/^미항 /, '')}
+                        <small className="quiz-desc">{t(`dialogue.quiz.desc.${id}`)}</small>
                       </button>
                     )
                   })}

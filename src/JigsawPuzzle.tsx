@@ -19,10 +19,21 @@ const rectOf = (i: number) => {
   return cellRect(c, r)
 }
 
-// 완성 사진의 불투명도이다. 시작에 1이고 남은 시간이 refFadeEnd 비율에 닿으면 0이다.
-const refOpacity = (left: number): number => {
-  const end = balance.puzzle.refFadeEnd
-  return Math.max(0, Math.min(1, (left / PUZZLE_SECS - end) / (1 - end)))
+// 완성 사진의 흐림 비율이다(코덱스 .report/plan-play-fx-2026-12-30.md). 처음 4초는 선명하고 16초 동안 흐려진 뒤 윤곽만 남는다.
+// 0은 선명이고 1은 가장 흐림이다. 흐림 반경은 사진 폭의 refBlurMax 배이다.
+const refBlur = (left: number): number => {
+  const { refSharpSecs, refBlurSecs } = balance.puzzle
+  const elapsed = PUZZLE_SECS - left
+  return Math.max(0, Math.min(1, (elapsed - refSharpSecs) / refBlurSecs))
+}
+
+// 교환 애니메이션의 출발 자리이다. 상대 칸에서 내 칸까지의 거리를 조각 크기 단위로 준다.
+function swapOffset(swap: { a: number; b: number } | null, at: number): CSSProperties {
+  if (!swap || (swap.a !== at && swap.b !== at)) return {}
+  const from = swap.a === at ? swap.b : swap.a
+  const dx = (from % PUZZLE_COLS) - (at % PUZZLE_COLS)
+  const dy = Math.floor(from / PUZZLE_COLS) - Math.floor(at / PUZZLE_COLS)
+  return { '--fx': `${dx * 100}%`, '--fy': `${dy * 100}%` } as CSSProperties
 }
 
 // 조각 하나의 배경 위치이다. 컨테이너 폭(cqw) 기준으로 계산해 어떤 크기에서도 같은 그림이 잘린다.
@@ -39,7 +50,7 @@ function pieceStyle(q: ReturnType<typeof rectOf>, piece: number): CSSProperties 
   }
 }
 
-// 조각 퍼즐. 흩어진 열두 조각을 두 번 눌러 자리를 바꿔 그림을 맞춘다. 위의 작은 그림이 완성 모습이고 시간이 갈수록 흐려진다.
+// 조각 퍼즐. 흩어진 열두 조각을 두 번 눌러 자리를 바꿔 그림을 맞춘다. 위의 작은 그림이 완성 모습이고 4초 뒤부터 흐려져 윤곽만 남는다.
 export default function JigsawPuzzle({ rule }: Props) {
   const fx = useMiniFx()
   const nowOf = fx.now
@@ -48,6 +59,8 @@ export default function JigsawPuzzle({ rule }: Props) {
   const aspect = q.w / q.h
   const [perm, setPerm] = useState(() => shufflePerm())
   const [picked, setPicked] = useState<number | null>(null)
+  // 마지막 교환이다. 두 조각이 서로의 자리에서 출발해 엇갈리며 제자리로 온다(교환 A). 새로 맞은 칸은 모서리가 닫히듯 반짝인다.
+  const [swap, setSwap] = useState<{ a: number; b: number; key: number; landed: number[] } | null>(null)
   const [left, setLeft] = useState(PUZZLE_SECS)
   const start = useRef(-1)
   const solved = isSolved(perm)
@@ -75,6 +88,7 @@ export default function JigsawPuzzle({ rule }: Props) {
     if (picked === null) return setPicked(at)
     if (picked === at) return setPicked(null)
     const next = swapPieces(perm, picked, at)
+    setSwap({ a: picked, b: at, key: Date.now(), landed: [picked, at].filter((c) => next[c] === c && perm[c] !== c) })
     const gain = correctCount(next) - correctCount(perm)
     setPerm(next)
     setPicked(null)
@@ -87,15 +101,16 @@ export default function JigsawPuzzle({ rule }: Props) {
       <p className="mini-marks" aria-label={t('minigame.puzzle.progress_label')}>{t('minigame.puzzle.progress', { correct, total: PUZZLE_PIECES })}</p>
       <div className="mini-timer" aria-hidden="true"><span style={{ width: `${(left / PUZZLE_SECS) * 100}%` }} /></div>
       <div className="puzzle-ref" style={{ aspectRatio: `${aspect * (IMG_PX / IMG_PX)}` }} aria-label={t('minigame.puzzle.target_label')}>
-        <div className="puzzle-ref-img" style={{ ...pieceStyleFull(q), opacity: finished ? 1 : refOpacity(left) }} />
+        <div className="puzzle-ref-img" style={{ ...pieceStyleFull(q), filter: finished ? 'none' : `blur(${(refBlur(left) * balance.puzzle.refBlurMax * 100).toFixed(2)}cqw)` }} />
       </div>
       <div className="puzzle-board" role="group" aria-label={t('minigame.puzzle.board_label')} style={{ aspectRatio: `${aspect}`, gridTemplateColumns: `repeat(${PUZZLE_COLS}, 1fr)`, gridTemplateRows: `repeat(${PUZZLE_ROWS}, 1fr)` }}>
         {perm.map((piece, at) => (
           <button
             key={at}
             type="button"
-            className={`puzzle-piece ${picked === at ? 'picked' : ''} ${piece === at ? 'right' : ''}`}
-            style={pieceStyle(q, piece)}
+            className={`puzzle-piece ${picked === at ? 'picked' : ''} ${piece === at ? 'right' : ''} ${swap && (swap.a === at || swap.b === at) ? (swap.a === at ? 'swap-a' : 'swap-b') : ''} ${swap?.landed.includes(at) ? 'land' : ''}`}
+            style={{ ...pieceStyle(q, piece), ...swapOffset(swap, at) }}
+            onAnimationEnd={() => setSwap((cur) => (cur && (cur.a === at || cur.b === at) ? null : cur))}
             disabled={finished}
             aria-label={t('minigame.puzzle.piece_label', { n: at + 1 })}
             aria-pressed={picked === at}

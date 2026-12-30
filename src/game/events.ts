@@ -156,10 +156,27 @@ export const eventKey = (day: number, placeId: string) => `${day}-${placeId}`
 
 // 신뢰가 충분하면 부정 이벤트에 손님이 믿고 따라 주는 선택지가 하나 더 생긴다. 굴린 결과에 덧붙여서 저장과 재현이 같은 선택지를 본다.
 export const TRUST_CHOICE_ID = 'trust'
-export function withTrustChoices(rolled: Record<string, GameEvent[]>, trust: number): Record<string, GameEvent[]> {
+// 2026-12-31 바뀐 규칙이다(코덱스 .report/plan-play-fx-2026-12-30.md). 한 판에 한 번만 나온다.
+// 일정 순서로 부정 이벤트를 살펴 기본 선택지 중 만족도가 trustLoss 이상 떨어지는 것이 있는 첫 이벤트에만 붙인다. 행동 이벤트는 뺀다.
+// 일정을 주지 않으면 이벤트 키 순서(날짜, 장소 id)로 본다.
+export const isTrustTarget = (e: GameEvent): boolean =>
+  kindOf(e.tier) === 'negative' && !e.action && e.choices.some((c) => c.id !== TRUST_CHOICE_ID && c.satisfaction <= -balance.dialogue.trustLoss)
+export function withTrustChoices(rolled: Record<string, GameEvent[]>, trust: number, it?: Itinerary): Record<string, GameEvent[]> {
   if (trust < balance.dialogue.unlockAt) return rolled
+  if (Object.values(rolled).some((list) => list.some((e) => e.choices.some((c) => c.id === TRUST_CHOICE_ID)))) return rolled
   const extra = { id: TRUST_CHOICE_ID, label: t('dialogue.plan.trust_choice'), ...balance.dialogue.trustChoice }
-  return Object.fromEntries(
-    Object.entries(rolled).map(([k, list]) => [k, list.map((e) => (kindOf(e.tier) === 'negative' && !e.choices.some((c) => c.id === TRUST_CHOICE_ID) ? { ...e, choices: [...e.choices, extra] } : e))]),
-  )
+  const order = (k: string): [number, number] => {
+    const [d, ...rest] = k.split('-')
+    const day = Number(d)
+    const pid = rest.join('-')
+    const at = it?.days[day]?.placements.find((pl) => pl.placeId === pid)?.startMinute ?? 0
+    return [day, at]
+  }
+  const keys = Object.keys(rolled).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1] || a.localeCompare(b))
+  for (const k of keys) {
+    const idx = rolled[k].findIndex(isTrustTarget)
+    if (idx < 0) continue
+    return { ...rolled, [k]: rolled[k].map((e, i) => (i === idx ? { ...e, choices: [...e.choices, extra] } : e)) }
+  }
+  return rolled
 }

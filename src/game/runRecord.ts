@@ -18,8 +18,8 @@ import type { Settlement } from './settlement'
 
 // 한 판의 입력 기록이다. 시드와 플레이어의 입력만 담는다. 손님과 이벤트와 점수는 담지 않고 시드로 다시 만든다.
 // 같은 기록은 같은 점수를 낸다. 이 성질이 서버의 점수 검증과 변조 확인의 바탕이다.
-// 버전 2는 일정 상담 선택 값이 바뀐 기록이다. 버전 3은 이벤트 추첨이 하루 한 번과 맥락 조건으로 바뀐 기록이다. 버전 4는 이벤트 행동이 늘고 상담 제안이 장소 목록 안에서만 장소를 고르는 기록이다. 버전 5는 허기와 장소 행동 점수가 들어간 기록이다. 옛 기록은 점수를 다시 만들 수 없다.
-export const RUN_RECORD_VERSION = 5
+// 버전 2는 일정 상담 선택 값이 바뀐 기록이다. 버전 3은 이벤트 추첨이 하루 한 번과 맥락 조건으로 바뀐 기록이다. 버전 4는 이벤트 행동이 늘고 상담 제안이 장소 목록 안에서만 장소를 고르는 기록이다. 버전 5는 허기와 장소 행동 점수가 들어간 기록이다. 버전 6은 믿고 따라준다가 한 판에 한 번만 붙는 기록이다. 옛 기록은 점수를 다시 만들 수 없다.
+export const RUN_RECORD_VERSION = 6
 
 // 시드에서 갈라 쓰는 난수 수열의 이름이다. 서로의 뽑는 횟수에 영향을 받지 않는다.
 export const STREAM = { guest: 'guest', events: 'events', review: 'review', minigame: 'minigame' } as const
@@ -75,7 +75,7 @@ export function replayRun(input: RunInput): Replay | null {
   const places = allPlaces.filter((p) => p.cityId === city.id)
   const guest = pickGuest(undefined, input.round, streamRng(input.seed, STREAM.guest))
   const trust = trustOf(guest, input.dialogue, input.itinerary.days.length)
-  const rolled = withTrustChoices(rollItinerary(input.itinerary, guest, places, streamRng(input.seed, STREAM.events)), trust)
+  const rolled = withTrustChoices(rollItinerary(input.itinerary, guest, places, streamRng(input.seed, STREAM.events)), trust, input.itinerary)
   const out = applyRunEffects(rolled, input.itinerary, guest, input.bonus, input.picks, input.minis)
   const settlement = settle(input.itinerary, guest, city, places, out, streamRng(input.seed, STREAM.review), trust)
   return { guest, rolled, settlement }

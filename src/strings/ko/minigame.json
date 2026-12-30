@@ -5,7 +5,7 @@
   "minigame.shutter.rule_passerby": "촬영 영역에 지나가는 사람이 없을 때 찰칵을 누르세요. 사람이 있으면 실패입니다.",
   "minigame.shutter.rule_passing": "기차 중심이 촬영 사각형 안에 들어올 때 찰칵을 누르세요.",
   "minigame.puzzle.name": "조각 퍼즐",
-  "minigame.puzzle.rule": "흩어진 여덟 조각을 두 번씩 눌러 자리를 바꾸세요. 위의 작은 그림처럼 맞추면 됩니다.",
+  "minigame.puzzle.rule": "흩어진 열두 조각을 두 번씩 눌러 자리를 바꾸세요. 위의 작은 그림은 곧 흐려지니 먼저 잘 봐 두세요.",
   "minigame.run.name": "달리기",
   "minigame.run.rule": "좌우로 쓸어 줄을 바꿔 장애물을 피해 끝까지 가세요.",
   "minigame.sequence.name": "등불 순서 따라 하기",

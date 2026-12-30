@@ -73,10 +73,14 @@ export function hiddenClue(guest: Guest): { zoneId: string; tag: Tag } | null {
 // 단서가 나오는 질문인지 본다. n은 지금까지 물은 횟수(이번 질문 포함)이다.
 export const clueDue = (n: number): boolean => n === TALK_CLUE_AT
 
-// 선호 퀴즈의 보기 셋이다. 정답은 그 선호의 추천 장소이고 나머지 둘은 그 태그가 없는 장소이다. 같은 손님과 태그는 늘 같은 보기와 순서를 낸다.
+// 선호 퀴즈의 보기 셋이다. 정답은 그 선호의 추천 장소이다. 단서 대조 방식이라 나머지 둘도 같은 태그 장소에서 먼저 고른다(2026-12-31).
+// 손님은 정답 장소의 특징을 바꿔 말하고(dialogue.quiz.clue) 보기에는 장소 설명(dialogue.quiz.desc)이 붙는다. 같은 태그 장소가 모자라면 다른 장소로 채운다.
+// 같은 손님과 태그는 늘 같은 보기와 순서를 낸다.
 export function quizOptions(guest: Guest, tag: Tag, places: Place[]): string[] {
   const correct = guest.prefPlaces[tag]
   const order = (key: string) => (a: string, b: string) => hashSeed(`${guest.id}:${key}:${a}`) - hashSeed(`${guest.id}:${key}:${b}`)
-  const decoys = places.filter((p) => p.id !== correct && !p.tags.includes(tag)).map((p) => p.id).sort(order(`d:${tag}`)).slice(0, 2)
+  const same = places.filter((p) => p.id !== correct && p.tags.includes(tag)).map((p) => p.id).sort(order(`d:${tag}`))
+  const other = places.filter((p) => p.id !== correct && !p.tags.includes(tag)).map((p) => p.id).sort(order(`d:${tag}`))
+  const decoys = [...same, ...other].slice(0, 2)
   return [correct, ...decoys].filter(Boolean).sort(order(`o:${tag}`))
 }

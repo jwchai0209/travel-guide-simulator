@@ -118,3 +118,54 @@ describe('장소 행동 점수', () => {
     expect(sat('weird')).toBe(0)
   })
 })
+
+describe('추천 시간 판정 일치 (DOT-PM-20261231-001)', () => {
+  it('정상 오전과 18시와 일반 장소 비추천 시간과 휴식과 이른 출발', async () => {
+    const { OUT_OF_HOURS_PENALTY, isInBestHours, newPlacement, createItinerary: make, dayBounds } = await import('./itinerary')
+    const pl = (id: string, h: number) => newPlacement(id, h * 60, places)
+    // 정상 오전: 새벽 어시장 투어는 새벽부터 오전 끝까지 추천이다.
+    expect(isInBestHours(pl('dawn-fish-tour', 6), places)).toBe(true)
+    expect(isInBestHours(pl('dawn-fish-tour', 10.5), places)).toBe(true)
+    // 18시: 추천 시간 밖이다.
+    expect(isInBestHours(pl('dawn-fish-tour', 18), places)).toBe(false)
+    // 일반 장소 비추천 시간: 등대 전망대를 오전에 둔다.
+    expect(isInBestHours(pl('lighthouse', 9), places)).toBe(false)
+    // 구간 카드의 fits 와 penalty 는 일정 판정과 같다.
+    const g = guestFor(3, 11)
+    const base = make()
+    const it = compileDialogue(base, autoPicks(base, g, places, 'best'), g, places)
+    let checked = 0
+    for (let d = 0; d < it.days.length; d++) {
+      for (let i = 0; i < SEGMENTS.length; i++) {
+        for (const o of segmentOptions(it, d, i, g, places)) {
+          const best = isInBestHours(pl(o.placeId, o.start / 60), places)
+          expect(o.fits, `${d} ${i} ${o.placeId}`).toBe(best)
+          expect(o.penalty).toBe(best ? 0 : OUT_OF_HOURS_PENALTY)
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(20)
+    // 휴식: 쉬어 가기를 고르면 그 구간에 장소가 없어 감점도 없다.
+    const picks = autoPicks(base, g, places, 'best')
+    const rested = compileDialogue(base, withSegPick(picks, 1, 3, null), g, places)
+    expect(segmentsOf(rested, 1)[3].placeIds).toHaveLength(0)
+    // 이른 출발: 마지막 날 해산 뒤의 구간은 닫혀 후보가 없다.
+    const last = it.days.length - 1
+    const b = dayBounds(it, last)
+    for (let i = 0; i < SEGMENTS.length; i++) {
+      if (SEGMENTS[i].from * 60 >= b.to) expect(segmentOptions(it, last, i, g, places)).toHaveLength(0)
+    }
+  })
+  it('저녁 구간의 새벽 어시장 투어 카드는 감점 안내 대상이다', () => {
+    const def = guestDefs.find((d) => d.id === 'solo-m')!
+    const g = createGuest(def, 1, streamRng(1, STREAM.guest))
+    const base = createItinerary()
+    const it = compileDialogue(base, autoPicks(base, g, places, 'best'), g, places)
+    const card = segmentOptions(it, 2, 3, g, places).find((o) => o.placeId === 'dawn-fish-tour')
+    if (card) {
+      expect(card.fits).toBe(false)
+      expect(card.penalty).toBeGreaterThan(0)
+    }
+  })
+})

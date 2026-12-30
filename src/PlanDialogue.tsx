@@ -7,7 +7,7 @@ import { sortedPlacements } from './game/itinerary'
 import { HIDDEN_ASK_DAY, HIDDEN_PICK_DAY, pickDayOf, withSegPick, choiceLabel, choiceOf, choicesFor, compileDialogue, cuesOf, hiddenAskable, hiddenPickId, hiddenPickOf, sceneOf, trustOf, yesterdayOf } from './game/planDialogue'
 import { hiddenClue } from './game/talk'
 import { SEGMENTS, segmentOptions, segmentsOf } from './game/daySegments'
-import { formatMinute } from './game/itinerary'
+import { formatMinute, isInBestHours } from './game/itinerary'
 import { zoneName } from './data/zones'
 import { tagLabel } from './data/tags'
 import { dialogueArt, portraitArt } from './data/dialogueArt'
@@ -47,6 +47,8 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
   const iconOf = (id: string) => places.find((p) => p.id === id)?.icon ?? ''
   const tagsOf = (id: string) => places.find((p) => p.id === id)?.tags ?? []
   const compiled = useMemo(() => compileDialogue(itinerary, picks, guest, places), [itinerary, picks, guest, places])
+  // 놓인 장소가 추천 시간 밖인지 본다. 구간 칸에 ⏰ 를 붙인다.
+  const offHours = (id: string) => { const pl = compiled.days[view]?.placements.find((x) => x.placeId === id); return !!pl && !isInBestHours(pl, places) }
   // 고르는 장면은 어제 확정된 일정으로 정한다. 이미 고른 날은 선택 값의 형식으로 되살린다.
   const scene = useMemo(() => sceneOf(view, days, guest, yesterdayOf(compiled, view - 1, places)), [view, days, guest, compiled, places])
   const apply = (next: DialoguePick[]) => onPicks(next, compileDialogue(itinerary, next, guest, places))
@@ -139,7 +141,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
                   <div key={sg.id} className={`pd-seg ${cell?.open ? '' : 'closed'} ${segOpen === i ? 'on' : ''}`}>
                     <button type="button" className="pd-seg-row" disabled={!cell?.open || locked} aria-expanded={segOpen === i} data-track={`plandialogue.seg.${view}.${i}`} onClick={() => { setSegOpen(segOpen === i ? null : i); setSegAll(false) }}>
                       <span className="pd-seg-name">{t(SEG_KEY[sg.id] ?? sg.id)}</span>
-                      <span className="pd-seg-place">{!cell?.open ? t('dialogue.plan.seg_closed') : ids.length === 0 ? t('dialogue.plan.seg_rest') : ids.map((id) => `${iconOf(id)} ${nameOf(id)}${id === pick.highlight ? ' ⭐' : ''}`).join(', ')}</span>
+                      <span className="pd-seg-place">{!cell?.open ? t('dialogue.plan.seg_closed') : ids.length === 0 ? t('dialogue.plan.seg_rest') : ids.map((id) => `${iconOf(id)} ${nameOf(id)}${id === pick.highlight ? ' ⭐' : ''}${offHours(id) ? ' ⏰' : ''}`).join(', ')}</span>
                     </button>
                     {segOpen === i && (
                       <div className="pd-seg-pick">
@@ -151,6 +153,7 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
                               {/* 손님 취향과 겹치는 태그를 수첩 아이콘으로 보인다. */}
                               {tagsOf(o.placeId).filter((tag) => guest.preferredTags.includes(tag)).map((tag) => (dialogueArt(`notebook/${tag}`) ? <img key={tag} className="pd-like-icon" src={dialogueArt(`notebook/${tag}`)} alt={t('dialogue.plan.seg_like')} title={tagLabel(tag)} /> : null))}
                             </small>
+                            {!o.fits && <small className="pd-seg-hunger">{t('dialogue.plan.seg_offhours', { penalty: o.penalty })}</small>}
                             {o.hunger > 0 && <small className="pd-seg-hunger">{t(sg.id === 'lunch' ? 'dialogue.plan.seg_hunger_lunch' : 'dialogue.plan.seg_hunger_dinner', { hunger: o.hunger })}</small>}
                           </button>
                         ))}

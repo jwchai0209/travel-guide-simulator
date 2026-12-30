@@ -44,3 +44,29 @@ describe('간식 자르기와 새 행동', () => {
     expect(visitActionOf('old-town-cafe-street', null, 3)).toBe('snack')
   })
 })
+
+describe('선호 단서 대조', () => {
+  it('보기 셋은 같은 태그 장소를 먼저 쓰고 모든 장소에 설명과 손님 단서가 있다', async () => {
+    const { quizOptions } = await import('./talk')
+    const { createGuest, guestDefs } = await import('../data/guests')
+    const { streamRng } = await import('./rng')
+    const { STREAM } = await import('./runRecord')
+    const { t } = await import('../strings')
+    const mihang = places.filter((p) => p.cityId === 'mihang')
+    for (const p of mihang) {
+      expect(t(`dialogue.quiz.desc.${p.id}`)).not.toBe(`dialogue.quiz.desc.${p.id}`)
+      expect(t(`dialogue.quiz.clue.${p.id}`)).not.toBe(`dialogue.quiz.clue.${p.id}`)
+    }
+    for (let s = 1; s <= 30; s++) {
+      const g = createGuest(guestDefs[s % guestDefs.length], 1, streamRng(s, STREAM.guest))
+      for (const tag of g.preferredTags) {
+        const opts = quizOptions(g, tag, mihang)
+        expect(opts).toContain(g.prefPlaces[tag])
+        expect(new Set(opts).size).toBe(opts.length)
+        const sameCount = mihang.filter((p) => p.tags.includes(tag) && p.id !== g.prefPlaces[tag]).length
+        const decoySame = opts.filter((id) => id !== g.prefPlaces[tag] && mihang.find((p) => p.id === id)!.tags.includes(tag)).length
+        expect(decoySame).toBe(Math.min(2, sameCount))
+      }
+    }
+  })
+})
