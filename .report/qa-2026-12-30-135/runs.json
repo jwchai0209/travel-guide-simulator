@@ -1,0 +1,899 @@
+[
+  {
+    "durationMs": 297187,
+    "plan": {
+      "nights": 3,
+      "placeCount": 7,
+      "perDay": [
+        1,
+        4,
+        2,
+        0
+      ]
+    },
+    "eventPicks": [
+      {
+        "day": 0,
+        "eventId": "act-detour",
+        "choiceId": "c1",
+        "stamina": 0,
+        "satisfaction": 1,
+        "cost": 0
+      },
+      {
+        "day": 1,
+        "eventId": "neu1-phone",
+        "choiceId": "c2",
+        "stamina": 0,
+        "satisfaction": 1,
+        "cost": 0
+      },
+      {
+        "day": 2,
+        "eventId": "neg1-shoes",
+        "choiceId": "c1",
+        "stamina": -1,
+        "satisfaction": 0,
+        "cost": 3000
+      }
+    ],
+    "minigames": [
+      {
+        "day": 0,
+        "placeId": "night-sea-promenade",
+        "engine": "run.steer",
+        "score": 90,
+        "reason": "clear",
+        "ms": 13796
+      },
+      {
+        "day": 1,
+        "placeId": "lighthouse",
+        "engine": "balance",
+        "score": 14,
+        "reason": "partial",
+        "ms": 5405
+      },
+      {
+        "day": 2,
+        "placeId": "harbor-cruise",
+        "engine": "shutter.track",
+        "score": null,
+        "reason": "skip"
+      }
+    ],
+    "run": {
+      "v": 6,
+      "app": "0.0.0+c2ca24c",
+      "seed": 116610823,
+      "round": 1,
+      "cityId": "mihang",
+      "itinerary": {
+        "nights": 3,
+        "days": [
+          {
+            "placements": [
+              {
+                "placeId": "night-sea-promenade",
+                "startMinute": 1140,
+                "durationMinutes": 40,
+                "travelMode": "taxi"
+              }
+            ],
+            "picks": [
+              "night-sea-promenade"
+            ],
+            "returnMode": "taxi",
+            "highlight": "night-sea-promenade"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "fishing-village-walk",
+                "startMinute": 480,
+                "durationMinutes": 60,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "lighthouse",
+                "startMinute": 960,
+                "durationMinutes": 40,
+                "travelMode": "taxi"
+              },
+              {
+                "placeId": "seafood-street",
+                "startMinute": 660,
+                "durationMinutes": 60,
+                "travelMode": "walk"
+              },
+              {
+                "placeId": "night-market",
+                "startMinute": 1090,
+                "durationMinutes": 60,
+                "travelMode": "transit"
+              }
+            ],
+            "picks": [
+              "fishing-village-walk",
+              "lighthouse",
+              "seafood-street",
+              "night-market"
+            ],
+            "returnMode": "transit",
+            "highlight": "lighthouse"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "harbor-cruise",
+                "startMinute": 660,
+                "durationMinutes": 70,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "hill-view-cafe",
+                "startMinute": 900,
+                "durationMinutes": 40,
+                "travelMode": "taxi"
+              }
+            ],
+            "picks": [
+              "harbor-cruise",
+              "hill-view-cafe"
+            ],
+            "returnMode": "taxi",
+            "highlight": "harbor-cruise"
+          },
+          {
+            "placements": [],
+            "picks": []
+          }
+        ],
+        "stays": [
+          {
+            "typeId": "hotel",
+            "zoneId": "port",
+            "checkIn": 870,
+            "checkOut": 720
+          },
+          {
+            "typeId": "hotel",
+            "zoneId": "port",
+            "checkIn": null,
+            "checkOut": 720
+          },
+          {
+            "typeId": "hotel",
+            "zoneId": "port",
+            "checkIn": null,
+            "checkOut": 720
+          }
+        ],
+        "ticket": "B1",
+        "rentalPlan": "none"
+      },
+      "bonus": {
+        "stamina": 10,
+        "budget": 100000
+      },
+      "picks": [
+        {
+          "day": 0,
+          "placeId": "night-sea-promenade",
+          "eventId": "act-detour",
+          "choiceId": "c1"
+        },
+        {
+          "day": 1,
+          "placeId": "fishing-village-walk",
+          "eventId": "visit-act",
+          "choiceId": "good"
+        },
+        {
+          "day": 1,
+          "placeId": "seafood-street",
+          "eventId": "visit-act",
+          "choiceId": "bad"
+        },
+        {
+          "day": 1,
+          "placeId": "lighthouse",
+          "eventId": "neu1-phone",
+          "choiceId": "c2"
+        },
+        {
+          "day": 1,
+          "placeId": "night-market",
+          "eventId": "visit-act",
+          "choiceId": "bad"
+        },
+        {
+          "day": 2,
+          "placeId": "hill-view-cafe",
+          "eventId": "neg1-shoes",
+          "choiceId": "c1"
+        }
+      ],
+      "minis": [
+        {
+          "day": 0,
+          "placeId": "night-sea-promenade",
+          "score": 90
+        },
+        {
+          "day": 1,
+          "placeId": "lighthouse",
+          "score": 14
+        }
+      ],
+      "dialogue": [
+        {
+          "day": -1,
+          "choice": "quiz:nature"
+        },
+        {
+          "day": -1,
+          "choice": "quiz:food"
+        },
+        {
+          "day": 0,
+          "choice": "1.A",
+          "highlight": "night-sea-promenade"
+        },
+        {
+          "day": 1,
+          "choice": "2.B",
+          "highlight": "lighthouse"
+        },
+        {
+          "day": -3,
+          "choice": "seg:1:1:seafood-street"
+        },
+        {
+          "day": -3,
+          "choice": "seg:1:3:night-market"
+        },
+        {
+          "day": 2,
+          "choice": "3.A",
+          "highlight": "harbor-cruise"
+        },
+        {
+          "day": -3,
+          "choice": "seg:2:2:hill-view-cafe"
+        },
+        {
+          "day": 3,
+          "choice": "L.B"
+        }
+      ],
+      "result": {
+        "score": 86,
+        "grade": "A",
+        "fee": 72000
+      }
+    }
+  },
+  {
+    "durationMs": 217915,
+    "plan": {
+      "nights": 3,
+      "placeCount": 10,
+      "perDay": [
+        2,
+        3,
+        3,
+        2
+      ]
+    },
+    "eventPicks": [
+      {
+        "day": 0,
+        "eventId": "neg1-shoes",
+        "choiceId": "c2",
+        "stamina": -2,
+        "satisfaction": -1,
+        "cost": 0
+      },
+      {
+        "day": 1,
+        "eventId": "rare-scam",
+        "choiceId": "c1",
+        "stamina": -4,
+        "satisfaction": -4,
+        "cost": 0
+      },
+      {
+        "day": 2,
+        "eventId": "neu2-souvenir",
+        "choiceId": "c1",
+        "stamina": -1,
+        "satisfaction": 3,
+        "cost": 10000
+      },
+      {
+        "day": 3,
+        "eventId": "neu1-phone",
+        "choiceId": "c1",
+        "stamina": 0,
+        "satisfaction": 0,
+        "cost": 0
+      }
+    ],
+    "minigames": [
+      {
+        "day": 0,
+        "placeId": "lighthouse",
+        "engine": "run.steer",
+        "score": 73,
+        "reason": "clear",
+        "ms": 14986
+      },
+      {
+        "day": 2,
+        "placeId": "history-museum",
+        "engine": "shutter.track",
+        "score": 15,
+        "reason": "clear",
+        "ms": 20005
+      },
+      {
+        "day": 3,
+        "placeId": "beach-cafe",
+        "engine": "sequence",
+        "score": null,
+        "reason": "skip"
+      }
+    ],
+    "run": {
+      "v": 6,
+      "app": "0.0.0+c2ca24c",
+      "seed": 1687244119,
+      "round": 2,
+      "cityId": "mihang",
+      "itinerary": {
+        "nights": 3,
+        "days": [
+          {
+            "placements": [
+              {
+                "placeId": "lighthouse",
+                "startMinute": 960,
+                "durationMinutes": 40,
+                "travelMode": "taxi"
+              },
+              {
+                "placeId": "night-sea-promenade",
+                "startMinute": 1140,
+                "durationMinutes": 40,
+                "travelMode": "transit"
+              }
+            ],
+            "picks": [
+              "lighthouse",
+              "night-sea-promenade"
+            ],
+            "returnMode": "taxi",
+            "highlight": "lighthouse"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "fishing-village-walk",
+                "startMinute": 480,
+                "durationMinutes": 60,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "seafood-street",
+                "startMinute": 660,
+                "durationMinutes": 60,
+                "travelMode": "walk"
+              },
+              {
+                "placeId": "wave-beach-promenade",
+                "startMinute": 840,
+                "durationMinutes": 50,
+                "travelMode": "transit"
+              }
+            ],
+            "picks": [
+              "fishing-village-walk",
+              "seafood-street",
+              "wave-beach-promenade"
+            ],
+            "returnMode": "transit"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "history-museum",
+                "startMinute": 540,
+                "durationMinutes": 60,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "fish-market",
+                "startMinute": 720,
+                "durationMinutes": 60,
+                "travelMode": "taxi"
+              },
+              {
+                "placeId": "kids-ocean-center",
+                "startMinute": 860,
+                "durationMinutes": 70,
+                "travelMode": "transit"
+              }
+            ],
+            "picks": [
+              "history-museum",
+              "fish-market",
+              "kids-ocean-center"
+            ],
+            "returnMode": "transit",
+            "highlight": "history-museum"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "beach-cafe",
+                "startMinute": 540,
+                "durationMinutes": 40,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "traditional-market-food-alley",
+                "startMinute": 760,
+                "durationMinutes": 50,
+                "travelMode": "taxi"
+              }
+            ],
+            "picks": [
+              "beach-cafe",
+              "traditional-market-food-alley"
+            ],
+            "returnMode": "taxi",
+            "highlight": "beach-cafe"
+          }
+        ],
+        "stays": [
+          {
+            "typeId": "guesthouse",
+            "zoneId": "port",
+            "checkIn": 570,
+            "checkOut": 720
+          },
+          {
+            "typeId": "guesthouse",
+            "zoneId": "port",
+            "checkIn": null,
+            "checkOut": 720
+          },
+          {
+            "typeId": "guesthouse",
+            "zoneId": "port",
+            "checkIn": null,
+            "checkOut": 720
+          }
+        ],
+        "ticket": "E4",
+        "rentalPlan": "none"
+      },
+      "bonus": {
+        "stamina": 16,
+        "budget": 100000
+      },
+      "picks": [
+        {
+          "day": 0,
+          "placeId": "lighthouse",
+          "eventId": "neg1-shoes",
+          "choiceId": "c2"
+        },
+        {
+          "day": 0,
+          "placeId": "night-sea-promenade",
+          "eventId": "visit-act",
+          "choiceId": "bad"
+        },
+        {
+          "day": 1,
+          "placeId": "fishing-village-walk",
+          "eventId": "visit-act",
+          "choiceId": "good"
+        },
+        {
+          "day": 1,
+          "placeId": "seafood-street",
+          "eventId": "rare-scam",
+          "choiceId": "c1"
+        },
+        {
+          "day": 1,
+          "placeId": "wave-beach-promenade",
+          "eventId": "visit-act",
+          "choiceId": "good"
+        },
+        {
+          "day": 2,
+          "placeId": "fish-market",
+          "eventId": "visit-act",
+          "choiceId": "good"
+        },
+        {
+          "day": 2,
+          "placeId": "kids-ocean-center",
+          "eventId": "neu2-souvenir",
+          "choiceId": "c1"
+        },
+        {
+          "day": 3,
+          "placeId": "traditional-market-food-alley",
+          "eventId": "neu1-phone",
+          "choiceId": "c1"
+        }
+      ],
+      "minis": [
+        {
+          "day": 0,
+          "placeId": "lighthouse",
+          "score": 73
+        },
+        {
+          "day": 2,
+          "placeId": "history-museum",
+          "score": 15
+        }
+      ],
+      "dialogue": [
+        {
+          "day": 0,
+          "choice": "1.A",
+          "highlight": "lighthouse"
+        },
+        {
+          "day": 1,
+          "choice": "2.A",
+          "highlight": "wave-beach-promenade"
+        },
+        {
+          "day": -3,
+          "choice": "seg:1:1:seafood-street"
+        },
+        {
+          "day": -3,
+          "choice": "seg:1:2:wave-beach-promenade"
+        },
+        {
+          "day": 2,
+          "choice": "4.A",
+          "highlight": "history-museum"
+        },
+        {
+          "day": -3,
+          "choice": "seg:2:1:fish-market"
+        },
+        {
+          "day": -3,
+          "choice": "seg:2:2:kids-ocean-center"
+        },
+        {
+          "day": 3,
+          "choice": "L.B",
+          "highlight": "beach-cafe"
+        },
+        {
+          "day": -3,
+          "choice": "seg:3:1:traditional-market-food-alley"
+        }
+      ],
+      "result": {
+        "score": 87,
+        "grade": "A",
+        "fee": 93000
+      }
+    }
+  },
+  {
+    "durationMs": 206577,
+    "plan": {
+      "nights": 3,
+      "placeCount": 10,
+      "perDay": [
+        2,
+        4,
+        4,
+        0
+      ]
+    },
+    "eventPicks": [
+      {
+        "day": 0,
+        "eventId": "rare-pickpocket",
+        "choiceId": "c2",
+        "stamina": -5,
+        "satisfaction": -8,
+        "cost": 30000
+      },
+      {
+        "day": 1,
+        "eventId": "neu2-detour",
+        "choiceId": "c3",
+        "stamina": 0,
+        "satisfaction": 0,
+        "cost": 8000
+      },
+      {
+        "day": 2,
+        "eventId": "neu2-souvenir",
+        "choiceId": "c1",
+        "stamina": -1,
+        "satisfaction": 3,
+        "cost": 10000
+      }
+    ],
+    "minigames": [
+      {
+        "day": 0,
+        "placeId": "salt-warehouse-gallery",
+        "engine": "sequence",
+        "score": null,
+        "reason": "skip"
+      },
+      {
+        "day": 1,
+        "placeId": "coastal-bike-path",
+        "engine": "balance",
+        "score": 13,
+        "reason": "partial",
+        "ms": 5392
+      },
+      {
+        "day": 2,
+        "placeId": "history-museum",
+        "engine": "run.steer",
+        "score": 78,
+        "reason": "clear",
+        "ms": 14671
+      }
+    ],
+    "run": {
+      "v": 6,
+      "app": "0.0.0+c2ca24c",
+      "seed": 2835058511,
+      "round": 5,
+      "cityId": "mihang",
+      "itinerary": {
+        "nights": 3,
+        "days": [
+          {
+            "placements": [
+              {
+                "placeId": "salt-warehouse-gallery",
+                "startMinute": 860,
+                "durationMinutes": 40,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "old-town-alley-tour",
+                "startMinute": 920,
+                "durationMinutes": 50,
+                "travelMode": "walk"
+              }
+            ],
+            "picks": [
+              "salt-warehouse-gallery",
+              "old-town-alley-tour"
+            ],
+            "returnMode": "taxi",
+            "highlight": "salt-warehouse-gallery"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "coastal-bike-path",
+                "startMinute": 480,
+                "durationMinutes": 60,
+                "travelMode": "walk"
+              },
+              {
+                "placeId": "lighthouse",
+                "startMinute": 960,
+                "durationMinutes": 40,
+                "travelMode": "taxi"
+              },
+              {
+                "placeId": "seafood-street",
+                "startMinute": 660,
+                "durationMinutes": 60,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "dawn-fish-tour",
+                "startMinute": 1110,
+                "durationMinutes": 50,
+                "travelMode": "taxi"
+              }
+            ],
+            "picks": [
+              "coastal-bike-path",
+              "lighthouse",
+              "seafood-street",
+              "dawn-fish-tour"
+            ],
+            "returnMode": "transit",
+            "highlight": "coastal-bike-path"
+          },
+          {
+            "placements": [
+              {
+                "placeId": "history-museum",
+                "startMinute": 540,
+                "durationMinutes": 60,
+                "travelMode": "taxi"
+              },
+              {
+                "placeId": "fish-market",
+                "startMinute": 720,
+                "durationMinutes": 60,
+                "travelMode": "taxi"
+              },
+              {
+                "placeId": "yacht-pier",
+                "startMinute": 840,
+                "durationMinutes": 60,
+                "travelMode": "transit"
+              },
+              {
+                "placeId": "scenic-train",
+                "startMinute": 1080,
+                "durationMinutes": 50,
+                "travelMode": "taxi"
+              }
+            ],
+            "picks": [
+              "history-museum",
+              "fish-market",
+              "yacht-pier",
+              "scenic-train"
+            ],
+            "returnMode": "taxi",
+            "highlight": "history-museum"
+          },
+          {
+            "placements": [],
+            "picks": []
+          }
+        ],
+        "stays": [
+          {
+            "typeId": "resort",
+            "zoneId": "beach",
+            "checkIn": null,
+            "checkOut": 720
+          },
+          {
+            "typeId": "resort",
+            "zoneId": "beach",
+            "checkIn": null,
+            "checkOut": 720
+          },
+          {
+            "typeId": "resort",
+            "zoneId": "beach",
+            "checkIn": null,
+            "checkOut": 720
+          }
+        ],
+        "ticket": "B1",
+        "rentalPlan": "none"
+      },
+      "bonus": {
+        "stamina": 10,
+        "budget": 100000
+      },
+      "picks": [
+        {
+          "day": 0,
+          "placeId": "old-town-alley-tour",
+          "eventId": "rare-pickpocket",
+          "choiceId": "c2"
+        },
+        {
+          "day": 1,
+          "placeId": "seafood-street",
+          "eventId": "visit-act",
+          "choiceId": "bad"
+        },
+        {
+          "day": 1,
+          "placeId": "lighthouse",
+          "eventId": "visit-act",
+          "choiceId": "bad"
+        },
+        {
+          "day": 1,
+          "placeId": "dawn-fish-tour",
+          "eventId": "neu2-detour",
+          "choiceId": "c3"
+        },
+        {
+          "day": 2,
+          "placeId": "fish-market",
+          "eventId": "neu2-souvenir",
+          "choiceId": "c1"
+        },
+        {
+          "day": 2,
+          "placeId": "yacht-pier",
+          "eventId": "visit-act",
+          "choiceId": "good"
+        },
+        {
+          "day": 2,
+          "placeId": "scenic-train",
+          "eventId": "visit-act",
+          "choiceId": "ok"
+        }
+      ],
+      "minis": [
+        {
+          "day": 1,
+          "placeId": "coastal-bike-path",
+          "score": 13
+        },
+        {
+          "day": 2,
+          "placeId": "history-museum",
+          "score": 78
+        }
+      ],
+      "dialogue": [
+        {
+          "day": 0,
+          "choice": "1.C",
+          "highlight": "salt-warehouse-gallery"
+        },
+        {
+          "day": 1,
+          "choice": "2.B",
+          "highlight": "coastal-bike-path"
+        },
+        {
+          "day": -3,
+          "choice": "seg:1:1:seafood-street"
+        },
+        {
+          "day": -3,
+          "choice": "seg:1:3:dawn-fish-tour"
+        },
+        {
+          "day": 2,
+          "choice": "4.A",
+          "highlight": "history-museum"
+        },
+        {
+          "day": -3,
+          "choice": "seg:2:1:fish-market"
+        },
+        {
+          "day": -3,
+          "choice": "seg:2:2:yacht-pier"
+        },
+        {
+          "day": -3,
+          "choice": "seg:2:3:scenic-train"
+        },
+        {
+          "day": 3,
+          "choice": "L.C"
+        }
+      ],
+      "result": {
+        "score": 26,
+        "grade": "D",
+        "fee": 17000
+      }
+    }
+  }
+]
