@@ -12,14 +12,15 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .b{padding:1px 8px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}.b.완료{color:var(--ok)}.b.부분{color:var(--part)}.b.미완료{color:var(--bad)}
 </style></head><body><main>
 <h1>개발 현황 대시보드</h1>
-<div class="mute">보고서 172건. 마지막 보고서 날짜 2026-12-31. 생성 스크립트 scripts/build-dashboard.mjs</div>
+<div class="mute">보고서 173건. 마지막 보고서 날짜 2026-12-31. 생성 스크립트 scripts/build-dashboard.mjs</div>
 <div class="cards">
-<div class="card">세션 보고서<b>129</b></div>
-<div class="card">최신 세션<b>131</b>미분류</div>
-<div class="card">최신 세션 미해결<b>4</b></div>
+<div class="card">세션 보고서<b>130</b></div>
+<div class="card">최신 세션<b>132</b>미분류</div>
+<div class="card">최신 세션 미해결<b>2</b></div>
 <div class="card">작업 보고서<b>43</b></div>
 </div>
 <h2>최근 세션 15건</h2><div class="scroll"><table><tr><th>세션</th><th>날짜</th><th>분류</th><th>대조표 남은 항목</th><th>미해결</th><th>결론</th></tr>
+<tr><td><a href="../.report/%EC%84%B8%EC%85%98132_2026-12-31.md">132</a></td><td>2026-12-31</td><td><span class="b 미분류">미분류</span></td><td>0/7</td><td>2</td><td>공통 대화창(TalkDialog)을 만들고 일정 상담에 붙였다. 부분 완료이다. 사용자가 남은 작업을 모두 진행하라고 했다(2026-12-31). 기준은 코덱스 기획 .report/plan-talk-dialog-2026-12-30.md 이다. 다른 손님 대화 장면(가이드 진행의 엔피씨와 손님 말, 정산 후기)은 아직 기존 틀이다. 대화와 선호 확인 화면은 원래 한 줄씩 넘기는 방식이라 그대로...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%98131_2026-12-31.md">131</a></td><td>2026-12-31</td><td><span class="b 미분류">미분류</span></td><td>0/17</td><td>4</td><td>사용자의 세션 130 테스트 피드백(2026-12-30) 열여섯 항목 중 기획이 필요한 둘은 코덱스에 맡겼고 나머지 열넷을 고쳤다. 완료이다. 지시서 초안의 세션 131(오늘의 정식과 새 행동 셋)은 피드백을 먼저 반영하느라 뒤로 미뤘다. 사용자가 피드백을 포함해 진행하라고 했다. 단위 테스트 350개와 타입 검사와 린트와 검증과 빌드가 통과했다. 상담, 제안서, 가이드 진행 화면은 390x...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%98130_2026-12-30.md">130</a></td><td>2026-12-30</td><td><span class="b 미분류">미분류</span></td><td>0/5</td><td>3</td><td>장소 행동을 점수에 넣고 허기와 시장 식사, 구경 카드를 넣었다. 완료이다. 지시서는 .drafts/session129.md 의 세션 130 줄이다. 사용자가 승인했다(2026-12-30, 130세션까지 진행). 단위 테스트 349개와 타입 검사와 린트와 검증과 빌드가 통과했다. 점심과 저녁 구간 카드는 390x844 브라우저 화면으로 확인했다. 실기기는 확인하지 못했다.</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%98129_2026-12-30.md">129</a></td><td>2026-12-30</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>3</td><td>숙소 지도 버그 두 가지를 고쳤다. 하루 네 구간과 구간 장소 고르기를 시험판으로 넣었다. 완료이다. 지시서는 .drafts/session129.md 이다. 사용자가 승인했다(2026-12-30, 고고). 단위 테스트 346개와 타입 검사와 린트와 검증과 빌드가 통과했다. 상담 구간 고르기와 숙소 지도는 390x844 브라우저 화면으로 확인했다. 실기기는 확인하지 못했다.</td></tr>
@@ -34,7 +35,6 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <tr><td><a href="../.report/%EC%84%B8%EC%85%98120_2026-12-28.md">120</a></td><td>2026-12-28</td><td><span class="b 미분류">미분류</span></td><td>0/13</td><td>4</td><td>E1을 구현했다. 완료이다. 균형과 줄 감기와 추적 셔터와 연속 조향 네 종이 하이라이트 풀에 들어가 한 판에서 실행된다. 단위 테스트 324개와 타입 검사와 린트와 콘텐츠 검증과 일관성 검사와 빌드가 통과했다. 크롬에서 테스트 페이지로 네 종을 마우스로 끝까지 해 보았고 가이드 진행에서 하이라이트로 나오는 것도 확인했다. 폰 실기기와 사람의 손맛 비교는 아직 못 했다. 그 비교가 E1의 완...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%98119_2026-12-28.md">119</a></td><td>2026-12-28</td><td><span class="b 미분류">미분류</span></td><td>0/9</td><td>4</td><td>사용자 승인(2026-12-28, 세션 승인 사전 허가)에 따라 구현했다. 완료이다. 모든 날짜를 대화로 한다. 일정 편집은 보류했고 코드는 남겼다. 단위 테스트와 타입 검사와 린트와 콘텐츠 검증과 일관성 검사와 빌드가 통과했다. 크롬에서 항공권과 숙소 다음 일정 상담 네 날과 일정 확인과 출발과 가이드 진행의 하이라이트 네 번까지 눌러 보았다. 폰 실기기는 확인하지 못했다. 배포는 하지 않...</td></tr>
 <tr><td><a href="../.report/%EC%84%B8%EC%85%98118_2026-12-28.md">118</a></td><td>2026-12-28</td><td><span class="b 미분류">미분류</span></td><td>0/9</td><td>6</td><td>M3.13의 첫 세션을 마쳤다. 완료이다. 단위 테스트 284개와 타입 검사와 린트와 콘텐츠 검증과 일관성 검사와 빌드가 통과했다. 크롬에서 390x844와 330x740과 1280x800으로 일정 설계부터 가이드 진행의 하이라이트 네 번까지 눌러 보았다. 정산까지는 이번에 이어 보지 않았다. 폰 실기기는 확인하지 못했다. 배포는 하지 않았다.</td></tr>
-<tr><td><a href="../.report/%EC%84%B8%EC%85%98117_2026-12-28.md">117</a></td><td>2026-12-28</td><td><span class="b 미분류">미분류</span></td><td>0/4</td><td>3</td><td>사용자 승인(Claude Code Game Studios 분석의 1번에서 4번 전부)에 따라 일관성 검사 스크립트와 훅 3종을 넣었다. 완료이다. 게임 코드는 바뀌지 않았다. 배포는 하지 않았다. 훅은 입력을 흉내 내어 직접 돌려 보았다. 실제 Claude Code 세션에서 훅이 호출되는지는 다음 세션 시작에서 확인이 필요하다.</td></tr>
 </table></div>
 <h2>작업 보고서 최근 15건</h2><div class="scroll"><table><tr><th>보고서</th><th>날짜</th><th>분류</th><th>결론</th></tr>
 <tr><td><a href="../.report/plan-day-structure-2026-12-30.md">plan-day-structure-2026-12-30</a></td><td>2026-12-30</td><td><span class="b 미분류">미분류</span></td><td>하루를 오전, 점심, 오후, 저녁 네 구간으로 나눈다. 상담에서 손님과 고른 한 곳에 별을 붙이고 나머지 방문에는 짧은 행동을 하나씩 붙인다. 점심과 저녁에는 식사와 관광의 체력 차이를 선택 전에 보여 준다. 렌터카는 하루 전체의 이동을 바꾸는 선택으로 둔다.</td></tr>

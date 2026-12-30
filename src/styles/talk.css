@@ -144,3 +144,24 @@
 .quiz-opt:disabled { opacity: 1; color: var(--ink); }
 .quiz-opt:disabled:not(.right):not(.wrong) { opacity: 0.55; }
 .chapter-cue.solid { background: var(--sea-900, #0b2230); animation: none; }
+
+/* 세션132. 공통 대화창. 손님 그림 아래 말풍선에 한 줄씩 보이고 마지막 줄에서 선택지가 열린다. */
+.tdlg { display: grid; gap: 8px; }
+.tdlg-portrait { display: flex; justify-content: center; }
+.tdlg-portrait img { max-height: 160px; width: auto; object-fit: contain; }
+.tdlg-bubble { position: relative; padding: 10px 14px 6px; border-radius: 16px; background: rgba(253, 246, 233, 0.98); color: var(--ink); border: 3px solid #f5d98b; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); cursor: pointer; user-select: none; animation: tdlg-rise 0.1s ease-out both; }
+.tdlg[data-done='true'] .tdlg-bubble { cursor: default; }
+.tdlg-bubble::before { content: ''; position: absolute; top: -12px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom: 12px solid #f5d98b; }
+.tdlg-bubble[data-who='system'] { border-color: var(--paper-line, #c9b48a); background: #f3ead6; }
+.tdlg-bubble[data-who='system']::before { display: none; }
+.tdlg-name { display: inline-block; margin: 0 0 4px; padding: 1px 10px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 800; font-size: 0.8rem; }
+.tdlg-text { margin: 2px 0; font-size: 1rem; line-height: 1.4; font-weight: 700; }
+.tdlg-bubble[data-who='guide'] .tdlg-text { color: #1d3a8a; }
+.tdlg-foot { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 0.75rem; }
+.tdlg-count { opacity: 0.6; }
+.tdlg-backbtn { all: unset; cursor: pointer; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--paper-line, #c9b48a); font-weight: 700; }
+.tdlg-next { margin-left: auto; animation: tap-blink 1.2s ease-in-out infinite; }
+.tdlg-back { margin: 0; padding: 6px 10px 6px 26px; border-radius: 10px; background: rgba(255, 255, 255, 0.6); font-size: 0.85rem; color: var(--ink); }
+.tdlg-back li { margin: 2px 0; }
+@keyframes tdlg-rise { from { transform: translateY(4px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tdlg-bubble, .tdlg-next { animation: none; } }

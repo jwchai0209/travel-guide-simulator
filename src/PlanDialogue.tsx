@@ -10,7 +10,9 @@ import { SEGMENTS, segmentOptions, segmentsOf } from './game/daySegments'
 import { formatMinute } from './game/itinerary'
 import { zoneName } from './data/zones'
 import { tagLabel } from './data/tags'
-import { dialogueArt } from './data/dialogueArt'
+import { dialogueArt, portraitArt } from './data/dialogueArt'
+import TalkDialog from './ui/TalkDialog'
+import type { TalkLine } from './ui/TalkDialog'
 import type { DialoguePick } from './game/planDialogue'
 
 interface Props {
@@ -84,18 +86,25 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
       <h2 className="sub">{t('dialogue.plan.title')}</h2>
       <section className="pd-day current" aria-label={t('dialogue.plan.day_label', { day: view + 1 })}>
         <h3 className="pd-day-title">{t('dialogue.plan.day_label', { day: view + 1 })}</h3>
-        <Dialog speaker="system">{t(`dialogue.plan.intro_${scene.role}`, { name: guest.name, day: view + 1 })}</Dialog>
-        {cuesOf(guest, scene, view, seed).map((key) => (key.endsWith('.note') ? <Dialog key={key} speaker="system">{t('dialogue.plan.note_prefix', { note: t(key) })}</Dialog> : <Dialog key={key} speaker="guest" name={guest.name}>{t(key)}</Dialog>))}
-        {!pick || !choice ? (
-          <>
-            <p className="field-note">{t('dialogue.plan.pick_prompt')}</p>
+        {/* 상황 설명과 손님 단서를 공통 대화창으로 한 줄씩 보인다. 마지막 줄에서 제안 셋이 열린다. 이미 고른 날은 다 읽은 상태로 연다. */}
+        <TalkDialog
+          key={`${view}-${scene.id}`}
+          startAtEnd={!!pick && !!choice}
+          portrait={portraitArt(guest.id, pick && choice ? (choice.grade === 'right' ? 'happy' : choice.grade === 'wrong' ? 'sorry' : 'neutral') : 'neutral') ? <img src={portraitArt(guest.id, pick && choice ? (choice.grade === 'right' ? 'happy' : choice.grade === 'wrong' ? 'sorry' : 'neutral') : 'neutral')} alt="" draggable={false} /> : undefined}
+          lines={[
+            { who: 'system', text: t(`dialogue.plan.intro_${scene.role}`, { name: guest.name, day: view + 1 }) },
+            ...cuesOf(guest, scene, view, seed).map((key): TalkLine => (key.endsWith('.note') ? { who: 'system', text: t('dialogue.plan.note_prefix', { note: t(key) }) } : { who: 'guest', name: guest.name, text: t(key) })),
+          ]}
+        >
+          {(!pick || !choice) && (
             <div className="pd-choices" role="group" aria-label={t('dialogue.plan.pick_prompt')}>
               {choicesFor(guest, scene, view).map((c) => (
                 <Choice key={c.id} track={`plandialogue.${c.id}`} onClick={() => choose(c.id)}>{choiceLabel(scene, c)}</Choice>
               ))}
             </div>
-          </>
-        ) : (
+          )}
+        </TalkDialog>
+        {!pick || !choice ? null : (
           <>
             <Dialog speaker="system" name={t('dialogue.plan.guide_name')}>{choiceLabel(scene, choice)}</Dialog>
             {grade && <Dialog speaker="guest" name={guest.name}>{t(`dialogue.plan.react.${grade}`, { name: guest.name })}</Dialog>}
