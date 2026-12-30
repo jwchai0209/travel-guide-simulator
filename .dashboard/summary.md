@@ -1,6 +1,6 @@
 # 개발 현황 대시보드
 
-보고서 176건. 마지막 보고서 날짜는 2026-12-31이다.
+보고서 177건. 마지막 보고서 날짜는 2026-12-31이다.
 이 파일은 scripts/build-dashboard.mjs 가 생성한다. 손으로 고치지 않는다.
 
 ## 요약
@@ -8,7 +8,7 @@
 - 세션 보고서: 133건
 - 최신 세션: 135 (2026-12-31) 미분류
 - 최신 세션의 미해결 항목: 3건
-- 작업 보고서(Codex 등): 43건
+- 작업 보고서(Codex 등): 44건
 
 ## 최근 세션 15건
 
@@ -34,6 +34,7 @@
 
 | 보고서 | 날짜 | 분류 | 결론 |
 | --- | --- | --- | --- |
+| [polish-guest-lines-2026-12-31](../.report/polish-guest-lines-2026-12-31.md) | 2026-12-31 | 미분류 | 가족은 아이가 하는 행동으로, 커플은 두 사람이 합의하거나 엇갈리는 순간으로, 혼자 여행자는 자기만의 습관으로 취향을 말하게 했습니다. 히든 손님 중 수수께끼 손님은 사물에 빗대어 말하고 변덕 손님은 말을 고치되 마지막 선택을 분명히 밝혔습니다. 반복해서 보는 반응은 짧게 줄이고 후기에는 여행이 끝난 뒤의 장면을 담았습니다. |
 | [plan-day-structure-2026-12-30](../.report/plan-day-structure-2026-12-30.md) | 2026-12-30 | 미분류 | 하루를 오전, 점심, 오후, 저녁 네 구간으로 나눈다. 상담에서 손님과 고른 한 곳에 별을 붙이고 나머지 방문에는 짧은 행동을 하나씩 붙인다. 점심과 저녁에는 식사와 관광의 체력 차이를 선택 전에 보여 준다. 렌터카는 하루 전체의 이동을 바꾸는 선택으로 둔다. |
 | [plan-game-name-2026-12-30](../.report/plan-game-name-2026-12-30.md) | 2026-12-30 | 미분류 | 임시 제목으로 **오늘도 미항**을 추천합니다. ‘오늘도’에는 익숙한 출근길을, 다음 한 줄에는 매번 달라지는 손님을 담았습니다. 가이드가 첫 손님을 만나기 직전의 장면으로 읽힙니다. |
 | [plan-game-name2-2026-12-30](../.report/plan-game-name2-2026-12-30.md) | 2026-12-30 | 미분류 | **나흘 여행사**를 유지하고 첫 화면에 **“손님이 무심코 한 말로, 나흘을 짜 보세요.”**를 붙이기를 추천합니다. 다섯 음절에 여행 기간과 일터가 모두 담깁니다. 첫 문장은 손님과 대화할 때 무엇에 귀를 기울이면 좋을지 알려 줍니다. 도시가 늘어나도 같은 이름을 쓸 수 있습니다. |
@@ -48,6 +49,5 @@
 | [minigame-menu-cat-train-art-2026-12-25](../.report/minigame-menu-cat-train-art-2026-12-25.md) | 2026-12-25 | 미분류 | [휴대폰 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#minigame-menu-cat-train-art-2026-12-25) · 워크플로 푸시 후 갱신 |
 | [minigame-phone-camera-art-2026-12-25](../.report/minigame-phone-camera-art-2026-12-25.md) | 2026-12-25 | 미분류 | [모바일 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#minigame-phone-camera-art-2026-12-25) · 워크플로 푸시 후 갱신 |
 | [minigame-runner-photo-art-2026-12-24](../.report/minigame-runner-photo-art-2026-12-24.md) | 2026-12-24 | 미분류 | [모바일 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#minigame-runner-photo-art-2026-12-24) · 워크플로 푸시 후 갱신 |
-| [plan-flow-art-2026-12-24](../.report/plan-flow-art-2026-12-24.md) | 2026-12-24 | 미분류 | [모바일 미리보기](https://jwchai0209.github.io/travel-guide-simulator/preview/#plan-flow-art-2026-12-24) |
 
 분류는 결론 첫 문장의 단어로 나눈다. 대조표 남은 항목은 결과가 부분, 미적용, 하지 못함 등인 항목 수이다. 정확한 판정은 보고서 본문을 본다.
