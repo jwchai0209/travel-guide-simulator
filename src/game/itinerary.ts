@@ -7,6 +7,7 @@ import type { Area, BudgetLevel, CostLevel, Guest, Lodging, Place, Ticket, Ticke
 import { airportMinutes, legCost, legFatigue, legMinutes } from './travel'
 import { AIRPORT } from '../data/zones'
 import { DAY_BANDS, partRange } from '../data/dayParts'
+import { HUNGER, SEGMENTS, isMealVisit, segmentIndexOf } from '../data/segments'
 
 // 시작 분은 0시 기준 분 단위이다. 배치 길이는 최소 체류 시간 이상이다.
 // travelMode는 앞 장소에서 이 장소로 올 때 쓰는 이동 수단이다. 그날 첫 장소에서는 숙소에서 오는 수단이다. 없으면 기본 수단이다.
@@ -15,6 +16,8 @@ export interface Placement {
   startMinute: number
   durationMinutes: number
   travelMode?: string
+  // 시장 세 곳에서 구경 카드로 고르면 false 이다. 없으면 식사로 본다. 다른 장소에는 쓰지 않는다.
+  meal?: boolean
 }
 
 // 집결과 해산은 저장하지 않는다. 숙소 출발과 도착 시각으로 계산한다. returnMode는 마지막 장소에서 숙소로 돌아가는 수단이다.
@@ -808,17 +811,28 @@ export interface DayStamina {
   sleepHours: number
 }
 
-export function dayFatigueParts(it: Itinerary, dayIndex: number, places: Place[]): { stay: number; move: number; load: number } {
+// 허기이다. 점심과 저녁 구간에 시작한 방문이 식사가 아니면 그 구간의 허기가 든다. 구간마다 한 번만 센다. 휴식(방문 없음)은 0이다.
+export function dayHunger(it: Itinerary, dayIndex: number, places: Place[]): number {
+  let sum = 0
+  for (const [segId, cost] of Object.entries(HUNGER)) {
+    const idx = SEGMENTS.findIndex((s) => s.id === segId)
+    const visits = it.days[dayIndex].placements.filter((pl) => segmentIndexOf(pl.startMinute) === idx && !!placeOf(places, pl.placeId))
+    if (visits.length > 0 && !visits.some((pl) => isMealVisit(pl.placeId, pl.meal))) sum += cost
+  }
+  return sum
+}
+
+export function dayFatigueParts(it: Itinerary, dayIndex: number, places: Place[]): { stay: number; move: number; load: number; hunger: number } {
   const day = it.days[dayIndex]
   const stay = day.placements.reduce((sum, pl) => sum + (placeOf(places, pl.placeId)?.staminaCost ?? 0), 0)
   const move = dayLegs(it, dayIndex, places).reduce((sum, l) => sum + legFatigue(l.fromPlace, l.toPlace, l.mode), 0)
   const load = Math.max(0, day.placements.length - PLACE_LOAD_FREE) * PLACE_LOAD_COST
-  return { stay, move, load }
+  return { stay, move, load, hunger: dayHunger(it, dayIndex, places) }
 }
 
 export function dayFatigue(it: Itinerary, dayIndex: number, places: Place[]): number {
   const p = dayFatigueParts(it, dayIndex, places)
-  return p.stay + p.move + p.load
+  return p.stay + p.move + p.load + p.hunger
 }
 
 // 날마다 시작 체력과 소모와 회복을 이어서 계산한다.
@@ -832,7 +846,7 @@ export function staminaTimeline(it: Itinerary, guest: Guest, places: Place[]): D
     const busy = dayFrame(it, d, places).stops.reduce((sum, pl) => sum + pl.durationMinutes, 0) + travelMinutes(it, d, places)
     const idle = range ? Math.max(0, range.end - range.start - busy) : 0
     const outside = (idle / 60) * OUTSIDE_REST_RATE
-    const end = start - parts.stay - parts.move - parts.load + outside
+    const end = start - parts.stay - parts.move - parts.load - parts.hunger + outside
     let night = 0
     let restMinutes = 0
     let sleepHours = 0

@@ -1,3 +1,4 @@
+import { balance } from '../data/balance'
 import type { GameEvent } from '../data/events'
 import type { Guest } from '../data/types'
 import { t } from '../strings'
@@ -9,6 +10,9 @@ import type { ProposalBonus } from './proposal'
 
 // 제보를 표시해 둔 다음 날 얻는 만족도이다.
 export const TIP_ECHO_SATISFACTION = 3
+// 하이라이트가 아닌 장소 행동의 기록이다. 이벤트 선택 기록과 같은 모양이고 eventId 가 이 값이며 choiceId 가 결과(good, ok, bad)이다.
+export const VISIT_ACT_EVENT = 'visit-act'
+const VISIT_ACT_SATISFACTION: Record<string, number> = balance.visitAct
 
 // 플레이어가 한 입력이 정산에 닿는 방식이다. 가이드 진행 화면의 끝과 판 재현이 같은 함수를 쓴다.
 
@@ -40,6 +44,13 @@ export function applyRunEffects(
   // 선택 효과는 장소 이벤트 목록에 덧붙인다.
   for (const p of picks) {
     const key = eventKey(p.day, p.placeId)
+    // 장소 행동은 굴린 이벤트가 아니다. 결과별 만족도를 그 장소에 붙인다.
+    if (p.eventId === VISIT_ACT_EVENT) {
+      const sat = VISIT_ACT_SATISFACTION[p.choiceId]
+      if (sat === undefined) continue
+      out[key] = [...(out[key] ?? []), { id: `visit-act-${p.day}-${p.placeId}`, tier: 'neutral1', text: t('ui.guide.visit_act_event'), stamina: 0, satisfaction: sat, cost: 0, choices: [] }]
+      continue
+    }
     const ch = (rolled[key] ?? []).find((e) => e.id === p.eventId)?.choices.find((c) => c.id === p.choiceId)
     if (!ch) continue
     out[key] = [...(out[key] ?? []), { id: `choice-${ch.id}`, tier: 'neutral1', text: t('ui.guide.choice_event', { label: ch.label }), stamina: ch.stamina, satisfaction: ch.satisfaction, cost: ch.cost, choices: [] }]

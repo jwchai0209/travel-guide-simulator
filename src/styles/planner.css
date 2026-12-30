@@ -460,3 +460,4 @@
 .pd-seg-card { display: grid; gap: 2px; text-align: left; min-height: 48px; padding: 6px 10px; border-radius: 8px; }
 .pd-seg-card small { font-weight: 600; opacity: 0.8; }
 .pd-seg-more { display: flex; gap: 6px; flex-wrap: wrap; }
+.pd-seg-hunger { color: #a3352b; font-weight: 800; }

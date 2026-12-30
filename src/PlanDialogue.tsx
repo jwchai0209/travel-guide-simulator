@@ -133,9 +133,10 @@ export default function PlanDialogue({ guest, itinerary, places, seed, picks, as
                     {segOpen === i && (
                       <div className="pd-seg-pick">
                         {(segAll ? segOpts : segOpts.slice(0, 3)).map((o) => (
-                          <button key={o.placeId} type="button" className="pd-seg-card" data-track={`plandialogue.segpick.${o.placeId}`} onClick={() => segChoose(i, o.placeId)}>
-                            <strong>{iconOf(o.placeId)} {nameOf(o.placeId)}</strong>
+                          <button key={o.value} type="button" className="pd-seg-card" data-track={`plandialogue.segpick.${o.value}`} onClick={() => segChoose(i, o.value)}>
+                            <strong>{iconOf(o.placeId)} {nameOf(o.placeId)}{o.meal === true ? ` ${t('dialogue.plan.seg_meal')}` : o.meal === false && o.hunger > 0 && o.value.includes('@') ? ` ${t('dialogue.plan.seg_sight')}` : ''}</strong>
                             <small>{t('dialogue.plan.seg_card', { time: formatMinute(o.start), move: o.travelMinutes })}{o.match > 0 ? ` ${t('dialogue.plan.seg_like')}` : ''}</small>
+                            {o.hunger > 0 && <small className="pd-seg-hunger">{t(sg.id === 'lunch' ? 'dialogue.plan.seg_hunger_lunch' : 'dialogue.plan.seg_hunger_dinner', { hunger: o.hunger })}</small>}
                           </button>
                         ))}
                         {segOpts.length === 0 && <p className="field-note">{t('dialogue.plan.seg_none')}</p>}

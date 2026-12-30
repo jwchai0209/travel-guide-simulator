@@ -54,6 +54,7 @@
   "ui.guide.result_ok": "무난해요",
   "ui.guide.result_bad": "아쉬워요",
   "ui.guide.visit_act_title": "잠깐, 가이드가 나설 때",
+  "ui.guide.visit_act_event": "장소에서 가이드가 나선 일",
   "ui.guide.visit_act_prompt": "{name} 님을 위해 가이드가 할 일이 생겼습니다.",
   "ui.guide.visit_act_good": "{name} 님이 고맙다며 활짝 웃습니다.",
   "ui.guide.visit_act_ok": "{name} 님이 고개를 끄덕입니다.",

@@ -119,6 +119,15 @@
 |---|---|---|
 | segments.list | [{"id":"morning","from":6,"to":11},{"id":"lunch","from":11,"to":14},{"id":"afternoon","from":14,"to":18},{"id":"evening","from":18,"to":23}] | 하루 네 구간(오전, 점심, 오후, 저녁)의 시작 시와 끝 시. 구간마다 장소 한 곳까지 놓는다 |
 | segments.minOpenMinutes | 40 | 집합과 해산 사이와 구간이 이 분 이상 겹치면 그 구간을 연다 |
+| segments.hunger | {"lunch":4,"evening":6} | 식사 구간(점심, 저녁)에 식사가 아닌 곳을 가면 더 드는 체력. 휴식에는 매기지 않는다 |
+| segments.mealAlways | ["seafood-street"] | 늘 식사로 세는 장소 |
+| segments.mealChoice | ["fish-market","traditional-market-food-alley","night-market"] | 식사 카드와 구경 카드로 나뉘는 장소. 구경으로 고르지 않으면 식사이다 |
+
+## visitAct
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| visitAct. | {"good":2,"ok":0,"bad":-2} | 하이라이트가 아닌 장소 행동의 결과별 만족도 |
 
 ## travel
 

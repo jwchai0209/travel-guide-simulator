@@ -4,18 +4,11 @@ import { autoMode, checkPlacement, dayBounds, dayLegs, isRentalDay, matchedTags,
 import type { Itinerary } from './itinerary'
 import { validateItinerary } from './itineraryRules'
 
-// 하루 네 구간이다. 오전과 점심과 오후와 저녁이다(2026-12-30 사용자 결정). 구간마다 장소 한 곳까지 놓는다.
-// 값은 balance.json 의 segments 이다. 시각은 0시 기준 시이다.
-export interface Segment {
-  id: string
-  from: number
-  to: number
-}
-export const SEGMENTS: Segment[] = balance.segments.list
+import { HUNGER, MEAL_CHOICE, SEGMENTS, isMealVisit, segmentIndexOf } from '../data/segments'
+export { SEGMENTS, segmentIndexOf }
+export type { Segment } from '../data/segments'
+// 구간마다 장소 한 곳까지 놓는다.
 const SNAP = 10
-
-// 시작 분이 들어가는 구간 번호이다. 구간 밖이면 -1이다.
-export const segmentIndexOf = (minute: number): number => SEGMENTS.findIndex((s) => minute >= s.from * 60 && minute < s.to * 60)
 
 // 그날 구간이 열리는지 본다. 집합과 해산 사이와 구간이 겹치는 길이가 기준(분) 이상이면 연다.
 export function segmentOpen(it: Itinerary, d: number, i: number): boolean {
@@ -56,14 +49,15 @@ function clearSegment(it: Itinerary, d: number, i: number): Itinerary {
 }
 
 // 구간 안에서 장소가 들어갈 가장 이른 시작 분을 찾는다. 규칙에 맞고 체력이 남아야 한다. 없으면 null이다.
-function slotIn(it: Itinerary, d: number, i: number, place: Place, guest: Guest, places: Place[]): { it: Itinerary; start: number } | null {
+function slotIn(it: Itinerary, d: number, i: number, place: Place, guest: Guest, places: Place[], meal?: boolean): { it: Itinerary; start: number } | null {
   const s = SEGMENTS[i]
   const b = dayBounds(it, d)
   const from = Math.max(s.from * 60, b.from)
   const to = Math.min(s.to * 60, b.to)
   for (let m = Math.ceil(from / SNAP) * SNAP; m < to; m += SNAP) {
     if (checkPlacement(it, d, place.id, m, places) !== 'ok') continue
-    const added: Itinerary = { ...it, days: it.days.map((x, k) => (k === d ? { ...x, placements: [...x.placements, newPlacement(place.id, m, places)], picks: [...(x.picks ?? []), place.id] } : x)) }
+    const pl = meal === false ? { ...newPlacement(place.id, m, places), meal: false } : newPlacement(place.id, m, places)
+    const added: Itinerary = { ...it, days: it.days.map((x, k) => (k === d ? { ...x, placements: [...x.placements, pl], picks: [...(x.picks ?? []), place.id] } : x)) }
     const next = refreshModes(added, d, places)
     const r = validateItinerary(next, places)
     if (r.hard.length > 0 || r.conflicts.length > 0) continue
@@ -73,22 +67,33 @@ function slotIn(it: Itinerary, d: number, i: number, place: Place, guest: Guest,
   return null
 }
 
+// 구간 선택 값이다. 시장을 구경으로 고르면 장소 id 뒤에 @sight 가 붙는다.
+export const SIGHT_SUFFIX = '@sight'
+const splitPick = (value: string): { id: string; meal?: boolean } => (value.endsWith(SIGHT_SUFFIX) ? { id: value.slice(0, -SIGHT_SUFFIX.length), meal: false } : { id: value })
+
 // 구간에 장소를 놓거나(placeId) 쉰다(null). 놓을 수 없으면 원래 일정을 그대로 돌려준다.
-export function applySegment(it: Itinerary, d: number, i: number, placeId: string | null, guest: Guest, places: Place[]): Itinerary {
+export function applySegment(it: Itinerary, d: number, i: number, pickValue: string | null, guest: Guest, places: Place[]): Itinerary {
   if (!segmentOpen(it, d, i)) return it
   const day = it.days[d]
   if (day.placements.some((pl) => pl.placeId === day.highlight && segmentIndexOf(pl.startMinute) === i)) return it
   const cleared = refreshModes(clearSegment(it, d, i), d, places)
-  if (placeId === null) return cleared
-  const place = places.find((p) => p.id === placeId)
+  if (pickValue === null) return cleared
+  const { id, meal } = splitPick(pickValue)
+  const place = places.find((p) => p.id === id)
   if (!place) return it
-  return slotIn(cleared, d, i, place, guest, places)?.it ?? it
+  return slotIn(cleared, d, i, place, guest, places, meal)?.it ?? it
 }
 
 // 구간 후보이다. 그 구간에 실제로 놓을 수 있는 장소만 남긴다.
 // 정렬은 적합 시간대에 드는 곳, 손님 선호가 많이 겹치는 곳, 앞 장소에서 가까운 곳, 장소 id 순이다(코덱스 하루 구조 기획).
 export interface SegmentOption {
   placeId: string
+  // 구간 선택 값이다. 시장 구경 카드는 장소 id 뒤에 @sight 가 붙는다.
+  value: string
+  // 식사 구간에서 이 카드가 식사인지이다. 식사 구간이 아니면 null이다.
+  meal: boolean | null
+  // 식사가 아니라서 더 드는 허기이다.
+  hunger: number
   start: number
   travelMinutes: number
   fits: boolean
@@ -106,7 +111,23 @@ export function segmentOptions(it: Itinerary, d: number, i: number, guest: Guest
     const h = slot.start / 60
     // 이동 시간은 실제로 넣었을 때 이 장소로 들어오는 구간의 시간이다. 숙소나 공항에서 오는 이동도 센다.
     const into = dayLegs(slot.it, d, places).find((l) => l.to?.placeId === p.id)
-    out.push({ placeId: p.id, start: slot.start, travelMinutes: into?.minutes ?? 0, fits: h >= p.bestStartHour && h < p.bestEndHour, match: matchedTags(p, guest).length })
+    const common = { placeId: p.id, start: slot.start, travelMinutes: into?.minutes ?? 0, fits: h >= p.bestStartHour && h < p.bestEndHour, match: matchedTags(p, guest).length }
+    const hungerCost = HUNGER[SEGMENTS[i].id] ?? 0
+    const mealSeg = hungerCost > 0
+    if (mealSeg && MEAL_CHOICE.includes(p.id)) {
+      // 시장은 식사 카드와 구경 카드 둘로 나온다.
+      out.push({ ...common, value: p.id, meal: true, hunger: 0 })
+      out.push({ ...common, value: `${p.id}${SIGHT_SUFFIX}`, meal: false, hunger: hungerCost })
+      continue
+    }
+    const meal = mealSeg ? isMealVisit(p.id) : null
+    out.push({ ...common, value: p.id, meal, hunger: mealSeg && !meal ? hungerCost : 0 })
   }
-  return out.sort((a, b) => Number(b.fits) - Number(a.fits) || b.match - a.match || a.travelMinutes - b.travelMinutes || a.placeId.localeCompare(b.placeId))
+  const sorted = out.sort((a, b) => Number(b.fits) - Number(a.fits) || b.match - a.match || a.travelMinutes - b.travelMinutes || a.value.localeCompare(b.value))
+  // 식사 구간에서는 식사 두 곳과 관광지 한 곳을 먼저 보인다(코덱스 하루 구조 기획). 나머지는 위 순서이다.
+  if (!(HUNGER[SEGMENTS[i].id] > 0)) return sorted
+  const meals = sorted.filter((o) => o.meal === true)
+  const others = sorted.filter((o) => o.meal !== true)
+  const head = [...meals.slice(0, 2), ...others.slice(0, 1)]
+  return [...head, ...sorted.filter((o) => !head.includes(o))]
 }

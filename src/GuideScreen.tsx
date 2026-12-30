@@ -13,7 +13,7 @@ import { trustOf } from './game/planDialogue'
 import type { MiniEnd } from './game/playLog'
 import type { DialoguePick } from './game/planDialogue'
 import { streamRng } from './game/rng'
-import { applyRunEffects } from './game/runEffects'
+import { VISIT_ACT_EVENT, applyRunEffects } from './game/runEffects'
 import type { MiniPick, PickRecord } from './game/runEffects'
 import { STREAM } from './game/runRecord'
 import { modeById } from './data/transport'
@@ -270,6 +270,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
       for (const c of cardsOf(d)) {
         const ch = choiceOf(c.event, c.eventKey)
         if (ch && c.event && c.placeId) picks.push({ day: d, placeId: c.placeId, eventId: c.event.id, choiceId: ch.id })
+        // 장소 행동 결과도 정산에 들어간다. 판 재현이 같은 기록을 읽는다.
+        if (c.visitAct && c.placeId && acted[c.visitAct.key]) picks.push({ day: d, placeId: c.placeId, eventId: VISIT_ACT_EVENT, choiceId: acted[c.visitAct.key] })
       }
     })
     const minis: MiniPick[] = []

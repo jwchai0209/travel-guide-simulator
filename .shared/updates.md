@@ -268,3 +268,7 @@ CLAUDE.md 작업 규칙에 한 줄을 더했다. 코덱스 기획 보고서는 �
 ## 2026-12-30 다섯 번째 변경
 
 세션 129를 마쳤다. 하루는 오전, 점심, 오후, 저녁 네 구간이다(balance.json 의 segments, src/game/daySegments.ts). 상담 날마다 구간을 눌러 장소를 고르거나 쉰다. 구간 선택은 날이 -3인 대화 기록(seg:날짜:구간:장소 또는 rest)이고 일정 만들기(compileDialogue)가 상담 결과 위에 덮는다. 숙소 지도는 끝 너머로 조금 더 밀 수 있고 확대 중 끝에 닿은 세로 이동은 바깥 스크롤로 넘긴다. 비즈니스석은 보너스를 받는다(항공권 선착순 기획 .report/plan-ticket-rush2-2026-12-30.md 사용자 승인).
+
+## 2026-12-30 여섯 번째 변경
+
+세션 130을 마쳤다. 판 기록 버전이 5이다. 점심과 저녁 구간에 식사가 아닌 곳을 가면 체력이 4와 6 더 든다(balance.json 의 segments.hunger, itinerary.ts 의 dayHunger). 식사 판정은 src/data/segments.ts 의 isMealVisit 이고 시장 세 곳은 배치의 meal false 로 구경을 적는다. 장소 행동 결과는 picks 에 eventId visit-act 로 남고 결과별 만족도는 balance.json 의 visitAct 이다.

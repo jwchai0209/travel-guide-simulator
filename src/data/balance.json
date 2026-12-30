@@ -96,8 +96,12 @@
       { "id": "afternoon", "from": 14, "to": 18 },
       { "id": "evening", "from": 18, "to": 23 }
     ],
-    "minOpenMinutes": 40
+    "minOpenMinutes": 40,
+    "hunger": { "lunch": 4, "evening": 6 },
+    "mealAlways": ["seafood-street"],
+    "mealChoice": ["fish-market", "traditional-market-food-alley", "night-market"]
   },
+  "visitAct": { "good": 2, "ok": 0, "bad": -2 },
   "travel": {
     "autoWalkMax": 30,
     "autoTransitMax": 90

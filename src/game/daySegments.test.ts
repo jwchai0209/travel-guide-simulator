@@ -70,3 +70,51 @@ describe('하루 네 구간', () => {
     expect(withSegPick(withSegPick(picks, 1, 2, 'lighthouse'), 1, 2, null).filter((p) => p.day === SEG_PICK_DAY)).toHaveLength(1)
   })
 })
+
+describe('허기와 시장 카드', () => {
+  it('점심과 저녁에 식사가 아닌 곳을 가면 4와 6이 더 들고 식사와 휴식은 0이다', async () => {
+    const { dayHunger, createItinerary: make, newPlacement } = await import('./itinerary')
+    const base = make()
+    const day = (pls: { id: string; at: number; meal?: boolean }[]) => ({ ...base, days: base.days.map((d, i) => (i === 1 ? { ...d, placements: pls.map((p) => ({ ...newPlacement(p.id, p.at, places), ...(p.meal === false ? { meal: false } : {}) })) } : d)) })
+    expect(dayHunger(day([]), 1, places)).toBe(0)
+    expect(dayHunger(day([{ id: 'lighthouse', at: 12 * 60 }]), 1, places)).toBe(4)
+    expect(dayHunger(day([{ id: 'lighthouse', at: 12 * 60 }, { id: 'night-sea-promenade', at: 19 * 60 }]), 1, places)).toBe(10)
+    expect(dayHunger(day([{ id: 'seafood-street', at: 12 * 60 }, { id: 'night-market', at: 19 * 60 }]), 1, places)).toBe(0)
+    expect(dayHunger(day([{ id: 'night-market', at: 19 * 60, meal: false }]), 1, places)).toBe(6)
+    expect(dayHunger(day([{ id: 'beach-cafe', at: 12 * 60 }]), 1, places)).toBe(4)
+  })
+  it('점심 구간 후보에서 시장은 식사와 구경 카드 둘이고 구경 카드는 허기를 알린다', () => {
+    const g = guestFor(2, 77)
+    const base = createItinerary()
+    const picks = autoPicks(base, g, places, 'best')
+    const it = compileDialogue(base, picks, g, places)
+    for (let d = 1; d < 3; d++) {
+      const opts = segmentOptions(it, d, 1, g, places)
+      const market = opts.filter((o) => o.placeId === 'traditional-market-food-alley')
+      if (market.length === 0) continue
+      expect(market.map((o) => o.meal).sort()).toEqual([false, true])
+      expect(market.find((o) => o.meal === false)?.hunger).toBe(4)
+      const sight = market.find((o) => o.meal === false)!
+      const next = compileDialogue(base, withSegPick(picks, d, 1, sight.value), g, places)
+      expect(next.days[d].placements.find((p) => p.placeId === 'traditional-market-food-alley')?.meal).toBe(false)
+      return
+    }
+  })
+})
+
+describe('장소 행동 점수', () => {
+  it('행동 결과가 그 장소의 만족도로 들어가고 모르는 결과는 무시한다', async () => {
+    const { applyRunEffects, VISIT_ACT_EVENT } = await import('./runEffects')
+    const { eventKey } = await import('./events')
+    const g = guestFor(0, 5)
+    const base = createItinerary()
+    const it = compileDialogue(base, autoPicks(base, g, places, 'best'), g, places)
+    const pl = it.days[0].placements[0]
+    const key = eventKey(0, pl.placeId)
+    const sat = (choiceId: string) => (applyRunEffects({}, it, g, { stamina: 0, budget: 0 }, [{ day: 0, placeId: pl.placeId, eventId: VISIT_ACT_EVENT, choiceId }], [])[key] ?? []).reduce((a, e) => a + e.satisfaction, 0)
+    expect(sat('good')).toBe(2)
+    expect(sat('ok')).toBe(0)
+    expect(sat('bad')).toBe(-2)
+    expect(sat('weird')).toBe(0)
+  })
+})
