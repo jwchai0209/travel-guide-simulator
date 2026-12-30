@@ -1,0 +1,4689 @@
+[
+ {
+  "id": "8177b1f6-1d14-4d6d-86f3-32b92ead2da2",
+  "mode": "normal",
+  "startedAt": 1798669667048,
+  "env": {
+   "app": "0.0.0+cd3d54c",
+   "width": 360,
+   "height": 740,
+   "dpr": 1,
+   "touch": false,
+   "lang": "en-US",
+   "reducedMotion": false
+  },
+  "status": "complete",
+  "durationMs": 342150,
+  "clicks": [
+   {
+    "t": 1,
+    "screen": "title",
+    "target": "title.start",
+    "action": "start"
+   },
+   {
+    "t": 19,
+    "screen": "office",
+    "target": "office",
+    "action": "screen"
+   },
+   {
+    "t": 3780,
+    "screen": "office",
+    "target": "button.office-area-btn#0",
+    "action": "click"
+   },
+   {
+    "t": 3784,
+    "screen": "city",
+    "target": "city",
+    "action": "screen"
+   },
+   {
+    "t": 4019,
+    "screen": "city",
+    "target": "button.desk-pick#3",
+    "action": "click"
+   },
+   {
+    "t": 4023,
+    "screen": "talk",
+    "target": "talk",
+    "action": "screen"
+   },
+   {
+    "t": 15589,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 15837,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 16087,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 20757,
+    "screen": "talk",
+    "target": "talk.card.activity",
+    "action": "click"
+   },
+   {
+    "t": 20757,
+    "screen": "talk",
+    "target": "talk.ask.activity",
+    "action": "talk"
+   },
+   {
+    "t": 20983,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 21232,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 21480,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 21731,
+    "screen": "talk",
+    "target": "talk.card.food",
+    "action": "click"
+   },
+   {
+    "t": 21731,
+    "screen": "talk",
+    "target": "talk.ask.food",
+    "action": "talk"
+   },
+   {
+    "t": 21956,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 22202,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 22447,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 22696,
+    "screen": "talk",
+    "target": "talk.card.scenery",
+    "action": "click"
+   },
+   {
+    "t": 22696,
+    "screen": "talk",
+    "target": "talk.ask.scenery",
+    "action": "talk"
+   },
+   {
+    "t": 22921,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 23167,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 23417,
+    "screen": "talk",
+    "target": "talk.card.rest",
+    "action": "click"
+   },
+   {
+    "t": 23417,
+    "screen": "talk",
+    "target": "talk.ask.rest",
+    "action": "talk"
+   },
+   {
+    "t": 23642,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 23887,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 24132,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 31476,
+    "screen": "talk",
+    "target": "talk.quiz.family",
+    "action": "click"
+   },
+   {
+    "t": 31703,
+    "screen": "talk",
+    "target": "talk.quiz.experience",
+    "action": "click"
+   },
+   {
+    "t": 31931,
+    "screen": "talk",
+    "target": "talk.quiz.nature",
+    "action": "click"
+   },
+   {
+    "t": 32177,
+    "screen": "plan",
+    "target": "plan",
+    "action": "screen"
+   },
+   {
+    "t": 37093,
+    "screen": "plan",
+    "target": "rush.C2",
+    "action": "click"
+   },
+   {
+    "t": 55003,
+    "screen": "plan",
+    "target": "map.port-hotel",
+    "action": "click"
+   },
+   {
+    "t": 58646,
+    "screen": "plan",
+    "target": "button.pop-pick#2",
+    "action": "click"
+   },
+   {
+    "t": 68248,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 68422,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 68596,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 74221,
+    "screen": "plan",
+    "target": "plandialogue.1.B",
+    "action": "click"
+   },
+   {
+    "t": 78954,
+    "screen": "plan",
+    "target": "plandialogue.next.0",
+    "action": "click"
+   },
+   {
+    "t": 79180,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 79354,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 79528,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 79702,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 92417,
+    "screen": "plan",
+    "target": "plandialogue.2.A",
+    "action": "click"
+   },
+   {
+    "t": 97206,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.1",
+    "action": "click"
+   },
+   {
+    "t": 102728,
+    "screen": "plan",
+    "target": "plandialogue.segpick.traditional-market-food-alley",
+    "action": "click"
+   },
+   {
+    "t": 102965,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.2",
+    "action": "click"
+   },
+   {
+    "t": 103200,
+    "screen": "plan",
+    "target": "plandialogue.segpick.kids-ocean-center",
+    "action": "click"
+   },
+   {
+    "t": 103440,
+    "screen": "plan",
+    "target": "plandialogue.next.1",
+    "action": "click"
+   },
+   {
+    "t": 103665,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 103840,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 104014,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 104188,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 108675,
+    "screen": "plan",
+    "target": "plandialogue.4.A",
+    "action": "click"
+   },
+   {
+    "t": 108917,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.1",
+    "action": "click"
+   },
+   {
+    "t": 109149,
+    "screen": "plan",
+    "target": "plandialogue.segpick.fish-market",
+    "action": "click"
+   },
+   {
+    "t": 109386,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.2",
+    "action": "click"
+   },
+   {
+    "t": 109617,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 109848,
+    "screen": "plan",
+    "target": "plandialogue.segpick.scenic-train",
+    "action": "click"
+   },
+   {
+    "t": 110086,
+    "screen": "plan",
+    "target": "plandialogue.next.2",
+    "action": "click"
+   },
+   {
+    "t": 110311,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 110486,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 110660,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 110834,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 115166,
+    "screen": "plan",
+    "target": "plandialogue.L.B",
+    "action": "click"
+   },
+   {
+    "t": 115404,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.1",
+    "action": "click"
+   },
+   {
+    "t": 115634,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 115865,
+    "screen": "plan",
+    "target": "plandialogue.segpick.seafood-street",
+    "action": "click"
+   },
+   {
+    "t": 121064,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.2",
+    "action": "click"
+   },
+   {
+    "t": 121295,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 126557,
+    "screen": "plan",
+    "target": "plandialogue.segpick.salt-warehouse-gallery",
+    "action": "click"
+   },
+   {
+    "t": 131228,
+    "screen": "plan",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 131233,
+    "screen": "guide",
+    "target": "guide",
+    "action": "screen"
+   },
+   {
+    "t": 139083,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 139794,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 140504,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 141213,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 141925,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 142638,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 150021,
+    "screen": "guide",
+    "target": "choice.pos2-local-tip.c2",
+    "action": "click"
+   },
+   {
+    "t": 150252,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 150963,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 151673,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 157222,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 164770,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 165181,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 176356,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 176766,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 177179,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 179791,
+    "screen": "guide",
+    "target": "choice.neg1-late.c1",
+    "action": "click"
+   },
+   {
+    "t": 180203,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 180614,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 181027,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 203044,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 203478,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 203891,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 204305,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 211631,
+    "screen": "guide",
+    "target": "act.snack",
+    "action": "click"
+   },
+   {
+    "t": 212045,
+    "screen": "guide",
+    "target": "act.snack",
+    "action": "click"
+   },
+   {
+    "t": 212459,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 212876,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 213291,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 213702,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 224274,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 224390,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 224806,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 225218,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 225631,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 226045,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 257919,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 258353,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 258770,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 265769,
+    "screen": "guide",
+    "target": "act.bags",
+    "action": "click"
+   },
+   {
+    "t": 271121,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 271541,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 271955,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 272382,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 272800,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 273211,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 284355,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 284582,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 284807,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 285034,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 294526,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 294942,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 295356,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 295768,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 296181,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 298796,
+    "screen": "guide",
+    "target": "choice.pos1-breeze.c1",
+    "action": "click"
+   },
+   {
+    "t": 299225,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 299641,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 300054,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 331748,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 332163,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 332579,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 332992,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 334314,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 334726,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 335139,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 335552,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 341087,
+    "screen": "guide",
+    "target": "act.light.go",
+    "action": "click"
+   },
+   {
+    "t": 341319,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 341731,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 342145,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 342151,
+    "screen": "summary",
+    "target": "summary",
+    "action": "screen"
+   }
+  ],
+  "eventPicks": [
+   {
+    "day": 0,
+    "eventId": "pos2-local-tip",
+    "choiceId": "c2",
+    "stamina": 0,
+    "satisfaction": 3,
+    "cost": 0
+   },
+   {
+    "day": 1,
+    "eventId": "neg1-late",
+    "choiceId": "c1",
+    "stamina": 0,
+    "satisfaction": -1,
+    "cost": 0
+   },
+   {
+    "day": 2,
+    "eventId": "act-bags",
+    "choiceId": "c3",
+    "stamina": -2,
+    "satisfaction": -2,
+    "cost": 0
+   },
+   {
+    "day": 3,
+    "eventId": "pos1-breeze",
+    "choiceId": "c1",
+    "stamina": 2,
+    "satisfaction": 1,
+    "cost": 0
+   }
+  ],
+  "minigames": [
+   {
+    "day": 0,
+    "placeId": "dawn-fish-tour",
+    "engine": "sequence",
+    "score": null,
+    "reason": "skip"
+   },
+   {
+    "day": 1,
+    "placeId": "fishing-village-walk",
+    "engine": "run.steer",
+    "score": 84,
+    "reason": "clear",
+    "ms": 14249
+   },
+   {
+    "day": 2,
+    "placeId": "history-museum",
+    "engine": "winding",
+    "score": 0,
+    "reason": "timeout",
+    "ms": 30000
+   },
+   {
+    "day": 3,
+    "placeId": "beach-cafe",
+    "engine": "puzzle",
+    "score": 5,
+    "reason": "timeout",
+    "ms": 30000
+   }
+  ],
+  "result": {
+   "guestId": "family",
+   "cityId": "mihang",
+   "nights": 3,
+   "days": [
+    {
+     "places": [
+      {
+       "placeId": "dawn-fish-tour",
+       "start": 1290,
+       "minutes": 50
+      }
+     ],
+     "eventScore": 7,
+     "events": [
+      {
+       "id": "pos2-local-tip",
+       "tier": "positive2",
+       "satisfaction": 4
+      },
+      {
+       "id": "choice-c2",
+       "tier": "neutral1",
+       "satisfaction": 3
+      },
+      {
+       "id": "proposal-bonus",
+       "tier": "positive1",
+       "satisfaction": 0
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "fishing-village-walk",
+       "start": 480,
+       "minutes": 60
+      },
+      {
+       "placeId": "traditional-market-food-alley",
+       "start": 680,
+       "minutes": 50
+      },
+      {
+       "placeId": "kids-ocean-center",
+       "start": 940,
+       "minutes": 70
+      }
+     ],
+     "eventScore": -0.20000000000000018,
+     "events": [
+      {
+       "id": "neg1-late",
+       "tier": "negative1",
+       "satisfaction": -2
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": -1
+      },
+      {
+       "id": "photo-1-fishing-village-walk-stay",
+       "tier": "neutral1",
+       "satisfaction": 6.8
+      },
+      {
+       "id": "visit-act-1-traditional-market-food-alley",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-1-kids-ocean-center",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "history-museum",
+       "start": 540,
+       "minutes": 60
+      },
+      {
+       "placeId": "fish-market",
+       "start": 720,
+       "minutes": 60
+      },
+      {
+       "placeId": "scenic-train",
+       "start": 960,
+       "minutes": 50
+      }
+     ],
+     "eventScore": -14,
+     "events": [
+      {
+       "id": "photo-2-history-museum-stay",
+       "tier": "neutral1",
+       "satisfaction": -10
+      },
+      {
+       "id": "act-bags",
+       "tier": "neutral1",
+       "satisfaction": 0
+      },
+      {
+       "id": "choice-c3",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-2-scenic-train",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "beach-cafe",
+       "start": 540,
+       "minutes": 40
+      },
+      {
+       "placeId": "seafood-street",
+       "start": 660,
+       "minutes": 60
+      },
+      {
+       "placeId": "salt-warehouse-gallery",
+       "start": 840,
+       "minutes": 40
+      }
+     ],
+     "eventScore": -11,
+     "events": [
+      {
+       "id": "pos1-breeze",
+       "tier": "positive1",
+       "satisfaction": 1
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 1
+      },
+      {
+       "id": "photo-3-beach-cafe-stay",
+       "tier": "neutral1",
+       "satisfaction": -9
+      },
+      {
+       "id": "visit-act-3-seafood-street",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-3-salt-warehouse-gallery",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    }
+   ],
+   "score": 41,
+   "grade": "C",
+   "fee": 66000
+  },
+  "guest": {
+   "id": "family",
+   "round": 1,
+   "budgetLevel": "high",
+   "stamina": 65
+  },
+  "cityId": "mihang",
+  "plan": {
+   "nights": 3,
+   "placeCount": 10,
+   "perDay": [
+    1,
+    3,
+    3,
+    3
+   ]
+  },
+  "run": {
+   "v": 6,
+   "app": "0.0.0+cd3d54c",
+   "seed": 1308977002,
+   "round": 1,
+   "cityId": "mihang",
+   "itinerary": {
+    "nights": 3,
+    "days": [
+     {
+      "placements": [
+       {
+        "placeId": "dawn-fish-tour",
+        "startMinute": 1290,
+        "durationMinutes": 50,
+        "travelMode": "walk"
+       }
+      ],
+      "picks": [
+       "dawn-fish-tour"
+      ],
+      "returnMode": "walk",
+      "highlight": "dawn-fish-tour"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "fishing-village-walk",
+        "startMinute": 480,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "traditional-market-food-alley",
+        "startMinute": 680,
+        "durationMinutes": 50,
+        "travelMode": "taxi"
+       },
+       {
+        "placeId": "kids-ocean-center",
+        "startMinute": 940,
+        "durationMinutes": 70,
+        "travelMode": "taxi"
+       }
+      ],
+      "picks": [
+       "fishing-village-walk",
+       "traditional-market-food-alley",
+       "kids-ocean-center"
+      ],
+      "returnMode": "taxi",
+      "highlight": "fishing-village-walk"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "history-museum",
+        "startMinute": 540,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "fish-market",
+        "startMinute": 720,
+        "durationMinutes": 60,
+        "travelMode": "taxi"
+       },
+       {
+        "placeId": "scenic-train",
+        "startMinute": 960,
+        "durationMinutes": 50,
+        "travelMode": "taxi"
+       }
+      ],
+      "picks": [
+       "history-museum",
+       "fish-market",
+       "scenic-train"
+      ],
+      "returnMode": "taxi",
+      "highlight": "history-museum"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "beach-cafe",
+        "startMinute": 540,
+        "durationMinutes": 40,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "seafood-street",
+        "startMinute": 660,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "salt-warehouse-gallery",
+        "startMinute": 840,
+        "durationMinutes": 40,
+        "travelMode": "transit"
+       }
+      ],
+      "picks": [
+       "beach-cafe",
+       "seafood-street",
+       "salt-warehouse-gallery"
+      ],
+      "returnMode": "transit",
+      "highlight": "beach-cafe"
+     }
+    ],
+    "stays": [
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": 1230,
+      "checkOut": 720
+     },
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": null,
+      "checkOut": 720
+     },
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": null,
+      "checkOut": 720
+     }
+    ],
+    "ticket": "C2",
+    "rentalPlan": "none"
+   },
+   "bonus": {
+    "stamina": 10,
+    "budget": 100000
+   },
+   "picks": [
+    {
+     "day": 0,
+     "placeId": "dawn-fish-tour",
+     "eventId": "pos2-local-tip",
+     "choiceId": "c2"
+    },
+    {
+     "day": 1,
+     "placeId": "fishing-village-walk",
+     "eventId": "neg1-late",
+     "choiceId": "c1"
+    },
+    {
+     "day": 1,
+     "placeId": "traditional-market-food-alley",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 1,
+     "placeId": "kids-ocean-center",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 2,
+     "placeId": "fish-market",
+     "eventId": "act-bags",
+     "choiceId": "c3"
+    },
+    {
+     "day": 2,
+     "placeId": "scenic-train",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 3,
+     "placeId": "beach-cafe",
+     "eventId": "pos1-breeze",
+     "choiceId": "c1"
+    },
+    {
+     "day": 3,
+     "placeId": "seafood-street",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 3,
+     "placeId": "salt-warehouse-gallery",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    }
+   ],
+   "minis": [
+    {
+     "day": 1,
+     "placeId": "fishing-village-walk",
+     "score": 84
+    },
+    {
+     "day": 2,
+     "placeId": "history-museum",
+     "score": 0
+    },
+    {
+     "day": 3,
+     "placeId": "beach-cafe",
+     "score": 5
+    }
+   ],
+   "dialogue": [
+    {
+     "day": -1,
+     "choice": "quiz:family"
+    },
+    {
+     "day": -1,
+     "choice": "quiz:experience"
+    },
+    {
+     "day": -1,
+     "choice": "quiz:nature"
+    },
+    {
+     "day": 0,
+     "choice": "1.B",
+     "highlight": "dawn-fish-tour"
+    },
+    {
+     "day": 1,
+     "choice": "2.A",
+     "highlight": "fishing-village-walk"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:1:traditional-market-food-alley"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:2:kids-ocean-center"
+    },
+    {
+     "day": 2,
+     "choice": "4.A",
+     "highlight": "history-museum"
+    },
+    {
+     "day": -3,
+     "choice": "seg:2:1:fish-market"
+    },
+    {
+     "day": -3,
+     "choice": "seg:2:2:scenic-train"
+    },
+    {
+     "day": 3,
+     "choice": "L.B",
+     "highlight": "beach-cafe"
+    },
+    {
+     "day": -3,
+     "choice": "seg:3:1:seafood-street"
+    },
+    {
+     "day": -3,
+     "choice": "seg:3:2:salt-warehouse-gallery"
+    }
+   ],
+   "result": {
+    "score": 41,
+    "grade": "C",
+    "fee": 66000
+   }
+  }
+ },
+ {
+  "id": "281e51f4-e6ac-4da4-a8f4-0da0c0de07c0",
+  "mode": "normal",
+  "startedAt": 1798670017761,
+  "env": {
+   "app": "0.0.0+cd3d54c",
+   "width": 360,
+   "height": 740,
+   "dpr": 1,
+   "touch": false,
+   "lang": "en-US",
+   "reducedMotion": false
+  },
+  "status": "complete",
+  "durationMs": 146510,
+  "clicks": [
+   {
+    "t": 0,
+    "screen": "title",
+    "target": "title.start",
+    "action": "start"
+   },
+   {
+    "t": 13,
+    "screen": "office",
+    "target": "office",
+    "action": "screen"
+   },
+   {
+    "t": 256,
+    "screen": "office",
+    "target": "button.office-area-btn#0",
+    "action": "click"
+   },
+   {
+    "t": 260,
+    "screen": "city",
+    "target": "city",
+    "action": "screen"
+   },
+   {
+    "t": 491,
+    "screen": "city",
+    "target": "button.desk-pick#3",
+    "action": "click"
+   },
+   {
+    "t": 494,
+    "screen": "talk",
+    "target": "talk",
+    "action": "screen"
+   },
+   {
+    "t": 726,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 971,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 1219,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 1469,
+    "screen": "talk",
+    "target": "talk.card.scenery",
+    "action": "click"
+   },
+   {
+    "t": 1469,
+    "screen": "talk",
+    "target": "talk.ask.scenery",
+    "action": "talk"
+   },
+   {
+    "t": 1695,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 1944,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 2193,
+    "screen": "talk",
+    "target": "talk.card.food",
+    "action": "click"
+   },
+   {
+    "t": 2193,
+    "screen": "talk",
+    "target": "talk.ask.food",
+    "action": "talk"
+   },
+   {
+    "t": 2417,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 2663,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 2907,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 3154,
+    "screen": "talk",
+    "target": "talk.card.rest",
+    "action": "click"
+   },
+   {
+    "t": 3154,
+    "screen": "talk",
+    "target": "talk.ask.rest",
+    "action": "talk"
+   },
+   {
+    "t": 3379,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 3625,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 3875,
+    "screen": "talk",
+    "target": "talk.card.culture",
+    "action": "click"
+   },
+   {
+    "t": 3875,
+    "screen": "talk",
+    "target": "talk.ask.culture",
+    "action": "talk"
+   },
+   {
+    "t": 4100,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 4345,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 4590,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 13149,
+    "screen": "talk",
+    "target": "talk.quiz.photo",
+    "action": "click"
+   },
+   {
+    "t": 13375,
+    "screen": "talk",
+    "target": "talk.quiz.rest",
+    "action": "click"
+   },
+   {
+    "t": 13602,
+    "screen": "talk",
+    "target": "talk.quiz.food",
+    "action": "click"
+   },
+   {
+    "t": 13837,
+    "screen": "plan",
+    "target": "plan",
+    "action": "screen"
+   },
+   {
+    "t": 14066,
+    "screen": "plan",
+    "target": "rush.D4",
+    "action": "click"
+   },
+   {
+    "t": 15690,
+    "screen": "plan",
+    "target": "map.port-hotel",
+    "action": "click"
+   },
+   {
+    "t": 15920,
+    "screen": "plan",
+    "target": "button.pop-pick#2",
+    "action": "click"
+   },
+   {
+    "t": 16604,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 16778,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 16952,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 22487,
+    "screen": "plan",
+    "target": "plandialogue.1.A",
+    "action": "click"
+   },
+   {
+    "t": 22745,
+    "screen": "plan",
+    "target": "highlight.night-sea-promenade",
+    "action": "click"
+   },
+   {
+    "t": 27338,
+    "screen": "plan",
+    "target": "highlight.lighthouse",
+    "action": "click"
+   },
+   {
+    "t": 27574,
+    "screen": "plan",
+    "target": "plandialogue.next.0",
+    "action": "click"
+   },
+   {
+    "t": 27800,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 27974,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 28148,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 28321,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 32188,
+    "screen": "plan",
+    "target": "plandialogue.2.B",
+    "action": "click"
+   },
+   {
+    "t": 32429,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.3",
+    "action": "click"
+   },
+   {
+    "t": 32664,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 32903,
+    "screen": "plan",
+    "target": "plandialogue.segpick.night-market",
+    "action": "click"
+   },
+   {
+    "t": 38487,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.2",
+    "action": "click"
+   },
+   {
+    "t": 38722,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 38957,
+    "screen": "plan",
+    "target": "plandialogue.segpick.wave-beach-promenade",
+    "action": "click"
+   },
+   {
+    "t": 39192,
+    "screen": "plan",
+    "target": "highlight.wave-beach-promenade",
+    "action": "click"
+   },
+   {
+    "t": 39425,
+    "screen": "plan",
+    "target": "plandialogue.next.1",
+    "action": "click"
+   },
+   {
+    "t": 39650,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 39823,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 39997,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 40171,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 40345,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 40519,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 49158,
+    "screen": "plan",
+    "target": "plandialogue.3.C",
+    "action": "click"
+   },
+   {
+    "t": 49393,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.3",
+    "action": "click"
+   },
+   {
+    "t": 49623,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 49852,
+    "screen": "plan",
+    "target": "plandialogue.segpick.hill-view-cafe",
+    "action": "click"
+   },
+   {
+    "t": 50087,
+    "screen": "plan",
+    "target": "highlight.hill-view-cafe",
+    "action": "click"
+   },
+   {
+    "t": 50322,
+    "screen": "plan",
+    "target": "plandialogue.next.2",
+    "action": "click"
+   },
+   {
+    "t": 50548,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 50722,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 50896,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 51069,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 55774,
+    "screen": "plan",
+    "target": "plandialogue.L.B",
+    "action": "click"
+   },
+   {
+    "t": 56012,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.3",
+    "action": "click"
+   },
+   {
+    "t": 56243,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 56475,
+    "screen": "plan",
+    "target": "plandialogue.segpick.seafood-street",
+    "action": "click"
+   },
+   {
+    "t": 63207,
+    "screen": "plan",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 63211,
+    "screen": "guide",
+    "target": "guide",
+    "action": "screen"
+   },
+   {
+    "t": 63447,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 63859,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 64272,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 64684,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 65100,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 65515,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 68128,
+    "screen": "guide",
+    "target": "choice.neu1-phone.c1",
+    "action": "click"
+   },
+   {
+    "t": 68541,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 68956,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 69368,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 70954,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 71189,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 71603,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 72014,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 72424,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 81067,
+    "screen": "guide",
+    "target": "act.flashlight.go",
+    "action": "click"
+   },
+   {
+    "t": 81479,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 81896,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 82312,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 82724,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 83138,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 85752,
+    "screen": "guide",
+    "target": "choice.neu2-closed.c1",
+    "action": "click"
+   },
+   {
+    "t": 86182,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 86595,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 87006,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 87419,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 87830,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 88242,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 102206,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 102623,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 103037,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 103452,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 111801,
+    "screen": "guide",
+    "target": "act.volume.go",
+    "action": "click"
+   },
+   {
+    "t": 112034,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 112269,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 112502,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 112734,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 112964,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 113194,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 121981,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 122207,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 122434,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 122662,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 122895,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 123152,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 123387,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 135770,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 135995,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 136221,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 136447,
+    "screen": "guide",
+    "target": "act.detour",
+    "action": "click"
+   },
+   {
+    "t": 136680,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 136916,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 137150,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 137416,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 137650,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 137885,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 138117,
+    "screen": "guide",
+    "target": "act.frame.go",
+    "action": "click"
+   },
+   {
+    "t": 138348,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 138585,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 138818,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 139050,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 139282,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 141717,
+    "screen": "guide",
+    "target": "choice.pos1-nice-weather.c1",
+    "action": "click"
+   },
+   {
+    "t": 142132,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 142364,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 142596,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 143986,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 144217,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 144450,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 144682,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 144913,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 146045,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 146275,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 146507,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 146510,
+    "screen": "summary",
+    "target": "summary",
+    "action": "screen"
+   }
+  ],
+  "eventPicks": [
+   {
+    "day": 0,
+    "eventId": "neu1-phone",
+    "choiceId": "c1",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "day": 1,
+    "eventId": "neu2-closed",
+    "choiceId": "c1",
+    "stamina": -2,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "day": 2,
+    "eventId": "act-detour",
+    "choiceId": "c1",
+    "stamina": 0,
+    "satisfaction": 1,
+    "cost": 0
+   },
+   {
+    "day": 3,
+    "eventId": "pos1-nice-weather",
+    "choiceId": "c1",
+    "stamina": -1,
+    "satisfaction": 2,
+    "cost": 0
+   }
+  ],
+  "minigames": [
+   {
+    "day": 0,
+    "placeId": "lighthouse",
+    "engine": "run.steer",
+    "score": null,
+    "reason": "skip"
+   },
+   {
+    "day": 3,
+    "placeId": "beach-cafe",
+    "engine": "balance",
+    "score": null,
+    "reason": "skip"
+   }
+  ],
+  "result": {
+   "guestId": "couple",
+   "cityId": "mihang",
+   "nights": 3,
+   "days": [
+    {
+     "places": [
+      {
+       "placeId": "lighthouse",
+       "start": 960,
+       "minutes": 40
+      },
+      {
+       "placeId": "night-sea-promenade",
+       "start": 1140,
+       "minutes": 40
+      }
+     ],
+     "eventScore": -2,
+     "events": [
+      {
+       "id": "neu1-phone",
+       "tier": "neutral1",
+       "satisfaction": 0
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 0
+      },
+      {
+       "id": "proposal-bonus",
+       "tier": "positive1",
+       "satisfaction": 0
+      },
+      {
+       "id": "visit-act-0-night-sea-promenade",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "coastal-bike-path",
+       "start": 480,
+       "minutes": 60
+      },
+      {
+       "placeId": "wave-beach-promenade",
+       "start": 840,
+       "minutes": 50
+      },
+      {
+       "placeId": "night-market",
+       "start": 1080,
+       "minutes": 60
+      }
+     ],
+     "eventScore": -2,
+     "events": [
+      {
+       "id": "neu2-closed",
+       "tier": "neutral2",
+       "satisfaction": -1
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 1
+      },
+      {
+       "id": "visit-act-1-wave-beach-promenade",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-1-night-market",
+       "tier": "neutral1",
+       "satisfaction": 0
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "old-town-alley-tour",
+       "start": 540,
+       "minutes": 50
+      },
+      {
+       "placeId": "salt-warehouse-gallery",
+       "start": 610,
+       "minutes": 40
+      },
+      {
+       "placeId": "hill-view-cafe",
+       "start": 1080,
+       "minutes": 40
+      }
+     ],
+     "eventScore": 1,
+     "events": [
+      {
+       "id": "visit-act-2-old-town-alley-tour",
+       "tier": "neutral1",
+       "satisfaction": 2
+      },
+      {
+       "id": "act-detour",
+       "tier": "neutral2",
+       "satisfaction": 0
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 1
+      },
+      {
+       "id": "visit-act-2-hill-view-cafe",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "beach-cafe",
+       "start": 540,
+       "minutes": 40
+      },
+      {
+       "placeId": "seafood-street",
+       "start": 1080,
+       "minutes": 60
+      }
+     ],
+     "eventScore": 2,
+     "events": [
+      {
+       "id": "pos1-nice-weather",
+       "tier": "positive1",
+       "satisfaction": 2
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 2
+      },
+      {
+       "id": "visit-act-3-seafood-street",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    }
+   ],
+   "score": 75,
+   "grade": "A",
+   "fee": 69000
+  },
+  "guest": {
+   "id": "couple",
+   "round": 1,
+   "budgetLevel": "high",
+   "stamina": 71
+  },
+  "cityId": "mihang",
+  "plan": {
+   "nights": 3,
+   "placeCount": 10,
+   "perDay": [
+    2,
+    3,
+    3,
+    2
+   ]
+  },
+  "run": {
+   "v": 6,
+   "app": "0.0.0+cd3d54c",
+   "seed": 3201107344,
+   "round": 1,
+   "cityId": "mihang",
+   "itinerary": {
+    "nights": 3,
+    "days": [
+     {
+      "placements": [
+       {
+        "placeId": "lighthouse",
+        "startMinute": 960,
+        "durationMinutes": 40,
+        "travelMode": "taxi"
+       },
+       {
+        "placeId": "night-sea-promenade",
+        "startMinute": 1140,
+        "durationMinutes": 40,
+        "travelMode": "transit"
+       }
+      ],
+      "picks": [
+       "lighthouse",
+       "night-sea-promenade"
+      ],
+      "returnMode": "taxi",
+      "highlight": "lighthouse"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "coastal-bike-path",
+        "startMinute": 480,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "wave-beach-promenade",
+        "startMinute": 840,
+        "durationMinutes": 50,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "night-market",
+        "startMinute": 1080,
+        "durationMinutes": 60,
+        "travelMode": "taxi"
+       }
+      ],
+      "picks": [
+       "coastal-bike-path",
+       "wave-beach-promenade",
+       "night-market"
+      ],
+      "returnMode": "transit"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "old-town-alley-tour",
+        "startMinute": 540,
+        "durationMinutes": 50,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "salt-warehouse-gallery",
+        "startMinute": 610,
+        "durationMinutes": 40,
+        "travelMode": "walk"
+       },
+       {
+        "placeId": "hill-view-cafe",
+        "startMinute": 1080,
+        "durationMinutes": 40,
+        "travelMode": "transit"
+       }
+      ],
+      "picks": [
+       "old-town-alley-tour",
+       "salt-warehouse-gallery",
+       "hill-view-cafe"
+      ],
+      "returnMode": "taxi"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "beach-cafe",
+        "startMinute": 540,
+        "durationMinutes": 40,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "seafood-street",
+        "startMinute": 1080,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       }
+      ],
+      "picks": [
+       "beach-cafe",
+       "seafood-street"
+      ],
+      "returnMode": "walk",
+      "highlight": "beach-cafe"
+     }
+    ],
+    "stays": [
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": 390,
+      "checkOut": 720
+     },
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": null,
+      "checkOut": 720
+     },
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": null,
+      "checkOut": 720
+     }
+    ],
+    "ticket": "D4",
+    "rentalPlan": "none"
+   },
+   "bonus": {
+    "stamina": 10,
+    "budget": 100000
+   },
+   "picks": [
+    {
+     "day": 0,
+     "placeId": "lighthouse",
+     "eventId": "neu1-phone",
+     "choiceId": "c1"
+    },
+    {
+     "day": 0,
+     "placeId": "night-sea-promenade",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 1,
+     "placeId": "coastal-bike-path",
+     "eventId": "neu2-closed",
+     "choiceId": "c1"
+    },
+    {
+     "day": 1,
+     "placeId": "wave-beach-promenade",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 1,
+     "placeId": "night-market",
+     "eventId": "visit-act",
+     "choiceId": "ok"
+    },
+    {
+     "day": 2,
+     "placeId": "old-town-alley-tour",
+     "eventId": "visit-act",
+     "choiceId": "good"
+    },
+    {
+     "day": 2,
+     "placeId": "salt-warehouse-gallery",
+     "eventId": "act-detour",
+     "choiceId": "c1"
+    },
+    {
+     "day": 2,
+     "placeId": "hill-view-cafe",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 3,
+     "placeId": "beach-cafe",
+     "eventId": "pos1-nice-weather",
+     "choiceId": "c1"
+    },
+    {
+     "day": 3,
+     "placeId": "seafood-street",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    }
+   ],
+   "minis": [],
+   "dialogue": [
+    {
+     "day": -1,
+     "choice": "quiz:photo"
+    },
+    {
+     "day": -1,
+     "choice": "quiz:rest"
+    },
+    {
+     "day": -1,
+     "choice": "quiz:food"
+    },
+    {
+     "day": 0,
+     "choice": "1.A",
+     "highlight": "lighthouse"
+    },
+    {
+     "day": 1,
+     "choice": "2.B",
+     "highlight": "wave-beach-promenade"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:3:night-market"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:2:wave-beach-promenade"
+    },
+    {
+     "day": 2,
+     "choice": "3.C",
+     "highlight": "hill-view-cafe"
+    },
+    {
+     "day": -3,
+     "choice": "seg:2:3:hill-view-cafe"
+    },
+    {
+     "day": 3,
+     "choice": "L.B",
+     "highlight": "beach-cafe"
+    },
+    {
+     "day": -3,
+     "choice": "seg:3:3:seafood-street"
+    }
+   ],
+   "result": {
+    "score": 75,
+    "grade": "A",
+    "fee": 69000
+   }
+  }
+ },
+ {
+  "id": "80933ece-fab5-4afe-a4fb-300f3b501dd2",
+  "mode": "normal",
+  "startedAt": 1798670197285,
+  "env": {
+   "app": "0.0.0+cd3d54c",
+   "width": 360,
+   "height": 740,
+   "dpr": 1,
+   "touch": false,
+   "lang": "en-US",
+   "reducedMotion": false
+  },
+  "status": "complete",
+  "durationMs": 160128,
+  "clicks": [
+   {
+    "t": 0,
+    "screen": "title",
+    "target": "title.start",
+    "action": "start"
+   },
+   {
+    "t": 11,
+    "screen": "office",
+    "target": "office",
+    "action": "screen"
+   },
+   {
+    "t": 245,
+    "screen": "office",
+    "target": "button.office-area-btn#0",
+    "action": "click"
+   },
+   {
+    "t": 248,
+    "screen": "city",
+    "target": "city",
+    "action": "screen"
+   },
+   {
+    "t": 480,
+    "screen": "city",
+    "target": "button.desk-pick#3",
+    "action": "click"
+   },
+   {
+    "t": 482,
+    "screen": "talk",
+    "target": "talk",
+    "action": "screen"
+   },
+   {
+    "t": 712,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 958,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 1204,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 1455,
+    "screen": "talk",
+    "target": "talk.card.food",
+    "action": "click"
+   },
+   {
+    "t": 1455,
+    "screen": "talk",
+    "target": "talk.ask.food",
+    "action": "talk"
+   },
+   {
+    "t": 1680,
+    "screen": "talk",
+    "target": "section.talk-dialog#4",
+    "action": "click"
+   },
+   {
+    "t": 1926,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 2175,
+    "screen": "talk",
+    "target": "talk.card.culture",
+    "action": "click"
+   },
+   {
+    "t": 2175,
+    "screen": "talk",
+    "target": "talk.ask.culture",
+    "action": "talk"
+   },
+   {
+    "t": 2399,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 2644,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 2888,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 3138,
+    "screen": "talk",
+    "target": "talk.card.scenery",
+    "action": "click"
+   },
+   {
+    "t": 3138,
+    "screen": "talk",
+    "target": "talk.ask.scenery",
+    "action": "talk"
+   },
+   {
+    "t": 3363,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 3609,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 3855,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 4105,
+    "screen": "talk",
+    "target": "talk.card.rest",
+    "action": "click"
+   },
+   {
+    "t": 4105,
+    "screen": "talk",
+    "target": "talk.ask.rest",
+    "action": "talk"
+   },
+   {
+    "t": 4330,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 4575,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 4819,
+    "screen": "talk",
+    "target": "section.talk-dialog#3",
+    "action": "click"
+   },
+   {
+    "t": 13993,
+    "screen": "talk",
+    "target": "talk.quiz.food",
+    "action": "click"
+   },
+   {
+    "t": 14220,
+    "screen": "talk",
+    "target": "talk.quiz.nature",
+    "action": "click"
+   },
+   {
+    "t": 14450,
+    "screen": "talk",
+    "target": "talk.quiz.photo",
+    "action": "click"
+   },
+   {
+    "t": 14686,
+    "screen": "plan",
+    "target": "plan",
+    "action": "screen"
+   },
+   {
+    "t": 14914,
+    "screen": "plan",
+    "target": "rush.E4",
+    "action": "click"
+   },
+   {
+    "t": 16540,
+    "screen": "plan",
+    "target": "map.port-hotel",
+    "action": "click"
+   },
+   {
+    "t": 16768,
+    "screen": "plan",
+    "target": "button.pop-pick#2",
+    "action": "click"
+   },
+   {
+    "t": 17456,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 17631,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 17805,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 17997,
+    "screen": "plan",
+    "target": "plandialogue.1.A",
+    "action": "click"
+   },
+   {
+    "t": 26246,
+    "screen": "plan",
+    "target": "plandialogue.seg.0.0",
+    "action": "click"
+   },
+   {
+    "t": 26485,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 26717,
+    "screen": "plan",
+    "target": "plandialogue.seg.0.0",
+    "action": "click"
+   },
+   {
+    "t": 26946,
+    "screen": "plan",
+    "target": "plandialogue.seg.0.1",
+    "action": "click"
+   },
+   {
+    "t": 27176,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 27408,
+    "screen": "plan",
+    "target": "plandialogue.segpick.fish-market",
+    "action": "click"
+   },
+   {
+    "t": 27647,
+    "screen": "plan",
+    "target": "plandialogue.next.0",
+    "action": "click"
+   },
+   {
+    "t": 27874,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 28048,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 28221,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 28395,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 33347,
+    "screen": "plan",
+    "target": "plandialogue.2.B",
+    "action": "click"
+   },
+   {
+    "t": 33586,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.1",
+    "action": "click"
+   },
+   {
+    "t": 33816,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 34046,
+    "screen": "plan",
+    "target": "plandialogue.segpick.seafood-street",
+    "action": "click"
+   },
+   {
+    "t": 34281,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.2",
+    "action": "click"
+   },
+   {
+    "t": 34510,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 34740,
+    "screen": "plan",
+    "target": "plandialogue.segpick.history-museum",
+    "action": "click"
+   },
+   {
+    "t": 34973,
+    "screen": "plan",
+    "target": "plandialogue.seg.1.3",
+    "action": "click"
+   },
+   {
+    "t": 35204,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 35434,
+    "screen": "plan",
+    "target": "plandialogue.segpick.dawn-fish-tour",
+    "action": "click"
+   },
+   {
+    "t": 35721,
+    "screen": "plan",
+    "target": "plandialogue.next.1",
+    "action": "click"
+   },
+   {
+    "t": 35947,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 36121,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 36295,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 36469,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 44077,
+    "screen": "plan",
+    "target": "plandialogue.4.C",
+    "action": "click"
+   },
+   {
+    "t": 44326,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.1",
+    "action": "click"
+   },
+   {
+    "t": 44560,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 44792,
+    "screen": "plan",
+    "target": "plandialogue.segpick.traditional-market-food-alley",
+    "action": "click"
+   },
+   {
+    "t": 45029,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.2",
+    "action": "click"
+   },
+   {
+    "t": 45258,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 45488,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.2",
+    "action": "click"
+   },
+   {
+    "t": 45715,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.3",
+    "action": "click"
+   },
+   {
+    "t": 45944,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 46174,
+    "screen": "plan",
+    "target": "plandialogue.segpick.night-market",
+    "action": "click"
+   },
+   {
+    "t": 46410,
+    "screen": "plan",
+    "target": "plandialogue.next.2",
+    "action": "click"
+   },
+   {
+    "t": 46635,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 46809,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 46983,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 47155,
+    "screen": "plan",
+    "target": "div.tdlg-bubble#1",
+    "action": "click"
+   },
+   {
+    "t": 52378,
+    "screen": "plan",
+    "target": "plandialogue.L.C",
+    "action": "click"
+   },
+   {
+    "t": 52624,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.0",
+    "action": "click"
+   },
+   {
+    "t": 52856,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 53087,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.0",
+    "action": "click"
+   },
+   {
+    "t": 53316,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.2",
+    "action": "click"
+   },
+   {
+    "t": 53545,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 53774,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.2",
+    "action": "click"
+   },
+   {
+    "t": 54001,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.3",
+    "action": "click"
+   },
+   {
+    "t": 54230,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.3",
+    "action": "click"
+   },
+   {
+    "t": 59741,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.0",
+    "action": "click"
+   },
+   {
+    "t": 64593,
+    "screen": "plan",
+    "target": "plandialogue.segpick.fish-market",
+    "action": "click"
+   },
+   {
+    "t": 64836,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.2",
+    "action": "click"
+   },
+   {
+    "t": 65065,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 65295,
+    "screen": "plan",
+    "target": "plandialogue.segpick.yacht-pier",
+    "action": "click"
+   },
+   {
+    "t": 65531,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.3",
+    "action": "click"
+   },
+   {
+    "t": 65760,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.3",
+    "action": "click"
+   },
+   {
+    "t": 65987,
+    "screen": "plan",
+    "target": "dock.day.3",
+    "action": "click"
+   },
+   {
+    "t": 70741,
+    "screen": "plan",
+    "target": "plandialogue.seg.2.2",
+    "action": "click"
+   },
+   {
+    "t": 70970,
+    "screen": "plan",
+    "target": "button.ghost#0",
+    "action": "click"
+   },
+   {
+    "t": 71200,
+    "screen": "plan",
+    "target": "plandialogue.segpick.old-town-cafe-street",
+    "action": "click"
+   },
+   {
+    "t": 74999,
+    "screen": "plan",
+    "target": "dock.day.1",
+    "action": "click"
+   },
+   {
+    "t": 75227,
+    "screen": "plan",
+    "target": "plandialogue.seg.0.0",
+    "action": "click"
+   },
+   {
+    "t": 80954,
+    "screen": "plan",
+    "target": "dock.day.4",
+    "action": "click"
+   },
+   {
+    "t": 81184,
+    "screen": "plan",
+    "target": "plandialogue.seg.3.3",
+    "action": "click"
+   },
+   {
+    "t": 86879,
+    "screen": "plan",
+    "target": "plandialogue.segpick.salt-warehouse-gallery",
+    "action": "click"
+   },
+   {
+    "t": 87355,
+    "screen": "plan",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 87359,
+    "screen": "guide",
+    "target": "guide",
+    "action": "screen"
+   },
+   {
+    "t": 87592,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 87824,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 88057,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 88288,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 88519,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 88749,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 88980,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 98567,
+    "screen": "guide",
+    "target": "act.price",
+    "action": "click"
+   },
+   {
+    "t": 98801,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 99038,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 99270,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 99502,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 100898,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 101136,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 101396,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 101633,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 104069,
+    "screen": "guide",
+    "target": "choice.neg1-shoes.c1",
+    "action": "click"
+   },
+   {
+    "t": 104482,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 104713,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 104943,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 105176,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 105408,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 105639,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 105871,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 106101,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 107489,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 107722,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 107980,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 108215,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 109354,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 109588,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 109825,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 110060,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 110293,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 110524,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 110755,
+    "screen": "guide",
+    "target": "act.volume.go",
+    "action": "click"
+   },
+   {
+    "t": 110989,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 111224,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 111456,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 111690,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 115831,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 116058,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 116285,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 116513,
+    "screen": "guide",
+    "target": "act.sign",
+    "action": "click"
+   },
+   {
+    "t": 131729,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 131964,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 132199,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 132431,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 132663,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 135098,
+    "screen": "guide",
+    "target": "choice.neu1-phone.c1",
+    "action": "click"
+   },
+   {
+    "t": 135512,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 135744,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 135981,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 137386,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 137621,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 137890,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 138123,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 138358,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 138590,
+    "screen": "guide",
+    "target": "act.price",
+    "action": "click"
+   },
+   {
+    "t": 138824,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 139059,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 139297,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 139529,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 139763,
+    "screen": "guide",
+    "target": "act.price",
+    "action": "click"
+   },
+   {
+    "t": 139995,
+    "screen": "guide",
+    "target": "act.price",
+    "action": "click"
+   },
+   {
+    "t": 140226,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 140459,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 140693,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 140925,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 141158,
+    "screen": "guide",
+    "target": "act.volume.go",
+    "action": "click"
+   },
+   {
+    "t": 141392,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 141627,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 141861,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 142097,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 142331,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 142562,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 142794,
+    "screen": "guide",
+    "target": "act.price",
+    "action": "click"
+   },
+   {
+    "t": 143025,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 143256,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 143490,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 143724,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 145118,
+    "screen": "guide",
+    "target": "mini.skip",
+    "action": "click"
+   },
+   {
+    "t": 145351,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 145583,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 145817,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 146048,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 146280,
+    "screen": "guide",
+    "target": "act.bags",
+    "action": "click"
+   },
+   {
+    "t": 158233,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 158487,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 158722,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 158955,
+    "screen": "guide",
+    "target": "act.volume.go",
+    "action": "click"
+   },
+   {
+    "t": 159190,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 159425,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 159657,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 159891,
+    "screen": "guide",
+    "target": "guide.next",
+    "action": "click"
+   },
+   {
+    "t": 160123,
+    "screen": "guide",
+    "target": "button.cta-main#0",
+    "action": "click"
+   },
+   {
+    "t": 160129,
+    "screen": "summary",
+    "target": "summary",
+    "action": "screen"
+   }
+  ],
+  "eventPicks": [
+   {
+    "day": 0,
+    "eventId": "neg1-shoes",
+    "choiceId": "c1",
+    "stamina": -1,
+    "satisfaction": 0,
+    "cost": 3000
+   },
+   {
+    "day": 1,
+    "eventId": "act-queue",
+    "choiceId": "c3",
+    "stamina": -2,
+    "satisfaction": -2,
+    "cost": 0
+   },
+   {
+    "day": 2,
+    "eventId": "neu1-phone",
+    "choiceId": "c1",
+    "stamina": 0,
+    "satisfaction": 0,
+    "cost": 0
+   },
+   {
+    "day": 3,
+    "eventId": "act-volume",
+    "choiceId": "c3",
+    "stamina": -2,
+    "satisfaction": -3,
+    "cost": 5000
+   }
+  ],
+  "minigames": [
+   {
+    "day": 0,
+    "placeId": "lighthouse",
+    "engine": "shutter.track",
+    "score": null,
+    "reason": "skip"
+   },
+   {
+    "day": 1,
+    "placeId": "fishing-village-walk",
+    "engine": "sequence",
+    "score": null,
+    "reason": "skip"
+   },
+   {
+    "day": 2,
+    "placeId": "old-town-alley-tour",
+    "engine": "run.steer",
+    "score": null,
+    "reason": "skip"
+   },
+   {
+    "day": 3,
+    "placeId": "harbor-cruise",
+    "engine": "puzzle",
+    "score": null,
+    "reason": "skip"
+   }
+  ],
+  "result": {
+   "guestId": "solo-f",
+   "cityId": "mihang",
+   "nights": 3,
+   "days": [
+    {
+     "places": [
+      {
+       "placeId": "fish-market",
+       "start": 660,
+       "minutes": 60
+      },
+      {
+       "placeId": "lighthouse",
+       "start": 960,
+       "minutes": 40
+      },
+      {
+       "placeId": "night-sea-promenade",
+       "start": 1140,
+       "minutes": 40
+      }
+     ],
+     "eventScore": 1,
+     "events": [
+      {
+       "id": "neg1-shoes",
+       "tier": "negative1",
+       "satisfaction": -1
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 0
+      },
+      {
+       "id": "visit-act-0-fish-market",
+       "tier": "neutral1",
+       "satisfaction": 2
+      },
+      {
+       "id": "proposal-bonus",
+       "tier": "positive1",
+       "satisfaction": 0
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "fishing-village-walk",
+       "start": 480,
+       "minutes": 60
+      },
+      {
+       "placeId": "seafood-street",
+       "start": 660,
+       "minutes": 60
+      },
+      {
+       "placeId": "history-museum",
+       "start": 840,
+       "minutes": 60
+      },
+      {
+       "placeId": "dawn-fish-tour",
+       "start": 1080,
+       "minutes": 50
+      }
+     ],
+     "eventScore": -6,
+     "events": [
+      {
+       "id": "act-queue",
+       "tier": "neutral2",
+       "satisfaction": 0
+      },
+      {
+       "id": "choice-c3",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-1-history-museum",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-1-dawn-fish-tour",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "old-town-alley-tour",
+       "start": 540,
+       "minutes": 50
+      },
+      {
+       "placeId": "traditional-market-food-alley",
+       "start": 660,
+       "minutes": 50
+      },
+      {
+       "placeId": "old-town-cafe-street",
+       "start": 840,
+       "minutes": 50
+      },
+      {
+       "placeId": "night-market",
+       "start": 1080,
+       "minutes": 60
+      }
+     ],
+     "eventScore": -2,
+     "events": [
+      {
+       "id": "neu1-phone",
+       "tier": "neutral1",
+       "satisfaction": 0
+      },
+      {
+       "id": "choice-c1",
+       "tier": "neutral1",
+       "satisfaction": 0
+      },
+      {
+       "id": "visit-act-2-traditional-market-food-alley",
+       "tier": "neutral1",
+       "satisfaction": 2
+      },
+      {
+       "id": "visit-act-2-old-town-cafe-street",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "visit-act-2-night-market",
+       "tier": "neutral1",
+       "satisfaction": -2
+      }
+     ]
+    },
+    {
+     "places": [
+      {
+       "placeId": "fish-market",
+       "start": 410,
+       "minutes": 60
+      },
+      {
+       "placeId": "harbor-cruise",
+       "start": 660,
+       "minutes": 70
+      },
+      {
+       "placeId": "yacht-pier",
+       "start": 840,
+       "minutes": 60
+      },
+      {
+       "placeId": "salt-warehouse-gallery",
+       "start": 1080,
+       "minutes": 40
+      }
+     ],
+     "eventScore": -3,
+     "events": [
+      {
+       "id": "visit-act-3-fish-market",
+       "tier": "neutral1",
+       "satisfaction": 2
+      },
+      {
+       "id": "visit-act-3-yacht-pier",
+       "tier": "neutral1",
+       "satisfaction": -2
+      },
+      {
+       "id": "act-volume",
+       "tier": "negative1",
+       "satisfaction": 0
+      },
+      {
+       "id": "choice-c3",
+       "tier": "neutral1",
+       "satisfaction": -3
+      }
+     ]
+    }
+   ],
+   "score": 78,
+   "grade": "A",
+   "fee": 42000
+  },
+  "guest": {
+   "id": "solo-f",
+   "round": 1,
+   "budgetLevel": "high",
+   "stamina": 109
+  },
+  "cityId": "mihang",
+  "plan": {
+   "nights": 3,
+   "placeCount": 15,
+   "perDay": [
+    3,
+    4,
+    4,
+    4
+   ]
+  },
+  "run": {
+   "v": 6,
+   "app": "0.0.0+cd3d54c",
+   "seed": 3114243017,
+   "round": 1,
+   "cityId": "mihang",
+   "itinerary": {
+    "nights": 3,
+    "days": [
+     {
+      "placements": [
+       {
+        "placeId": "lighthouse",
+        "startMinute": 960,
+        "durationMinutes": 40,
+        "travelMode": "taxi"
+       },
+       {
+        "placeId": "night-sea-promenade",
+        "startMinute": 1140,
+        "durationMinutes": 40,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "fish-market",
+        "startMinute": 660,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       }
+      ],
+      "picks": [
+       "lighthouse",
+       "night-sea-promenade",
+       "fish-market"
+      ],
+      "returnMode": "taxi",
+      "highlight": "lighthouse"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "fishing-village-walk",
+        "startMinute": 480,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "seafood-street",
+        "startMinute": 660,
+        "durationMinutes": 60,
+        "travelMode": "walk"
+       },
+       {
+        "placeId": "history-museum",
+        "startMinute": 840,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "dawn-fish-tour",
+        "startMinute": 1080,
+        "durationMinutes": 50,
+        "travelMode": "taxi"
+       }
+      ],
+      "picks": [
+       "fishing-village-walk",
+       "seafood-street",
+       "history-museum",
+       "dawn-fish-tour"
+      ],
+      "returnMode": "walk",
+      "highlight": "fishing-village-walk"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "old-town-alley-tour",
+        "startMinute": 540,
+        "durationMinutes": 50,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "traditional-market-food-alley",
+        "startMinute": 660,
+        "durationMinutes": 50,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "old-town-cafe-street",
+        "startMinute": 840,
+        "durationMinutes": 50,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "night-market",
+        "startMinute": 1080,
+        "durationMinutes": 60,
+        "travelMode": "walk"
+       }
+      ],
+      "picks": [
+       "old-town-alley-tour",
+       "traditional-market-food-alley",
+       "old-town-cafe-street",
+       "night-market"
+      ],
+      "returnMode": "transit",
+      "highlight": "old-town-alley-tour"
+     },
+     {
+      "placements": [
+       {
+        "placeId": "harbor-cruise",
+        "startMinute": 660,
+        "durationMinutes": 70,
+        "travelMode": "walk"
+       },
+       {
+        "placeId": "fish-market",
+        "startMinute": 410,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "yacht-pier",
+        "startMinute": 840,
+        "durationMinutes": 60,
+        "travelMode": "transit"
+       },
+       {
+        "placeId": "salt-warehouse-gallery",
+        "startMinute": 1080,
+        "durationMinutes": 40,
+        "travelMode": "taxi"
+       }
+      ],
+      "picks": [
+       "harbor-cruise",
+       "fish-market",
+       "yacht-pier",
+       "salt-warehouse-gallery"
+      ],
+      "returnMode": "transit",
+      "highlight": "harbor-cruise"
+     }
+    ],
+    "stays": [
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": 570,
+      "checkOut": 720
+     },
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": null,
+      "checkOut": 720
+     },
+     {
+      "typeId": "hotel",
+      "zoneId": "port",
+      "checkIn": null,
+      "checkOut": 720
+     }
+    ],
+    "ticket": "E4",
+    "rentalPlan": "none"
+   },
+   "bonus": {
+    "stamina": 16,
+    "budget": 100000
+   },
+   "picks": [
+    {
+     "day": 0,
+     "placeId": "fish-market",
+     "eventId": "visit-act",
+     "choiceId": "good"
+    },
+    {
+     "day": 0,
+     "placeId": "night-sea-promenade",
+     "eventId": "neg1-shoes",
+     "choiceId": "c1"
+    },
+    {
+     "day": 1,
+     "placeId": "seafood-street",
+     "eventId": "act-queue",
+     "choiceId": "c3"
+    },
+    {
+     "day": 1,
+     "placeId": "history-museum",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 1,
+     "placeId": "dawn-fish-tour",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 2,
+     "placeId": "old-town-alley-tour",
+     "eventId": "neu1-phone",
+     "choiceId": "c1"
+    },
+    {
+     "day": 2,
+     "placeId": "traditional-market-food-alley",
+     "eventId": "visit-act",
+     "choiceId": "good"
+    },
+    {
+     "day": 2,
+     "placeId": "old-town-cafe-street",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 2,
+     "placeId": "night-market",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 3,
+     "placeId": "fish-market",
+     "eventId": "visit-act",
+     "choiceId": "good"
+    },
+    {
+     "day": 3,
+     "placeId": "yacht-pier",
+     "eventId": "visit-act",
+     "choiceId": "bad"
+    },
+    {
+     "day": 3,
+     "placeId": "salt-warehouse-gallery",
+     "eventId": "act-volume",
+     "choiceId": "c3"
+    }
+   ],
+   "minis": [],
+   "dialogue": [
+    {
+     "day": -1,
+     "choice": "quiz:food"
+    },
+    {
+     "day": -1,
+     "choice": "quiz:nature"
+    },
+    {
+     "day": -1,
+     "choice": "quiz:photo"
+    },
+    {
+     "day": 0,
+     "choice": "1.A",
+     "highlight": "lighthouse"
+    },
+    {
+     "day": -3,
+     "choice": "seg:0:1:fish-market"
+    },
+    {
+     "day": 1,
+     "choice": "2.B",
+     "highlight": "fishing-village-walk"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:1:seafood-street"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:2:history-museum"
+    },
+    {
+     "day": -3,
+     "choice": "seg:1:3:dawn-fish-tour"
+    },
+    {
+     "day": 2,
+     "choice": "4.C",
+     "highlight": "old-town-alley-tour"
+    },
+    {
+     "day": -3,
+     "choice": "seg:2:1:traditional-market-food-alley"
+    },
+    {
+     "day": -3,
+     "choice": "seg:2:3:night-market"
+    },
+    {
+     "day": 3,
+     "choice": "L.C",
+     "highlight": "harbor-cruise"
+    },
+    {
+     "day": -3,
+     "choice": "seg:3:0:fish-market"
+    },
+    {
+     "day": -3,
+     "choice": "seg:3:2:yacht-pier"
+    },
+    {
+     "day": -3,
+     "choice": "seg:2:2:old-town-cafe-street"
+    },
+    {
+     "day": -3,
+     "choice": "seg:3:3:salt-warehouse-gallery"
+    }
+   ],
+   "result": {
+    "score": 78,
+    "grade": "A",
+    "fee": 42000
+   }
+  }
+ }
+]
