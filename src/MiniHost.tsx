@@ -7,6 +7,7 @@ import SequenceTap from './SequenceTap'
 import TopDownRun from './TopDownRun'
 import BalanceGame from './BalanceGame'
 import WindingGame from './WindingGame'
+import MealGame from './MealGame'
 import TrackShot from './TrackShot'
 import SteerRun from './SteerRun'
 import { helpFor } from './game/stickGames'
@@ -38,8 +39,10 @@ export default function MiniHost({ game, note, guestId, guestSheets, onDone, onS
   const help = sg ? helpFor(sg, trust) : null
   return (
     <MiniStage title={game.name} note={note}>
-      <MiniFlow title={game.name} preload={preloadUrls(game, guestSheets)} onDone={onDone} onSkip={onSkip} maxSecs={game.kind === 'sequence' || game.kind === 'puzzle' ? game.secs : undefined}>
-      {game.kind === 'balance'
+      <MiniFlow title={game.name} preload={preloadUrls(game, guestSheets)} onDone={onDone} onSkip={onSkip} maxSecs={game.kind === 'sequence' || game.kind === 'puzzle' || game.kind === 'meal' ? game.secs : undefined}>
+      {game.kind === 'meal'
+        ? <MealGame rule={game.rule} seed={playSeed} />
+        : game.kind === 'balance'
         ? <BalanceGame rule={game.rule} seed={playSeed} help={help} />
         : game.kind === 'winding'
           ? <WindingGame rule={game.rule} seed={playSeed} help={help} />

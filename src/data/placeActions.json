@@ -8,7 +8,7 @@
   "dawn-fish-tour": ["sign", "price"],
   "hill-view-cafe": ["frame", "sign"],
   "traditional-market-food-alley": ["snack", "price"],
-  "coastal-bike-path": ["detour", "umbrella"],
+  "coastal-bike-path": ["saddle", "detour"],
   "kids-ocean-center": ["queue", "lost"],
   "night-market": ["volume", "price"],
   "seafood-street": ["queue", "price"],
@@ -17,6 +17,6 @@
   "beach-cafe": ["lost", "snack"],
   "scenic-train": ["sign", "bags"],
   "fishing-village-walk": ["phrase", "detour"],
-  "salt-warehouse-gallery": ["phrase", "volume"],
-  "night-sea-promenade": ["frame", "lost"]
+  "salt-warehouse-gallery": ["light", "phrase"],
+  "night-sea-promenade": ["flashlight", "frame"]
 }

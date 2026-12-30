@@ -173,3 +173,12 @@ html.has-frame { --mini-vh: calc(100dvh - var(--frame-top-actual) - var(--frame-
 html.has-frame .mini-stage { inset: var(--frame-top-actual) 0 var(--frame-dock-actual) 0; height: auto; padding: 10px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left)); }
 html.has-frame .mini-fx, html.has-frame .mini-pause, html.has-frame .mini-modal { inset: var(--frame-top-actual) 0 var(--frame-dock-actual) 0; }
 html.has-frame .mini-skip { top: calc(var(--frame-top-actual) + 10px); }
+/* 세션133. 오늘의 정식. 위에 손님 주문, 아래 세 후보 카드이다. */
+.meal-order { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(253, 246, 233, 0.95); color: var(--ink); text-align: center; }
+.meal-q { font-size: 0.8rem; opacity: 0.7; }
+.meal-order strong { font-size: 1.1rem; }
+.meal-options { display: grid; gap: 8px; }
+.meal-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 64px; padding: 8px 12px; border-radius: 12px; text-align: left; }
+.meal-icon { grid-row: 1 / 3; font-size: 2rem; }
+.meal-name { font-weight: 900; }
+.meal-meta { font-size: 0.85rem; opacity: 0.8; }

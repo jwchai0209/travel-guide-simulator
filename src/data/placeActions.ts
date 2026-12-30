@@ -10,9 +10,11 @@ for (const [id, pair] of Object.entries(TABLE)) {
 }
 const SKIP: ActionKind[] = ['umbrella']
 
-export function visitActionOf(placeId: string, previous: ActionKind | null): ActionKind | null {
+// 간식 나누기는 혼자 여행자에게 나오지 않는다(코덱스 간식 자르기 기획).
+export function visitActionOf(placeId: string, previous: ActionKind | null, party = 2): ActionKind | null {
   const pair = TABLE[placeId] as [ActionKind, ActionKind] | undefined
   if (!pair) return null
-  const ok = (k: ActionKind) => !SKIP.includes(k) && k !== previous
-  return pair.find(ok) ?? pair.find((k) => !SKIP.includes(k)) ?? null
+  const skip = party < 2 ? [...SKIP, 'snack'] : SKIP
+  const ok = (k: ActionKind) => !skip.includes(k) && k !== previous
+  return pair.find(ok) ?? pair.find((k) => !skip.includes(k)) ?? null
 }

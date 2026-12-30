@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cities } from '../data/cities'
-import { ACTION_KINDS } from '../data/eventActions'
+import { ACTION_KINDS, PLACE_ONLY_ACTIONS } from '../data/eventActions'
 import { events } from '../data/events'
 import type { GameEvent } from '../data/events'
 import { pickGuest } from '../data/guests'
@@ -93,9 +93,9 @@ describe('이벤트 맥락 조건과 하루 한 번', () => {
 })
 
 describe('이벤트 행동과 제보 이어가기', () => {
-  it('행동 이벤트는 열한 종이 하나씩 있고 결과 셋이 선택지에 이어진다', () => {
+  it('행동 이벤트는 장소 전용을 뺀 열한 종이 하나씩 있고 결과 셋이 선택지에 이어진다', () => {
     const acts = events.filter((e) => e.action)
-    expect(acts.map((e) => e.action!.kind).sort()).toEqual([...ACTION_KINDS].sort())
+    expect(acts.map((e) => e.action!.kind).sort()).toEqual(ACTION_KINDS.filter((k) => !PLACE_ONLY_ACTIONS.includes(k)).sort())
     for (const e of acts) {
       for (const r of ['good', 'ok', 'bad'] as const) expect(e.choices.some((c) => c.id === e.action!.map[r]), `${e.id} ${r}`).toBe(true)
       // 좋은 결과가 나쁜 결과보다 만족도와 체력 합이 낮지 않다.

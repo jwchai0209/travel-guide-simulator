@@ -9,7 +9,8 @@ import type { PhotoVariant } from './photoShoot'
 export const MINIGAME_ATTEMPTS = balance.minigames.attempts
 export const MINIGAME_POINTS = balance.minigames.points
 
-export type MiniKind = 'shutter' | 'sequence' | 'puzzle' | 'run' | 'balance' | 'winding'
+// meal 은 오늘의 정식이다. 엔진 풀에는 없고 항구 해산물 식당거리가 하이라이트일 때만 나온다.
+export type MiniKind = 'shutter' | 'sequence' | 'puzzle' | 'run' | 'balance' | 'winding' | 'meal'
 // 변형이다. 사진 엔진의 추적 셔터와 달리기 엔진의 연속 조향이다. 둘 다 스틱으로 한다.
 export type MiniVariant = 'track' | 'steer'
 
@@ -20,7 +21,7 @@ export const MINI_ENGINES: readonly MiniKind[] = ['shutter', 'puzzle', 'run', 's
 // 옛 사진과 달리기는 없앴다(2026-12-29). 사진은 늘 추적 셔터이고 달리기는 늘 연속 조향이다. 주사위 값은 받아 두기만 한다.
 export const variantFor = (kind: MiniKind, _roll: number): MiniVariant | undefined => (kind === 'shutter' ? 'track' : kind === 'run' ? 'steer' : undefined)
 // 테스트 페이지가 고르는 목록이다. 풀 밖 놀이와 변형을 포함한다.
-export const MINI_ENTRIES: readonly { kind: MiniKind; variant?: MiniVariant }[] = MINI_ENGINES.map((kind) => ({ kind, variant: variantFor(kind, 0) }))
+export const MINI_ENTRIES: readonly { kind: MiniKind; variant?: MiniVariant }[] = [...MINI_ENGINES.map((kind) => ({ kind, variant: variantFor(kind, 0) })), { kind: 'meal' }]
 
 export interface MiniGame {
   // 스킨을 정하는 장소이다. 엔진은 이 장소와 상관없이 뽑힌다.
@@ -63,6 +64,7 @@ const ENGINE_SECS: Record<MiniKind, number> = {
   sequence: balance.minigames.sequenceSecs,
   balance: balance.stick.balance.secs,
   winding: 30,
+  meal: 20,
 }
 const VARIANT_SECS: Record<MiniVariant, number> = { track: balance.stick.tracking.secs, steer: 30 }
 
@@ -81,6 +83,7 @@ const NAME_KEYS: Record<MiniKind, string> = {
   sequence: 'minigame.sequence.name',
   balance: 'minigame.balance.name',
   winding: 'minigame.winding.name',
+  meal: 'minigame.meal.name',
 }
 const VARIANT_NAME: Record<MiniVariant, string> = { track: 'minigame.tracking.name', steer: 'minigame.steer.name' }
 const VARIANT_RULE: Record<MiniVariant, string> = { track: 'minigame.tracking.rule', steer: 'minigame.steer.rule' }
@@ -90,6 +93,7 @@ const RULE_KEY_OF: Record<Exclude<MiniKind, 'shutter'>, string> = {
   sequence: 'minigame.sequence.rule',
   balance: 'minigame.balance.rule',
   winding: 'minigame.winding.rule',
+  meal: 'minigame.meal.rule',
 }
 
 // 하이라이트 장소에 뽑힌 엔진을 입혀 놀이 정의를 만든다.

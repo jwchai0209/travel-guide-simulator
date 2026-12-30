@@ -4,11 +4,14 @@ import { mulberry32 } from './game/rng'
 import { ACTION_KINDS } from './data/eventActions'
 import type { ActionKind, ActionResult } from './data/eventActions'
 import { t } from './strings'
+import { knifeGrade } from './game/knife'
 
 interface Props {
   kind: ActionKind
   // 배치를 정하는 시드이다. 같은 이벤트는 같은 배치이다.
   seed: number
+  // 일행 수이다. 간식 자르기에서 자를 곳 수를 정한다. 둘이면 가운데 한 번, 셋 이상이면 두 번이다.
+  party?: number
   onResolve: (result: ActionResult) => void
 }
 
@@ -24,7 +27,7 @@ const shuffle = <T,>(list: T[], r: () => number): T[] => {
 
 // 이벤트 행동. 선택지를 고르는 대신 짧은 조작을 한 번 하고 결과가 선택지 하나로 정해진다. 실패해도 진행은 막히지 않는다.
 // 세로 화면 아래쪽에서 한 손으로 끝낸다. 시간 제한이 있는 것은 시간이 지나면 가장 낮은 결과로 끝난다.
-export default function EventAction({ kind, seed, onResolve }: Props) {
+export default function EventAction({ kind, seed, party = 2, onResolve }: Props) {
   const done = useRef(false)
   const finish = (r: ActionResult) => {
     if (done.current) return
@@ -37,13 +40,16 @@ export default function EventAction({ kind, seed, onResolve }: Props) {
       case 'price': return <FindItems seed={seed} k="price" onFinish={finish} />
       case 'lost': return <FindItems seed={seed} k="lost" onFinish={finish} />
       case 'bags': return <FindItems seed={seed} k="bags" onFinish={finish} />
-      case 'snack': return <Snack onFinish={finish} />
+      case 'snack': return <KnifeCut cuts={party >= 3 ? 2 : 1} onFinish={finish} />
       case 'frame': return <Slider k="frame" seed={seed} width={0.14} onFinish={finish} />
       case 'volume': return <Slider k="volume" seed={seed} width={0.2} onFinish={finish} />
       case 'detour': return <Detour seed={seed} onFinish={finish} />
       case 'umbrella': return <Umbrella onFinish={finish} />
       case 'sign': return <Sign onFinish={finish} />
       case 'queue': return <Queue seed={seed} onFinish={finish} />
+      case 'saddle': return <Slider k='saddle' seed={seed} width={0.12} onFinish={finish} />
+      case 'light': return <Slider k='light' seed={seed} width={0.16} onFinish={finish} />
+      case 'flashlight': return <Slider k='flashlight' seed={seed} width={0.14} onFinish={finish} />
     }
   })()
   return <div className="act" data-kind={kind} role="group" aria-label={t(`dialogue.event.act.${kind}.title`)}>{body}</div>
@@ -99,31 +105,52 @@ function FindItems({ seed, k, onFinish }: { seed: number; k: FindKey; onFinish: 
 }
 
 // 간식 두 조각을 접시 둘에 나눈다. 한 조각씩이면 좋은 결과이다.
-function Snack({ onFinish }: { onFinish: (r: ActionResult) => void }) {
-  const [plates, setPlates] = useState<[number, number]>([0, 0])
-  useTimeout(10000, () => onFinish('bad'))
-  const give = (i: 0 | 1) => {
-    const next: [number, number] = [plates[0] + (i === 0 ? 1 : 0), plates[1] + (i === 1 ? 1 : 0)]
-    setPlates(next)
-    if (next[0] + next[1] >= 2) onFinish(next[0] === 1 && next[1] === 1 ? 'good' : 'bad')
+// 간식 자르기(코덱스 기획 .report/plan-snack-cut-2026-12-30.md). 칼이 간식 위를 초당 폭의 40%로 왕복한다.
+// 칼날이 표시와 겹칠 때 자르기를 누른다. 둘이면 가운데를 한 번, 셋 이상이면 왼쪽과 오른쪽 표시를 한 번씩 자른다.
+// 자를 때마다 표시와의 거리로 판정하고 가장 낮은 판정이 결과이다. 4 이내 좋음, 10 이내 무난, 그 밖은 나쁨이다(간식 폭 100 기준).
+const KNIFE_SPEED = 40
+function KnifeCut({ cuts, onFinish }: { cuts: number; onFinish: (r: ActionResult) => void }) {
+  const marks = useMemo(() => (cuts >= 2 ? [100 / 3, 200 / 3] : [50]), [cuts])
+  const [x, setX] = useState(0)
+  const [made, setMade] = useState<number[]>([])
+  const xRef = useRef(0)
+  useTimeout(9000, () => onFinish('bad'))
+  useEffect(() => {
+    let raf = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      // 0에서 100까지 갔다가 되돌아오는 삼각파이다.
+      const s = (((now - start) / 1000) * KNIFE_SPEED) % 200
+      xRef.current = s <= 100 ? s : 200 - s
+      setX(xRef.current)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  const cut = () => {
+    if (made.length >= marks.length) return
+    const next = [...made, xRef.current]
+    setMade(next)
+    if (next.length >= marks.length) onFinish(knifeGrade(next, marks))
   }
   return (
     <>
-      <p className="act-rule">{t('dialogue.event.act.snack.rule')}</p>
-      <div className="act-plates">
-        {([0, 1] as const).map((i) => (
-          <button key={i} type="button" className="act-plate" data-track="act.snack" onClick={() => give(i)}>
-            <span aria-hidden="true">{'🍡'.repeat(plates[i]) || '🍽️'}</span>
-            <small>{t(`dialogue.event.act.snack.plate_${i}`)}</small>
-          </button>
-        ))}
+      <p className="act-rule">{t(cuts >= 2 ? 'dialogue.event.act.snack.rule_two' : 'dialogue.event.act.snack.rule')}</p>
+      <div className="act-cake" aria-hidden="true">
+        <span className="act-cake-body">🍰</span>
+        {marks.map((m) => <i key={m} className="act-cake-mark" style={{ left: `${m}%` }} />)}
+        {made.map((c, i) => <i key={i} className="act-cake-cut" style={{ left: `${c}%` }} />)}
+        <span className="act-knife" style={{ left: `${x}%` }}>🔪</span>
       </div>
+      <button type="button" className="act-go" data-track="act.snack" onClick={cut}>{t('dialogue.event.act.snack.go')}</button>
     </>
   )
 }
 
 // 움직이는 값을 목표 띠 안에 맞춘다. 사진 구도와 소음 줄이기가 쓴다.
-function Slider({ k, seed, width, onFinish }: { k: 'frame' | 'volume'; seed: number; width: number; onFinish: (r: ActionResult) => void }) {
+const SLIDER_ICON: Record<string, string> = { frame: '🖼️', volume: '🔊', saddle: '🚲', light: '💡', flashlight: '🔦' }
+function Slider({ k, seed, width, onFinish }: { k: 'frame' | 'volume' | 'saddle' | 'light' | 'flashlight'; seed: number; width: number; onFinish: (r: ActionResult) => void }) {
   const target = useMemo(() => 0.25 + mulberry32(seed)() * 0.5, [seed])
   const [v, setV] = useState(k === 'volume' ? 0.9 : 0.1)
   useTimeout(15000, () => onFinish('bad'))
@@ -136,7 +163,7 @@ function Slider({ k, seed, width, onFinish }: { k: 'frame' | 'volume'; seed: num
       <p className="act-rule">{t(`dialogue.event.act.${k}.rule`)}</p>
       <div className="act-slider">
         <div className="act-band" style={{ left: `${(target - width / 2) * 100}%`, width: `${width * 100}%` }} aria-hidden="true" />
-        <span className="act-knob" style={{ left: `${v * 100}%` }} aria-hidden="true">{k === 'frame' ? '🖼️' : '🔊'}</span>
+        <span className="act-knob" style={{ left: `${v * 100}%` }} aria-hidden="true">{SLIDER_ICON[k]}</span>
         <input type="range" min={0} max={100} value={Math.round(v * 100)} aria-label={t(`dialogue.event.act.${k}.title`)} data-track={`act.${k}`} onChange={(e) => setV(Number(e.target.value) / 100)} />
       </div>
       <button type="button" className="act-go" data-track={`act.${k}.go`} onClick={confirm}>{t(`dialogue.event.act.${k}.go`)}</button>

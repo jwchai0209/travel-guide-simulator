@@ -1,0 +1,17 @@
+{
+  "kinds": ["grill", "raw", "soup", "noodle"],
+  "dishes": [
+    { "id": "mackerel", "icon": "🐟", "name": "고등어구이 정식", "kind": "grill", "price": 9000 },
+    { "id": "eel", "icon": "🍢", "name": "장어구이 정식", "kind": "grill", "price": 16000 },
+    { "id": "shellgrill", "icon": "🦪", "name": "조개구이 한 판", "kind": "grill", "price": 13000 },
+    { "id": "hoedeop", "icon": "🍚", "name": "회덮밥", "kind": "raw", "price": 8000 },
+    { "id": "sashimi", "icon": "🍣", "name": "모둠회 정식", "kind": "raw", "price": 18000 },
+    { "id": "mulhoe", "icon": "🥣", "name": "물회", "kind": "raw", "price": 12000 },
+    { "id": "maeuntang", "icon": "🍲", "name": "매운탕", "kind": "soup", "price": 11000 },
+    { "id": "haemultang", "icon": "🦀", "name": "해물탕", "kind": "soup", "price": 17000 },
+    { "id": "jeonbok", "icon": "🥘", "name": "전복죽", "kind": "soup", "price": 9500 },
+    { "id": "kalguksu", "icon": "🍜", "name": "바지락 칼국수", "kind": "noodle", "price": 8500 },
+    { "id": "jjamppong", "icon": "🌶️", "name": "해물 짬뽕", "kind": "noodle", "price": 10000 },
+    { "id": "naengmyeon", "icon": "🍝", "name": "밀면", "kind": "noodle", "price": 7500 }
+  ]
+}

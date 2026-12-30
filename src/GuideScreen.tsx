@@ -223,7 +223,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
         const evs = carrier(step) ? rolled[eventKey(d, pid)] ?? [] : []
         const pk = `${d}-${step.key}`
         const hasEvent = (rolled[eventKey(d, pid)] ?? []).length > 0
-        const act = step.kind === 'stay' && step.placeId && !photoKeys.includes(pk) && !hasEvent ? visitActionOf(step.placeId, prevAct) : null
+        const act = step.kind === 'stay' && step.placeId && !photoKeys.includes(pk) && !hasEvent ? visitActionOf(step.placeId, prevAct, guest.partySize) : null
         if (act) prevAct = act
         return [{ key: step.key, step }, ...evs.flatMap((e, i) => [{ key: `${d}-${step.key}-${e.id}-${i}-talk`, step, placeId: pid, talk: { kind: kindOf(e.tier), line: lineOf(e.id) } }, { key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }]), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : []), ...(act ? [{ key: `${pk}-act`, step, placeId: step.placeId, visitAct: { kind: act, key: `${pk}-act` } }] : [])]
       })
@@ -370,6 +370,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                 <EventAction
                   key={card.visitAct.key}
                   kind={card.visitAct.kind}
+                  party={guest.partySize}
                   seed={playSeed(seed, day, card.visitAct.key)}
                   onResolve={(r) => {
                     const key = card.visitAct?.key
@@ -387,6 +388,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                   <EventAction
                     key={card.eventKey}
                     kind={card.event.action.kind}
+                    party={guest.partySize}
                     seed={playSeed(seed, day, card.event.id)}
                     onResolve={(r) => {
                       const ev = card.event
