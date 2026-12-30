@@ -1,0 +1,10 @@
+{
+  "earlyDepartureHour": 10,
+  "spots": [
+    { "id": "runway-window", "icon": "🛫", "name": "활주로 전망창", "tag": "photo", "satisfaction": 2, "cost": 0 },
+    { "id": "wave-lounge", "icon": "🌊", "name": "파도 소리 쉼터", "tag": "rest", "satisfaction": 2, "cost": 0 },
+    { "id": "souvenir", "icon": "🎁", "name": "항구 기념품점", "tag": "shopping", "satisfaction": 3, "cost": 10000 },
+    { "id": "breakfast", "icon": "🍳", "name": "미항 아침식당", "tag": "food", "satisfaction": 3, "cost": 8000 }
+  ],
+  "likeBonus": 2
+}

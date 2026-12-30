@@ -17,7 +17,7 @@ export default function TicketCard({ ticket, size, selected, onPick, onConfirm }
   return (
     <div className="ticket-wrap">
     <button type="button" className="ticket" data-grade={ticket.grade} data-selected={selected ? 'true' : 'false'} aria-pressed={selected} onClick={onPick}>
-      <img className="ticket-bg" src={ticketBg[ticket.grade]} alt="" />
+      <img className="ticket-bg" src={ticketBg[ticket.cls === 'business' ? 'business' : 'economy2']} alt="" />
       <span className="ticket-class">{ticket.name}</span>
       <span className="ticket-times">
         <span className="ticket-time"><em>{t('ui.planner.ticket_arrival')}</em><strong>{formatMinute(ticket.arrivalMinute)}</strong></span>

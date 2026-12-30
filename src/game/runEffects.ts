@@ -1,4 +1,5 @@
 import { balance } from '../data/balance'
+import airportData from '../data/airportSpots.json'
 import type { GameEvent } from '../data/events'
 import type { Guest } from '../data/types'
 import { t } from '../strings'
@@ -12,6 +13,10 @@ import type { ProposalBonus } from './proposal'
 export const TIP_ECHO_SATISFACTION = 3
 // 하이라이트가 아닌 장소 행동의 기록이다. 이벤트 선택 기록과 같은 모양이고 eventId 가 이 값이며 choiceId 가 결과(good, ok, bad)이다.
 export const VISIT_ACT_EVENT = 'visit-act'
+// 이른 출발 날 공항 안에서 고른 곳이다. choiceId 가 장소 id 이고 wait 이면 탑승 대기이다. 손님 취향 태그면 만족도가 더 붙는다.
+export const AIRPORT_SPOT_EVENT = 'airport-spot'
+export const AIRPORT_SPOTS = airportData.spots
+export const EARLY_DEPARTURE_HOUR = airportData.earlyDepartureHour
 const VISIT_ACT_SATISFACTION: Record<string, number> = balance.visitAct
 
 // 플레이어가 한 입력이 정산에 닿는 방식이다. 가이드 진행 화면의 끝과 판 재현이 같은 함수를 쓴다.
@@ -44,6 +49,17 @@ export function applyRunEffects(
   // 선택 효과는 장소 이벤트 목록에 덧붙인다.
   for (const p of picks) {
     const key = eventKey(p.day, p.placeId)
+    // 공항 안 장소는 일정에 놓인 장소가 아니다. 정산은 배치된 장소의 이벤트만 읽으므로 여행의 마지막 배치에 붙인다.
+    if (p.eventId === AIRPORT_SPOT_EVENT) {
+      const spot = airportData.spots.find((x) => x.id === p.choiceId)
+      const lastDay = [...it.days.keys()].reverse().find((d) => it.days[d].placements.length > 0)
+      if (!spot || lastDay === undefined) continue
+      const lastPl = sortedPlacements(it.days[lastDay]).at(-1)!
+      const k = eventKey(lastDay, lastPl.placeId)
+      const sat = spot.satisfaction + (guest.preferredTags.includes(spot.tag as never) ? airportData.likeBonus : 0)
+      out[k] = [...(out[k] ?? []), { id: `airport-${spot.id}`, tier: 'positive1', text: t('ui.guide.airport_spot_event', { name: spot.name }), stamina: 0, satisfaction: sat, cost: spot.cost, choices: [] }]
+      continue
+    }
     // 장소 행동은 굴린 이벤트가 아니다. 결과별 만족도를 그 장소에 붙인다.
     if (p.eventId === VISIT_ACT_EVENT) {
       const sat = VISIT_ACT_SATISFACTION[p.choiceId]

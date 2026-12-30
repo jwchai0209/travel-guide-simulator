@@ -1,6 +1,6 @@
 import { balance, orFloor } from '../data/balance'
 import type { Guest, Place } from '../data/types'
-import { budgetTotal, itineraryCost, missingRequired, requiredIds, staminaTimeline, tagMatch } from './itinerary'
+import { budgetTotal, itineraryCost, missingRequired, requiredIds, staminaTimeline, tagMatch, ticketOf } from './itinerary'
 import type { Itinerary } from './itinerary'
 
 // 최종 제안서 반응 기준표이다. 모든 수치는 임시값이다. 밸런스 조정은 하지 않았다.
@@ -53,5 +53,8 @@ export function rateProposal(it: Itinerary, guest: Guest, places: Place[]): Prop
   const preference = scoreOf(PREFERENCE_SCORE_TABLE, denom > 0 ? (match.matched + placed) / denom : 1)
   const sum = Math.round((stamina + budget + preference) / 3)
   const reaction = REACTION_CUTS.find((c) => sum >= c.from)?.reaction ?? 'dislike'
-  return { stamina, budget, preference, total: sum, reaction, bonus: REACTION_BONUS[reaction] }
+  // 비즈니스석은 출발 보너스에 체력을 더한다(2026-12-31 사용자 결정). 값은 balance.json 의 flights.businessStamina 이다.
+  const base = REACTION_BONUS[reaction]
+  const extra = ticketOf(it).cls === 'business' ? balance.flights.businessStamina : 0
+  return { stamina, budget, preference, total: sum, reaction, bonus: { ...base, stamina: base.stamina + extra } }
 }

@@ -131,11 +131,16 @@ export interface Lodging {
   icon: string
 }
 
-export type TicketGrade = 'business' | 'economy1' | 'economy2' | 'economy3'
+// 표 번호이다(A1에서 E4). 옛 등급 이름(business 등)도 들어올 수 있고 data/flights.ts 가 표 번호로 바꿔 읽는다.
+export type TicketGrade = string
 
 // 비행기 티켓. 첫날 공항 도착 시각과 마지막날 공항 출발 시각은 0시 기준 분 단위이다. 가격은 1인 금액이다.
 export interface Ticket {
   grade: TicketGrade
+  // 표 묶음(A에서 E)과 항공사와 좌석 등급이다.
+  group: string
+  airline: string
+  cls: 'economy' | 'business'
   name: string
   arrivalMinute: number
   departureMinute: number

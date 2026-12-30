@@ -1,5 +1,5 @@
 import { CHECK_IN, CHECK_OUT, isFixedLodging } from '../data/lodgings'
-import { tickets } from '../data/flights'
+import { isKnownTicket } from '../data/flights'
 import { pickableModes } from '../data/transport'
 import type { Place } from '../data/types'
 import { SLOT_MINUTES, SNAP_MINUTES, TRIP_NIGHTS, checkSpan, dayFrame, endMinute } from './itinerary'
@@ -45,7 +45,6 @@ const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFin
 const isStr = (s: unknown): s is string => typeof s === 'string'
 const isObj = (o: unknown): o is Record<string, unknown> => !!o && typeof o === 'object' && !Array.isArray(o)
 
-const TICKET_GRADES = tickets.map((t) => t.grade as string)
 const RENTAL_PLANS = ['none', 'all', 'day']
 const MODE_IDS = pickableModes.map((m) => m.id)
 
@@ -82,7 +81,7 @@ export function validateItinerary(raw: unknown, places: Place[]): RuleReport {
   }
 
   // 3. 티켓과 렌터카
-  if (!TICKET_GRADES.includes(it.ticket as string)) bad('ticket', { detail: String(it.ticket) })
+  if (!isKnownTicket(String(it.ticket))) bad('ticket', { detail: String(it.ticket) })
   if (!RENTAL_PLANS.includes(it.rentalPlan as string)) bad('rental', { detail: String(it.rentalPlan) })
   else if (it.rentalPlan === 'day' && it.days.filter((d) => d.rental === true).length !== 1) bad('rental', { detail: 'day plan needs exactly one day' })
 

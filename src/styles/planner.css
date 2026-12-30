@@ -466,3 +466,14 @@
 .pd-place-star { margin-left: auto; font-size: 1.1rem; color: var(--orange); }
 .pd-seg-meta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .pd-like-icon { width: 22px; height: 22px; object-fit: contain; }
+/* 세션135. 항공권 선착순. 두 열 다섯 줄 카드이고 다음 매진 카드에 테두리가 붙는다. */
+.rush { display: grid; gap: 8px; }
+.rush-head { display: grid; gap: 2px; padding: 6px 10px; border-radius: 10px; background: var(--ink-deep, #102a36); color: var(--cream); font-size: 0.85rem; }
+.rush-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.rush-card { display: grid; gap: 1px; min-height: 80px; padding: 6px 8px; border-radius: 10px; text-align: left; font-size: 0.8rem; line-height: 1.25; background: #fffaf0; color: var(--ink); border: 2px solid var(--paper-line, #c9b48a); box-shadow: none; }
+.rush-card b { font-size: 0.85rem; }
+.rush-card.business { border-color: #b8860b; background: #fff3c4; }
+.rush-card.next { border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.35); }
+.rush-card.sold { opacity: 0.45; filter: grayscale(1); }
+.rush-card.picked { border-color: #2e8b57; box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.5); opacity: 1; filter: none; }
+.rush-reserve { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #fffaf0; color: var(--ink); }

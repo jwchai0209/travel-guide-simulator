@@ -89,6 +89,7 @@
       "costPenalty": 5000
     }
   },
+  "flights": { "businessStamina": 6 },
   "segments": {
     "list": [
       { "id": "morning", "from": 6, "to": 11 },

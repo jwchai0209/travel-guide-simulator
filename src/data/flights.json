@@ -1,9 +1,27 @@
 {
-  "defaultGrade": "economy2",
+  "defaultGrade": "A1",
+  "aliases": { "business": "E1", "economy1": "B1", "economy2": "A1", "economy3": "C1" },
+  "reserve": "B1",
   "tickets": [
-    { "grade": "business", "name": "비즈니스", "arrivalHour": 6, "departureHour": 23, "pricePerPerson": 220000 },
-    { "grade": "economy1", "name": "이코노미 1", "arrivalHour": 14, "departureHour": 10, "pricePerPerson": 90000 },
-    { "grade": "economy2", "name": "이코노미 2", "arrivalHour": 9, "departureHour": 19, "pricePerPerson": 110000 },
-    { "grade": "economy3", "name": "이코노미 3", "arrivalHour": 19, "departureHour": 19, "pricePerPerson": 70000 }
+    { "grade": "A1", "group": "A", "airline": "바다항공", "cls": "economy", "arrivalHour": 9, "departureHour": 19, "pricePerPerson": 110000 },
+    { "grade": "A2", "group": "A", "airline": "노을항공", "cls": "economy", "arrivalHour": 10, "departureHour": 18, "pricePerPerson": 100000 },
+    { "grade": "A3", "group": "A", "airline": "갈매기항공", "cls": "economy", "arrivalHour": 8, "departureHour": 17, "pricePerPerson": 110000 },
+    { "grade": "A4", "group": "A", "airline": "등대항공", "cls": "economy", "arrivalHour": 8, "departureHour": 20, "pricePerPerson": 120000 },
+    { "grade": "B1", "group": "B", "airline": "등대항공", "cls": "economy", "arrivalHour": 14, "departureHour": 10, "pricePerPerson": 90000 },
+    { "grade": "B2", "group": "B", "airline": "바다항공", "cls": "economy", "arrivalHour": 12, "departureHour": 9, "pricePerPerson": 80000 },
+    { "grade": "B3", "group": "B", "airline": "노을항공", "cls": "economy", "arrivalHour": 8, "departureHour": 10, "pricePerPerson": 100000 },
+    { "grade": "B4", "group": "B", "airline": "갈매기항공", "cls": "economy", "arrivalHour": 15, "departureHour": 8, "pricePerPerson": 70000 },
+    { "grade": "C1", "group": "C", "airline": "노을항공", "cls": "economy", "arrivalHour": 19, "departureHour": 19, "pricePerPerson": 70000 },
+    { "grade": "C2", "group": "C", "airline": "갈매기항공", "cls": "economy", "arrivalHour": 20, "departureHour": 17, "pricePerPerson": 60000 },
+    { "grade": "C3", "group": "C", "airline": "등대항공", "cls": "economy", "arrivalHour": 18, "departureHour": 21, "pricePerPerson": 80000 },
+    { "grade": "C4", "group": "C", "airline": "바다항공", "cls": "economy", "arrivalHour": 21, "departureHour": 10, "pricePerPerson": 50000 },
+    { "grade": "D1", "group": "D", "airline": "갈매기항공", "cls": "economy", "arrivalHour": 8, "departureHour": 21, "pricePerPerson": 130000 },
+    { "grade": "D2", "group": "D", "airline": "등대항공", "cls": "economy", "arrivalHour": 7, "departureHour": 22, "pricePerPerson": 140000 },
+    { "grade": "D3", "group": "D", "airline": "바다항공", "cls": "economy", "arrivalHour": 6, "departureHour": 23, "pricePerPerson": 160000 },
+    { "grade": "D4", "group": "D", "airline": "노을항공", "cls": "economy", "arrivalHour": 6, "departureHour": 21, "pricePerPerson": 150000 },
+    { "grade": "E1", "group": "E", "airline": "바다항공", "cls": "business", "arrivalHour": 6, "departureHour": 23, "pricePerPerson": 220000 },
+    { "grade": "E2", "group": "E", "airline": "등대항공", "cls": "business", "arrivalHour": 7, "departureHour": 22, "pricePerPerson": 200000 },
+    { "grade": "E3", "group": "E", "airline": "노을항공", "cls": "business", "arrivalHour": 8, "departureHour": 21, "pricePerPerson": 190000 },
+    { "grade": "E4", "group": "E", "airline": "갈매기항공", "cls": "business", "arrivalHour": 9, "departureHour": 20, "pricePerPerson": 180000 }
   ]
 }

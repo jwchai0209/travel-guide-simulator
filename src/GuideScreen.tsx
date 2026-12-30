@@ -13,11 +13,11 @@ import { trustOf } from './game/planDialogue'
 import type { MiniEnd } from './game/playLog'
 import type { DialoguePick } from './game/planDialogue'
 import { streamRng } from './game/rng'
-import { VISIT_ACT_EVENT, applyRunEffects } from './game/runEffects'
+import { AIRPORT_SPOTS, AIRPORT_SPOT_EVENT, EARLY_DEPARTURE_HOUR, VISIT_ACT_EVENT, applyRunEffects } from './game/runEffects'
 import type { MiniPick, PickRecord } from './game/runEffects'
 import { STREAM } from './game/runRecord'
 import { modeById } from './data/transport'
-import { arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, staminaTimeline, staminaWithEvents } from './game/itinerary'
+import { ticketOf, arrivalStamina, budgetTotal, dayCost, dayFrame, dayLegs, endMinute, formatMinute, formatWon, homeEnd, staminaTimeline, staminaWithEvents } from './game/itinerary'
 import type { Itinerary } from './game/itinerary'
 import type { City, Guest, Place } from './data/types'
 import { t, withRo } from './strings'
@@ -79,8 +79,10 @@ interface Card {
   talk?: { kind: string; line: number }
   // 사진 타이밍 미니게임 카드이다.
   photoKey?: string
-  // 하이라이트가 아닌 장소의 짧은 행동 카드이다. 결과는 손님 반응만 보이고 점수에 들어가지 않는다.
+  // 하이라이트가 아닌 장소의 짧은 행동 카드이다.
   visitAct?: { kind: ActionKind; key: string }
+  // 이른 출발 날 공항 안에서 들를 곳을 고르는 카드이다.
+  airportSpot?: boolean
 }
 
 // 하루 일정을 이동, 도착, 체류 순서의 단계 목록으로 펼친다. 이벤트는 체류 단계에 붙는다.
@@ -209,6 +211,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const [photos, setPhotos] = useState<Record<string, number | null>>({})
   // 장소 행동의 결과이다. 손님 반응만 보이고 정산과 판 기록에는 들어가지 않는다.
   const [acted, setActed] = useState<Record<string, ActionResult>>({})
+  // 공항 안에서 고른 곳이다. wait 은 탑승 대기이다.
+  const [airportPick, setAirportPick] = useState<string | null>(null)
   // 미니게임이 있는 장소 체류이다. 실제로 발동하는지는 그 순간 손님 체력과 지금까지 한 횟수로 정한다.
   const photoKeys = itinerary.days.flatMap((_d, d) => buildSteps(itinerary, d, places).filter((s) => s.kind === 'stay' && !!s.placeId && s.placeId === highlightOf(itinerary, d)).map((s) => `${d}-${s.key}`))
   const cardsOf = (d: number): Card[] =>
@@ -229,7 +233,14 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
         return [{ key: step.key, step }, ...evs.flatMap((e, i) => [{ key: `${d}-${step.key}-${e.id}-${i}-talk`, step, placeId: pid, talk: { kind: kindOf(e.tier), line: lineOf(e.id) } }, { key: `${d}-${step.key}-${e.id}-${i}`, step, placeId: pid, event: e, eventKey: `${d}-${step.key}-${e.id}-${i}` }]), ...(photoKeys.includes(pk) ? [{ key: `${pk}-photo`, step, photoKey: pk }] : []), ...(act ? [{ key: `${pk}-act`, step, placeId: step.placeId, visitAct: { kind: act, key: `${pk}-act` } }] : [])]
       })
     })()
-  const cards = cardsOf(day)
+  // 마지막 날 출발이 이르면 하루 끝에 공항 안 장소 카드가 붙는다(코덱스 .report/plan-ticket-rush2-2026-12-30.md).
+  const earlyDeparture = ticketOf(itinerary).departureMinute <= EARLY_DEPARTURE_HOUR * 60
+  const cardsWithAirport = (d: number): Card[] => {
+    const base = cardsOf(d)
+    if (d !== itinerary.days.length - 1 || !earlyDeparture || base.length === 0) return base
+    return [...base, { key: 'airport-spot', step: base[base.length - 1].step, airportSpot: true }]
+  }
+  const cards = cardsWithAirport(day)
   const lastDay = day === itinerary.days.length - 1
   const stamina = staminaTimeline(itinerary, guest, places)
   const costs = itinerary.days.map((_d, i) => dayCost(itinerary, i, guest, places))
@@ -258,7 +269,7 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
   const arrival = card?.photoKey && card.step.placeId ? arrivalStamina(itinerary, guest, places, day, card.step.placeId) : null
   const arrivalNow = (arrival ?? guest.stamina) + (stNow.start - st.start) + dayStaminaEv[day]
   const penalty = staminaPenalty(arrivalNow, guest.stamina)
-  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos)) || (!!card?.visitAct && !acted[card.visitAct.key])
+  const needChoice = (!!card?.eventKey && !chosen[card.eventKey]) || (!!card?.photoKey && !(card.photoKey in photos)) || (!!card?.visitAct && !acted[card.visitAct.key]) || (!!card?.airportSpot && airportPick === null)
 
   const donePhoto = (key: string | undefined, placeId: string | undefined, score: number | null, info?: MiniEnd) => {
     const applied = score == null || penalty === 0 ? null : penalizedScore(score, arrivalNow, guest.stamina)
@@ -271,9 +282,11 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
     // 플레이어의 입력을 기록으로 모으고 정산이 읽는 모양으로 바꾼다. 판 재현도 같은 함수를 쓴다.
     const picks: PickRecord[] = []
     itinerary.days.forEach((_d, d) => {
-      for (const c of cardsOf(d)) {
+      for (const c of cardsWithAirport(d)) {
         const ch = choiceOf(c.event, c.eventKey)
         if (ch && c.event && c.placeId) picks.push({ day: d, placeId: c.placeId, eventId: c.event.id, choiceId: ch.id })
+        // 공항 안 장소는 마지막 날 카드 하나이다.
+        if (c.airportSpot && airportPick && airportPick !== 'wait') picks.push({ day: d, placeId: 'airport', eventId: AIRPORT_SPOT_EVENT, choiceId: airportPick })
         // 장소 행동 결과도 정산에 들어간다. 판 재현이 같은 기록을 읽는다.
         if (c.visitAct && c.placeId && acted[c.visitAct.key]) picks.push({ day: d, placeId: c.placeId, eventId: VISIT_ACT_EVENT, choiceId: acted[c.visitAct.key] })
       }
@@ -365,6 +378,18 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
                   ) : null
                 })()}
               </>
+            ) : card.airportSpot ? (
+              <>
+                <h2>{t('ui.guide.airport_spot_title')}</h2>
+                <div className="guide-choices" role="group" aria-label={t('ui.guide.airport_spot_title')}>
+                  {AIRPORT_SPOTS.map((sp) => (
+                    <Choice key={sp.id} track={`airport.${sp.id}`} onClick={() => { setAirportPick(sp.id); setResultFx({ key: `airport-${sp.id}`, grade: guest.preferredTags.includes(sp.tag as never) ? 'good' : 'ok' }); if (sp.cost > 0) setBudgetFloat({ key: `airport-${sp.id}`, text: `-${formatWon(sp.cost)}` }) }}>
+                      {sp.icon} {sp.name}
+                    </Choice>
+                  ))}
+                  <Choice track="airport.wait" onClick={() => setAirportPick('wait')}>{t('ui.guide.airport_wait')}</Choice>
+                </div>
+              </>
             ) : card.visitAct ? (
               <>
                 <h2>{t('ui.guide.visit_act_title')}</h2>
@@ -432,6 +457,8 @@ export default function GuideScreen({ guest, places, itinerary, bonus, seed, dia
             </Dialog>
           ) : card.photoKey ? (
             <p>{!(card.photoKey in photos) ? t('minigame.guide.playing') : photos[card.photoKey] == null ? t('minigame.guide.skipped') : t('minigame.guide.result', { score: photos[card.photoKey] ?? 0, satisfaction: delta(photoEffect(photos[card.photoKey] ?? 0, guest).satisfaction), stamina: delta(photoEffect(photos[card.photoKey] ?? 0, guest).stamina), cost: delta(photoEffect(photos[card.photoKey] ?? 0, guest).cost / 1000) })}</p>
+          ) : card.airportSpot ? (
+            <p>{airportPick === null ? t('ui.guide.airport_spot_prompt', { name: guest.name }) : airportPick === 'wait' ? t('ui.guide.airport_waited') : t('ui.guide.airport_visited', { name: AIRPORT_SPOTS.find((x) => x.id === airportPick)?.name ?? '' })}</p>
           ) : card.visitAct ? (
             <p>{acted[card.visitAct.key] ? t(VISIT_REACT_KEY[acted[card.visitAct.key]], { name: guest.name }) : t('ui.guide.visit_act_prompt', { name: guest.name })}</p>
           ) : card.event ? (

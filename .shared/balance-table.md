@@ -113,6 +113,12 @@
 | photo.effect.costSaving | 5000 | 비용 절감액(원) |
 | photo.effect.costPenalty | 5000 | 비용 증가액(원) |
 
+## flights
+
+| 키 | 값 | 설명 |
+|---|---|---|
+| flights.businessStamina | 6 | 비즈니스석을 고르면 출발 보너스에 더하는 체력 |
+
 ## segments
 
 | 키 | 값 | 설명 |

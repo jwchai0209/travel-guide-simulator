@@ -5,7 +5,8 @@ import type { MapTip } from './PuzzleMap'
 import Sprite, { Party } from './ui/Sprite'
 import MotionImg from './ui/MotionImg'
 import TicketCard from './TicketCard'
-import { tickets } from './data/flights'
+import TicketRush from './TicketRush'
+
 import { AREA_LABEL, CHECK_IN, CHECK_IN_MINUTE, CHECK_OUT, DEPARTURE_LEAD_MINUTES, fixedLodgings, lodgingId, nightCost } from './data/lodgings'
 import { pieceCount } from './data/puzzleMap'
 import { lodgingArtUrl, lodgingLightAt } from './data/placeImages'
@@ -106,6 +107,8 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   const [selected, setSelected] = useState(0)
   const [notice, setNotice] = useState('')
   const [legPick, setLegPick] = useState<string | null>(null)
+  // 항공권 선착순 판이다. 처음 들어오면 바로 열린다. 표를 잡은 뒤에는 null 이다.
+  const [rushKey, setRushKey] = useState<number | null>(0)
   // 최종 제안서에서 설명을 펼친 아이콘이다.
   const [chipTip, setChipTip] = useState<string | null>(null)
   const [active, setActive] = useState<string | null>(null)
@@ -537,15 +540,22 @@ export default function PlannerScreen({ guest, asked = [], places, itinerary, on
   // 1단계. 비행기 티켓. 티켓이 첫날 도착 시각과 마지막날 출발 시각을 정한다.
   const flightStep = (
     <section className="panel cream step-panel" aria-label={t('ui.planner.step_flight')}>
-      <div className="flight-strip" role="img" aria-label={t('ui.planner.plane_label')} style={{ backgroundImage: `url(${runwayLoop})` }}>
-        <span key={itinerary.ticket} className="flight-plane"><Sprite sheet="vehicle-plane" anim="takeoff" once fps={2} /></span>
-      </div>
-      <div className="ticket-list">
-        {tickets.map((tk) => (
-          <TicketCard key={tk.grade} ticket={tk} size={guest.partySize} selected={tk.grade === itinerary.ticket} onPick={() => changeTicket(tk.grade)} onConfirm={() => goStep(STEP_LODGING)} />
-        ))}
-      </div>
-      <p className="field-note">{t('ui.planner.ticket_note', { arrival: clock(ticket.arrivalMinute), departure: clock(ticket.departureMinute), price: formatWon(ticket.pricePerPerson), size: guest.partySize, total: formatWon(flightCost(itinerary, guest)) })}</p>
+      {/* 선착순 중에는 활주로 그림을 빼서 열 장이 한 화면에 들어오게 한다. */}
+      {rushKey === null && (
+        <div className="flight-strip" role="img" aria-label={t('ui.planner.plane_label')} style={{ backgroundImage: `url(${runwayLoop})` }}>
+          <span key={itinerary.ticket} className="flight-plane"><Sprite sheet="vehicle-plane" anim="takeoff" once fps={2} /></span>
+        </div>
+      )}
+      {/* 항공권 선착순이다. 표를 잡으면 숙소 단계로 넘어간다. 다시 들어오면 잡은 표를 보여 주고 다시 고를 수 있다. */}
+      {rushKey === null ? (
+        <div className="ticket-list">
+          <TicketCard ticket={ticket} size={guest.partySize} selected onPick={() => {}} onConfirm={() => goStep(STEP_LODGING)} />
+          <button type="button" className="ghost" data-track="rush.again" onClick={() => setRushKey(Date.now())}>{t('ui.rush.again')}</button>
+        </div>
+      ) : (
+        <TicketRush key={rushKey} seed={seed} itinerary={itinerary} partySize={guest.partySize} onPick={(g) => { changeTicket(g); setRushKey(null); goStep(STEP_LODGING) }} />
+      )}
+      {rushKey === null && <p className="field-note">{t('ui.planner.ticket_note', { arrival: clock(ticket.arrivalMinute), departure: clock(ticket.departureMinute), price: formatWon(ticket.pricePerPerson), size: guest.partySize, total: formatWon(flightCost(itinerary, guest)) })}</p>}
     </section>
   )
 
