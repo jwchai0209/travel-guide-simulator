@@ -1,0 +1,288 @@
+{
+  "note": "말놀이 문항이다. 출처는 스토리 양식(.drafts/story-form-2026-12-31.json)의 손님 예시 대사이고 검수 뒤 바뀔 수 있다. rule 은 기계가 정답 하나를 확인하는 조건이다. human 이 참이면 뜻으로 푸는 문제라 사람이 검수한다. 가족 세 문항과 couple-3 대사는 코덱스 검수안(.report/review-story-2026-12-31.md)이고 사용자 승인 전이다. 정답 조건은 화면에 보이는 이름만 쓴다.",
+  "items": [
+    {
+      "id": "family-1",
+      "guest": "family",
+      "form": "intersect",
+      "lines": [
+        "어린이랑 해양이 같이 쓰인 데야.",
+        "고래 꼬리 밑에서 셋이 찍자!"
+      ],
+      "answer": "kids-ocean-center",
+      "rule": {
+        "contains": [
+          "어린이",
+          "해양"
+        ]
+      }
+    },
+    {
+      "id": "family-2",
+      "guest": "family",
+      "form": "intersect",
+      "lines": [
+        "전망으로 시작하고 열차로 끝나.",
+        "어디게?"
+      ],
+      "answer": "scenic-train",
+      "rule": {
+        "startsWith": "전망",
+        "endsWith": "열차"
+      }
+    },
+    {
+      "id": "family-3",
+      "guest": "family",
+      "form": "intersect",
+      "lines": [
+        "파도랑 산책로가 같이 있어.",
+        "봄이가 찾아줄까?"
+      ],
+      "answer": "wave-beach-promenade",
+      "rule": {
+        "contains": [
+          "파도",
+          "산책로"
+        ]
+      }
+    },
+    {
+      "id": "couple-1",
+      "guest": "couple",
+      "form": "suffix",
+      "lines": [
+        "바다에 불을 비춘대.",
+        "우리 둘이 올라설 곳도 대로 끝난대요. 어디게요?"
+      ],
+      "answer": "lighthouse",
+      "rule": {
+        "endsWith": "대"
+      }
+    },
+    {
+      "id": "couple-2",
+      "guest": "couple",
+      "form": "intersect",
+      "lines": [
+        "전 전망이 좋아요.",
+        "저는 커피요. 둘 다 이름에 담긴 곳은요?"
+      ],
+      "answer": "hill-view-cafe",
+      "rule": {
+        "contains": [
+          "전망",
+          "카페"
+        ]
+      }
+    },
+    {
+      "id": "couple-3",
+      "guest": "couple",
+      "form": "intersect",
+      "lines": [
+        "배에서 쉬면서 찍어요.",
+        "유람선이 적힌 선착장은요?"
+      ],
+      "answer": "harbor-cruise",
+      "rule": {
+        "contains": [
+          "유람선",
+          "선착장"
+        ]
+      }
+    },
+    {
+      "id": "solo-m-1",
+      "guest": "solo-m",
+      "form": "intersect",
+      "lines": [
+        "항구에서 해산물을 먹겠습니다.",
+        "식당이 줄지어 선 거리가 어디죠?"
+      ],
+      "answer": "seafood-street",
+      "rule": {
+        "contains": [
+          "항구",
+          "식당"
+        ]
+      }
+    },
+    {
+      "id": "solo-m-2",
+      "guest": "solo-m",
+      "form": "intersect",
+      "lines": [
+        "장도 보고 먹기도 할 겁니다.",
+        "이름이 골목으로 끝나는 데가 어디죠?"
+      ],
+      "answer": "traditional-market-food-alley",
+      "rule": {
+        "endsWith": "골목"
+      }
+    },
+    {
+      "id": "solo-m-3",
+      "guest": "solo-m",
+      "form": "intersect",
+      "lines": [
+        "시장 투어를 해 보죠.",
+        "해 뜰 무렵을 이름에 붙인 곳은요?"
+      ],
+      "answer": "dawn-fish-tour",
+      "rule": {
+        "contains": [
+          "투어",
+          "새벽"
+        ]
+      }
+    },
+    {
+      "id": "solo-f-1",
+      "guest": "solo-f",
+      "form": "swap",
+      "lines": [
+        "새벽 어시장 투어에서",
+        "새벽 어시장을 구도심 골목으로 고치면 어디죠?"
+      ],
+      "answer": "old-town-alley-tour",
+      "rule": {
+        "swap": {
+          "base": "새벽 어시장 투어",
+          "from": "새벽 어시장",
+          "to": "구도심 골목"
+        }
+      }
+    },
+    {
+      "id": "solo-f-2",
+      "guest": "solo-f",
+      "form": "swap",
+      "lines": [
+        "미항 역사학교에서",
+        "학교를 박물관으로 고쳐 주실래요?"
+      ],
+      "answer": "history-museum",
+      "rule": {
+        "swap": {
+          "base": "미항 역사학교",
+          "from": "학교",
+          "to": "박물관"
+        }
+      }
+    },
+    {
+      "id": "solo-f-3",
+      "guest": "solo-f",
+      "form": "swap",
+      "lines": [
+        "구도심 찻집거리에서",
+        "찻집 대신 카페를 넣으면요?"
+      ],
+      "answer": "old-town-cafe-street",
+      "rule": {
+        "swap": {
+          "base": "구도심 찻집거리",
+          "from": "찻집",
+          "to": "카페"
+        }
+      }
+    },
+    {
+      "id": "fickle-1",
+      "guest": "fickle",
+      "form": "cancel",
+      "lines": [
+        "생선 사러 가요. 아, 생선 취소!",
+        "밤에 여는 미항 시장으로요. 어디죠?"
+      ],
+      "answer": "night-market",
+      "rule": {
+        "startsWith": "미항",
+        "contains": [
+          "야시장"
+        ]
+      }
+    },
+    {
+      "id": "fickle-2",
+      "guest": "fickle",
+      "form": "cancel",
+      "lines": [
+        "언덕에 앉죠. 잠깐, 언덕 취소!",
+        "모래사장 곁 카페로요. 어디 갈까요?"
+      ],
+      "answer": "beach-cafe",
+      "rule": {
+        "contains": [
+          "해변",
+          "카페"
+        ]
+      }
+    },
+    {
+      "id": "fickle-3",
+      "guest": "fickle",
+      "form": "cancel",
+      "lines": [
+        "밤에 걸어요. 걷기 취소!",
+        "미항에서 수산물 파는 시장으로요. 어디였죠?"
+      ],
+      "answer": "fish-market",
+      "rule": {
+        "startsWith": "미항",
+        "endsWith": "수산시장"
+      }
+    },
+    {
+      "id": "riddle-1",
+      "guest": "riddle",
+      "form": "riddle",
+      "lines": [
+        "내 바닥엔 짠 결정이 쌓였고 이젠 벽에 그림이 걸리네.",
+        "나는 어떤 건물인가?"
+      ],
+      "answer": "salt-warehouse-gallery",
+      "human": true,
+      "rule": {
+        "contains": [
+          "소금",
+          "갤러리"
+        ]
+      }
+    },
+    {
+      "id": "riddle-2",
+      "guest": "riddle",
+      "form": "riddle",
+      "lines": [
+        "나는 그물을 말리는 집들을 꿰는 실이라네.",
+        "어부들이 사는 마을을 걸어 꿰려면 어디인가?"
+      ],
+      "answer": "fishing-village-walk",
+      "human": true,
+      "rule": {
+        "contains": [
+          "어촌"
+        ]
+      }
+    },
+    {
+      "id": "riddle-3",
+      "guest": "riddle",
+      "form": "riddle",
+      "lines": [
+        "나는 바닷가에 누운 긴 자라네. 페달을 밟는 두 바퀴가 내 눈금을 읽지.",
+        "무슨 길인가?"
+      ],
+      "answer": "coastal-bike-path",
+      "human": true,
+      "rule": {
+        "contains": [
+          "해안",
+          "자전거"
+        ]
+      }
+    }
+  ]
+}
